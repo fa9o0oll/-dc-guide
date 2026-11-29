@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-28T13:55:37.643Z",
+ "generatedAt": "2026-11-29T09:41:45.062Z",
  "counts": {
   "works": 1047,
   "withEntry": 680,
@@ -10,15 +10,15 @@
   "missing": 32,
   "uncurated": 244,
   "curatedGaps": 1,
-  "collectionGaps": 103,
+  "collectionGaps": 105,
   "chronoAgree": 28,
   "chronoConflict": 0,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 59,
   "infoEntries": 814,
-  "bytes": 355777,
-  "seconds": 106
+  "bytes": 363452,
+  "seconds": 24
  },
  "missing": [
   {
@@ -5308,6 +5308,17 @@
    "lack": []
   },
   {
+   "k": "m424139",
+   "t": "Halloween",
+   "col": "Halloween",
+   "world": "Halloween",
+   "extra": [
+    "m2082 Halloween",
+    "m24150 Halloween II"
+   ],
+   "lack": []
+  },
+  {
    "k": "m647",
    "t": "Final Fantasy VII: Advent Children",
    "col": "Final Fantasy VII",
@@ -5651,6 +5662,17 @@
    "world": "John Wick",
    "extra": [
     "m1457759 John Wick: Chapter 5"
+   ],
+   "lack": []
+  },
+  {
+   "k": "m610253",
+   "t": "Halloween Kills",
+   "col": "Halloween",
+   "world": "Halloween",
+   "extra": [
+    "m2082 Halloween",
+    "m24150 Halloween II"
    ],
    "lack": []
   },
@@ -6040,8 +6062,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -6527,8 +6549,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "story:Quantum of Solace",
-    "novels:James Bond"
+    "novels:James Bond",
+    "story:Quantum of Solace"
    ]
   },
   {
@@ -11222,6 +11244,15 @@
    ]
   },
   {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
+   ]
+  },
+  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
@@ -11235,15 +11266,6 @@
    "name": "Studio Ghibli Feature Films",
    "why": "catalog",
    "size": 23,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
    "types": [
     "animated film series"
    ]
