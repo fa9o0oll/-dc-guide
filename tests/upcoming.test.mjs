@@ -263,7 +263,9 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
   // بحث القائمة: الإملاء الخاطئ والعربي يجدان الفيلم، و«هل تقصد» يضبط البحث
   const list = async q => { await page.fill('#q', q); await page.waitForTimeout(400); return page.evaluate(() => ({ shown: [...document.querySelectorAll('#grid [id^=f-]')].filter(e => !e.hidden).map(e => e.id), meant: document.querySelector('#count [data-act=meant]')?.dataset.q || null })); };
   const l1 = await list('balerina'), l2 = await list('بالرينا'), l3 = await list('ballerina');
-  check(`${name}: بحث القائمة: «balerina» و«بالرينا» يجدان Ballerina مع «هل تقصد»، والاسم الصحيح يجده بلا سؤال`, l1.meant === 'Ballerina' && l1.shown.length >= 1 && l2.meant === 'Ballerina' && l3.meant === null && l3.shown.length >= 1, { l1, l2, l3 });
+  // «بالرينا» يجده مباشرة إن كان للفيلم اسم عربي يطابقه، وإلا بـ«هل تقصد» (القائمة تتغير بما يُضاف إليها)
+  const FT = id => (J('films/data/films.json').films.find(f => f.id === id.slice(2)) || {}).title, isB = l => l.shown.some(id => FT(id) === 'Ballerina');
+  check(`${name}: بحث القائمة: «balerina» و«بالرينا» يجدان Ballerina (بـ«هل تقصد» أو مباشرة)، والاسم الصحيح يجده بلا سؤال`, l1.meant === 'Ballerina' && l1.shown.length >= 1 && (l2.meant === 'Ballerina' || isB(l2)) && l3.meant === null && isB(l3), { l1, l2, l3 });
   await list('balerina'); await page.click('#count [data-act=meant]'); await page.waitForTimeout(400);
   check(`${name}: الضغط على «هل تقصد» يكتب الاسم الصحيح في البحث`, await page.inputValue('#q') === 'Ballerina' && !await page.$('#count [data-act=meant]'), await page.inputValue('#q'));
   // دي سي: نفس الشيء في البطاقات والفهرس

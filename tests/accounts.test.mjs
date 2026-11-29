@@ -280,6 +280,11 @@ console.log('\n== أفلام دليلَي DC ومارفل ↔ قائمة أفل�
   { const fs0 = await S.get('films'); fs0.at.letterboxd = Date.now() - 180e3; await S.set('films', fs0); } mv = await call('/sync', { body: { guide: 'marvel', build: 'b1', since: mv.j.rev } });
   check('وبعدهما تُقرأ، فما سجّلته فيها يصل الدليل (24428)، ولا يتكرر ما وصله', fm(mv).m24428?.s === 'watched' && fm(mv).m24428.src === 'letterboxd' && !fm(mv).m299534, mv.j.changes);
   check('والمسلسلات في الرد نفسه كما كانت (لا مفتاح فيلم فيها، ولا شيء يُطلب)', mv.j.changes.every(c => /^m\d+$/.test(c.id) || typeof c.id === 'number') && !mv.j.needFull, mv.j);
+  // E95: سجل قائمة أفلامي كله يُجمع إلى المحور بعد البدء أيضاً (ما عُلّم فيها باستيراد Letterboxd ولم يصل الخادم)، فيصل الدليلين
+  f = await call('/sync', { body: { guide: 'films', since: f.j.rev, full: { m700: 'watched', m603: 'watched', m13: 'next', t1399: 'watched' } } }); hub = (await S.get('films')).items;
+  check('سجل قائمة أفلامي كله يُجمع إلى المحور بعد البدء: يُضاف ما ليس فيه (700)، ولا يعود ما أُزيلت علامته صراحة (603)، ولا ينزل «شاهدته» (13) (E95)', hub[700]?.s === 'watched' && hub[700].src === 'site' && hub[603]?.s === null && hub[13]?.s === 'watched' && !hub[1399], [hub[700], hub[603], hub[13]]);
+  d = await call('/sync', { body: { guide: 'dc', build: 'b1', since: d.j.rev } });
+  check('ودليل DC يصله ما جُمع من سجل قائمة أفلامي', fm(d).m700?.s === 'watched' && fm(d).m700.src === 'site', d.j.changes);
   await call('/unlink', { body: { svc: 'letterboxd' } }); }
 
 console.log('\n== الفصل وانتهاء الربط');

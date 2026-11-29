@@ -216,10 +216,11 @@ export async function syncFilms(S, { guide = 'films', edits = [], full = null, s
   const put = (id, v, when, src) => { const cur = st.items[id]; if (cur && cur.t > when) return; if (cur && J(fval(cur)) === J(v)) { cur.t = Math.max(cur.t, when); return; }
     if (!cur && !v) return; st.items[id] = { ...(v || { s: null }), t: when, src, rev: ++st.rev }; };
   if (full && g === 'site' && !st.boot) { for (const [k, s] of Object.entries(full)) if (/^m\d+$/.test(k)) put(k.slice(1), fval({ s }), 0, 'site'); st.boot = now(); }
-  // سجل الدليل يُجمع إلى المحور (من كل جهاز مرة لكل ربط): يُضاف ما ليس فيه، و«شاهدته» يغلب «سأشاهده»، ولا يعود فيلمٌ أُزيلت علامته صراحة
-  else if (full && g !== 'site') { for (const [k, s] of Object.entries(full)) { if (!/^m\d+$/.test(k) || !FILM.has(s)) continue; const id = k.slice(1), cur = st.items[id];
+  // وبعد البدء، سجل كل بوابة يُجمع إلى المحور (من كل جهاز مرة لكل ربط، ومرة أخرى إن رُفع رقمها في الصفحة): يُضاف ما ليس فيه، و«شاهدته» يغلب
+  // «سأشاهده»، ولا يعود فيلمٌ أُزيلت علامته صراحة. وقائمة أفلامي منها (E95): ما عُلّم فيها باستيراد Letterboxd لم يكن يصل المحور ولا الدليلين
+  else if (full) { for (const [k, s] of Object.entries(full)) { if (!/^m\d+$/.test(k) || !FILM.has(s)) continue; const id = k.slice(1), cur = st.items[id];
       if (!cur) st.items[id] = { s, t: 0, src: g, rev: ++st.rev }; else if (s === 'watched' && cur.s === 'next') Object.assign(cur, { s, src: g, rev: ++st.rev }); }
-    (st.gb ||= {})[g] ||= now(); }
+    if (g !== 'site') (st.gb ||= {})[g] ||= now(); }
   for (const e of edits) { const k = String(e.id || ''); if (/^m\d+$/.test(k)) put(k.slice(1), fval(e), +e.t || now(), g); }
   if (t && pull && !(fresh && now() - (st.at.letterboxd || 0) < fresh)) { try { for (const i of await lbFetch(t.user)) { st.lb.known[i.tmdb] = 1; if (st.items[i.tmdb]?.s !== 'watched') put(String(i.tmdb), { s: 'watched' }, i.at || now(), 'letterboxd'); }
       st.err.letterboxd = ''; st.at.letterboxd = now(); }

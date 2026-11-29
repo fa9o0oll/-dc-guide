@@ -338,6 +338,9 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
       check('وما ليس في القائمة يُضاف إليها بطلب واحد', !!im && cmp(im.items, [{ tmdb: 990001, title: 'Imported Film', year: 2026 }]) && AF.filter(x => x.action === 'import').length === 1, JSON.stringify(im?.items));
       check('وما جاء من Letterboxd صار معروفاً له فلا يعود في ملف الاستيراد إليه، ويقال ما حدث وما لم يُعرف', calls.some(c => c[0] === '/films/sent' && c[1].kind === 'watched' && c[1].ids.includes(LW.tmdb) && c[1].ids.includes(990001))
         && calls.some(c => c[0] === '/films/sent' && c[1].kind === 'next' && cmp(c[1].ids, [LN.tmdb])) && /عُلّم «شاهدته» على فيلمين، و«سأشاهده» على فيلم واحد\. وأُضيف منها إلى قائمتك فيلم واحد/.test(msg) && /Mystery Reel \(1999\)/.test(msg), msg);
+      const sentImp = () => [[LW.id, 'watched'], ['m990001', 'watched'], [LN.id, 'next']].every(([i, st]) => calls.some(c => c[0] === '/sync' && c[1]?.edits?.some(e => e.id === i && e.s === st)));
+      for (let i = 0; i < 80 && !sentImp(); i++) await page.waitForTimeout(100);
+      check('وما عُلّم بالاستيراد يصل الخادم أيضاً، فيصل دليلَي DC ومارفل ما فيهما من أفلام (E95)', sentImp(), calls.filter(c => c[0] === '/sync').map(c => (c[1]?.edits || []).map(e => e.id + ':' + e.s).join(' ')));
       await page.unroute(base + '/api/add-film'); IMP.push(LW.id, LN.id, 'm990001'); }
     await fits('الأفلام: نافذة Letterboxd'); await page.keyboard.press('Escape'); await page.waitForSelector('#lbx', { state: 'hidden' });
     // ما تعلّمه هنا بعد الربط يصل الخادم بمفتاحه كما هو (m ورقم الفيلم في TMDB)، ويخرج من الانتظار

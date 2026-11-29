@@ -546,8 +546,9 @@ async function lbxImport(file) { const pw = accPass(), step = t => { LB.imp = t;
     let added = 0; if (add.length) { step(`يضيف إلى قائمتك ${nFilms(add.length)}…`); added = (await api({ action: 'import', items: add }, pw)).added || 0; }
     // «شاهدته» يغلب «سأشاهده»، ولا ينزل فيلم شاهدته إلى «سأشاهده»
     let nw = 0, nn = 0; const sw = new Set(), sn = new Set();
-    for (const [r, h] of hit) if (r.s === 'watched') { sw.add(h.tmdb); if (P.films[h.id] !== 'watched') { P.films[h.id] = 'watched'; nw++; } }
-    for (const [r, h] of hit) if (r.s === 'next' && !sw.has(h.tmdb)) { sn.add(h.tmdb); if (!P.films[h.id]) { P.films[h.id] = 'next'; nn++; } }
+    // وكل ما تغيّر يصل الخادم أيضاً (E95)، فيصل دليلَي DC ومارفل ما فيهما من أفلام
+    for (const [r, h] of hit) if (r.s === 'watched') { sw.add(h.tmdb); if (P.films[h.id] !== 'watched') { P.films[h.id] = 'watched'; accMark(h.id, { s: 'watched' }); nw++; } }
+    for (const [r, h] of hit) if (r.s === 'next' && !sw.has(h.tmdb)) { sn.add(h.tmdb); if (!P.films[h.id]) { P.films[h.id] = 'next'; accMark(h.id, { s: 'next' }); nn++; } }
     save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
     if (sw.size) await accSent('watched', [...sw]).catch(() => {}); if (sn.size) await accSent('next', [...sn]).catch(() => {});
     const onN = n => n === 2 ? 'فيلمين' : nFilms(n), parts = [nw ? `عُلّم «شاهدته» على ${onN(nw)}` : '', nn ? `و«سأشاهده» على ${onN(nn)}` : ''].filter(Boolean);   // بعد «على» المثنى مجرور
