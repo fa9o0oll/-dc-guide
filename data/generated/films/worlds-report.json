@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T09:41:45.062Z",
+ "generatedAt": "2026-11-29T11:58:31.418Z",
  "counts": {
   "works": 1047,
   "withEntry": 680,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 59,
   "infoEntries": 814,
-  "bytes": 363452,
-  "seconds": 24
+  "bytes": 363432,
+  "seconds": 26
  },
  "missing": [
   {
@@ -6062,8 +6062,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: Legacy",
+    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -9003,8 +9003,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -11244,21 +11244,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
