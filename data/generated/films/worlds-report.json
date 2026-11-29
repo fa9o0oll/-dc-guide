@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T11:58:31.418Z",
+ "generatedAt": "2026-11-29T14:59:12.000Z",
  "counts": {
   "works": 1047,
   "withEntry": 680,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 59,
   "infoEntries": 814,
-  "bytes": 363432,
-  "seconds": 26
+  "bytes": 363146,
+  "seconds": 213
  },
  "missing": [
   {
@@ -6062,8 +6062,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
