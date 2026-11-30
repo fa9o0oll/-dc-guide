@@ -704,7 +704,7 @@ img.in{opacity:1}
 [data-guide=marvel] .pdoor i:nth-child(3){display:none}
 @media (hover:hover){a:hover>.pdoor,.gate:hover .pdoor{transform:scale(1.1);box-shadow:0 0 18px -2px var(--pd-glow)}}
 /* الرجوع: البوابة الصغيرة تتسع حتى تملأ الشاشة (portal.js) */
-.pexit{position:fixed;inset:0;z-index:500;transform-origin:0 0;pointer-events:none;will-change:transform}
+.pexit{position:fixed;inset:0;z-index:500;transform-origin:0 0;pointer-events:none;will-change:transform;background:#06070a}
 /* شعار TMDB المعتمد بجانب إشعاره، كما تشترط شروط واجهته: أصغر من هوية الموقع، بلا تغيير في لونه ولا نسبته */
 .tmdb-logo{display:inline-block;vertical-align:middle;margin-inline-end:4px;line-height:0}.tmdb-logo img{height:11px;width:auto;display:block}
 .guide .trk-list{margin:6px 0 4px;padding-inline-start:18px;line-height:1.9}

@@ -325,17 +325,18 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
         dark: +lum(getComputedStyle(v.querySelector('.v-sc')).backgroundColor).toFixed(4), font: getComputedStyle(v.querySelector('.v-t')).fontFamily.split(',')[0] }; });
     release(); await page.waitForFunction(() => !document.getElementById('veil'), null, { timeout: 9000 }).catch(() => {});
     const gone = await page.evaluate(() => !document.getElementById('veil'));
-    check(`الدخول إلى ${g}: مشهد عالمه ظاهر من أول رسم وبقالب القاعة نفسه، حي بحركات transform وopacity وحدها، داكن بلا وميض، ويُرفع بعد الرسم`, m.shown && m.same && m.n >= 4 && !m.props.length && m.dark < .02 && gone, { ...m, gone });
+    check(`الدخول إلى ${g}: مشهد عالمه ظاهر من أول رسم وبقالب القاعة نفسه، حي بحركات transform وopacity وحدها، داكن بلا وميض، ويُرفع بعد الرسم`, m.shown && m.same && m.n >= 3 && !m.props.length && m.dark < .02 && gone, { ...m, gone });
     await page.unroute(DATA);
   }
   // القاعة: الباب ينفتح دائرةً فيها مشهد عالمه من الباب نفسه وننتقل وهي تتسع (لا ننتظر انتهاءها)
   await page.goto(`${base}/`); await page.waitForTimeout(900);
-  await page.click('.hall-nav button[data-to=marvel]'); await page.waitForTimeout(800);
-  await page.click('a.door.marvel'); await page.waitForTimeout(90);
-  const hub = await page.evaluate(() => { const g = document.querySelector('.v-gate'), v = g?.querySelector('.veil'), d = document.querySelector('a.door.marvel').getBoundingClientRect(), c = v && getComputedStyle(v).clipPath;
-    const at = c && c.match(/at ([\d.]+)px ([\d.]+)px/); return { gate: !!g, w: v?.dataset.w, clip: c, fromDoor: !!at && Math.abs(+at[1] - (d.left + d.width / 2)) < 30 && Math.abs(+at[2] - (d.top + d.height / 2)) < 30, n: g?.getAnimations({ subtree: true }).length || 0 }; });
+  await page.click('.hall-nav button[data-to=marvel]'); await page.waitForTimeout(1500);   // حتى تستقر القاعة على الباب
+  { const b = await page.locator('a.door.marvel').boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); } await page.waitForTimeout(90);   // لمسة الإصبع نفسها (النقر يمرّر القاعة قبله فيزيح الباب) بلون العالم يكبر من مركز الباب (E102: طبقة صغيرة تُكبَّر بـtransform، لا مشهد يُرسم ولا قصّ يُعاد كل إطار)، وعليه اسم العالم
+  const hub = await page.evaluate(() => { const g = document.querySelector('.v-gate'), i = g?.querySelector('.v-iris'), d = document.querySelector('a.door.marvel').getBoundingClientRect(), r = i?.getBoundingClientRect();
+    const a = i?.getAnimations() || [], props = [...new Set(a.flatMap(x => x.effect.getKeyframes().flatMap(k => Object.keys(k))))].filter(p => !['offset', 'computedOffset', 'easing', 'composite'].includes(p));
+    return { gate: !!g, w: g?.dataset.w, props, fromDoor: !!r && Math.abs(r.left + r.width / 2 - (d.left + d.width / 2)) < 30 && Math.abs(r.top + r.height / 2 - (d.top + d.height / 2)) < 30, title: g?.querySelector('.v-t')?.textContent, n: g?.getAnimations({ subtree: true }).length || 0 }; });
   const t0 = Date.now(); await page.waitForURL(u => new URL(u).pathname === '/marvel/', { timeout: 4000 }).catch(() => {});
-  check('القاعة: باب مارفل ينفتح دائرةً من مكانه فيها مشهد عالمه، وننتقل إليه وهي تتسع', hub.gate && hub.w === 'marvel' && hub.fromDoor && hub.n >= 4 && new URL(page.url()).pathname === '/marvel/', { ...hub, waited: Date.now() - t0 });
+  check('القاعة: باب مارفل ينفتح قرصاً بلون عالمه يكبر من مكانه (transform وحده) وعليه اسمه، وننتقل إليه وهو يكبر', hub.gate && hub.w === 'marvel' && hub.fromDoor && hub.props.join() === 'transform' && hub.title === 'دليل عوالم مارفل' && hub.n >= 2 && new URL(page.url()).pathname === '/marvel/', { ...hub, waited: Date.now() - t0 });
   check('entrance veils: بلا أخطاء برمجية', !errs.length, errs);
   await ctx.close(); }
 

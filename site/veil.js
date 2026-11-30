@@ -1,74 +1,72 @@
-// شاشة الدخول إلى البوابات (E100): مشهد لكل عالم (رسمه وحركاته في veil.css).
-// - في القاعة (وفي «أنمياتي» إلى Fate): enter() يفتح البوابة دائرةً تتسع من الباب نفسه وفيها مشهد العالم، وننتقل وهي تتسع
-//   (لا ننتظر انتهاءها)، ونترك للبوابة وقت الضغطة فتكمل المشهد من حيث وصل.
+// شاشة الدخول إلى البوابات (E100، E102): مشهد لكل عالم (رسمه وحركاته في veil.css).
+// - في القاعة (وفي «أنمياتي» إلى Fate): enter() يفتح البوابة قرصاً بلون عالمها يكبر من الباب نفسه وعليه اسمه، وننتقل وهو يكبر
+//   (لا ننتظر انتهاءه)، ونترك للبوابة وقت الضغطة فتكمل حركات مشهدها من حيث وصلت.
 // - في البوابة: سطر في رأس الصفحة يُظهر الستار نفسه من أول رسم (index.html)، وlift() يرفعه بحركة عالمه بعد أن تُرسم أعمالها تحته.
 // - speculate(): يطلب من المتصفح تجهيز البوابة في الخلفية حين تلمس بابها (Chrome؛ ولا أثر له في غيره)، فتُفتح فوراً.
 //   الصفحة المجهَّزة لا تبدأ المزامنة ولا ربط الحسابات حتى تُفتح فعلاً (awake).
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-// عدد عناصر الحركة في كل مشهد (طبقتا المطر، الصفحات، النجوم والهلال والشهاب…)، وهو نفسه في ستار كل بوابة (veilHTML)
-export const FX = { dc: 2, marvel: 3, anime: 7, films: 8, games: 7, fate: 9 };
+// عدد عناصر الحركة في كل مشهد (البرق والمطر، نقاط الطباعة وهالة السحر وموجته وشرره، النجوم والهلال والشهاب…)،
+// وقطع الكشف المرسومة سلفاً (نصفا دي سي، وشظايا مارفل)، وهي نفسها في ستار كل بوابة (veilHTML)
+export const FX = { dc: 2, marvel: 4, anime: 7, films: 8, games: 7, fate: 9 }, PC = { dc: 2, marvel: 5 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const veilHTML = (w, t, s) => `<div class="v-sc"><i class="v-sky"></i><i class="v-fx">${'<i></i>'.repeat(FX[w] || 0)}</i><div class="v-in"><strong class="v-t" data-t="${esc(t)}">${esc(t)}</strong><bdi class="v-s" dir="ltr">${esc(s)}</bdi><span class="v-p"><i></i></span></div></div>`;
+const inner = (t, s) => `<div class="v-in"><strong class="v-t" data-t="${esc(t)}">${esc(t)}</strong><bdi class="v-s" dir="ltr">${esc(s)}</bdi><span class="v-p"><i></i></span></div>`;
+export const veilHTML = (w, t, s) => `<div class="v-sc"><i class="v-sky">${'<i class="v-pc"></i>'.repeat(PC[w] || 0)}</i><i class="v-fx">${'<i></i>'.repeat(FX[w] || 0)}</i>${inner(t, s)}</div>`;
 
 // ما يُفعل حين تُفتح الصفحة فعلاً: فوراً، أو بعد أن تُعرض إن كانت مجهَّزة في الخلفية
 export const awake = fn => document.prerendering ? document.addEventListener('prerenderingchange', () => fn(), { once: true }) : fn();
 
-// تجهيز الصفحات التي تفتحها هذه الروابط: على الكمبيوتر حين يقف المؤشر عليها، وعلى اللمس حين يلمسها الإصبع
+// تجهيز الصفحات التي تفتحها هذه الروابط لحظة الضغط (mousedown أو لمس الإصبع)، لا عند مرور المؤشر: الصفحة المجهَّزة تشارك الحالية
+// خيطها الرئيسي فتتعثر حركتها وهي تُجهَّز (E102). على الكمبيوتر تُجهَّز كاملة (prerender)، وعلى اللمس تُطلب صفحتها وحدها (prefetch)،
+// وما تحتاجه البوابة بعد صفحتها محفوظ في المتصفح (netlify.toml)
 export function speculate(where) {
   if (!HTMLScriptElement.supports?.('speculationrules')) return;
   const s = document.createElement('script'); s.type = 'speculationrules';
-  s.textContent = JSON.stringify({ prerender: [{ source: 'document', where: { selector_matches: where }, eagerness: matchMedia('(hover: hover)').matches ? 'moderate' : 'conservative' }] });
+  s.textContent = JSON.stringify({ [matchMedia('(hover: hover)').matches ? 'prerender' : 'prefetch']: [{ source: 'document', where: { selector_matches: where }, eagerness: 'conservative' }] });
   document.head.append(s);
 }
 
-// الدخول: دائرة بمركز الباب ونصف عرضه تتسع حتى أبعد زاوية في الشاشة، يظهر فيها المشهد بمقاس الشاشة نفسه (لا يتحرك ولا يُصغَّر،
-// فينتهي حيث تبدأ البوابة)، وحافتها حلقة بلون العالم. والحلقة وحدها في غطاء بمقاس الشاشة يقصّها، فلا يصغّر متصفح الجوال الصفحة
+// الدخول: قرص بلون العالم بقدر الباب في مكانه يكبر حتى يغطي الشاشة (طبقة صغيرة تُكبَّر على كرت الشاشة، لا مشهد يُرسم لحظة الضغطة)،
+// وعليه اسم العالم وتقدمه حيث يكونان في البوابة، فتبدأ البوابة باللون نفسه ويطلع مشهدها منه. وننتقل والقرص يكبر (لا ننتظر انتهاءه)
 export function enter(from, w, title, sub, href = from.href) {
   try { sessionStorage.setItem('portal', JSON.stringify({ g: w, t: Date.now() })); } catch {}
   if (calm.matches) { location.href = href; return; }
-  const r = from.getBoundingClientRect(), W = innerWidth, H = innerHeight, cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
-  const R = Math.ceil(Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy))) + 6, r0 = Math.max(28, Math.round(Math.min(r.width, r.height) / 2));
-  const gate = document.createElement('div'), v = document.createElement('div'), ring = document.createElement('i');
-  gate.className = 'v-gate'; gate.dataset.w = w;
-  v.className = 'veil'; v.dataset.w = w; v.setAttribute('aria-hidden', 'true'); v.innerHTML = veilHTML(w, title, sub); v.style.clipPath = `circle(${r0}px at ${cx}px ${cy}px)`;
-  ring.className = 'v-ring'; ring.style.cssText = `left:${cx - R}px;top:${cy - R}px;width:${2 * R}px;height:${2 * R}px;transform:scale(${r0 / R})`;
-  gate.append(v, ring); document.body.append(gate);
-  addEventListener('pageshow', () => gate.remove(), { once: true });   // الرجوع بزر المتصفح يعيد الصفحة من الذاكرة كما تُركت: بلا الدائرة
-  const o = { duration: 460, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' };
-  v.animate({ clipPath: [`circle(${r0}px at ${cx}px ${cy}px)`, `circle(${R}px at ${cx}px ${cy}px)`] }, o);
-  ring.animate({ transform: [`scale(${r0 / R})`, 'none'] }, o);
-  v.querySelector('.v-sc').animate({ transform: ['scale(1.1)', 'none'] }, { ...o, duration: 700 });
-  setTimeout(() => { location.href = href; }, 270);
+  const r = from.getBoundingClientRect(), W = innerWidth, H = innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 30, r0 = Math.max(24, Math.min(r.width, r.height) / 2);
+  const gate = document.createElement('div'); gate.className = 'v-gate'; gate.dataset.w = w; gate.setAttribute('aria-hidden', 'true');
+  gate.innerHTML = `<i class="v-iris"></i>${inner(title, sub)}`;
+  document.body.append(gate); addEventListener('pageshow', () => gate.remove(), { once: true });   // الرجوع بزر المتصفح يعيد الصفحة كما تُركت: بلا القرص
+  // الغطاء مثبت بإطار التخطيط، وقد يزيح عن إطار العرض على الجوال (صفحة أعرض قليلاً من الشاشة)، فيُقاس موضعه ويُطرح
+  const o = gate.getBoundingClientRect();
+  gate.firstChild.style.cssText = `left:${Math.round(cx - o.left - r0)}px;top:${Math.round(cy - o.top - r0)}px;width:${Math.round(2 * r0)}px;height:${Math.round(2 * r0)}px`;
+  gate.firstChild.animate({ transform: ['scale(.55)', `scale(${(R / r0).toFixed(3)})`] }, { duration: 440, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  setTimeout(() => { location.href = href; }, 300);
 }
 
-// نسخ من المشهد بحركاتها في لحظتها نفسها: كل نسخة قطعة منه (قصّها في veil.css) تتحرك وحدها
-function pieces(v, n) {
-  const a = v.querySelector('.v-sc'), A = a.getAnimations({ subtree: true });
-  for (let k = 1; k < n; k++) { const b = a.cloneNode(true); v.append(b); b.getAnimations({ subtree: true }).forEach((x, i) => { if (A[i]) x.currentTime = A[i].currentTime; }); }
-}
-// دي سي: الضربة تشق المشهد نصفين، والضربة خط على حد الشق
-function split(v) {
-  pieces(v, 2);
-  v.insertAdjacentHTML('beforeend', '<svg class="v-seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="100" y1="45" x2="0" y2="57" pathLength="100"/></svg>');
-}
-// مارفل: ضربة قوة من قلب المشهد تشقه خمس شظايا، وشقوقها خطوط خضراء تنطلق منه، وموجة صدمة. والشرر لا ينقسم: تذروه الضربة
-function shatter(v) {
-  v.querySelector('.v-fx')?.remove(); pieces(v, 5);
-  v.insertAdjacentHTML('beforeend', `<svg class="v-crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[[22, 0], [100, 10], [100, 82], [30, 100], [0, 62]].map(([x, y]) => `<line x1="50" y1="46" x2="${x}" y2="${y}" pathLength="100"/>`).join('')}</svg><i class="v-shock"></i>`);
+// خطوط تمتد من نقطة (خط ضربة دي سي، وشقوق مارفل): بأطوالها وزواياها من مقاس الشاشة، وتتحرك بـtransform وحده (v-cut في veil.css)
+const cuts = (v, lines) => v.insertAdjacentHTML('beforeend', lines.map(([x, y, len, a, from]) => `<i class="v-cut" style="left:${Math.round(x)}px;top:${Math.round(y)}px;width:${Math.round(len)}px;--a:${a.toFixed(4)}rad${from ? `;margin-left:${-Math.round(len)}px` : ''}"></i>`).join(''));
+function strike(v) {
+  const W = v.clientWidth, H = v.clientHeight;
+  // دي سي: الضربة من الطرف الأيمن عند 45% من الارتفاع إلى الأيسر عند 57% (حد النصفين في veil.css)، تُرسم من اليمين
+  if (v.dataset.w === 'dc') { const dx = W, dy = .12 * H; cuts(v, [[W, .45 * H, Math.hypot(dx, dy), -Math.atan2(dy, dx), true]]); }
+  // مارفل: شقوق من قلب المشهد (50%، 46%) إلى حدود الشظايا، وموجة صدمة
+  if (v.dataset.w === 'marvel') { const cx = .5 * W, cy = .46 * H;
+    cuts(v, [[.22, 0], [1, .1], [1, .82], [.3, 1], [0, .62]].map(([x, y]) => { const dx = x * W - cx, dy = y * H - cy; return [cx, cy, Math.hypot(dx, dy), Math.atan2(dy, dx)]; }));
+    v.insertAdjacentHTML('beforeend', '<i class="v-shock"></i>'); }
 }
 
-// رفع الستار بعد أن تُرسم الصفحة تحته: إطاران ثم حركة العالم، ويُزال بعد مدتها
+// رفع الستار بعد أن تُرسم الصفحة تحته: حركة العالم، ويُزال بعد مدتها
 export function lift() {
   const v = document.getElementById('veil'); if (!v || v.hidden || v.dataset.out) return; v.dataset.out = '1';
   const go = () => {
     try { sessionStorage.removeItem('portal'); } catch {}
     if (calm.matches) { v.remove(); return; }
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (v.dataset.w === 'dc') split(v); else if (v.dataset.w === 'marvel') shatter(v);
+    // إطاران ثم مهلة قصيرة: يُرسم أول ما تحت الستار من الصفحة قبل أن ينكشف، فلا يُرى نصفه مرسوماً ولا تتعثر الحركة برسمه
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      strike(v);
       v.classList.add('lift');
       const ms = parseFloat(getComputedStyle(v).getPropertyValue('--out')) || 900;
       setTimeout(() => v.remove(), ms + 60);
-    }));
+    }, 80)));
   };
   awake(go);
 }

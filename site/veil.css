@@ -1,8 +1,10 @@
-/* شاشة الدخول إلى البوابات (E100): مشهد لكل عالم بدل العنوان الأبيض الثابت، يبقى حياً حتى تُرسم أعمال البوابة تحته ثم يكشفها بحركة عالمه.
-   - القاعة تفتح البوابة دائرةً تتسع من الباب الذي ضغطته وفيها المشهد (.v-iris في veil.js)، والبوابة تبدأ بالمشهد نفسه من حيث وصل
-     (‎--el: الزمن منذ الضغطة سالباً، تأخيراً لكل حركة)، فلا يُرى الانتقال بين الصفحتين.
-   - كل حركاته transform وopacity، فتجري على كرت الشاشة ولا تتوقف والصفحة مشغولة برسم أعمالها، ولا شيء فيه يومض بالأبيض أو يملأ الشاشة بلون فاقع.
-   - الكشف (.lift): دي سي ينشق بضربة مائلة، ومارفل يتشظى بضربة قوة، وأنمياتي سماء ترتفع، والأفلام ستارة تنضم إلى جانبيها، وألعابي شاشة تنطفئ،
+/* شاشة الدخول إلى البوابات (E100، E101، E102): مشهد لكل عالم بدل العنوان الأبيض الثابت، يبقى حياً حتى تُرسم أعمال البوابة تحته ثم يكشفها بحركة عالمه.
+   - القاعة تفتح دائرة بلون العالم من الباب الذي ضغطته وعليها اسمه (.v-gate في veil.js)، والبوابة تبدأ باللون نفسه ثم يطلع مشهدها،
+     وحركاته من حيث وصلت (‎--el: الزمن منذ الضغطة سالباً، تأخيراً لكل حركة).
+   - نعومته على الجوال (E102: «ملقلق بالجوال … فيها دروب فريمز»): كل ما يتحرك transform وopacity، وعلى طبقة لا تتجاوز الشاشة كثيراً،
+     بلا مرشحات ولا دمج ألوان على ما يتحرك. وما يتحرك في الكشف (نصفا دي سي وشظايا مارفل والستارة والسماء…) طبقات مرسومة سلفاً
+     منذ ظهور المشهد (will-change)، فلا يُرسم شيء كبير لحظة الكشف. ولا شيء يومض بالأبيض أو يملأ الشاشة بلون فاقع.
+   - الكشف (.lift): دي سي ضربة مائلة تشقه، ومارفل ضربة قوة تشظّيه، وأنمياتي سماء ترتفع، والأفلام ستارة تنضم إلى جانبيها، وألعابي شاشة تنطفئ،
      وFate دائرة استدعاء تتوهج وتتسع. ومدته (‎--out بالملّي ثانية) يقرؤها veil.js ليزيل الستار بعده.
    - تقليل الحركة: مشهد ساكن، ويُرفع بلا حركة. */
 
@@ -10,9 +12,11 @@
 .veil{position:fixed;inset:0;z-index:1000;overflow:hidden;contain:strict;background:var(--v-bg,#050608);color:var(--v-ink,#fff);animation:v-gone .4s 10s forwards}
 .veil[hidden]{display:none}
 .veil.lift{background:transparent;pointer-events:none}
-.v-sc{position:absolute;inset:0;overflow:hidden;background:var(--v-bg);backface-visibility:hidden}
-.v-sky,.v-fx,.v-fx>i{position:absolute;display:block;pointer-events:none}
+.v-sc{position:absolute;inset:0;overflow:hidden;background:var(--v-bg)}
+.v-sky,.v-fx,.v-fx>i,.v-pc{position:absolute;display:block;pointer-events:none}
 .v-sky,.v-fx{inset:0}
+/* المشهد يطلع من لون دائرة القاعة */
+.v-sky,.v-fx{animation:v-emerge .45s ease-out backwards}
 .v-in{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:0 7vw;text-align:center}
 .v-t{font-family:var(--v-font);font-weight:var(--v-w,400);font-size:clamp(2.5rem,10.4vw,5.4rem);line-height:1.22;color:var(--v-ink);text-wrap:balance}
 .v-s{font-family:var(--v-font);font-weight:var(--v-w,400);font-size:clamp(.95rem,3.6vw,1.3rem);letter-spacing:.05em;color:color-mix(in srgb,var(--v-ink) 58%,transparent)}
@@ -21,91 +25,94 @@
 .v-p>i{position:absolute;inset:0;display:block;border-radius:inherit;transform-origin:100% 50%;transform:scaleX(.04);background:var(--v-c1);animation:v-trickle 9s cubic-bezier(.12,.62,.16,1) var(--el,0ms) forwards}
 .lift .v-p>i{animation:v-full .2s ease-out forwards}
 
-/* دائرة القاعة: تبدأ على الباب نفسه وتتسع حتى تغطي الشاشة (قصّ دائري للمشهد)، وحافتها حلقة بلون العالم */
+/* دائرة القاعة: قرص صغير بلون العالم بقدر الباب يكبر حتى يغطي الشاشة (طبقة صغيرة تُكبَّر، لا مشهد يُرسم لحظة الضغطة)، وحافته حلقة بلون العالم،
+   ويظهر اسم العالم وتقدمه حيث يكونان في البوابة */
 .v-gate{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none}
-.v-gate>.veil{position:absolute;animation:none}
-.v-ring{position:absolute;display:block;border-radius:50%;box-shadow:inset 0 0 0 5px var(--v-c1),inset 0 0 60px -6px color-mix(in srgb,var(--v-c1) 70%,transparent),0 0 40px 2px color-mix(in srgb,var(--v-c1) 45%,transparent);will-change:transform}
+.v-iris{position:absolute;display:block;border-radius:50%;background:var(--v-bg);box-shadow:0 0 0 2px var(--v-c1),0 0 24px 3px color-mix(in srgb,var(--v-c1) 50%,transparent);will-change:transform}
+.v-gate>.v-in{animation:v-emerge .24s ease-out .2s backwards}
 
-[data-w=dc]{--v-bg:#050304;--v-ink:#f6f0ef;--v-c1:#ff5a4c;--v-c2:#b8221b;--v-font:Lalezar,Plex,Tahoma,sans-serif;--out:860}
-[data-w=marvel]{--v-bg:#060807;--v-ink:#eef2f3;--v-c1:#3ef0a0;--v-c2:#ff3347;--v-font:Changa,Plex,Tahoma,sans-serif;--v-w:800;--out:960}
+[data-w=dc]{--v-bg:#050304;--v-ink:#f6f0ef;--v-c1:#ff5a4c;--v-c2:#b8221b;--v-font:Lalezar,Plex,Tahoma,sans-serif;--out:820}
+[data-w=marvel]{--v-bg:#060807;--v-ink:#eef2f3;--v-c1:#3ef0a0;--v-c2:#ff3347;--v-font:Changa,Plex,Tahoma,sans-serif;--v-w:800;--out:900}
 [data-w=anime]{--v-bg:#0b0d26;--v-ink:#fff6ef;--v-c1:#ff8fa3;--v-c2:#ffc46b;--v-font:Marhey,Plex,Tahoma,sans-serif;--v-w:700;--out:840}
 [data-w=films]{--v-bg:#0b0806;--v-ink:#ffe2b8;--v-c1:#ff9f43;--v-c2:#ffe2b8;--v-font:Kufi,Plex,Tahoma,sans-serif;--v-w:700;--out:960}
 [data-w=games]{--v-bg:#070818;--v-ink:#eef3ff;--v-c1:#35e0ff;--v-c2:#a78bff;--v-font:Handjet,Plex,Tahoma,sans-serif;--v-w:800;--out:560}
 [data-w=fate]{--v-bg:#12060a;--v-ink:#f7efe0;--v-c1:#e6b65c;--v-c2:#9b1c2c;--v-font:Ruqaa,Plex,Tahoma,serif;--v-w:700;--out:900}
 
-/* ---------- دي سي: غوثام تحت المطر. أفق مدينة بنوافذ قليلة مضاءة، ووهج أحمر من شوارعها، وبرق بعيد خلف أبراجها،
-   والمطر نفسه الذي على بابها في القاعة. والتقدم شفرة حمراء رفيعة، والكشف ضربة مائلة تشق المشهد والعنوان نصفين */
-[data-w=dc] .v-sky{background:radial-gradient(85% 20% at 50% 75%,rgba(255,90,76,.16),transparent 72%),radial-gradient(140% 58% at 50% 108%,rgba(200,40,30,.6),rgba(130,18,14,.22) 44%,transparent 76%),radial-gradient(46% 30% at 80% 4%,rgba(255,90,76,.1),transparent 70%),linear-gradient(180deg,#030102,#0a0405 58%,#170607)}
-[data-w=dc] .v-sky::before{content:"";position:absolute;inset:0 0 28%;background:radial-gradient(58% 70% at 72% 0,rgba(255,226,220,.2),transparent 70%),radial-gradient(40% 50% at 20% 8%,rgba(255,205,196,.1),transparent 70%);opacity:0;animation:v-dc-bolt 6.4s var(--el,0ms) infinite}
-[data-w=dc] .v-sky::after{content:"";position:absolute;inset:auto 0 0;height:clamp(150px,31vh,310px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath fill='%23030102' d='M0 200 V101 H10 V83 L15 61 L20 83 V101 H30 V48 L48 32 L66 48 V146 H83.5 V128 L88.5 106 L93.5 128 V146 H111 V65 H140 V137 L151 121 L162 137 V64 L171 48 L180 64 V75 L203 59 L226 75 V124 H249 V110 H288 V145 H294.5 V127 L299.5 105 L304.5 127 V145 H311 V91 H322.5 V73 L327.5 51 L332.5 73 V91 H344 V116 H382 V131 H414 V55 H429 V37 L434 15 L439 37 V55 H454 V121 H462.7 V109 H474.3 V121 H483 V79 H489.5 V61 L494.5 39 L499.5 61 V79 H506 V81 H534 V94 H570 V140 H610 V200 Z'/%3E%3Cg fill='%23ff9a7a' fill-opacity='0.55'%3E%3Crect x='13.6' y='151' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='24.1' y='157.9' width='2.2' height='3.2'/%3E%3Crect x='9.8' y='173.8' width='2.2' height='3.2'/%3E%3Crect x='53.2' y='77.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='38.3' y='62.8' width='2.2' height='3.2'/%3E%3Crect x='106.3' y='161.2' width='2.2' height='3.2'/%3E%3Crect x='90.5' y='179.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='75.6' y='191.5' width='2.2' height='3.2'/%3E%3Crect x='117.5' y='165' width='2.2' height='3.2'/%3E%3Crect x='122.1' y='82.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='152.6' y='163.9' width='2.2' height='3.2'/%3E%3Crect x='165.6' y='121.5' width='2.2' height='3.2'/%3E%3Crect x='200.6' y='174.4' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='200.6' y='111.8' width='2.2' height='3.2'/%3E%3Crect x='212.7' y='97.4' width='2.2' height='3.2'/%3E%3Crect x='262.7' y='144.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='265' y='168.8' width='2.2' height='3.2'/%3E%3Crect x='301' y='170.2' width='2.2' height='3.2'/%3E%3Crect x='307.8' y='170.8' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='314.7' y='113.4' width='2.2' height='3.2'/%3E%3Crect x='373.6' y='135.5' width='2.2' height='3.2'/%3E%3Crect x='349.6' y='125.4' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='397.8' y='141.8' width='2.2' height='3.2'/%3E%3Crect x='397.7' y='142.4' width='2.2' height='3.2'/%3E%3Crect x='391' y='154.7' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='438.2' y='74.1' width='2.2' height='3.2'/%3E%3Crect x='420.7' y='124.7' width='2.2' height='3.2'/%3E%3Crect x='417.3' y='160.6' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='487.2' y='106.6' width='2.2' height='3.2'/%3E%3Crect x='486.5' y='150' width='2.2' height='3.2'/%3E%3Crect x='511.6' y='181.6' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='566' y='181.7' width='2.2' height='3.2'/%3E%3Crect x='551.9' y='165.3' width='2.2' height='3.2'/%3E%3C/g%3E%3C/svg%3E") 0 100%/clamp(560px,95vh,960px) 70% repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath fill='%230d0607' d='M0 200 V108 H9.5 V90 L14.5 68 L19.5 90 V108 H29 V147 H41.9 V135 H59.1 V147 H72 V88 H111 V92 H135 V77 H181 V83 H202 V84 H238 V115 L250 99 L262 115 V63 H276 V45 L281 23 L286 45 V63 H300 V137 H307.5 V119 L312.5 97 L317.5 119 V137 H325 V142 L343.5 126 L362 142 V71 H368.6 V59 H377.4 V71 H384 V79 H424 V75 H437 V57 L442 35 L447 57 V75 H460 V133 H480 V133 H495 V115 L500 93 L505 115 V133 H520 V109 H527.5 V91 L532.5 69 L537.5 91 V109 H545 V72 H586 V111 H603 V93 L608 71 L613 93 V111 H630 V200 Z'/%3E%3C/svg%3E") 37% 100%/clamp(600px,105vh,1040px) 100% repeat-x;opacity:.97}
-[data-w=dc] .v-fx{left:-34%;right:-34%;transform:skewX(-14deg)}
-[data-w=dc] .v-fx>i{left:0;right:0;bottom:0}
-[data-w=dc] .v-fx>i:nth-child(1){top:-300px;opacity:.62;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='300' viewBox='0 0 220 300'%3E%3Cg fill='none' stroke='%23ffb3a8' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath stroke-opacity='0.2' d='M116.5 39.1v43.1M100.3 7.4v52.1M112.7 220.3v30.0M166.1 110.6v50.5M20.5 142.2v38.0M140.8 54.6v39.0M125.7 246.2v40.6M67.8 233.3v36.8M171.3 212.1v32.0M18.4 139.8v59.7M76.0 267.7v43.2M76.0 -32.3v43.2M65.8 122.9v37.5M157.2 1.2v54.7M189.4 61.1v33.9M93.3 24.5v44.3M67.3 287.9v41.2M67.3 -12.1v41.2M178.4 143.3v36.7M21.2 65.2v57.0M187.4 77.8v32.2M33.7 251.2v53.1M33.7 -48.8v53.1M148.8 87.9v59.1M134.0 41.7v36.0'/%3E%3Cpath stroke-opacity='0.18' d='M116.5 68.4v13.8M100.3 42.8v16.7M112.7 240.7v9.6M166.1 144.9v16.2M20.5 168.0v12.2M140.8 81.1v12.5M125.7 273.8v13.0M67.8 258.3v11.8M171.3 233.9v10.2M18.4 180.4v19.1M76.0 297.1v13.8M76.0 -2.9v13.8M65.8 148.4v12.0M157.2 38.4v17.5M189.4 84.2v10.8M93.3 54.6v14.2M67.3 315.9v13.2M67.3 15.9v13.2M178.4 168.3v11.7M21.2 104.0v18.2M187.4 99.7v10.3M33.7 287.3v17.0M33.7 -12.7v17.0M148.8 128.1v18.9M134.0 66.2v11.5'/%3E%3Cpath stroke-opacity='0.3' d='M129.3 197.4v61.0M44.3 34.3v29.3M200.4 177.8v30.8M212.3 241.5v37.2M177.6 75.9v58.6M91.1 207.9v38.9M180.5 32.5v39.3M182.4 74.5v29.3M119.0 70.5v44.0M118.5 166.8v38.1M147.4 181.5v38.9M25.8 138.8v47.2M38.7 292.9v31.1M38.7 -7.1v31.1M125.1 231.2v38.2'/%3E%3Cpath stroke-opacity='0.27' d='M129.3 238.9v19.5M44.3 54.2v9.4M200.4 198.7v9.9M212.3 266.8v11.9M177.6 115.7v18.8M91.1 234.4v12.4M180.5 59.2v12.6M182.4 94.4v9.4M119.0 100.4v14.1M118.5 192.7v12.2M147.4 208.0v12.4M25.8 170.9v15.1M38.7 314.0v10.0M38.7 14.0v10.0M125.1 257.2v12.2'/%3E%3Cpath stroke-opacity='0.42' d='M206.9 267.7v48.1M206.9 -32.3v48.1M14.1 124.9v55.5M163.8 103.8v34.4M48.6 31.1v33.8M20.7 263.0v36.5M139.0 12.8v32.7'/%3E%3Cpath stroke-opacity='0.38' d='M206.9 300.4v15.4M206.9 0.4v15.4M14.1 162.6v17.8M163.8 127.2v11.0M48.6 54.1v10.8M20.7 287.8v11.7M139.0 35.0v10.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 300px;animation:v-rain-1 .32s linear var(--el,0ms) infinite}
-[data-w=dc] .v-fx>i:nth-child(2){top:-340px;opacity:.7;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='340' viewBox='0 0 260 340'%3E%3Cdefs%3E%3Cfilter id='b' x='-50%' y='-5%' width='200%' height='110%'%3E%3CfeGaussianBlur stdDeviation='0.55'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='none' stroke='%23ffd3cb' stroke-width='1.6' stroke-linecap='round' filter='url(%23b)'%3E%3Cpath stroke-opacity='0.22' d='M247.7 330.2v63.0M247.7 -9.8v63.0M75.9 122.8v86.9M108.7 3.0v119.2M150.5 8.0v70.4M144.5 0.9v65.7'/%3E%3Cpath stroke-opacity='0.2' d='M247.7 373.0v20.2M247.7 33.0v20.2M75.9 181.9v27.8M108.7 84.1v38.1M150.5 55.9v22.5M144.5 45.6v21.0'/%3E%3Cpath stroke-opacity='0.34' d='M25.5 210.1v87.1M163.5 125.5v67.0M155.8 95.9v107.8M165.6 194.8v94.2M132.7 311.5v78.4M132.7 -28.5v78.4M125.2 72.4v63.1M89.3 10.0v62.1'/%3E%3Cpath stroke-opacity='0.31' d='M25.5 269.3v27.9M163.5 171.1v21.4M155.8 169.2v34.5M165.6 258.9v30.1M132.7 364.8v25.1M132.7 24.8v25.1M125.2 115.3v20.2M89.3 52.2v19.9'/%3E%3Cpath stroke-opacity='0.48' d='M188.4 304.8v106.7M188.4 -35.2v106.7'/%3E%3Cpath stroke-opacity='0.43' d='M188.4 377.4v34.1M188.4 37.4v34.1'/%3E%3C/g%3E%3C/svg%3E") 0 0/260px 340px;animation:v-rain-2 .24s linear var(--el,0ms) infinite}
+/* ---------- دي سي: غوثام تحت المطر. أفق مدينة بنوافذ قليلة مضاءة، ووهج أحمر من شوارعها، وبرق بعيد في سمائها، ومطر مائل.
+   والتقدم شفرة حمراء رفيعة، والكشف ضربة مائلة: خط أحمر يشق المشهد فينفصل نصفاه (طبقتان مرسومتان سلفاً) ويذهب المطر والعنوان معها */
+[data-w=dc] .v-sky::before,[data-w=dc] .v-pc{background:radial-gradient(85% 20% at 50% 75%,rgba(255,90,76,.16),transparent 72%),radial-gradient(140% 58% at 50% 108%,rgba(200,40,30,.6),rgba(130,18,14,.22) 44%,transparent 76%),radial-gradient(46% 30% at 80% 4%,rgba(255,90,76,.1),transparent 70%),linear-gradient(180deg,#030102,#0a0405 58%,#170607)}
+[data-w=dc] .v-sky::before{content:"";position:absolute;inset:0}
+[data-w=dc] .v-pc{left:0;right:0;will-change:transform}
+[data-w=dc] .v-pc:nth-child(1){top:0;height:57%;background-size:100% 175.44%;background-position:0 0;clip-path:polygon(0 0,100% 0,100% 78.95%,0 100%)}
+[data-w=dc] .v-pc:nth-child(2){bottom:0;height:55%;background-size:100% 181.82%;background-position:0 100%;clip-path:polygon(0 21.82%,100% 0,100% 100%,0 100%)}
+[data-w=dc] .v-pc:nth-child(2)::after{content:"";position:absolute;inset:auto 0 0;height:clamp(150px,31vh,310px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath fill='%23030102' d='M0 200 V101 H10 V83 L15 61 L20 83 V101 H30 V48 L48 32 L66 48 V146 H83.5 V128 L88.5 106 L93.5 128 V146 H111 V65 H140 V137 L151 121 L162 137 V64 L171 48 L180 64 V75 L203 59 L226 75 V124 H249 V110 H288 V145 H294.5 V127 L299.5 105 L304.5 127 V145 H311 V91 H322.5 V73 L327.5 51 L332.5 73 V91 H344 V116 H382 V131 H414 V55 H429 V37 L434 15 L439 37 V55 H454 V121 H462.7 V109 H474.3 V121 H483 V79 H489.5 V61 L494.5 39 L499.5 61 V79 H506 V81 H534 V94 H570 V140 H610 V200 Z'/%3E%3Cg fill='%23ff9a7a' fill-opacity='0.55'%3E%3Crect x='13.6' y='151' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='24.1' y='157.9' width='2.2' height='3.2'/%3E%3Crect x='9.8' y='173.8' width='2.2' height='3.2'/%3E%3Crect x='53.2' y='77.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='38.3' y='62.8' width='2.2' height='3.2'/%3E%3Crect x='106.3' y='161.2' width='2.2' height='3.2'/%3E%3Crect x='90.5' y='179.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='75.6' y='191.5' width='2.2' height='3.2'/%3E%3Crect x='117.5' y='165' width='2.2' height='3.2'/%3E%3Crect x='122.1' y='82.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='152.6' y='163.9' width='2.2' height='3.2'/%3E%3Crect x='165.6' y='121.5' width='2.2' height='3.2'/%3E%3Crect x='200.6' y='174.4' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='200.6' y='111.8' width='2.2' height='3.2'/%3E%3Crect x='212.7' y='97.4' width='2.2' height='3.2'/%3E%3Crect x='262.7' y='144.5' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='265' y='168.8' width='2.2' height='3.2'/%3E%3Crect x='301' y='170.2' width='2.2' height='3.2'/%3E%3Crect x='307.8' y='170.8' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='314.7' y='113.4' width='2.2' height='3.2'/%3E%3Crect x='373.6' y='135.5' width='2.2' height='3.2'/%3E%3Crect x='349.6' y='125.4' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='397.8' y='141.8' width='2.2' height='3.2'/%3E%3Crect x='397.7' y='142.4' width='2.2' height='3.2'/%3E%3Crect x='391' y='154.7' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='438.2' y='74.1' width='2.2' height='3.2'/%3E%3Crect x='420.7' y='124.7' width='2.2' height='3.2'/%3E%3Crect x='417.3' y='160.6' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='487.2' y='106.6' width='2.2' height='3.2'/%3E%3Crect x='486.5' y='150' width='2.2' height='3.2'/%3E%3Crect x='511.6' y='181.6' width='2.2' height='3.2' fill='%23ff5a4c'/%3E%3Crect x='566' y='181.7' width='2.2' height='3.2'/%3E%3Crect x='551.9' y='165.3' width='2.2' height='3.2'/%3E%3C/g%3E%3C/svg%3E") 0 100%/clamp(560px,95vh,960px) 70% repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath fill='%230d0607' d='M0 200 V108 H9.5 V90 L14.5 68 L19.5 90 V108 H29 V147 H41.9 V135 H59.1 V147 H72 V88 H111 V92 H135 V77 H181 V83 H202 V84 H238 V115 L250 99 L262 115 V63 H276 V45 L281 23 L286 45 V63 H300 V137 H307.5 V119 L312.5 97 L317.5 119 V137 H325 V142 L343.5 126 L362 142 V71 H368.6 V59 H377.4 V71 H384 V79 H424 V75 H437 V57 L442 35 L447 57 V75 H460 V133 H480 V133 H495 V115 L500 93 L505 115 V133 H520 V109 H527.5 V91 L532.5 69 L537.5 91 V109 H545 V72 H586 V111 H603 V93 L608 71 L613 93 V111 H630 V200 Z'/%3E%3C/svg%3E") 37% 100%/clamp(600px,105vh,1040px) 100% repeat-x}
+[data-w=dc] .v-fx>i:nth-child(1){inset:0 0 36%;background:radial-gradient(58% 70% at 72% 0,rgba(255,226,220,.2),transparent 70%),radial-gradient(40% 50% at 20% 8%,rgba(255,205,196,.1),transparent 70%);opacity:0;animation:v-dc-bolt 6.4s var(--el,0ms) infinite}
+[data-w=dc] .v-fx>i:nth-child(2){left:0;right:0;top:-320px;bottom:0;opacity:.8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='320' viewBox='0 0 240 320'%3E%3Cg fill='none' stroke='%23ffc7bd' stroke-linecap='round'%3E%3Cpath d='M25 73l-12.8 49.4M46.8 104.8l-13.3 51.3M228.7 166.1l-7.6 29.1M108.8 142.3l-10.8 41.7M187.3 12.5l-7.8 29.9M105.8 173.1l-11 42.2M201 12.2l-4.9 18.7M97.8 277.3l-5.1 19.7M89.7 245.2l-13.2 50.7M144.8 214.8l-7.6 29.4M153.4 151.6l-12.7 48.7M66.8 65.6l-9.9 38.1M212 131.3l-6.2 23.8M163.8 229.7l-14.8 56.9M85.7 264.4l-8.1 31M15.8 147.2l-13.7 52.8M74.4 310.8l-9.7 37.3M74.4 -9.2l-9.7 37.3' stroke-width='1' stroke-opacity='.26'/%3E%3Cpath d='M156 289.4l-7.6 29.1M81.3 198l-13.8 53.1M61.7 260l-5.5 21.2M157 235.2l-8.4 32.3M187.3 203.8l-13.9 53.6M212.7 245.8l-13.5 51.9M53 121l-10 38.3M8.4 229.7l-6.2 23.8M138.7 11.6l-5 19.4' stroke-width='1.5' stroke-opacity='.38'/%3E%3C/g%3E%3C/svg%3E") 0 0/240px 320px;animation:v-rain .36s linear var(--el,0ms) infinite}
 [data-w=dc] .v-t{text-shadow:0 0 36px rgba(184,34,27,.62),0 2px 0 #2a0403}
 [data-w=dc] .v-p{background:rgba(255,90,76,.14)}
 [data-w=dc] .v-p>i{background:linear-gradient(270deg,#ff5a4c,#b8221b);box-shadow:0 0 12px rgba(255,90,76,.7)}
-[data-w=dc].lift .v-sc:first-child{clip-path:polygon(0 0,100% 0,100% 45%,0 57%);animation:v-dc-a .66s cubic-bezier(.55,0,.75,.25) .16s forwards}
-[data-w=dc].lift .v-sc:nth-child(2){clip-path:polygon(0 57%,100% 45%,100% 100%,0 100%);animation:v-dc-b .66s cubic-bezier(.55,0,.75,.25) .16s forwards}
-.v-seam{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
-.v-seam line{stroke:#ff5a4c;stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:100 100;stroke-dashoffset:100;filter:drop-shadow(0 0 6px #ff3b2c)}
-[data-w=dc].lift .v-seam{animation:v-seam .5s ease-out forwards}
-[data-w=dc].lift .v-seam line{animation:v-slash .16s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes v-rain-1{to{transform:translateY(300px)}}
-@keyframes v-rain-2{to{transform:translateY(340px)}}
+[data-w=dc].lift .v-sc{background:transparent}
+[data-w=dc].lift .v-sky::before{animation:v-out .1s linear .14s forwards}
+[data-w=dc].lift :is(.v-fx,.v-in){animation:v-out .16s ease-in forwards}
+[data-w=dc].lift .v-pc:nth-child(1){animation:v-dc-a .6s cubic-bezier(.5,0,.7,.4) .14s forwards}
+[data-w=dc].lift .v-pc:nth-child(2){animation:v-dc-b .6s cubic-bezier(.5,0,.7,.4) .14s forwards}
+@keyframes v-rain{to{transform:translateY(320px)}}
 @keyframes v-dc-bolt{0%,63%,100%{opacity:0}64%{opacity:.95}65%{opacity:.22}66.6%{opacity:.8}70%{opacity:0}}
-@keyframes v-dc-a{to{transform:translate(-4%,-78%) rotate(-3deg)}}
-@keyframes v-dc-b{to{transform:translate(4%,78%) rotate(-3deg)}}
-@keyframes v-seam{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-@keyframes v-slash{to{stroke-dashoffset:0}}
+@keyframes v-dc-a{to{transform:translate(-4%,-125%) rotate(-3deg)}}
+@keyframes v-dc-b{to{transform:translate(4%,125%) rotate(-3deg)}}
+/* خط الضربة وشقوق مارفل: veil.js يضعها بأطوالها وزواياها، وكل منها يمتد من أوله إلى آخره (transform) ثم يخبو */
+.v-cut{position:absolute;display:block;height:2px;margin-top:-1px;border-radius:2px;pointer-events:none;transform:rotate(var(--a)) scaleX(0);animation:v-cut .5s cubic-bezier(.3,0,.2,1) forwards}
+[data-w=dc] .v-cut{transform-origin:100% 50%;background:linear-gradient(270deg,#ffd6cf,#ff5a4c 30%,#b8221b);box-shadow:0 0 10px 2px rgba(255,59,44,.7)}
+[data-w=marvel] .v-cut{transform-origin:0 50%;background:linear-gradient(90deg,#f0fff8,#9dffd2 40%,rgba(62,240,160,.5));box-shadow:0 0 9px 2px rgba(62,240,160,.65)}
+@keyframes v-cut{0%{transform:rotate(var(--a)) scaleX(0);opacity:1}28%{transform:rotate(var(--a)) scaleX(1);opacity:1}100%{transform:rotate(var(--a)) scaleX(1);opacity:0}}
 
-/* ---------- مارفل: حضور دكتور دوم صاحب بابها في القاعة (E100: «افضل من فتحة كتاب … مناسب لهيبة الشخصية»).
+/* ---------- مارفل: حضور دكتور دوم صاحب بابها في القاعة (E101: «افضل من فتحة كتاب … مناسب لهيبة الشخصية»).
    عتمة الحديد، ووهج أخضر من سحره خلف العنوان يتنفس، وموجة من قوته تتسع على الأرض كل حين، وشرر أخضر يصعد،
    ومن أصل عالمها القصص المصورة: نقاط الطباعة القرمزية في زاويتها وخطوط القوة حول العنوان. والعنوان معدني بلون قناعه.
-   والكشف ضربة قوة: ارتجاف، وشقوق خضراء تنطلق من القلب، وموجة صدمة، والمشهد يتشظى خمس شظايا تتطاير عن الصفحة */
-[data-w=marvel] .v-sky{background:radial-gradient(46% 34% at 50% 46%,rgba(46,230,150,.15),rgba(30,140,95,.05) 55%,transparent 75%),radial-gradient(120% 42% at 50% 112%,rgba(200,16,34,.32),transparent 66%),linear-gradient(180deg,#040605,#070908 55%,#0c0607)}
-[data-w=marvel] .v-sky::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,51,71,.26) 0 1.25px,transparent 1.8px) 0 0/10px 10px;-webkit-mask:radial-gradient(70% 55% at 92% 4%,#000,transparent 70%);mask:radial-gradient(70% 55% at 92% 4%,#000,transparent 70%)}
-[data-w=marvel] .v-sky::after{content:"";position:absolute;left:50%;top:46%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(rgba(200,255,230,.04) 0 1deg,transparent 1deg 6deg);-webkit-mask:radial-gradient(circle,transparent 16vmin,#000 48vmin);mask:radial-gradient(circle,transparent 16vmin,#000 48vmin);animation:v-spin 120s linear var(--el,0ms) infinite}
+   والكشف ضربة قوة: ارتجاف، وشقوق خضراء تنطلق من القلب، وموجة صدمة، والمشهد خمس شظايا (مرسومة سلفاً كل منها بقدر قطعتها) تتطاير عن الصفحة */
+[data-w=marvel] .v-sky::before,[data-w=marvel] .v-pc{background:radial-gradient(46% 34% at 50% 46%,rgba(46,230,150,.15),rgba(30,140,95,.05) 55%,transparent 75%),radial-gradient(circle at 50% 46%,#060807 0 15vmin,transparent 44vmin),repeating-conic-gradient(from 0deg at 50% 46%,rgba(200,255,230,.045) 0 1deg,transparent 1deg 6deg),radial-gradient(120% 42% at 50% 112%,rgba(200,16,34,.32),transparent 66%),linear-gradient(180deg,#040605,#070908 55%,#0c0607)}
+[data-w=marvel] .v-sky::before{content:"";position:absolute;inset:0}
+[data-w=marvel] .v-pc{will-change:transform}
+[data-w=marvel] .v-pc:nth-child(1){--sh:v-sh1;left:22%;top:0;width:78%;height:46%;background-size:128.21% 217.39%;background-position:100% 0;clip-path:polygon(35.9% 100%,0 0,100% 0,100% 21.74%)}
+[data-w=marvel] .v-pc:nth-child(2){--sh:v-sh2;left:50%;top:10%;width:50%;height:72%;background-size:200% 138.89%;background-position:100% 35.71%;clip-path:polygon(0 50%,100% 0,100% 100%)}
+[data-w=marvel] .v-pc:nth-child(3){--sh:v-sh3;left:30%;top:46%;width:70%;height:54%;background-size:142.86% 185.19%;background-position:100% 100%;clip-path:polygon(28.57% 0,100% 66.67%,100% 100%,0 100%)}
+[data-w=marvel] .v-pc:nth-child(4){--sh:v-sh4;left:0;top:46%;width:50%;height:54%;background-size:200% 185.19%;background-position:0 100%;clip-path:polygon(100% 0,60% 100%,0 100%,0 29.63%)}
+[data-w=marvel] .v-pc:nth-child(5){--sh:v-sh5;left:0;top:0;width:50%;height:62%;background-size:200% 161.29%;background-position:0 0;clip-path:polygon(100% 74.19%,0 100%,0 0,44% 0)}
 [data-w=marvel] .v-fx{perspective:900px}
-[data-w=marvel] .v-fx>i:nth-child(1){left:50%;top:46%;width:min(110vw,900px);aspect-ratio:1.6;translate:-50% -50%;background:radial-gradient(closest-side,rgba(62,240,160,.2),rgba(62,240,160,.06) 55%,transparent);animation:v-aura 4.8s ease-in-out var(--el,0ms) infinite alternate}
-[data-w=marvel] .v-fx>i:nth-child(2){left:50%;bottom:7%;width:min(120vw,1100px);aspect-ratio:1;translate:-50% 50%;border-radius:50%;box-shadow:0 0 0 2px rgba(120,255,200,.55),0 0 34px 4px rgba(62,240,160,.3),inset 0 0 40px rgba(62,240,160,.25);opacity:0;animation:v-groundwave 3.4s cubic-bezier(.2,.6,.3,1) var(--el,0ms) infinite}
-[data-w=marvel] .v-fx>i:nth-child(3){left:38%;bottom:12%;width:3px;height:3px;border-radius:50%;background:#9dffd2;box-shadow:0 0 8px 2px rgba(62,240,160,.75);opacity:0;animation:v-spark 4.4s linear var(--el,0ms) infinite}
-[data-w=marvel] .v-fx>i:nth-child(3)::before,[data-w=marvel] .v-fx>i:nth-child(3)::after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:inherit;box-shadow:inherit;opacity:0;animation:v-spark 5.6s linear calc(var(--el,0ms) - 2.2s) infinite}
-[data-w=marvel] .v-fx>i:nth-child(3)::before{left:22vw;top:6vh}
-[data-w=marvel] .v-fx>i:nth-child(3)::after{left:-18vw;top:3vh;animation-duration:6.2s;animation-delay:calc(var(--el,0ms) - 4s)}
+[data-w=marvel] .v-fx>i:nth-child(1){top:0;right:0;width:62%;height:52%;background:radial-gradient(circle,rgba(255,51,71,.26) 0 1.25px,transparent 1.8px) 0 0/10px 10px;-webkit-mask:radial-gradient(100% 100% at 100% 0,#000,transparent 72%);mask:radial-gradient(100% 100% at 100% 0,#000,transparent 72%)}
+[data-w=marvel] .v-fx>i:nth-child(2){left:50%;top:46%;width:min(110vw,900px);aspect-ratio:1.6;translate:-50% -50%;background:radial-gradient(closest-side,rgba(62,240,160,.2),rgba(62,240,160,.06) 55%,transparent);animation:v-aura 4.8s ease-in-out var(--el,0ms) infinite alternate}
+[data-w=marvel] .v-fx>i:nth-child(3){left:50%;bottom:7%;width:min(120vw,1100px);aspect-ratio:1;translate:-50% 50%;border-radius:50%;box-shadow:0 0 0 2px rgba(120,255,200,.55),0 0 34px 4px rgba(62,240,160,.3),inset 0 0 40px rgba(62,240,160,.25);opacity:0;animation:v-groundwave 3.4s cubic-bezier(.2,.6,.3,1) var(--el,0ms) infinite}
+[data-w=marvel] .v-fx>i:nth-child(4){left:38%;bottom:12%;width:3px;height:3px;border-radius:50%;background:#9dffd2;box-shadow:0 0 8px 2px rgba(62,240,160,.75);opacity:0;animation:v-spark 4.4s linear var(--el,0ms) infinite}
+[data-w=marvel] .v-fx>i:nth-child(4)::before,[data-w=marvel] .v-fx>i:nth-child(4)::after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:inherit;box-shadow:inherit;opacity:0;animation:v-spark 5.6s linear calc(var(--el,0ms) - 2.2s) infinite}
+[data-w=marvel] .v-fx>i:nth-child(4)::before{left:22vw;top:6vh}
+[data-w=marvel] .v-fx>i:nth-child(4)::after{left:-18vw;top:3vh;animation-duration:6.2s;animation-delay:calc(var(--el,0ms) - 4s)}
 [data-w=marvel] .v-t{color:#e9eef0;background:linear-gradient(180deg,#fff 0%,#dbe2e5 38%,#8e999f 53%,#c8d0d4 70%,#f3f6f7 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(62,240,160,.36)) drop-shadow(0 2px 0 rgba(0,0,0,.75))}
 [data-w=marvel] .v-s{color:#9fb0b6;letter-spacing:.18em}
 [data-w=marvel] .v-p{background:rgba(62,240,160,.14)}
 [data-w=marvel] .v-p>i{background:linear-gradient(270deg,#3ef0a0,#1fa871);box-shadow:0 0 12px rgba(62,240,160,.65)}
 [data-w=marvel].lift{animation:v-shake .22s linear}
-[data-w=marvel].lift .v-t{animation:v-mv-flare .26s ease-out forwards}
-[data-w=marvel].lift .v-sc{animation:var(--sh) .74s cubic-bezier(.45,0,.75,.35) .14s forwards,v-shfade .74s linear .14s forwards}
-[data-w=marvel].lift .v-sc:nth-child(1){--sh:v-sh1;clip-path:polygon(50% 46%,22% 0,100% 0,100% 10%)}
-[data-w=marvel].lift .v-sc:nth-child(2){--sh:v-sh2;clip-path:polygon(50% 46%,100% 10%,100% 82%)}
-[data-w=marvel].lift .v-sc:nth-child(3){--sh:v-sh3;clip-path:polygon(50% 46%,100% 82%,100% 100%,30% 100%)}
-[data-w=marvel].lift .v-sc:nth-child(4){--sh:v-sh4;clip-path:polygon(50% 46%,30% 100%,0 100%,0 62%)}
-[data-w=marvel].lift .v-sc:nth-child(5){--sh:v-sh5;clip-path:polygon(50% 46%,0 62%,0 0,22% 0)}
-.v-crack{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
-.v-crack line{stroke:#c4ffe6;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:100 100;stroke-dashoffset:100;filter:drop-shadow(0 0 5px #3ef0a0)}
-[data-w=marvel].lift .v-crack{animation:v-seam .62s ease-out forwards}
-[data-w=marvel].lift .v-crack line{animation:v-slash .14s cubic-bezier(.3,0,.2,1) forwards}
-.v-shock{position:absolute;left:50%;top:46%;width:34vmin;height:34vmin;margin:-17vmin 0 0 -17vmin;border-radius:50%;box-shadow:0 0 0 2px rgba(196,255,230,.9),0 0 30px 6px rgba(62,240,160,.45),inset 0 0 26px rgba(62,240,160,.4);opacity:0;pointer-events:none}
-[data-w=marvel].lift .v-shock{animation:v-shock .8s cubic-bezier(.2,.7,.3,1) .1s forwards}
+[data-w=marvel].lift .v-fx{animation:v-out .16s ease-in forwards}
+[data-w=marvel].lift .v-sc{background:transparent}
+[data-w=marvel].lift .v-sky::before{animation:v-out .1s linear .12s forwards}
+[data-w=marvel].lift .v-in{animation:v-blast .46s cubic-bezier(.3,0,.6,1) forwards}
+[data-w=marvel].lift .v-pc{animation:var(--sh) .7s cubic-bezier(.3,.05,.55,1) .12s forwards,v-shfade .7s linear .12s forwards}
+.v-shock{position:absolute;display:block;left:50%;top:46%;width:34vmin;height:34vmin;margin:-17vmin 0 0 -17vmin;border-radius:50%;box-shadow:0 0 0 2px rgba(196,255,230,.9),0 0 30px 6px rgba(62,240,160,.45),inset 0 0 26px rgba(62,240,160,.4);opacity:0;pointer-events:none;animation:v-shock .8s cubic-bezier(.2,.7,.3,1) .1s forwards}
 @keyframes v-aura{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
 @keyframes v-groundwave{0%{transform:rotateX(76deg) scale(.08);opacity:0}10%{opacity:.9}75%,100%{transform:rotateX(76deg) scale(1);opacity:0}}
 @keyframes v-spark{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:.5}100%{transform:translate(3vw,-46vh);opacity:0}}
 @keyframes v-shake{20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
-@keyframes v-mv-flare{50%{transform:scale(1.045)}100%{transform:scale(1.03)}}
-@keyframes v-sh1{to{transform:translate(14%,-82%) rotate(9deg)}}
-@keyframes v-sh2{to{transform:translate(80%,6%) rotate(10deg)}}
-@keyframes v-sh3{to{transform:translate(34%,76%) rotate(-8deg)}}
-@keyframes v-sh4{to{transform:translate(-62%,62%) rotate(9deg)}}
-@keyframes v-sh5{to{transform:translate(-80%,-28%) rotate(-10deg)}}
-@keyframes v-shfade{0%,62%{opacity:1}100%{opacity:0}}
+@keyframes v-blast{0%{transform:none;opacity:1}30%{transform:scale(1.06);opacity:1}100%{transform:scale(1.22);opacity:0}}
+@keyframes v-sh1{to{transform:translate(12%,-175%) rotate(9deg)}}
+@keyframes v-sh2{to{transform:translate(175%,4%) rotate(10deg)}}
+@keyframes v-sh3{to{transform:translate(45%,165%) rotate(-8deg)}}
+@keyframes v-sh4{to{transform:translate(-130%,150%) rotate(9deg)}}
+@keyframes v-sh5{to{transform:translate(-175%,-70%) rotate(-10deg)}}
+@keyframes v-shfade{0%,55%{opacity:1}100%{opacity:0}}
 @keyframes v-shock{0%{transform:scale(.15);opacity:0}14%{opacity:1}100%{transform:scale(7);opacity:0}}
 
 /* ---------- أنمياتي: سماء الغسق. نجوم تومض، وهلال بهالته، وشهاب يعبر كل حين، وتلال تحتها أضواء بلدة صغيرة.
-   العنوان يطفو بهدوء، والتقدم خيط فجر على الأفق ينتشر من وسطه، والكشف: السماء كلها ترتفع كستارة والعنوان يسبقها */
+   العنوان يطفو بهدوء، والتقدم خيط فجر على الأفق ينتشر من وسطه، والكشف: السماء كلها (طبقة مرسومة سلفاً) ترتفع كستارة والعنوان يسبقها */
+[data-w=anime] .v-sc{will-change:transform}
 [data-w=anime] .v-sky{background:linear-gradient(180deg,#080a20 0%,#10133a 28%,#201c54 52%,#3a2b6a 70%,#62386f 85%,#8b456c 100%)}
 [data-w=anime] .v-sky::before{content:"";position:absolute;inset:0 0 34%;background:radial-gradient(circle,rgba(255,255,255,.9) 0 .8px,transparent 1.3px) 0 0/97px 89px,radial-gradient(circle,rgba(255,236,220,.75) 0 1px,transparent 1.5px) 31px 43px/151px 137px,radial-gradient(circle,rgba(255,255,255,.5) 0 .6px,transparent 1px) 63px 17px/61px 71px;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
 [data-w=anime] .v-sky::after{content:"";position:absolute;inset:auto 0 0;height:clamp(120px,24vh,240px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='200' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%231b1846' d='M0 200V118C120 88 230 70 350 94S560 82 680 72 900 102 1020 92 1150 70 1200 78V200Z'/%3E%3Cpath fill='%230c0c26' d='M0 200V152C110 132 220 118 330 140S540 152 650 134 870 138 990 150 1140 142 1200 136V200Z'/%3E%3Cg fill='%23ffc46b'%3E%3Ccircle cx='372' cy='147' r='1.6' fill-opacity='0.7'/%3E%3Ccircle cx='388' cy='150' r='1.6' fill-opacity='0.5'/%3E%3Ccircle cx='402' cy='148' r='1.6' fill-opacity='0.8'/%3E%3Ccircle cx='655' cy='136' r='1.6' fill-opacity='0.6'/%3E%3Ccircle cx='668' cy='138' r='1.6' fill-opacity='0.45'/%3E%3Ccircle cx='684' cy='135' r='1.6' fill-opacity='0.7'/%3E%3Ccircle cx='930' cy='146' r='1.6' fill-opacity='0.55'/%3E%3Ccircle cx='946' cy='148' r='1.6' fill-opacity='0.75'/%3E%3Ccircle cx='960' cy='147' r='1.6' fill-opacity='0.5'/%3E%3Ccircle cx='180' cy='131' r='1.6' fill-opacity='0.5'/%3E%3Ccircle cx='1105' cy='141' r='1.6' fill-opacity='0.6'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/max(1200px,100%) 100% no-repeat}
@@ -128,14 +135,14 @@
 @keyframes v-rise-more{to{transform:translateY(-38%);opacity:0}}
 
 /* ---------- قائمة أفلامي: قاعة العرض. ستارة مخملية مغلقة وشعاع آلة العرض يسقط عليها وفيه غبار يسبح، والعنوان مكتوب بضوئه.
-   والتقدم دائرة شريط العدّ في أول الفيلم تدور، والكشف: الستارة تنضم إلى جانبيها كما تنفتح قبل العرض */
+   والتقدم دائرة شريط العدّ في أول الفيلم تدور، والكشف: الستارة (طبقتان مرسومتان سلفاً) تنضم إلى جانبيها كما تنفتح قبل العرض */
 [data-w=films] .v-sky{background:radial-gradient(55% 42% at 50% 44%,rgba(255,159,67,.12),transparent 70%),linear-gradient(180deg,#070504,#0e0a07 60%,#060403)}
-[data-w=films] .v-fx>i:nth-child(-n+2){top:0;bottom:0;width:50.5%;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 24%,transparent 70%,rgba(0,0,0,.62)),repeating-linear-gradient(90deg,#1c0705 0,#3b100b 1.7vmax,#58180f 2.7vmax,#3a0f0a 3.7vmax,#1c0705 5.3vmax)}
+[data-w=films] .v-fx>i:nth-child(-n+2){top:0;bottom:0;width:50.5%;will-change:transform;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 24%,transparent 70%,rgba(0,0,0,.62)),repeating-linear-gradient(90deg,#1c0705 0,#3b100b 1.7vmax,#58180f 2.7vmax,#3a0f0a 3.7vmax,#1c0705 5.3vmax)}
 [data-w=films] .v-fx>i:nth-child(1){left:0;transform-origin:0 50%;box-shadow:inset -22px 0 30px -12px rgba(0,0,0,.75)}
 [data-w=films] .v-fx>i:nth-child(2){right:0;transform-origin:100% 50%;box-shadow:inset 22px 0 30px -12px rgba(0,0,0,.75)}
-[data-w=films] .v-fx>i:nth-child(3){left:0;right:0;top:0;height:clamp(40px,8vh,80px);background:linear-gradient(180deg,#1a0605,#3a0f0a 70%,#2a0a07);box-shadow:0 2px 0 rgba(255,159,67,.32),0 12px 24px rgba(0,0,0,.6)}
+[data-w=films] .v-fx>i:nth-child(3){left:0;right:0;top:0;height:clamp(40px,8vh,80px);will-change:transform;background:linear-gradient(180deg,#1a0605,#3a0f0a 70%,#2a0a07);box-shadow:0 2px 0 rgba(255,159,67,.32),0 12px 24px rgba(0,0,0,.6)}
 [data-w=films] .v-fx::after{content:"";position:absolute;inset:0;background:radial-gradient(46% 24% at 50% 50%,rgba(255,176,104,.2),rgba(255,159,67,.06) 60%,transparent 78%)}
-[data-w=films] .v-fx>i:nth-child(4){left:50%;top:0;width:200vmax;height:110vh;margin-left:-100vmax;background:conic-gradient(from 162deg at 50% 0,transparent 0deg,rgba(255,226,184,.06) 8deg,rgba(255,226,184,.15) 18deg,rgba(255,226,184,.06) 28deg,transparent 36deg);animation:v-flick 3.6s steps(1) var(--el,0ms) infinite}
+[data-w=films] .v-fx>i:nth-child(4){inset:0;background:conic-gradient(from 162deg at 50% 0,transparent 0deg,rgba(255,226,184,.06) 8deg,rgba(255,226,184,.15) 18deg,rgba(255,226,184,.06) 28deg,transparent 36deg);animation:v-flick 3.6s linear var(--el,0ms) infinite}
 [data-w=films] .v-fx>i:nth-child(n+5){top:40%;width:2px;height:2px;border-radius:50%;background:#ffe2b8;box-shadow:0 0 4px rgba(255,226,184,.9);opacity:0;animation:v-mote 7s linear var(--el,0ms) infinite}
 [data-w=films] .v-fx>i:nth-child(5){left:47%}
 [data-w=films] .v-fx>i:nth-child(6){left:53%;top:30%;animation-duration:9s;animation-delay:calc(var(--el,0ms) - 3s)}
@@ -147,6 +154,7 @@
 [data-w=films] .v-p>i{transform:none;background:conic-gradient(rgba(255,159,67,.4) 0 90deg,transparent 90deg);animation:v-spin 1.1s linear var(--el,0ms) infinite}
 [data-w=films].lift .v-sc{background:transparent}
 [data-w=films].lift :is(.v-sky,.v-in,.v-fx>i:nth-child(n+4)),[data-w=films].lift .v-fx::after{animation:v-out .26s ease forwards}
+[data-w=films].lift .v-fx{animation:none}
 [data-w=films].lift .v-fx>i:nth-child(-n+2){animation:v-curtain .9s cubic-bezier(.55,0,.25,1) .05s forwards}
 [data-w=films].lift .v-fx>i:nth-child(3){animation:v-valance .6s cubic-bezier(.55,0,.25,1) .3s forwards}
 @keyframes v-flick{0%,100%{opacity:1}12%{opacity:.82}24%{opacity:.95}41%{opacity:.86}58%{opacity:1}73%{opacity:.88}86%{opacity:.97}}
@@ -155,25 +163,26 @@
 @keyframes v-valance{to{transform:translateY(-110%)}}
 
 /* ---------- ألعابي: شاشة تلفاز قديمة. أرض شبكية تجري نحوك حتى الأفق، وخطوط مسح وشريط ضوء يعبر الشاشة، ونقاط تومض.
-   العنوان بخط Handjet ونسختان ملونتان منه تهتزان كإشارة ضعيفة، والتقدم شريط تحميل بخانات، والكشف: الشاشة تنطفئ إلى خط ثم نقطة (بلا وميض أبيض) */
+   العنوان بخط Handjet ونسختان ملونتان منه تهتزان كإشارة ضعيفة، والتقدم شريط تحميل بخانات، والكشف: الشاشة (طبقة مرسومة سلفاً) تنطفئ إلى خط ثم نقطة بلا وميض أبيض */
+[data-w=games] .v-sc{will-change:transform}
 [data-w=games] .v-sky{background:radial-gradient(90% 62% at 50% 40%,#141a46,#070818 72%)}
-[data-w=games] .v-sky::before{content:"";position:absolute;left:-60%;right:-60%;top:56%;bottom:-30%;background:linear-gradient(#070818,rgba(7,8,24,0) 34%),repeating-linear-gradient(90deg,rgba(53,224,255,.34) 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,rgba(167,139,255,.32) 0 1px,transparent 1px 44px);transform:perspective(300px) rotateX(60deg);transform-origin:50% 0;animation:v-grid 1.1s linear var(--el,0ms) infinite}
+[data-w=games] .v-sky::before{content:"";position:absolute;left:-30%;right:-30%;top:56%;bottom:-24%;background:repeating-linear-gradient(90deg,rgba(53,224,255,.34) 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,rgba(167,139,255,.32) 0 1px,transparent 1px 44px);transform:perspective(300px) rotateX(60deg);transform-origin:50% 0;animation:v-grid 1.1s linear var(--el,0ms) infinite}
 [data-w=games] .v-sky::after{content:"";position:absolute;left:0;right:0;top:56%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(167,139,255,.55) 20%,rgba(53,224,255,.7) 50%,rgba(167,139,255,.55) 80%,transparent);box-shadow:0 0 26px 2px rgba(53,224,255,.32)}
 [data-w=games] .v-sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.6))}
-[data-w=games] .v-fx>i:nth-child(1){left:0;right:0;top:-24%;height:20%;background:linear-gradient(transparent,rgba(53,224,255,.06),transparent);animation:v-roll 4s linear var(--el,0ms) infinite}
-[data-w=games] .v-fx>i:nth-child(n+2){width:5px;height:5px;background:#35e0ff;box-shadow:0 0 8px rgba(53,224,255,.8);animation:v-blink 2.4s steps(1) var(--el,0ms) infinite}
-[data-w=games] .v-fx>i:nth-child(odd):nth-child(n+2){background:#a78bff;box-shadow:0 0 8px rgba(167,139,255,.8)}
-[data-w=games] .v-fx>i:nth-child(2){left:12%;top:18%}
-[data-w=games] .v-fx>i:nth-child(3){left:82%;top:14%;animation-delay:calc(var(--el,0ms) - .7s)}
-[data-w=games] .v-fx>i:nth-child(4){left:68%;top:34%;animation-delay:calc(var(--el,0ms) - 1.5s);animation-duration:3.1s}
-[data-w=games] .v-fx>i:nth-child(5){left:24%;top:40%;animation-delay:calc(var(--el,0ms) - 2s);animation-duration:2.9s}
-[data-w=games] .v-fx>i:nth-child(6){left:90%;top:46%;animation-delay:calc(var(--el,0ms) - .3s);animation-duration:3.6s}
-[data-w=games] .v-fx>i:nth-child(7){left:6%;top:50%;animation-delay:calc(var(--el,0ms) - 1.1s);animation-duration:2.2s}
+[data-w=games] .v-fx>i:nth-child(1){left:0;right:0;top:calc(56% + 1px);height:20%;background:linear-gradient(#070818,rgba(7,8,24,0))}
+[data-w=games] .v-fx>i:nth-child(2){left:0;right:0;top:-24%;height:20%;background:linear-gradient(transparent,rgba(53,224,255,.06),transparent);animation:v-roll 4s linear var(--el,0ms) infinite}
+[data-w=games] .v-fx>i:nth-child(n+3){width:5px;height:5px;background:#35e0ff;box-shadow:0 0 8px rgba(53,224,255,.8);animation:v-blink 2.4s linear var(--el,0ms) infinite}
+[data-w=games] .v-fx>i:nth-child(even):nth-child(n+3){background:#a78bff;box-shadow:0 0 8px rgba(167,139,255,.8)}
+[data-w=games] .v-fx>i:nth-child(3){left:12%;top:18%}
+[data-w=games] .v-fx>i:nth-child(4){left:82%;top:14%;animation-delay:calc(var(--el,0ms) - .7s)}
+[data-w=games] .v-fx>i:nth-child(5){left:68%;top:34%;animation-delay:calc(var(--el,0ms) - 1.5s);animation-duration:3.1s}
+[data-w=games] .v-fx>i:nth-child(6){left:24%;top:40%;animation-delay:calc(var(--el,0ms) - 2s);animation-duration:2.9s}
+[data-w=games] .v-fx>i:nth-child(7){left:90%;top:46%;animation-delay:calc(var(--el,0ms) - .3s);animation-duration:3.6s}
 [data-w=games] .v-in{z-index:1}
 [data-w=games] .v-t{position:relative;letter-spacing:.02em;text-shadow:0 0 22px rgba(53,224,255,.55)}
-[data-w=games] .v-t::before,[data-w=games] .v-t::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.7}
-[data-w=games] .v-t::before{color:#35e0ff;transform:translate(2px,0);animation:v-glitch-a 3s steps(1) var(--el,0ms) infinite}
-[data-w=games] .v-t::after{color:#a78bff;transform:translate(-2px,0);animation:v-glitch-b 3s steps(1) var(--el,0ms) infinite}
+[data-w=games] .v-t::before,[data-w=games] .v-t::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;opacity:.45}
+[data-w=games] .v-t::before{color:#35e0ff;transform:translate(2px,0);animation:v-glitch-a 3s linear var(--el,0ms) infinite}
+[data-w=games] .v-t::after{color:#a78bff;transform:translate(-2px,0);animation:v-glitch-b 3s linear var(--el,0ms) infinite}
 [data-w=games] .v-s{color:rgba(238,243,255,.62);letter-spacing:.12em}
 [data-w=games] .v-p{width:min(250px,58vw);height:16px;margin-top:18px;padding:2px;border:2px solid rgba(53,224,255,.55);border-radius:2px;background:repeating-linear-gradient(270deg,#35e0ff 0 calc(6.25% - 3px),transparent 0 6.25%) content-box;box-shadow:0 0 14px rgba(53,224,255,.25)}
 [data-w=games] .v-p>i{inset:2px;border-radius:0;transform-origin:0 50%;transform:scaleX(.96);background:#0a0c22;animation:v-cover 9s cubic-bezier(.12,.62,.16,1) var(--el,0ms) forwards}
@@ -182,22 +191,21 @@
 [data-w=games].lift::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#35e0ff;box-shadow:0 0 16px 2px rgba(53,224,255,.6);opacity:0;animation:v-crt-line .5s cubic-bezier(.7,0,.3,1) forwards}
 @keyframes v-grid{to{transform:perspective(300px) rotateX(60deg) translateY(44px)}}
 @keyframes v-roll{to{transform:translateY(720%)}}
-@keyframes v-blink{0%,100%{opacity:1}50%{opacity:.15}}
-@keyframes v-glitch-a{0%,100%{transform:translate(2px,0)}90%{transform:translate(7px,-1px) skewX(-8deg)}92%{transform:translate(-3px,1px)}94%{transform:translate(2px,0)}}
-@keyframes v-glitch-b{0%,100%{transform:translate(-2px,0)}90%{transform:translate(-6px,1px) skewX(6deg)}92%{transform:translate(4px,0)}94%{transform:translate(-2px,0)}}
+@keyframes v-blink{0%,49%{opacity:1}50%,100%{opacity:.15}}
+@keyframes v-glitch-a{0%,89%,94%,100%{transform:translate(2px,0)}90%,91%{transform:translate(7px,-1px) skewX(-8deg)}92%,93%{transform:translate(-3px,1px)}}
+@keyframes v-glitch-b{0%,89%,94%,100%{transform:translate(-2px,0)}90%,91%{transform:translate(-6px,1px) skewX(6deg)}92%,93%{transform:translate(4px,0)}}
 @keyframes v-cover{to{transform:scaleX(.08)}}
 @keyframes v-empty{to{transform:scaleX(0)}}
 @keyframes v-crt{0%{transform:none}48%{transform:scale(1.02,.006)}100%{transform:scale(0,.006);opacity:.2}}
 @keyframes v-crt-line{0%,40%{opacity:0;transform:scaleX(1)}50%{opacity:.85}100%{opacity:0;transform:scaleX(0)}}
 
-/* ---------- Fate: دائرة استدعاء ذهبية تدور حلقتاها في اتجاهين، وشرارة تطوف بحافتها، وجمرات تصعد من الأرض القرمزية.
+/* ---------- Fate: دائرة استدعاء ذهبية تدور حلقتاها في اتجاهين (وتوهجها مرسوم فيها لا مرشح)، وشرارة تطوف بحافتها، وجمرات تصعد من الأرض القرمزية.
    والكشف: الدائرة تتسع وتتوهج وعمود ضوء خافت يصعد، ثم يتلاشى المشهد */
+[data-w=fate] .v-sc{will-change:opacity}
 [data-w=fate] .v-sky{background:radial-gradient(48% 40% at 50% 47%,rgba(230,182,92,.13),transparent 72%),radial-gradient(130% 70% at 50% 112%,rgba(155,28,44,.38),transparent 62%),linear-gradient(180deg,#0c0306,#12060a 60%,#1a070c)}
-[data-w=fate] .v-fx>i:nth-child(-n+2),[data-w=fate] .v-fx>i:nth-child(9){left:50%;top:47%;width:min(90vmin,640px);aspect-ratio:1;translate:-50% -50%}
-[data-w=fate] .v-fx>i:nth-child(-n+2){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='-100 -100 200 200'%3E%3Cg fill='none' stroke='%23e6b65c'%3E%3Ccircle r='97' stroke-width='.9' stroke-opacity='.85'/%3E%3Ccircle r='91' stroke-width='.45' stroke-opacity='.6'/%3E%3Ccircle r='94' stroke-width='5.4' stroke-opacity='.5' stroke-dasharray='.5 4.6'/%3E%3Ccircle r='84' stroke-width='.5' stroke-opacity='.55'/%3E%3Ccircle r='79.5' stroke-width='3.2' stroke-opacity='.38' stroke-dasharray='9 3 1.5 3 4 3'/%3E%3Ccircle r='75' stroke-width='.4' stroke-opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.62;filter:drop-shadow(0 0 5px rgba(230,182,92,.45));animation:v-spin 70s linear var(--el,0ms) infinite}
-[data-w=fate] .v-fx>i:nth-child(2){width:min(60vmin,428px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='-100 -100 200 200'%3E%3Cg fill='none' stroke='%23e6b65c'%3E%3Cpolygon points='0,-70 30.4,63.1 -54.7,-43.6 68.2,15.6 -68.2,15.6 54.7,-43.6 -30.4,63.1' stroke-width='.7' stroke-opacity='.75'/%3E%3Cpolygon points='0,-70 54.7,-43.6 68.2,15.6 30.4,63.1 -30.4,63.1 -68.2,15.6 -54.7,-43.6' stroke-width='.4' stroke-opacity='.45'/%3E%3Ccircle r='38' stroke-width='.6' stroke-opacity='.7'/%3E%3Ccircle r='31' stroke-width='2.4' stroke-opacity='.35' stroke-dasharray='1 3.2'/%3E%3Ccircle cx='0' cy='-70' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='54.7' cy='-43.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='68.2' cy='15.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='30.4' cy='63.1' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='-30.4' cy='63.1' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='-68.2' cy='15.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='-54.7' cy='-43.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3C/g%3E%3C/svg%3E");opacity:.5;animation-duration:110s;animation-direction:reverse}
-[data-w=fate] .v-fx>i:nth-child(9){animation:v-spin 2.8s linear var(--el,0ms) infinite}
-[data-w=fate] .v-fx>i:nth-child(9)::before{content:"";position:absolute;left:50%;top:1.5%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#ffe3a6;box-shadow:0 0 10px 3px rgba(230,182,92,.75)}
+[data-w=fate] .v-fx>i:nth-child(-n+2){left:50%;top:47%;width:min(90vmin,640px);aspect-ratio:1;translate:-50% -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='-100 -100 200 200'%3E%3Cg fill='none' stroke='%23e6b65c' stroke-opacity='.12'%3E%3Ccircle r='97' stroke-width='4.1' /%3E%3Ccircle r='91' stroke-width='3.7' /%3E%3Ccircle r='94' stroke-width='8.6' stroke-dasharray='.5 4.6'/%3E%3Ccircle r='84' stroke-width='3.7' /%3E%3Ccircle r='79.5' stroke-width='6.4' stroke-dasharray='9 3 1.5 3 4 3'/%3E%3Ccircle r='75' stroke-width='3.6' /%3E%3C/g%3E%3Cg fill='none' stroke='%23e6b65c'%3E%3Ccircle r='97' stroke-width='.9' stroke-opacity='.85'/%3E%3Ccircle r='91' stroke-width='.45' stroke-opacity='.6'/%3E%3Ccircle r='94' stroke-width='5.4' stroke-opacity='.5' stroke-dasharray='.5 4.6'/%3E%3Ccircle r='84' stroke-width='.5' stroke-opacity='.55'/%3E%3Ccircle r='79.5' stroke-width='3.2' stroke-opacity='.38' stroke-dasharray='9 3 1.5 3 4 3'/%3E%3Ccircle r='75' stroke-width='.4' stroke-opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.62;animation:v-spin 70s linear var(--el,0ms) infinite}
+[data-w=fate] .v-fx>i:nth-child(2){width:min(60vmin,428px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='-100 -100 200 200'%3E%3Cg fill='none' stroke='%23e6b65c' stroke-opacity='.12'%3E%3Cpolygon points='0,-70 30.4,63.1 -54.7,-43.6 68.2,15.6 -68.2,15.6 54.7,-43.6 -30.4,63.1' stroke-width='3.9' /%3E%3Cpolygon points='0,-70 54.7,-43.6 68.2,15.6 30.4,63.1 -30.4,63.1 -68.2,15.6 -54.7,-43.6' stroke-width='3.6' /%3E%3Ccircle r='38' stroke-width='3.8' /%3E%3Ccircle r='31' stroke-width='5.6' stroke-dasharray='1 3.2'/%3E%3Ccircle cx='0' cy='-70' r='4.2' stroke-width='3.8' /%3E%3Ccircle cx='54.7' cy='-43.6' r='4.2' stroke-width='3.8' /%3E%3Ccircle cx='68.2' cy='15.6' r='4.2' stroke-width='3.8' /%3E%3Ccircle cx='30.4' cy='63.1' r='4.2' stroke-width='3.8' /%3E%3Ccircle cx='-30.4' cy='63.1' r='4.2' stroke-width='3.8' /%3E%3Ccircle cx='-68.2' cy='15.6' r='4.2' stroke-width='3.8' /%3E%3Ccircle cx='-54.7' cy='-43.6' r='4.2' stroke-width='3.8' /%3E%3C/g%3E%3Cg fill='none' stroke='%23e6b65c'%3E%3Cpolygon points='0,-70 30.4,63.1 -54.7,-43.6 68.2,15.6 -68.2,15.6 54.7,-43.6 -30.4,63.1' stroke-width='.7' stroke-opacity='.75'/%3E%3Cpolygon points='0,-70 54.7,-43.6 68.2,15.6 30.4,63.1 -30.4,63.1 -68.2,15.6 -54.7,-43.6' stroke-width='.4' stroke-opacity='.45'/%3E%3Ccircle r='38' stroke-width='.6' stroke-opacity='.7'/%3E%3Ccircle r='31' stroke-width='2.4' stroke-opacity='.35' stroke-dasharray='1 3.2'/%3E%3Ccircle cx='0' cy='-70' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='54.7' cy='-43.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='68.2' cy='15.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='30.4' cy='63.1' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='-30.4' cy='63.1' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='-68.2' cy='15.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3Ccircle cx='-54.7' cy='-43.6' r='4.2' stroke-width='.6' stroke-opacity='.8'/%3E%3C/g%3E%3C/svg%3E");opacity:.5;animation-duration:110s;animation-direction:reverse}
+[data-w=fate] .v-fx>i:nth-child(9){left:50%;top:47%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#ffe3a6;box-shadow:0 0 10px 3px rgba(230,182,92,.75);animation:v-orbit 2.8s linear var(--el,0ms) infinite}
 [data-w=fate] .v-fx>i:nth-child(n+3):nth-child(-n+8){bottom:6%;width:3px;height:3px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 6px rgba(230,182,92,.9);opacity:0;animation:v-ember 5.5s ease-out var(--el,0ms) infinite}
 [data-w=fate] .v-fx>i:nth-child(3){left:18%}
 [data-w=fate] .v-fx>i:nth-child(4){left:31%;animation-duration:6.5s;animation-delay:calc(var(--el,0ms) - 2s)}
@@ -213,17 +221,18 @@
 [data-w=fate].lift .v-sc{animation:v-out .8s ease-in .12s forwards}
 [data-w=fate].lift .v-in{animation:v-rise-more .5s ease-in forwards}
 [data-w=fate].lift::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:34vmin;margin-left:-17vmin;background:linear-gradient(90deg,transparent,rgba(255,226,170,.2),transparent);opacity:0;animation:v-pillar .8s ease-out forwards}
+@keyframes v-orbit{from{transform:rotate(0) translateY(calc(-.5 * min(86vmin,615px)))}to{transform:rotate(360deg) translateY(calc(-.5 * min(86vmin,615px)))}}
 @keyframes v-ember{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:0;transform:translate(2vw,-58vh)}}
 @keyframes v-flare{to{transform:rotate(30deg) scale(2.4);opacity:0}}
 @keyframes v-pillar{0%{opacity:0;transform:scaleX(.2)}35%{opacity:1}100%{opacity:0;transform:scaleX(1.4)}}
 
 /* ---------- حركات مشتركة */
+@keyframes v-emerge{from{opacity:0}}
 @keyframes v-trickle{to{transform:scaleX(.92)}}
 @keyframes v-full{to{transform:none}}
 @keyframes v-gone{to{opacity:0;visibility:hidden}}
 @keyframes v-spin{to{transform:rotate(360deg)}}
 @keyframes v-out{to{opacity:0}}
-@keyframes v-in{to{opacity:1}}
 @keyframes v-float{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
 @keyframes v-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.veil *,.veil *::before,.veil *::after,.veil::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.veil *,.veil *::before,.veil *::after,.veil::after,.v-gate *{animation:none!important}}
