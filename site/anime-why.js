@@ -7,3 +7,8 @@ export function moodNote(name, works, why, nWorks) {
   const rs = [...new Set(works.map(why).filter(Boolean))].map(r => WHY[r]).filter(Boolean);
   const one = works.length === 1, them = one ? 'منه' : works.length === 2 ? 'منهما' : 'منها';
   return `في «سأشاهده» ${nWorks(works.length)} من «${name}»، ولا يصلح ${them} بداية الآن${rs.length ? `: ${one ? rs[0] : rs.map(r => r.replace('قبله', 'قبل بعضها').replace('لم يُعرض', 'بعضها لم يُعرض').replace('تكتمل معلوماته', 'بعضها تكتمل معلوماته')).join('، و')}` : ''}.`; }
+// والسبب نفسه في بطاقة التصنيف في «دليل التصنيفات» (E97)، بلا اسمه (اسمه فوقه)
+export function moodWhy(works, why, nWorks) {
+  if (!works.length) return 'لا عمل منه في «سأشاهده»';
+  const rs = [...new Set(works.map(why).filter(Boolean))].map(r => WHY[r]).filter(Boolean), one = works.length === 1;
+  return `${nWorks(works.length)} في «سأشاهده» لا يصلح ${one ? '' : works.length === 2 ? 'أيٌّ منهما ' : 'شيء منها '}بداية الآن${rs.length ? `: ${one ? rs[0] : rs.map(r => r.replace('قبله', 'قبل بعضها').replace('لم يُعرض', 'بعضها لم يُعرض').replace('تكتمل معلوماته', 'بعضها تكتمل معلوماته')).join('، و')}` : ''}`; }

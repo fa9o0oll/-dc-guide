@@ -13,8 +13,9 @@ import { clock, spoken } from './count.js?v=__BUILD__';
 import { readMalFile } from './anime-mal.js?v=__BUILD__';
 import { describe, noun, model } from './anime-pos.js?v=__BUILD__';
 import { themeOf } from './anime-theme.js?v=__BUILD__';
-import { GENRE } from './anime-genres.js?v=__BUILD__';
-import { moodNote } from './anime-why.js?v=__BUILD__';
+import { GENRE, ABOUT, FAMS, famOf } from './anime-genres.js?v=__BUILD__';
+import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة التصنيفات ودليلها بجانب شريطيها (E97)
+import { moodNote, moodWhy } from './anime-why.js?v=__BUILD__';
 import { accInit, accMark, accSync, accLink, accPoll, accUnlink, accLinks, accState, accSetPass, accPass } from './accounts.js?v=__BUILD__';
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
 import './zoom.js?v=__BUILD__';
@@ -117,6 +118,36 @@ const airCel = s => hanko(s.word, s.near ? 'near' : 'far', 1) + (s.exact ? `<spa
 const airTag = a => { const s = airOf(a); if (!s) return '';
   return `<span class="gn-air ${s.near ? 'near' : 'far'}"${s.exact ? ` data-until="${s.exact}" data-now="${s.now}"` : ''}>${hanko(s.word, s.near ? 'near' : 'far', 1)}<b class="gn-ad">${s.label || 'لم يُعلن موعده'}</b>${s.exact ? ticker(s.exact, s.now) : s.rough ? `<span class="gn-ar">${s.rough}</span>` : ''}</span>`; };
 
+// ---------- قائمة التصنيفات ودليلها (E97): لشريط «مزاجك الليلة» ولشريط فرز القائمة، تُسجَّل قبل رسم الصفحة (زر القائمة يأخذ اسمه منها)
+// الاسم العربي نصاً (genreOf يلفّ الإنجليزي للعرض)، وأغلفة الدليل من أعلى ما في التصنيف تقييماً بلا أعمال +18
+const gplain = n => GENRE[n] || n;
+const gthumbs = (list, g) => list.filter(a => !a.ad && (a.g || []).includes(g) && tiny(a)).sort((x, y) => (y.sc || 0) - (x.sc || 0)).slice(0, 3).map(tiny);
+const gitem = (g, n, on, why, thumbs) => { const name = D.genres[g]; return { k: String(g), name: gplain(name), en: name, n, on, hue: ghue(name), fam: famOf(name), about: ABOUT[name] || '', why, thumbs }; };
+const gsay1 = m => m === 1 ? 'عمل واحد، وهو الاقتراح.' : `الاقتراح من بين ${nWorks(m)}.`;
+genreCtx('mood', { look: 'anime', noun: 'تصنيف', nouns: 'التصنيفات', any: 'أي تصنيف', title: 'دليل التصنيفات', note: 'الأعداد مما تبدأه الآن من «سأشاهده»',
+  hint: 'المس تصنيفاً أو أكثر، فيأتي الاقتراح مما يجمعها.', go: 'اعرض الاقتراح', fams: FAMS, count: nWorks, total: () => D.list.filter(tonightOk).length,
+  // كل تصنيف في قائمتك مما يظهر الآن، وما لا يصلح منه الليلة يقال لماذا كما يقوله البحث (E85)
+  items: () => { const ok = D.list.filter(tonightOk), n = new Map(), seen = new Set(), plan = D.list.filter(a => me(a.id)?.s === 'plan');
+    for (const a of ok) for (const g of a.g || []) n.set(g, (n.get(g) || 0) + 1);
+    for (const a of D.list) if (mine(a)) for (const g of a.g || []) seen.add(g);
+    return [...seen].map(g => { const c = n.get(g) || 0; return gitem(g, c, amoods.includes(g), c ? '' : moodWhy(plan.filter(a => (a.g || []).includes(g)), whyNot, nWorks), c ? gthumbs(ok, g) : []); }); },
+  toggle: k => gpick('mood', k === '' ? -1 : +k),
+  match: () => D.list.filter(a => tonightOk(a) && amoods.every(g => (a.g || []).includes(g))).length,
+  say: (m, k) => !m ? 'لا عمل في «سأشاهده» يجمعها كلها، فيأتي الاقتراح بأقربها.' : k > 1 ? (m === 1 ? 'يجمعها كلها عمل واحد، وهو الاقتراح.' : `يجمعها كلها ${nWorks(m)}، ومنها الاقتراح.`) : gsay1(m),
+  show: () => $('#tonight')?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }) });
+// شريط فرز القائمة: العدد كم عملاً يبقى إن أضفت التصنيف، والمختار بلا عدد (عدده في سطر العدّ)، وما لا يجتمع مع المختار باهت في الدليل
+genreCtx('list', { look: 'anime', noun: 'تصنيف', nouns: 'التصنيفات', any: 'كل التصنيفات', title: 'دليل التصنيفات', note: 'العدد: كم عملاً يبقى في القائمة إن أضفته',
+  hint: 'المس تصنيفاً أو أكثر، فتبقى في القائمة الأعمال التي تجمعها.', go: 'اعرض الأعمال', fams: FAMS, count: nWorks, total: () => (D.pool || []).length,
+  items: () => { const sel = ui.genres, n = new Map(), seen = new Set(sel), pool = D.pool || [], fit = pool.filter(hasAll);
+    for (const a of pool) for (const g of a.g || []) seen.add(g);
+    for (const a of fit) for (const g of a.g || []) if (!sel.includes(g)) n.set(g, (n.get(g) || 0) + 1);
+    return [...seen].map(g => { const on = sel.includes(g), c = on ? null : n.get(g) || 0;
+      return gitem(g, c, on, on || c ? '' : sel.length ? 'لا يجتمع مع ما اخترت في هذه القائمة' : 'لا عمل منه في هذه القائمة', c ? gthumbs(fit, g) : []); }); },
+  toggle: k => gpick('list', k === '' ? -1 : +k),
+  match: () => cur.length,
+  say: m => m ? `تعرض القائمة ${nWorks(m)}.` : 'لا عمل في هذه القائمة يجمعها كلها.',
+  show: () => $('#count')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }) });
+
 // ---------- الصفحة
 document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 <section class="sky" id="sky"><div class="sky-art" aria-hidden="true"><i></i><i></i><b></b></div>
@@ -132,7 +163,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <div class="lists" id="lists" role="group" aria-label="قوائمي"></div>
   <div class="tools" id="tools"><select id="sort" aria-label="الترتيب"><option value="mal">ترتيب قائمتي</option><option value="score">تقييمي، الأعلى أولاً</option><option value="pub">تقييم MyAnimeList</option><option value="new">الأحدث صدوراً</option><option value="old">الأقدم صدوراً</option><option value="prog">الأقرب إلى الإكمال</option></select>
     <select id="type" aria-label="النوع"><option value="">كل الأنواع</option></select>
-    <div class="gchips" id="gchips" role="group" aria-label="التصنيفات" data-drag></div><p class="gnote" id="gnote" aria-live="polite" hidden></p>
+    <div class="gt-rail gwrap" id="gwrap">${listBtn('list')}<div class="gchips" id="gchips" role="group" aria-label="التصنيفات" data-drag></div></div><p class="gnote" id="gnote" aria-live="polite" hidden></p>
     <select id="names" class="names" aria-label="لغة الأسماء"><option value="romaji">الأسماء كما في MyAnimeList</option><option value="english">الأسماء بالإنجليزية</option></select></div></nav>
 <p class="count" id="count" aria-live="polite"></p>
 <main><div class="grid" id="grid"><p class="load">تُحمَّل القائمة…</p></div><div class="worlds" id="worlds" hidden></div></main>
@@ -201,7 +232,7 @@ function applyGq(k) { const box = grail(k); if (!box) return; const q = gfold(GQ
   const known = D.genres.map((n, g) => g).filter(g => gmatch(g, q) && (isOpen() || !adOnly(g))).map(g => `«${genreOf(D.genres[g])}»`);
   // مزاج الاقتراح: ما في «سأشاهده» من التصنيف ولا يصلح بداية الآن يقال عدده وسببه (E85)، وفي الفرز «لا عمل منه هنا»
   if (k === 'mood' && known.length) { const g = D.genres.findIndex((n, i) => gmatch(i, q) && (isOpen() || !adOnly(i))), works = D.list.filter(a => me(a.id)?.s === 'plan' && (a.g || []).includes(g));
-    note.innerHTML = esc(moodNote(genreOf(D.genres[g]), works, a => !startable(a) ? 'before' : a.st === 'soon' ? 'soon' : a.pending || !(a.img || a.tp) ? 'info' : '', nWorks)); note.hidden = false; return; }
+    note.innerHTML = esc(moodNote(genreOf(D.genres[g]), works, whyNot, nWorks)); note.hidden = false; return; }
   note.innerHTML = known.length ? `لا عمل من ${known.slice(0, 3).join(' أو ')} هنا` : 'لا تصنيف بهذا الاسم'; note.hidden = false; }
 // اختيار تصنيف من البحث أو بلمسة أثناءه: يُطوى الحقل ويعود الشريط كله والمختار أوله
 function gpick(k, g) { GQ[k] = null; if (k === 'mood') { amoods = g < 0 ? [] : amoods.includes(g) ? amoods.filter(x => x !== g) : [...amoods, g]; store.set('anime.mood', amoods.join()); renderTonight(true); }
@@ -210,6 +241,8 @@ let tonightId = 0, amoods = []; try { amoods = (store.get('anime.mood') || '').s
 // يصلح بدايةً: ما قبله في خطه أكملته (أو هو أوله)، وما كان فرعاً (جانبياً، نسخة أخرى، ملخصاً…) فأصله أكملته أيضاً
 const startable = a => { const w = D.wby.get(a.w); if (!w) return true; const M = model(w, D.by), L = M.lines[M.lineOf.get(a.id)]; if (!L) return true; const i = L.ids.indexOf(a.id), done = id => me(id)?.s === 'completed';
   if (i > 0 && !done(L.ids[i - 1])) return false; const root = M.refOf.get(L.ids[0]); return L.i === 0 || !root || done(root); };
+// لماذا لا يصلح عمل في «سأشاهده» بداية الآن (E85): قبله جزء لم تكمله، أو لم يُعرض، أو تنقصه معلوماته
+const whyNot = a => !startable(a) ? 'before' : a.st === 'soon' ? 'soon' : a.pending || !(a.img || a.tp) ? 'info' : '';
 // أعمال +18 تدخل الاقتراح والعين مفتوحة، وتخرج منه حين تُغلق (E78)، وصورتها لا تظهر فيه حتى تُكشف
 const tonightOk = a => (!a.ad || isOpen()) && me(a.id)?.s === 'plan' && a.st !== 'soon' && !a.pending && (a.img || a.tp) && startable(a);
 const gfits = a => amoods.filter(g => (a.g || []).includes(g)).length;
@@ -231,7 +264,7 @@ function renderTonight(fresh) { const box = $('#tonight'); if (!box) return; if 
   box.innerHTML = `<section class="tn" aria-label="اقتراح الليلة"${a ? marks(a.id, a.ad) : ''}${a?.ac ? ` style="--ac:#${a.ac}"` : ''}>${a?.bd && !(a.ad && covered(a.id)) ? `<div class="tn-bd"><img alt="" decoding="async" src="${D.base}w780${a.bd}"></div>` : ''}
     <div class="tn-t"><p class="tn-l">اقتراح الليلة من «سأشاهده»</p>${a ? `<h2 dir="ltr"${title(a).length > 34 ? ' class="long"' : ''}>${esc(title(a))}</h2>${d ? `<p class="tn-k">${d.badge}${wn && wn !== title(a) ? ` · ${ltr(wn)}` : ''}</p>` : '<p class="tn-k">عمل منفرد</p>'}<p class="tn-m">${meta}${gs ? ` · ${gs}` : ''}</p>
       <div class="acts"><button class="btn pri" data-act="open" data-id="${a.id}">افتح بطاقته</button><button class="btn ghost" data-act="treroll">${ic('warp')}<span>اقتراح آخر</span></button><button class="btn ghost" data-act="status" data-id="${a.id}" data-s="watching">${ic('play')}<span>سأبدأه الآن</span></button></div>` : '<h2>لا شيء بهذا المزاج</h2>'}
-      <div class="tn-mood"><span>مزاجك الليلة<small>الأعداد مما تبدأه الآن من «سأشاهده»</small></span><div class="gchips tn-c" data-drag>${gfindHTML('mood')}${chip(-1, 'أي تصنيف', total)}${moodOrder.map(([g, c]) => chip(g, gn(g), c)).join('')}</div><p class="gnote" aria-live="polite" hidden></p></div>${hint ? `<p class="tn-h">${hint}</p>` : ''}</div></section>`;  applyGq('mood'); }
+      <div class="tn-mood"><span>مزاجك الليلة<small>الأعداد مما تبدأه الآن من «سأشاهده»</small></span>${guideBtn('mood')}<div class="gt-rail">${listBtn('mood', amoods.length)}<div class="gchips tn-c" data-drag>${gfindHTML('mood')}${chip(-1, 'أي تصنيف', total)}${moodOrder.map(([g, c]) => chip(g, gn(g), c)).join('')}</div></div><p class="gnote" aria-live="polite" hidden></p></div>${hint ? `<p class="tn-h">${hint}</p>` : ''}</div></section>`;  applyGq('mood'); }
 
 // ---------- القوائم والشبكة
 function renderLists() { const n = l => inList(l).length, log = hasLog();
@@ -261,7 +294,7 @@ function renderGrid(keepShown) { cur = visible(); if (!keepShown) ui.shown = 60;
 // ---------- شريط التصنيفات: تصنيفات القائمة الظاهرة بأعدادها، الأكثر أولاً، ولكل تصنيف لون ثابت يُعرف به. لمسة تفرز بها الشبكة ولمسة ثانية ترفع الفرز،
 // ويُسحب بالماوس كبقية الشرائط (site/rail.js). الأعداد من القائمة والنوع المختارين قبل التصنيف (D.pool)
 // على الجوال يخرج الشريط من الشريط الثابت إلى ما تحته مباشرة، فلا يطول الثابت بسطر خامس يأكل الشاشة
-const gmq = matchMedia('(max-width: 700px)'), placeChips = () => { const g = $('#gchips'); if (!g) return; if (gmq.matches) { if (g.nextElementSibling?.id !== 'count') $('#count').before(g); g.classList.add('out'); } else { $('#tools .names').before(g); g.classList.remove('out'); } };
+const gmq = matchMedia('(max-width: 700px)'), placeChips = () => { const g = $('#gwrap'); if (!g) return; if (gmq.matches) { if (g.nextElementSibling?.id !== 'count') $('#count').before(g); g.classList.add('out'); } else { $('#tools .names').before(g); g.classList.remove('out'); } };
 gmq.addEventListener('change', placeChips);
 const ghue = n => { let h = 7; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 // تختار منه تصنيفاً أو أكثر كمزاج «اقتراح الليلة» (E76): لمسة تضيف ولمسة ترفع، و«كل التصنيفات» يرفعها كلها، والشبكة ما يجمع المختار كله.
@@ -273,11 +306,11 @@ function renderGenres(jump) { const box = $('#gchips'); if (!box) return; const 
   const gs = [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
   const x = box.scrollLeft, chip = (g, name, c) => `<button type="button" data-act="genre" data-g="${g}" aria-pressed="${g < 0 ? !sel.length : sel.includes(g)}"${g >= 0 ? ` style="--gh:${ghue(D.genres[g])}"` : ''}>${name}${c != null ? `<b>${num(c)}</b>` : ''}</button>`;
   box.innerHTML = gfindHTML('list') + chip(-1, 'كل التصنيفات') + sel.map(g => chip(g, genreOf(D.genres[g]))).join('') + gs.map(([g, c]) => chip(g, genreOf(D.genres[g]), c)).join(''); applyGq('list');
-  if (jump) box.scrollTo({ left: 0, behavior: calm ? 'auto' : 'smooth' }); else box.scrollLeft = x; }
+  listBadge('list', sel.length); if (jump) box.scrollTo({ left: 0, behavior: calm ? 'auto' : 'smooth' }); else box.scrollLeft = x; }
 const moreIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; moreIO.disconnect(); const from = ui.shown; ui.shown += 60; const more = $('#more'); if (!more) return;
   more.insertAdjacentHTML('beforebegin', cur.slice(from, ui.shown).map((a, i) => celHTML(a, 'grid', i)).join('')); if (cur.length > ui.shown) moreIO.observe(more); else more.remove(); }, { rootMargin: '900px' });
 function setView(v) { ui.view = v; $$('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-  $('#grid').hidden = v !== 'list'; $('#worlds').hidden = v !== 'worlds'; $('#lists').hidden = $('#tools').hidden = $('#gchips').hidden = v !== 'list'; if (v === 'worlds') $('#worlds').innerHTML = worldsHTML(); renderGrid(); }
+  $('#grid').hidden = v !== 'list'; $('#worlds').hidden = v !== 'worlds'; $('#lists').hidden = $('#tools').hidden = $('#gchips').hidden = $('#gwrap').hidden = v !== 'list'; if (v === 'worlds') $('#worlds').innerHTML = worldsHTML(); renderGrid(); }
 function renderAll(keepShown) { renderSky(); renderLists(); if (ui.view === 'worlds') $('#worlds').innerHTML = worldsHTML(); renderGrid(keepShown); if ($('#addd')?.open) drawAddRes(); }
 
 // ---------- تعديل السجل. كل تعديل يُحفظ ويُزامَن فوراً، ومعه «تراجع»

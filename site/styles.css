@@ -285,7 +285,7 @@ main:focus{outline:none}
 .pick-w{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:.94rem}.pick-w b{color:var(--c1);font-weight:600}.pick-w span{color:var(--dim);font-size:.84rem}
 .pick-m{color:var(--dim);font-size:.86rem}
 .pick .actions{margin-top:6px}.pick .actions button{flex:0 1 auto}
-.pick-mood{display:grid;gap:6px;margin-top:8px}.pick-mood>span{font-size:.8rem;color:var(--dim)}
+.pick-mood{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin-top:8px}.pick-mood>.gt-rail{grid-column:1/-1}.pick-mood>span{font-size:.8rem;color:var(--dim)}
 .pick-c{--rl-s:40px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:1px}.pick-c::-webkit-scrollbar{display:none}
 .pick-c .chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:999px;font-size:.84rem;white-space:nowrap}
 .pick-c .chip small{font-weight:400;font-size:.76rem;color:var(--dim)}
@@ -718,3 +718,6 @@ img.in{opacity:1}
 .rates .crit b{font-family:var(--display);font-size:1.05rem}
 .rates .crit small{font-size:.72rem;color:var(--dim)}
 .rates a.crit:hover b,.rates a.crit:focus-visible b{text-decoration:underline}
+
+/* قائمة التصنيفات ودليلها في «اقتراح الليلة» (E97): بلون العالم كشرائح المزاج */
+.pick{--gt-lb-bg:color-mix(in srgb,var(--c1) 10%,rgba(255,255,255,.05));--gt-lb-line:color-mix(in srgb,var(--c1) 30%,rgba(255,255,255,.1))}

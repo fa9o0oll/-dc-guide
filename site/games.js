@@ -12,6 +12,7 @@ import { prepare, find, fold } from './find.js?v=__BUILD__';
 import { ar } from './bidi.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__';
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
+import { genreCtx, listBtn as gtList, guideBtn } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاجك الليلة» (E97)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعها من سلسلتها» والعدد الترتيبي
 import { cardStack } from './stack.js?v=__BUILD__'; // البطاقة المفتوحة من بطاقة خطوة فوقها، والرجوع إلى التي قبلها (E89)
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
@@ -109,6 +110,28 @@ function toggleEye() { setOpen(!isOpen()); relist(); drawEye(); if (sheet.open &
   renderGrid(); renderMenu(false); soonHTML(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
   toast(isOpen() ? 'رُفع الفلتر: تظهر الألعاب كلها.' : 'عاد الفلتر.'); }
 const merge = r => { Object.assign(D.seriesAll, r.series || {}); seriesView(); Object.assign(D.plats, r.plats || {}); Object.assign(D.fr, r.franchises || {}); };
+
+// ---------- قائمة الأنواع ودليلها (E97): بجانب «مزاجك الليلة». أنواع IGDB بأسمائها هناك ووصف قصير لكل نوع
+const GINFO = { 'مغامرة': ['Adventure', 'استكشاف وقصة وألغاز في عالم تتنقل فيه'], 'تصويب': ['Shooter', 'سلاح في يدك وأهداف تصيبها'], 'تقمّص أدوار': ['Role-playing (RPG)', 'شخصية تنمو بقراراتك ومعاركها ورحلتها'],
+  'منصات وقفز': ['Platform', 'قفز بين المنصات وتجاوز العقبات'], 'قتال': ['Fighting', 'نزالات وجهاً لوجه بحركات وضربات خاصة'], 'مستقلة': ['Indie', 'من استوديوهات صغيرة بلا ناشر كبير'],
+  'قتال وتقطيع': ["Hack and slash/Beat 'em up", 'موجات أعداء تشق طريقك بينها'], 'ألغاز': ['Puzzle', 'تفكير وحل ألغاز'], 'أركيد': ['Arcade', 'لعب سريع مباشر بروح صالات الألعاب'],
+  'استراتيجية': ['Strategy', 'تخطيط وإدارة موارد وجيوش'], 'سباق': ['Racing', 'سرعة ومنعطفات وخط نهاية'], 'محاكاة': ['Simulator', 'تحاكي الواقع: قيادة أو إدارة أو حياة'], 'رياضة': ['Sport', 'كرة وملاعب وبطولات'],
+  'تكتيكية': ['Tactical', 'كل خطوة محسوبة في معارك صغيرة'], 'نقر وإشارة': ['Point-and-click', 'تستكشف بالنقر وتجمع الأدلة والأشياء'], 'استراتيجية لحظية': ['Real Time Strategy (RTS)', 'جيوش وقرارات تتحرك في الوقت نفسه'],
+  'استراتيجية بالأدوار': ['Turn-based strategy (TBS)', 'كل طرف يلعب دوره بالتناوب'], 'موسيقى': ['Music', 'إيقاع وأزرار على وقع الموسيقى'], 'أسئلة': ['Quiz/Trivia', 'أسئلة ومعلومات عامة'], 'بنبول': ['Pinball', 'كرة وطاولة ومضربان'],
+  'رواية مرئية': ['Visual Novel', 'قصة تقرؤها وتختار مسارها'], 'بطاقات وألواح': ['Card & Board Game', 'ورق وألواح وأحجار'], 'موبا': ['MOBA', 'فريقان وأبطال وساحة واحدة'] };
+genreCtx('mood', { look: 'games', noun: 'نوع', nouns: 'الأنواع', any: 'أي نوع', title: 'دليل الأنواع', note: 'الأعداد مما في «لعبة جديدة»',
+  hint: 'المس نوعاً أو أكثر، فيأتي الاقتراح مما يجمعها.', go: 'اعرض الاقتراح', count: n => nGames(n), total: () => D.games.filter(tonightOk).length,
+  // كل نوع في ألعاب قائمتك، وما لا يصلح منه الليلة يقال لماذا
+  items: () => { const ok = D.games.filter(tonightOk), n = {}, seen = new Set(); for (const g of ok) for (const x of g.genres || []) n[x] = (n[x] || 0) + 1;
+    for (const g of D.games) for (const x of g.genres || []) seen.add(x);
+    return [...seen].map(x => { const c = n[x] || 0, fresh = D.games.filter(g => lst(g.id) === 'new' && (g.genres || []).includes(x));
+      return { k: x, name: x, en: GINFO[x]?.[0], n: c, on: moods.includes(x), about: GINFO[x]?.[1] || '',
+        why: c ? '' : !fresh.length ? 'لا لعبة منه في «لعبة جديدة»' : fresh.every(soon) ? 'ما فيه منه في «لعبة جديدة» لم يصدر بعد' : 'ما فيه منه في «لعبة جديدة» أُلغي',
+        thumbs: c ? ok.filter(g => !g.adult && g.cover && (g.genres || []).includes(x)).sort((a, b) => (b.critic || b.users || 0) - (a.critic || a.users || 0)).slice(0, 3).map(g => img(g.cover, 'cover_small')) : [] }; }); },
+  toggle: k => setMood(k),
+  match: () => D.games.filter(g => tonightOk(g) && moods.every(m => (g.genres || []).includes(m))).length,
+  say: (m, k) => !m ? 'لا لعبة في «لعبة جديدة» تجمعها كلها، فيأتي الاقتراح بأقربها.' : k > 1 ? (m === 1 ? 'تجمعها كلها لعبة واحدة، وهي الاقتراح.' : `تجمعها كلها ${nGames(m)}، ومنها الاقتراح.`) : m === 1 ? 'لعبة واحدة، وهي الاقتراح.' : `الاقتراح من بين ${nGames(m)}.`,
+  show: () => $('#mm')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) });
 
 document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 <header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a><h1>ألعابي</h1>
@@ -279,12 +302,14 @@ const byAt = list => [...list].sort((a, b) => (rec(b.id).at || '').localeCompare
 const tonightOk = g => (!g.adult || isOpen()) && lst(g.id) === 'new' && !soon(g) && g.status !== 'cancelled';   // وألعاب +18 تدخل الاقتراح والعين مفتوحة وتخرج منه حين تُغلق (E78)، وصورتها لا تظهر حتى تُكشف
 function menuHTML() { return ORDER.map(k => { const n = k === 'all' ? D.games.length : inL(k).length, L = LISTS[k];
   return `<button type="button" class="mi m-${k}" data-act="list" data-v="${k}" aria-pressed="${ui.list === k}"><span class="cur" aria-hidden="true">${ic('play')}</span><span class="mt"><b>${k === 'all' ? 'كل الألعاب' : L.t}</b><small>${k === 'all' ? 'قائمتك كاملة' : L.s}</small></span><i class="n">${n}</i></button>`; }).join(''); }
+// لمسة تضيف النوع ولمسة ترفعه، و«أي نوع» ('') يرفعها كلها؛ من الشريط ومن قائمة الأنواع ودليلها (E97)
+function setMood(g) { moods = !g ? [] : moods.includes(g) ? moods.filter(x => x !== g) : [...moods, g]; store.set('games.mood', moods.join('|')); tonightId = null; pickTonight(true); renderMenu(true); }
 function moodHTML() { const n = {}; for (const g of D.games) if (tonightOk(g)) for (const x of g.genres || []) n[x] = (n[x] || 0) + 1; moods = moods.filter(m => n[m]);
   const all = D.games.filter(tonightOk).length, c = (v, t, k) => `<button type="button" class="chip" data-act="mood" data-g="${esc(v)}" aria-pressed="${String(v ? moods.includes(v) : !moods.length)}">${esc(t)}<small>${k}</small></button>`;
   const best = moods.length >= 2 ? fits(D.byId.get(tonightId)?.genres || [], moods) : 0;
   // المختار أولاً، فلا يبقى منه شيء خارج الشريط لا يُرى (E76)؛ وأقرب ما وُجد يقال ما فيه منه وما ليس فيه بأسمائها
   const gs = D.byId.get(tonightId)?.genres || [], has = moods.filter(m => gs.includes(m)), miss = moods.filter(m => !gs.includes(m));
-  return all < 2 ? '' : `<div class="mood" role="group" aria-label="مزاجك الليلة"><span class="mood-l">مزاجك الليلة</span><div class="mood-c" data-drag>${c('', 'أي نوع', all)}${[...moods.map(m => [m, n[m]]), ...Object.entries(n).filter(([x]) => !moods.includes(x)).sort((a, b) => b[1] - a[1])].map(([x, k]) => c(x, x, k)).join('')}</div></div>
+  return all < 2 ? '' : `<div class="mood" role="group" aria-label="مزاجك الليلة"><span class="mood-l">مزاجك الليلة</span>${guideBtn('mood')}<div class="gt-rail">${gtList('mood', moods.length)}<div class="mood-c" data-drag>${c('', 'أي نوع', all)}${[...moods.map(m => [m, n[m]]), ...Object.entries(n).filter(([x]) => !moods.includes(x)).sort((a, b) => b[1] - a[1])].map(([x, k]) => c(x, x, k)).join('')}</div></div></div>
 ${moods.length >= 2 ? `<p class="mood-hint">${best === moods.length ? `لعبة تجمع ${moods.map(esc).join(' و')}.` : best ? `لا لعبة في قائمتك تجمعها كلها، فهذه أقربها: تجمع ${best} من ${moods.length}، فيها ${has.map(esc).join(' و')} وليس فيها ${miss.map(esc).join(' ولا ')}.` : 'لا لعبة في قائمتك من هذه الأنواع.'}</p>` : ''}`; }
 function pickTonight(fresh) { const ok = g => tonightOk(g), all = D.games.filter(ok);
   let best = 0; for (const g of all) best = Math.max(best, fits(g.genres || [], moods)); const good = g => ok(g) && (!moods.length || !best || fits(g.genres || [], moods) === best);
@@ -790,7 +815,7 @@ document.addEventListener('click', e => { if (!qm.hidden && !e.target.closest('#
   else if (act === 'quick') setList1(+t.dataset.id, t.dataset.v);
   else if (act === 'reroll') { pickTonight(true); renderMenu(true); }
   else if (act === 'shuffle') { const pool = D.games.filter(g => g.id !== slotId && !g.adult && (g.art || g.cover)); slotId = pool[Math.floor(Math.random() * pool.length)]?.id ?? slotId; renderMenu(true); }
-  else if (act === 'mood') { const g = t.dataset.g; moods = !g ? [] : moods.includes(g) ? moods.filter(x => x !== g) : [...moods, g]; store.set('games.mood', moods.join('|')); tonightId = null; pickTonight(true); renderMenu(true); }
+  else if (act === 'mood') setMood(t.dataset.g);
   else if (act === 'close') closeGame();
   else if (act === 'sback') GS.back();   // البطاقة السابقة (E89)
   else if (act === 'close-add') addDlg.close();
