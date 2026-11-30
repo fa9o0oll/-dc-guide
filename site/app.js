@@ -11,6 +11,7 @@ import { prepare, find, fold } from './find.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين البوابات: التكبير والقرص بإصبعين والميلان مع الجوال (data-zoom وdata-zoom-pinch)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من عالمه» والعدد الترتيبي
 import './rail.js?v=__BUILD__'; // شريط المزاج في «اقتراح الليلة»: السحب بالماوس والسهمان
+import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة يُرفع بحركة عالمه بعد الرسم، والصفحة المجهَّزة في الخلفية لا تزامن حتى تُفتح (E100)
 const BUILD = '__BUILD__'; // يُستبدل برقم النشر حتى لا يعرض المتصفح نسخة قديمة من الملفات
 const G = GUIDES[document.documentElement.dataset.guide] || GUIDES.dc;
 const { THEMES, SHOW_COLORS = {} } = await import(`./themes-${G.id}.js?v=${BUILD}`);
@@ -63,7 +64,8 @@ async function boot() {
     $('#veil')?.remove();
     $('#main').innerHTML = `<p class="empty">تعذّر تحميل البيانات. حدّث الصفحة، وإذا استمر الخطأ فالسبب: ${esc(e.message)}</p>`; return;
   }
-  renderUnibar(); syncShield(); render(); liftVeil();
+  renderUnibar(); syncShield(); render(); lift();
+  awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   // Trakt (E87): ما وصل منه يُطبَّق على السجل، والصفحة ترسل إليه سجلّها أول مرة وأرقام مسلسلاتها
   // وأفلامه مع قائمة أفلامي وLetterboxd (E90): mرقم الفيلم في TMDB بحاله { s }، والحلقات و«سأشاهده» على المسلسل { on }
   if (TRK) accInit({ guide: G.id, svcs: ['trakt', 'letterboxd'], build: BUILD, emptyOk: true, pack: m => m && 's' in m ? { s: m.s || null } : { on: m?.on ? 1 : 0 }, onState: drawTrk, onLinked: trkBack,
@@ -81,18 +83,8 @@ async function boot() {
   // تغيير وصل من جهاز آخر وكُتب في السجل المحلي: نعيد قراءته ونرسم في المكان نفسه
   initSync(id => { if (id !== G.id) return; try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw?.v === 1) store = { ...blank(), ...raw }; } catch {}
     render(true); stats(); const tab = $('#seasonTabs .on'); if (tab) showSeason(tab.dataset.id, +tab.dataset.season); });
+  });
 }
-// كشف ستار الدخول: دي سي يُسحب جانباً كلوحة قصة مصورة، وFate يتلاشى مع حلقة استدعاء تتسع، ومارفل صفحة تُقلب من حافتها
-function liftVeil() {
-  const v = $('#veil'); if (!v || v.hidden) return; const done = () => v.remove();
-  if (reduce.matches) return done();
-  v.classList.add('lift');
-  const a = G.id === 'fate' ? v.animate({ opacity: [1, 1, 0] }, { duration: 850, easing: 'ease-in', fill: 'forwards' })
-    : G.id === 'marvel' ? v.animate({ transform: ['perspective(1800px) rotateY(0deg)', 'perspective(1800px) rotateY(-108deg)'], opacity: [1, 1, 0] }, { duration: 720, delay: 120, easing: 'cubic-bezier(.62,0,.32,1)', fill: 'forwards' })
-    : v.animate({ transform: ['none', 'translateX(-125%)'] }, { duration: 640, delay: 140, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-  a.finished.then(done, done); setTimeout(done, 1500);
-}
-
 // ---------- مساعدات
 const img = (path, size) => path ? D.base + size + path : '';
 const STAGE = { production: 'قيد الإنتاج', development: 'قيد التطوير' };
@@ -304,7 +296,7 @@ function card(p) {
 }
 function renderCards() {
   const secs = sections();
-  $('#main').innerHTML = secs.length ? meantBar() + pickHTML(0) + secs.map(({ u, all, list }) => `<section class="uni" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)}">${uniHead(u, all)}<div class="grid">${list.map(card).join('')}</div></section>`).join('')
+  $('#main').innerHTML = secs.length ? meantBar() + pickHTML(0) + secs.map(({ u, all, list }) => `<section class="uni" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)};--n:${list.length}">${uniHead(u, all)}<div class="grid">${list.map(card).join('')}</div></section>`).join('')
     : '<p class="empty">لا توجد أعمال تطابق البحث أو التصفية الحالية.</p>';
 }
 
@@ -326,7 +318,7 @@ const avLine = (p, cls = '') => { const st = avStart(p); return st ? `<div class
 const tlNote = u => u.id === 'arrow' ? '<p class="tl-note">المسلسلات هنا مرتبة حسب سنة بدايتها فقط. المشاهدة الفعلية متداخلة بين مواسمها وحلقاتها. <button data-act="view" data-view="arrow">افتح ترتيب المشاهدة بالحلقات</button></p>' : '';
 function renderTimeline() {
   const secs = sections();
-  $('#main').innerHTML = secs.length ? meantBar() + secs.map(({ u, all, list }) => `<section class="uni" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)}">${uniHead(u, all)}${tlNote(u)}<div class="tl">${list.map(node).join('')}</div></section>`).join('')
+  $('#main').innerHTML = secs.length ? meantBar() + secs.map(({ u, all, list }) => `<section class="uni tlv" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)};--n:${list.length}">${uniHead(u, all)}${tlNote(u)}<div class="tl">${list.map(node).join('')}</div></section>`).join('')
     : '<p class="empty">لا توجد أعمال تطابق البحث أو التصفية الحالية.</p>';
 }
 // تغيير الحالة أو تعليم حلقة يحدّث العناصر المعنية في مكانها: لا إعادة رسم للصفحة ولا إعادة تحميل للصور
@@ -403,9 +395,13 @@ const stepHTML = (s, shown) => s.kind === 'crossover' ? `<div class="step cross$
           ${b.links.map(l => `<span class="link">الحلقة ${l.episode}${l.toEpisode ? ' إلى ' + l.toEpisode : ''}: ${ar(l.note)}</span>`).join('')}</div>`; }).join('')}</div>`;
 
 
+// إعادة الرسم في المكان نفسه (keepScroll): أقسام العوالم البعيدة عن الشاشة لا تُرسم (content-visibility في styles.css) وحجمها
+// المحجوز تقدير، والأقسام الجديدة لا تتذكر حجم سابقاتها؛ فيأخذ كل قسم حجم سابقه كما كان، فتبقى الصفحة بطولها نفسه ونعود إلى موضعنا (E100)
 function render(keepScroll) {
-  const y = scrollY;
+  const y = scrollY, was = keepScroll && new Map($$('#main section.uni[id]').map(x => [x.id, x.getBoundingClientRect().height]));
   ({ cards: renderCards, timeline: renderTimeline, arrow: renderArrow })[ui.view]();
+  if (was?.size) { const pad = (x => parseFloat(x.paddingTop) + parseFloat(x.paddingBottom))(getComputedStyle($('#main section.uni') || document.body));
+    for (const x of $$('#main section.uni[id]')) { const h = was.get(x.id); if (h) x.style.containIntrinsicSize = `auto ${Math.max(0, Math.round(h - pad))}px`; } }
   syncNav(); stats(); watchTheme(); reveal(keepScroll);
   if (keepScroll) scrollTo(0, y);
 }
@@ -419,7 +415,9 @@ function reveal(still) {
     t.style.setProperty('--d', Math.min(i++, 5) * 45 + 'ms'); t.classList.add('shown', 'enter'); rio.unobserve(t); } }, { rootMargin: '0px 0px -4% 0px' });
   els.forEach(e => rio.observe(e));
   // شبكة أمان: لو تأخر المراقب لأي سبب، لا يبقى عنصر ظاهر على الشاشة مخفياً
-  clearTimeout(reveal.t); reveal.t = setTimeout(() => { for (const e of els) { if (e.classList.contains('shown') || !e.isConnected) continue; const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) e.classList.add('shown'); } }, 1500);
+  // ويُقاس ما في الأقسام الظاهرة وحدها، فقياس عنصر في قسم بعيد يجبر المتصفح على رسم قسمه كله
+  clearTimeout(reveal.t); reveal.t = setTimeout(() => { for (const sec of $$('#main section.uni')) { const b = sec.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue;
+    for (const e of $$(':is(.card,.node,.step,.opener):not(.shown)', sec)) { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) e.classList.add('shown'); } } }, 1500);
 }
 const flash = el => { el.classList.add('shown', 'flash'); setTimeout(() => el.classList.remove('flash'), 1700);
   if (!reduce.matches) { const c = getComputedStyle(el).getPropertyValue('--c1'); el.animate([{ boxShadow: `0 0 0 3px ${c}` }, { boxShadow: `0 0 0 3px ${c}`, offset: .55 }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1700, easing: 'ease-out' }); } };

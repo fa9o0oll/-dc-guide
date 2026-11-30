@@ -22,6 +22,7 @@ import { accInit, accMark, accSync, accLink, accPoll, accUnlink, accLinks, accSt
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
 import './zoom.js?v=__BUILD__';
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
+import { lift, awake, enter, speculate } from './veil.js?v=__BUILD__'; // مشهد الدخول (E100): من القاعة إلى هنا، ومن هنا إلى دليل Fate
 const BUILD = '__BUILD__', KEY = 'animeg.progress', UI = 'anime.ui', ASK = 'animeg.asked', PASS = 'animeg.pass', ADDK = 'animeg.added';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -933,8 +934,12 @@ function leaveTo(fn) { const k = depth(); if (k) { leaving = fn; history.go(-k);
 function showGenre(g) { leaveTo(() => { ui.genres = [g]; ui.list = hasLog() ? 'all' : ui.list; ui.type = ''; $('#type').value = ''; ui.q = ''; $('#q').value = ''; if (ui.view !== 'list') setView('list'); renderLists(); renderGrid();
   requestAnimationFrame(() => $('#count').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })); }); }
 
+// دليل Fate (E100): ندخله بمشهد عالمه، دائرةً تتسع من البطاقة التي ضغطتها، والمتصفح يجهّزه حين تلمسها
+document.addEventListener('click', e => { const a = e.target.closest('a[href="../fate/"]'); if (!a || calm || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); enter(a, 'fate', 'دليل عالم Fate', 'Fate Series Guide'); });
+speculate('a[href="../fate/"]');
+
 // ---------- الإقلاع
-const liftVeil = () => { const v = $('#veil'); if (!v || v.hidden) return; requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add('lift'); setTimeout(() => v.remove(), calm ? 0 : 800); })); };
 function route() { const h = location.hash.slice(1), st = at(); if (st.a || st.w) { if (st.w && !st.a && D.wby.has(+st.w)) setView('worlds'); apply(st); } else if (h === 'worlds') setView('worlds'); else if (h === 'import') { history.replaceState(null, '', location.pathname); openImport(); } else if (h === 'add') { history.replaceState(null, '', location.pathname); openAdd(); } }
 try {
   const [cat, epi] = await Promise.all([get('catalog.json'), get('eps/index.json').catch(() => ({}))]); D.eps = epi || {}; D.base = cat.imageBase || D.base; D.mal = cat.malImages || D.mal; D.prov = cat.providers || {}; D.genres = cat.genres || [];
@@ -945,12 +950,14 @@ try {
   D.cw = cat.worlds || []; worldsSync();
   fillTypes();
   $('#sort').value = ui.sort; $('#names').value = ui.names; if (!LNAME[ui.list] && ui.list !== 'all') ui.list = 'watching'; if (hasLog() && ui.list !== 'all' && !inList(ui.list).length) ui.list = inList('watching').length ? 'watching' : 'all';
-  placeChips(); renderAll(); liftVeil();
+  placeChips(); renderAll(); lift();
   { const bar = $('.bar'), g = bar.querySelector('.gate'); new IntersectionObserver(([e]) => { const on = !e.isIntersecting; bar.classList.toggle('docked', on); g.tabIndex = on ? 0 : -1; g.setAttribute('aria-hidden', String(!on)); dockEye(on); }).observe($('.top')); }
+  awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   accInit({ guide: 'anime', svcs: ['mal', 'simkl'], build: BUILD, apply: applyRemote, onState: () => { if ($('#imp').open && !IMP.mal) drawImp(); },
     full: () => Object.fromEntries(Object.entries(P.a).filter(([, m]) => m?.s).map(([id, m]) => [id, { s: m.s, p: m.p || 0, r: m.r || 0 }])),
     eps: () => Object.fromEntries(D.all.filter(a => a.eps || a.type === 'Movie').map(a => [a.id, a.type === 'Movie' ? -1 : a.eps])),
     onLinked: (svc, fail) => { openImport(); IMP.ok = !fail; IMP.msg = fail ? (fail === 'denied' ? `لم توافق على الربط في ${ltr(ACC[svc] || svc)}.` : `تعذّر ربط ${ltr(ACC[svc] || svc)}. حاول مرة أخرى.`) : `رُبط ${ltr(ACC[svc] || svc)}، والمزامنة تبدأ الآن.`; drawImp(); } });
   initSync(id => { if (id !== 'anime') return; load(); renderAll(true); if (open) { const box = $('#sheet-body .mine'); if (box) box.outerHTML = mineHTML(D.by.get(open)); drawXs(D.by.get(open)); } });
+  });
   route();
-} catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; liftVeil(); console.error(err); }
+} catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; lift(); console.error(err); }

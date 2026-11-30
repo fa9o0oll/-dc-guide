@@ -9,12 +9,14 @@
 <meta name="theme-color" content="#14060a">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="preload" href="../fonts/lalezar-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/aref-ruqaa-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=__BUILD__">
+<link rel="stylesheet" href="../veil.css?v=__BUILD__">
 </head>
 <body>
-<div class="veil" id="veil" hidden><strong>دليل عالم Fate</strong></div>
-<script>try{if(sessionStorage.getItem("portal")){sessionStorage.removeItem("portal");document.getElementById("veil").hidden=false}}catch(e){}</script>
+<div class="veil" id="veil" data-w="fate" hidden aria-hidden="true"><div class="v-sc"><i class="v-sky"></i><i class="v-fx"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><div class="v-in"><strong class="v-t" data-t="دليل عالم Fate">دليل عالم Fate</strong><bdi class="v-s" dir="ltr">Fate Series Guide</bdi><span class="v-p"><i></i></span></div></div></div>
+<script>try{var V=document.getElementById("veil"),S=sessionStorage,o=S.getItem("portal"),n=Date.now();if(o){S.removeItem("portal");try{o=JSON.parse(o)}catch(e){o={}}}if(o&&!(n-(o.t||n)>2e4)||document.prerendering){V.style.setProperty("--el",-Math.min(Math.max(n-(o&&o.t||n),0),3e3)+"ms");V.hidden=false}}catch(e){}</script>
 <script type="module" src="../app.js?v=__BUILD__"></script>
 </body>
 </html>

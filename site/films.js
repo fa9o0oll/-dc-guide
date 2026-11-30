@@ -9,6 +9,7 @@ import { miniDoor, portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين البوابات: التكبير والقرص بإصبعين والميلان مع الجوال (data-zoom وdata-zoom-pinch)
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
+import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة: الستارة تنفتح بعد الرسم (E100)
 import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاج السهرة» (E97)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من سلسلته» والعدد الترتيبي
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
@@ -701,7 +702,6 @@ document.addEventListener('change', e => { const s = e.target.closest('select[da
 let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value.trim().toLowerCase(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); apply(false); }, 140); });
 
 // ---------- الإقلاع ----------
-const liftVeil = () => { const v = $('#veil'); if (!v || v.hidden) return; requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add('lift'); setTimeout(() => v.remove(), calm ? 0 : 900); })); };
 try {
   const [films, prov, cols, fr, rate] = await Promise.all([get('films.json'), get('providers.json'), get('collections.json'), get('franchises.json').catch(() => ({})), get('ratings.json').catch(() => ({}))]);
   D.prov = prov; D.cols = cols; D.fr = fr.items || {}; D.fx = fr.extras || {}; D.rate = rate.r || {}; for (const f of films.films) register(f);
@@ -712,16 +712,18 @@ try {
   D.worldsReady = get('worlds.json').then(w => { mergeWorlds(w); D.wok = true; refreshSlot(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); apply(ui.sort === 'list'); }).catch(() => {});
   // ما أُضيف بالزر ولم يصل البناء بعد يبقى ظاهراً من الحفظ المحلي، ويُحذف منه عند وصوله
   try { const pend = JSON.parse(localStorage.getItem(PEND) || '[]'), keep = pend.filter(r => r?.film && !D.known.has(r.film.id)); D.more ||= {}; keep.forEach(r => adopt(r, false)); localStorage.setItem(PEND, JSON.stringify(keep)); } catch {}
-  renderGrid(); moodChips(); reroll(true); liftVeil();   // والاقتراح لا يختار عمل +18 (tonightOk)
+  renderGrid(); moodChips(); reroll(true); lift();   // والاقتراح لا يختار عمل +18 (tonightOk)
   // حين تغيب الترويسة ينزل زر البوابات إلى أول الشريط الثابت
   { const bar = $('.bar'), g = bar.querySelector('.gate'); new IntersectionObserver(([e]) => { const on = !e.isIntersecting; bar.classList.toggle('docked', on); g.tabIndex = on ? 0 : -1; g.setAttribute('aria-hidden', String(!on)); dockEye(on); }).observe($('.top')); }
   // تغيير وصل من جهاز آخر: نعيد قراءة السجل ونرسم
   // الأفلام مع Letterboxd، والمسلسلات (tرقم) مع Trakt (E87): سجلّها كله أول مرة، وأرقام مسلسلاتها في TMDB
+  awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onState: () => { if ($('#lbx').open) drawLbx(); },
     full: () => Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next'))), known: () => [...D.pool.values()].filter(f => f.kind === 'tv').map(f => f.tmdb) });
   initSync(id => { if (id !== 'films') return; try { P = { films: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {} renderGrid(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); });
+  });
   // ‎#add=اسم وسنة: من بوابة أخرى (ألعابي تقترح إضافة فيلم اقتُبس من لعبة) يفتح «أضف فيلماً» بالبحث عنه
   const h = location.hash.slice(1); if (h && D.byId.has(h)) openFilm(h, false);
   else if (h === 'letterboxd') { history.replaceState(null, '', location.pathname + location.search); openLbx(); }   // من «سجلّي» في دليلَي DC ومارفل (E90)
   else if (h.startsWith('add=')) { history.replaceState(null, '', location.pathname + location.search); openAdd(decodeURIComponent(h.slice(4)).slice(0, 120)); }
-} catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; liftVeil(); console.error(err); }
+} catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; lift(); console.error(err); }

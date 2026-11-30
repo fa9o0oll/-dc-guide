@@ -12,6 +12,7 @@ import { prepare, find, fold } from './find.js?v=__BUILD__';
 import { ar } from './bidi.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__';
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
+import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة: الشاشة تنطفئ عن المكتبة بعد الرسم (E100)
 import { genreCtx, listBtn as gtList, guideBtn } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاجك الليلة» (E97)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعها من سلسلتها» والعدد الترتيبي
 import { cardStack } from './stack.js?v=__BUILD__'; // البطاقة المفتوحة من بطاقة خطوة فوقها، والرجوع إلى التي قبلها (E89)
@@ -856,7 +857,6 @@ $('#mm-menu').addEventListener('keydown', e => { const b = $$('#mm-menu .mi'), i
   const d = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); b[(i + d + b.length) % b.length].focus(); } });
 
 // ---------- الإقلاع
-const liftVeil = () => { const v = $('#veil'); if (!v || v.hidden) return; requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add('lift'); setTimeout(() => v.remove(), calm ? 0 : 1000); })); };
 function route() { const h = location.hash.slice(1); let m;
   if ((m = h.match(/^g(\d+)$/)) && D.byId.has(+m[1])) openGame(+m[1], false);
   else if ((m = h.match(/^steam=(\d{17})$/))) { store.set(STEAM, m[1]); history.replaceState(null, '', location.pathname); toast('رُبط حسابك في Steam'); openAccounts(); }
@@ -877,8 +877,8 @@ try {
     for (const r of pend) { const list = r?.games || (r?.game ? [r.game] : []), rest = list.filter(g => g && !D.pool.has(g.id) && !gone(g)); if (!rest.length) continue; for (const g of rest) adopt(g, r, false); left.push(r.game ? r : { ...r, games: rest }); }
     store.set(PEND, JSON.stringify(left)); } catch {}
   const last = store.get('games.list'); ui.list = ORDER.includes(last) ? last : inL('play').length ? 'play' : inL('new').length ? 'new' : 'all';
-  renderGrid(); renderMenu(false); soonHTML(); liftVeil();
+  renderGrid(); renderMenu(false); soonHTML(); lift();
   { const bar = $('.bar'), g = bar.querySelector('.gate'); new IntersectionObserver(([e]) => { const on = !e.isIntersecting; bar.classList.toggle('docked', on); g.tabIndex = on ? 0 : -1; g.setAttribute('aria-hidden', String(!on)); dockEye(on); }).observe($('.top')); }
-  initSync(id => { if (id !== 'games') return; load(); renderGrid(); renderMenu(false); soonHTML(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); if (openId) { const sv = $('#sheet-body .save'), g = D.byId.get(openId); if (sv && g) sv.outerHTML = saveHTML(g); } });
+  awake(() => initSync(id => { if (id !== 'games') return; load(); renderGrid(); renderMenu(false); soonHTML(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); if (openId) { const sv = $('#sheet-body .save'), g = D.byId.get(openId); if (sv && g) sv.outerHTML = saveHTML(g); } }));
   route(); setTimeout(texts, 1200);
-} catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; liftVeil(); console.error(err); }
+} catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; lift(); console.error(err); }

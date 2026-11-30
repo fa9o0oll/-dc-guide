@@ -662,16 +662,6 @@ section.sec{padding:22px clamp(14px,3vw,30px) 0}
 }
 @media (max-width:345px){.tabs button{padding:0 10px}}
 
-/* ستارة الدخول: شاشة قديمة تنطفئ إلى خط مضيء ثم نقطة، فتظهر القائمة */
-.veil{position:fixed;inset:0;z-index:300;display:grid;place-items:center;text-align:center;padding:0 6vw;background:#070818;transform-origin:50% 50%;animation:veil-out .1s 7s forwards}
-.veil::after{content:"";position:absolute;inset:0;background:#dff9ff;opacity:0;pointer-events:none}
-.veil strong{font-family:var(--display);font-weight:700;font-size:clamp(3rem,10vw,5.6rem);line-height:1.1;color:var(--ink);text-shadow:0 0 30px rgba(53,224,255,.6),3px 3px 0 rgba(167,139,255,.6)}
-.veil.lift{animation:crt-off .62s cubic-bezier(.7,0,.25,1) forwards}
-.veil.lift::after{animation:crt-flash .62s ease forwards}
-.veil.lift strong{opacity:0;transition:opacity .15s ease}
-@keyframes crt-off{0%{transform:none;opacity:1}55%{transform:scale(1,.004);opacity:1}85%{transform:scale(.04,.004);opacity:1}100%{transform:scale(0,.004);opacity:0}}
-@keyframes crt-flash{0%{opacity:0}45%{opacity:.85}100%{opacity:1}}
-@keyframes veil-out{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* زر البوابات في الشريط الثابت: ينزل إليه حين تغيب الترويسة */

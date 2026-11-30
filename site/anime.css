@@ -436,12 +436,7 @@ button.aart{padding:0}
 .foot a{color:var(--dim)}
 .syncb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);color:var(--dim);font-size:.86rem}
 
-/* ---------- الدخول من القاعة والخروج إليها */
-.veil{position:fixed;inset:0;z-index:300;display:grid;place-items:center;text-align:center;padding:0 6vw;background:linear-gradient(180deg,#0d0f2c,#2c2666 60%,#b3508f);animation:veil-out .1s 7s forwards}
-.veil strong{font-family:var(--display);font-weight:700;font-size:clamp(3rem,10vw,5.6rem);line-height:1.2;color:#fff;text-shadow:0 0 34px rgba(255,150,170,.6)}
-.veil.lift{animation:veil-up .7s cubic-bezier(.7,0,.25,1) forwards}
-@keyframes veil-up{to{transform:translateY(-102%)}}
-@keyframes veil-out{to{visibility:hidden;opacity:0}}
+/* ---------- الخروج إلى القاعة: البوابة الصغيرة (والدخول مشهد العالم في veil.css) */
 .pdoor{--pw:20px;position:relative;flex:none;display:block;width:var(--pw);height:calc(var(--pw) * 1.42);overflow:hidden;border:1px solid #ff8fa3;border-radius:3px;background:#171a48 linear-gradient(180deg,#171a48,#4a2f7a 60%,#ff7f86)}
 .pdoor i{position:absolute;pointer-events:none}
 .pdoor i:nth-child(1){left:18%;top:18%;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 2.4s ease-in-out infinite}

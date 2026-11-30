@@ -45,7 +45,10 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     check(`${label}: بلا تمدد أفقي`, o.sw <= o.iw && o.out.length === 0, `عرض الصفحة ${o.sw}/${o.iw}، عناصر خارجة ${o.out.length} ${o.out.slice(0, 3).join(' ')}`);
     const spill = await page.evaluate(() => [...document.querySelectorAll('.card,.step,.row,.node,.ep,.rates a,.status button,.tag,.top button,.unibar button,.facts,.tile-text,.hit,.dock')].filter(e => e.getBoundingClientRect().width > 0 && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)).map(e => e.className + ':' + e.textContent.trim().slice(0, 18)));
     check(`${label}: لا محتوى يخرج من إطاره`, spill.length === 0, spill.slice(0, 4).join(' | '));
-    const lap = await page.evaluate(() => { const b = [...document.querySelectorAll('.card,.step,.node,.ep')].map(e => e.getBoundingClientRect()).filter(r => r.width); let n = 0; for (let i = 1; i < b.length; i++) if (b[i].top < b[i - 1].bottom - 1 && b[i].left < b[i - 1].right - 1 && b[i].right > b[i - 1].left + 1 && b[i].top >= b[i - 1].top + 1) n++; return n; });
+    // الأقسام البعيدة عن الشاشة لا تُرسم (content-visibility، E100) وحجمها المحجوز تقدير يفيض عنه ما بداخلها إن قيس وهي مطوية؛
+    // فتُفتح كلها للقياس ثم تعود، ليبقى الفحص على الصفحة كلها كما يراها من ينزل فيها
+    const lap = await page.evaluate(() => { const st = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#main section.uni{content-visibility:visible!important}' }));
+      const b = [...document.querySelectorAll('.card,.step,.node,.ep')].map(e => e.getBoundingClientRect()).filter(r => r.width); st.remove(); let n = 0; for (let i = 1; i < b.length; i++) if (b[i].top < b[i - 1].bottom - 1 && b[i].left < b[i - 1].right - 1 && b[i].right > b[i - 1].left + 1 && b[i].top >= b[i - 1].top + 1) n++; return n; });
     check(`${label}: لا عناصر متراكبة`, lap === 0, String(lap)); };
 
   await page.goto(url); await page.waitForSelector('.card');

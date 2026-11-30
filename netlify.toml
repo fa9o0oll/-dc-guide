@@ -26,3 +26,27 @@
   to = "https://daftar-fb.firebaseapp.com/__/firebase/:splat"
   status = 200
   force = true
+
+# ذاكرة المتصفح (E100): كل ملف JS وCSS وبيانات يُطلب برقم النشر (?v=، يختمه أمر البناء أعلاه وكل fetch في الصفحات)، فرقم جديد = رابط جديد،
+# فتُحفظ سنة بلا إعادة تحقق، وفتح البوابة لا ينتظر سؤال الخادم عن كل وحدة. الصفحات نفسها (index.html) تبقى على الافتراضي فتُسأل كل مرة.
+# النجمة تطابق داخل جزء واحد من المسار (docs.netlify.com/manage/routing/headers)، فلكل عمق سطره. والخطوط بلا رقم: شهر.
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/*/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/*/data/*/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"

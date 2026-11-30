@@ -8,6 +8,7 @@
 //   • القاعة على الجوال لا تعيد رسم شيء أثناء السحب: كل حركة فيها transform وopacity فقط، بلا انعكاس ولا تمويه، والجاران لوحة واحدة زينتها ثابتة
 //   • بوابة دي سي: غلافها بألوانه ومطره ينزل بثلاث طبقات، والنقش فوق القاعة يأخذ لون البوابة التي أمامك
 //   • زر الرجوع في كل عالم بوابة صغيرة متحركة بهويته، يتسع عند الضغط ويعيدك إلى بوابته في القاعة
+//   • مشهد الدخول إلى كل بوابة (E100): بهوية عالمه، حي بحركات transform وopacity وحدها، داكن بلا وميض، ودائرة القاعة من الباب نفسه
 // node tests/upcoming.test.mjs   (يحتاج playwright عبر NODE_PATH)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -175,9 +176,9 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['fold-main',
     const tapDoor = async g => { const b = await page.locator(`.door.${g}`).boundingBox(); const x = Math.min(w - 6, Math.max(6, b.x + b.width * .5)); if (mobile) await page.touchscreen.tap(x, b.y + b.height * .5); else await page.mouse.click(x, b.y + b.height * .5); };
     await tapDoor('marvel'); await page.waitForTimeout(1100);
     const mv = await page.evaluate(() => ({ url: location.pathname, here: document.querySelector('.door[data-here]')?.dataset.guide, t: getComputedStyle(document.querySelector('.door.marvel')).transform,
-      pages: [...document.querySelectorAll('.door.marvel .fx>i')].map(i => i.getAnimations()[0]?.playState) }));
+      pages: [...document.querySelectorAll('.door.marvel .fx>i')].map(i => i.getAnimations()[0]?.playState), flip: [...document.querySelectorAll('.door.marvel .fx>i')].some(i => /flip/.test(i.getAnimations()[0]?.animationName || '')) }));
     const lm = await lit();
-    check(`${name}: الضغط على مارفل (الجارة) يأتي بها إلى الوسط، فتُقلب صفحاتها ويحمرّ النقش بلونها`, mv.url === '/' && mv.here === 'marvel' && facing(mv.t) && mv.pages.length === 3 && mv.pages.every(x => x === 'running') && lm[0] === 'marvel' && /255, 51, 71|#ff3347/i.test(lm[1]), { mv, lm });
+    check(`${name}: الضغط على مارفل (الجارة) يأتي بها إلى الوسط، فتتحرك هالة سحر دوم وموجة قوته وشرره (لا صفحات تُقلب، E100)، ويحمرّ النقش بلونها`, mv.url === '/' && mv.here === 'marvel' && facing(mv.t) && mv.pages.length === 3 && mv.pages.every(x => x === 'running') && !mv.flip && lm[0] === 'marvel' && /255, 51, 71|#ff3347/i.test(lm[1]), { mv, lm });
     await tapDoor('dc'); await page.waitForTimeout(1100);
     const after = await page.evaluate(() => ({ url: location.pathname, here: document.querySelector('.door[data-here]')?.dataset.guide, t: getComputedStyle(document.querySelector('.door.dc')).transform }));
     check(`${name}: الضغط على البوابة الجانبية يأتي بها إلى الوسط ولا يدخلها`, after.url === '/' && after.here === 'dc' && facing(after.t), after);
@@ -306,6 +307,38 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
   check(`mini portals ${name}: بلا أخطاء برمجية`, !errs.length, errs);
   await ctx.close(); }
 
+// ---------- مشهد الدخول (E100): لكل بوابة مشهد عالمها، حي بحركات transform وopacity وحدها (تجري والصفحة مشغولة بالرسم)،
+// داكن بلا وميض (كانت مارفل شاشة حمراء)، وستارها في الصفحة بقالب القاعة نفسه، ويُرفع بعد أن تُرسم الصفحة تحته ----------
+{ console.log('== entrance veils (E100)');
+  const { ctx, page, errs } = await open(369, 905, true);
+  await page.addInitScript(() => { const g = location.pathname.split('/')[1];
+    try { if (['dc', 'marvel', 'anime', 'films', 'games', 'fate'].includes(g) && !sessionStorage.getItem('vt.' + g)) { sessionStorage.setItem('vt.' + g, 1); sessionStorage.setItem('portal', JSON.stringify({ g, t: Date.now() })); } } catch {} });
+  const DATA = /\/data\/(catalog|base|films|games)\.json/;
+  for (const g of ['dc', 'marvel', 'anime', 'films', 'games', 'fate']) {
+    let release; const gate = new Promise(r => { release = r; }); await page.route(DATA, async r => { await gate; r.continue(); });
+    await page.goto(`${base}/${g}/`); await page.waitForTimeout(700);
+    const m = await page.evaluate(async () => { const v = document.getElementById('veil'), { veilHTML } = await import('/veil.js?v=__BUILD__'), t = document.createElement('div');
+      t.innerHTML = veilHTML(v.dataset.w, v.querySelector('.v-t').textContent, v.querySelector('.v-s').textContent);
+      const ok = new Set(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity', 'translate', 'rotate', 'scale']), a = v.getAnimations({ subtree: true }).filter(x => x.animationName !== 'v-gone');   // v-gone: شبكة أمان تخفيه بعد عشر ثوانٍ لو تعطلت الصفحة
+      const lum = c => { const [r, gg, b] = c.match(/[\d.]+/g).slice(0, 3).map(x => +x / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * gg + .0722 * b; };
+      return { shown: !v.hidden && getComputedStyle(v).display !== 'none', same: t.innerHTML === v.innerHTML, n: a.length, props: [...new Set(a.flatMap(x => x.effect.getKeyframes().flatMap(k => Object.keys(k))))].filter(p => !ok.has(p)),
+        dark: +lum(getComputedStyle(v.querySelector('.v-sc')).backgroundColor).toFixed(4), font: getComputedStyle(v.querySelector('.v-t')).fontFamily.split(',')[0] }; });
+    release(); await page.waitForFunction(() => !document.getElementById('veil'), null, { timeout: 9000 }).catch(() => {});
+    const gone = await page.evaluate(() => !document.getElementById('veil'));
+    check(`الدخول إلى ${g}: مشهد عالمه ظاهر من أول رسم وبقالب القاعة نفسه، حي بحركات transform وopacity وحدها، داكن بلا وميض، ويُرفع بعد الرسم`, m.shown && m.same && m.n >= 4 && !m.props.length && m.dark < .02 && gone, { ...m, gone });
+    await page.unroute(DATA);
+  }
+  // القاعة: الباب ينفتح دائرةً فيها مشهد عالمه من الباب نفسه وننتقل وهي تتسع (لا ننتظر انتهاءها)
+  await page.goto(`${base}/`); await page.waitForTimeout(900);
+  await page.click('.hall-nav button[data-to=marvel]'); await page.waitForTimeout(800);
+  await page.click('a.door.marvel'); await page.waitForTimeout(90);
+  const hub = await page.evaluate(() => { const g = document.querySelector('.v-gate'), v = g?.querySelector('.veil'), d = document.querySelector('a.door.marvel').getBoundingClientRect(), c = v && getComputedStyle(v).clipPath;
+    const at = c && c.match(/at ([\d.]+)px ([\d.]+)px/); return { gate: !!g, w: v?.dataset.w, clip: c, fromDoor: !!at && Math.abs(+at[1] - (d.left + d.width / 2)) < 30 && Math.abs(+at[2] - (d.top + d.height / 2)) < 30, n: g?.getAnimations({ subtree: true }).length || 0 }; });
+  const t0 = Date.now(); await page.waitForURL(u => new URL(u).pathname === '/marvel/', { timeout: 4000 }).catch(() => {});
+  check('القاعة: باب مارفل ينفتح دائرةً من مكانه فيها مشهد عالمه، وننتقل إليه وهي تتسع', hub.gate && hub.w === 'marvel' && hub.fromDoor && hub.n >= 4 && new URL(page.url()).pathname === '/marvel/', { ...hub, waited: Date.now() - t0 });
+  check('entrance veils: بلا أخطاء برمجية', !errs.length, errs);
+  await ctx.close(); }
+
 // ---------- تقليل الحركة: لا حركة في العدّ ولا في اللافتة ----------
 { console.log('== reduced-motion');
   const { ctx, page, errs } = await open(369, 905, true, { reducedMotion: 'reduce' });
@@ -322,6 +355,11 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
   check('تقليل الحركة: البوابات مستوية بلا ميل ولا مطر ولا جمر، والنقش بلا ضوء يمر، والتنقل بينها يبقى', await page.evaluate(() => [...document.querySelectorAll('.door')].every(d => getComputedStyle(d).transform === 'none') && !document.getAnimations().length && !!document.querySelector('.door.anime[data-here]')));
   check('تقليل الحركة: البوابات ظاهرة على الجوال، لا عتمة تغطيها حين لا تتحرك القاعة', await page.evaluate(() => [...document.querySelectorAll('.slot')].every(s => { const c = getComputedStyle(s, '::before'); return c.content === 'none' || c.opacity === '0'; })
     && [...document.querySelectorAll('.door')].every(d => { const c = getComputedStyle(d, '::after'); return c.content === 'none' || c.opacity === '0'; })));
+  await page.click('.hall-nav button[data-to=dc]').catch(() => {}); await page.waitForTimeout(300);
+  await page.click('a.door.dc'); const vg = await page.evaluate(() => !!document.querySelector('.v-gate')).catch(() => false);
+  await page.waitForURL(u => new URL(u).pathname === '/dc/', { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(400);
+  const vv = await page.evaluate(() => { const v = document.getElementById('veil'); return !v || v.hidden; }).catch(() => false);
+  check('تقليل الحركة: باب القاعة ينقلك مباشرة بلا دائرة ولا مشهد', !vg && vv && new URL(page.url()).pathname === '/dc/', { vg, vv, url: page.url() });
   check('reduced-motion: بلا أخطاء برمجية', !errs.length, errs);
   await ctx.close(); }
 

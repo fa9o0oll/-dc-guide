@@ -99,18 +99,25 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
 .door.dc .motif{background:radial-gradient(90% 30% at 50% 104%,rgba(150,24,18,.24),transparent 70%)}
 
 /* أنمياتي: سماء الغسق. نجوم تومض في أعلاها، ووهج الأفق يتنفس في أسفلها، وشهاب يعبرها كل حين */
-/* مارفل: الغلاف بطله (بوستر Avengers: Doomsday بلا كتابة، اختاره صاحب الموقع)، وفوقه صفحات قصص مصورة شفافة تُقلب من حافتها واحدة بعد أخرى كما في مقدمة أفلامها،
-   ونقاط الطباعة القديمة في زاويتها العليا، ووهج قرمزي على الأرض. الخط Changa العريض المكثف بثقله الأقصى */
+/* مارفل: الغلاف بطله (بوستر Avengers: Doomsday بلا كتابة، اختاره صاحب الموقع): دكتور دوم. وحركتها حضوره لا صفحات تُقلب
+   (E100: «افضل من فتحة كتاب … مناسب لهيبة الشخصية»): الكاميرا تقترب منه ببطء، وهالة خضراء من سحره تتنفس، وموجة من قوته
+   تتسع على الأرض كل حين، وشرر أخضر يصعد؛ ونقاط الطباعة القديمة في زاويتها العليا، ووهج قرمزي على الأرض. الخط Changa العريض المكثف بثقله الأقصى */
 .door.marvel{--bg:#0a0405;--c1:#ff3347;--c2:#f5c044;--ink:#fff3ef;--display:Changa,Plex,sans-serif;--dw:800;--lh:1.12;border-color:rgba(255,51,71,.28)}
 .door.marvel::before{border-color:rgba(255,51,71,.16)}
 .door.marvel .art img{filter:contrast(1.08) saturate(1.05)}
-.door.marvel .fx{perspective:1100px}
-.door.marvel .fx>i{inset:5% 5% 5% 50%;transform-origin:0 50%;opacity:0;border-radius:2px;backface-visibility:visible;
-  background:linear-gradient(90deg,rgba(255,255,255,.5) 2px,transparent 2px) 0 0/50% 100%,linear-gradient(rgba(255,255,255,.5) 2px,transparent 2px) 0 0/100% 34%,rgba(255,244,236,.2);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);animation:mv-flip 10.5s cubic-bezier(.62,0,.3,1) infinite}
-.door.marvel .fx>i:nth-child(2){animation-delay:-3.5s}
-.door.marvel .fx>i:nth-child(3){animation-delay:-7s}
-@keyframes mv-flip{0%,76%{transform:rotateY(0);opacity:0}79%{opacity:.24}96%{transform:rotateY(-180deg);opacity:.18}100%{transform:rotateY(-180deg);opacity:0}}
+.door.marvel .art img.in{animation:mv-loom 20s ease-in-out infinite alternate}
+@keyframes mv-loom{from{transform:scale(1.1)}to{transform:scale(1.19)}}
+.door.marvel .fx{perspective:700px}
+.door.marvel .fx>i{opacity:0}
+.door.marvel .fx>i:nth-child(1){inset:0;background:radial-gradient(62% 40% at 50% 34%,rgba(62,240,160,.18),rgba(62,240,160,.05) 55%,transparent 78%);animation:mv-aura 5s ease-in-out infinite alternate}
+.door.marvel .fx>i:nth-child(2){left:50%;bottom:4%;width:120%;aspect-ratio:1;translate:-50% 50%;border-radius:50%;box-shadow:0 0 0 2px rgba(120,255,200,.6),0 0 28px 3px rgba(62,240,160,.35),inset 0 0 34px rgba(62,240,160,.28);animation:mv-wave 3.6s cubic-bezier(.2,.6,.3,1) infinite}
+.door.marvel .fx>i:nth-child(3){left:36%;bottom:16%;width:3px;height:3px;border-radius:50%;background:#9dffd2;box-shadow:0 0 8px 2px rgba(62,240,160,.75);animation:mv-spark 4.4s linear infinite}
+.door.marvel .fx>i:nth-child(3)::before,.door.marvel .fx>i:nth-child(3)::after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:inherit;box-shadow:inherit;opacity:0;animation:mv-spark 5.6s linear -2.2s infinite}
+.door.marvel .fx>i:nth-child(3)::before{left:70px;top:22px}
+.door.marvel .fx>i:nth-child(3)::after{left:-60px;top:8px;animation-duration:6.2s;animation-delay:-4s}
+@keyframes mv-aura{from{opacity:.5}to{opacity:1}}
+@keyframes mv-wave{0%{transform:rotateX(76deg) scale(.08);opacity:0}10%{opacity:.85}75%,100%{transform:rotateX(76deg) scale(1);opacity:0}}
+@keyframes mv-spark{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:.5}100%{transform:translate(12px,-280px);opacity:0}}
 .door.marvel .motif{background:radial-gradient(90% 30% at 50% 104%,rgba(200,16,34,.3),transparent 70%)}
 .door.marvel .motif::before{content:"";position:absolute;inset:0 0 50%;background:radial-gradient(circle,rgba(255,80,90,.3) 0 1.3px,transparent 1.9px) 0 0/11px 11px;
   -webkit-mask:radial-gradient(75% 100% at 100% 0,#000,transparent 72%);mask:radial-gradient(75% 100% at 100% 0,#000,transparent 72%)}
@@ -249,6 +256,10 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   .door.games:not([data-here]) .motif>i{visibility:hidden}
   /* دي سي: الصورة ثابتة بمرشحها (يُطبَّق مرة عند الرسم)، واقترابها البطيء يحرّك طبقتها كلها، ورعشة ضوء الشعلة عتمة رقيقة فوقها */
   .door.dc .art img,.door.dc .art img.in{transform:none;animation:none}
+  .door.marvel .art img.in{animation:none}
+  .door.marvel[data-here] .art{animation:mv-loom-m 20s ease-in-out infinite alternate}
+  @keyframes mv-loom-m{from{transform:none}to{transform:scale(1.08)}}
+  .door.marvel:not([data-here]) .fx>i::before,.door.marvel:not([data-here]) .fx>i::after{animation:none!important}
   .door.dc .art{transform:scale(1.08)}
   .door.dc[data-here] .art{animation:dc-loom 18s ease-in-out infinite alternate}
   .door.dc .fx::before{content:"";position:absolute;inset:0;background:#050304;opacity:0}
@@ -266,9 +277,7 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
 @keyframes dc-dark{0%,100%{opacity:0}8%{opacity:.1}15%{opacity:.04}23%{opacity:.16}31%{opacity:.02}40%{opacity:.13}48%{opacity:.04}57%{opacity:.15}66%{opacity:.06}74%{opacity:.13}83%{opacity:0}91%{opacity:.1}}
 @media (max-width:600px){.doors{--dw:min(82vw,340px);--dh:min(64dvh,600px)}.door{padding:24px 20px 22px}.door.films{padding-inline-end:42px}.door strong{font-size:2rem}}
 @media (max-height:560px) and (max-width:1023.98px){.doors{--dh:76dvh}}
-/* الدخول: الباب يتمدد حتى يملأ الشاشة بلون عالمه واسمه، والصفحة التالية تبدأ بنفس المشهد ثم تكشف نفسها */
-.curtain{position:fixed;inset:0;z-index:90;background:var(--bg);transform-origin:0 0;will-change:transform}
-.curtain-title{position:fixed;inset:0;z-index:91;display:grid;place-items:center;pointer-events:none;padding:0 6vw;text-align:center;font-family:var(--display);font-weight:var(--dw,400);font-size:clamp(2.2rem,7vw,4.6rem);line-height:1.3;color:var(--ink);opacity:0}
+/* الدخول (E100): الباب ينفتح دائرةً فيها مشهد عالمه (veil.css)، والأبواب الأخرى تخفت */
 .leaving .door{transition:opacity .3s ease;opacity:.25}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tmdb-logo{display:inline-block;vertical-align:middle;margin-inline-end:4px;line-height:0}.tmdb-logo img{height:11px;width:auto;display:block}

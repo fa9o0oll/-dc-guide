@@ -1,5 +1,6 @@
 // الواجهة الرئيسية (قاعة البوابات): تجلب صورة كل دليل وعدد أعماله، وتقرأ سجل المشاهدة المحفوظ في المتصفح لتعرض التقدم.
 import { initSync } from './sync.js?v=__BUILD__';
+import { enter, speculate } from './veil.js?v=__BUILD__'; // الدخول إلى البوابة بمشهد عالمها (E100)
 const BUILD = '__BUILD__';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const works = (n) => { const m = n % 100; return n === 1 ? 'عمل واحد' : n === 2 ? 'عملين' : `${n} ${n === 0 || (m >= 3 && m <= 10) ? 'أعمال' : m >= 11 ? 'عملاً' : 'عمل'}`; };
@@ -66,20 +67,18 @@ if (matchMedia('(hover:hover)').matches) for (const door of document.querySelect
   let raf = 0; door.addEventListener('pointermove', e => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = door.getBoundingClientRect();
     door.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); door.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); }); });
 }
-// الدخول: البوابة الجانبية تأتي إلى الوسط أولاً، والتي في الوسط تتمدد لتملأ الشاشة ثم ننتقل، والدليل يستقبلنا بنفس المشهد (.veil في styles.css)
+// الدخول (E100): البوابة الجانبية تأتي إلى الوسط أولاً، والتي في الوسط تنفتح دائرةً تتسع من بابها نفسه وفيها مشهد عالمها، وننتقل وهي تتسع
+// فلا ننتظر انتهاءها، والبوابة تستقبلنا بالمشهد نفسه (veil.js وveil.css). والمتصفح يجهّز البوابة في الخلفية حين تلمس بابها (Chrome)
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `veil.css?v=${BUILD}` }));
+speculate('a.door');
 document.addEventListener('click', e => { const a = e.target.closest('a.door'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   const s = a.closest('.slot'); if (narrow.matches && s && Math.abs(off(s)) > s.offsetWidth * .25) { e.preventDefault(); return go(s); }
   try { localStorage.setItem('hub.last', a.dataset.guide); } catch {}
   if (calm) return;
-  e.preventDefault(); const r = a.getBoundingClientRect(), cs = getComputedStyle(a), vars = ['--bg', '--c1', '--ink', '--display', '--dw'].map(k => `${k}:${cs.getPropertyValue(k)}`).join(';');
-  const c = Object.assign(document.createElement('div'), { className: 'curtain' }), t = Object.assign(document.createElement('div'), { className: 'curtain-title', textContent: a.querySelector('strong').textContent });
-  c.style.cssText = t.style.cssText = vars; document.body.append(c, t); document.body.classList.add('leaving');
-  c.animate({ transform: [`translate(${r.left}px,${r.top}px) scale(${r.width / innerWidth},${r.height / innerHeight})`, 'none'] }, { duration: 480, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' });
-  t.animate({ opacity: [0, 1], transform: ['scale(.92)', 'none'] }, { duration: 300, delay: 240, easing: 'ease-out', fill: 'both' });
-  try { sessionStorage.setItem('portal', a.dataset.guide); } catch {}
-  setTimeout(() => { location.href = a.href; }, 580);
+  e.preventDefault(); document.body.classList.add('leaving');
+  enter(a, a.dataset.guide, a.querySelector('strong').textContent, a.querySelector('.txt > bdi')?.textContent || '');
 });
-addEventListener('pageshow', () => { document.querySelectorAll('.curtain,.curtain-title').forEach(x => x.remove()); document.body.classList.remove('leaving'); });
+addEventListener('pageshow', () => document.body.classList.remove('leaving'));
 
 // ---------- البيانات: المزامنة تبدأ قبل تحميل الصور، وكل تغيير يصل من جهاز آخر يحدّث عدّاد بابه
 initSync(id => { const door = document.querySelector(`.door[data-guide="${id}"]`); if (door) stat(door); });
