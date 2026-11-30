@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-30T20:22:57.705Z",
+ "generatedAt": "2026-11-30T22:08:25.863Z",
  "counts": {
   "works": 1047,
   "withEntry": 680,
   "inWorld": 481,
   "worlds": 245,
-  "chains": 90,
+  "chains": 88,
   "withRelated": 384,
   "missing": 32,
   "uncurated": 244,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 60,
   "infoEntries": 814,
-  "bytes": 364319,
-  "seconds": 16
+  "bytes": 364349,
+  "seconds": 35
  },
  "missing": [
   {
@@ -6074,8 +6074,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -7408,8 +7408,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -9015,8 +9015,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -11256,15 +11256,6 @@
    ]
   },
   {
-   "g": "Q104830727",
-   "name": "Studio Ghibli Feature Films",
-   "why": "catalog",
-   "size": 23,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
@@ -11280,6 +11271,15 @@
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q104830727",
+   "name": "Studio Ghibli Feature Films",
+   "why": "catalog",
+   "size": 23,
+   "types": [
+    "animated film series"
    ]
   },
   {
