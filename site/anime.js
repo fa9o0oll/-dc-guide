@@ -1,7 +1,9 @@
 // «أنمياتي»: قائمة الأنمي كلها بقوائمها الخمس كما في MyAnimeList: «أشاهده الآن»، «أكملته»، «مؤجَّل»، «تركته»، «سأشاهده»، بترتيبها هناك.
 // لكل عمل «سِل» (ورقة التحريك) عليه تقدّمك بمخطط توقيت فيه خانة لكل حلقة، وزر «+» يعلّم الحلقة التالية. وبطاقته فيها سجلّك (الحالة والحلقات
 // والتقييم والتاريخان) ونبذته وأين يُعرض في السعودية وسلسلته. «السلاسل» تجمع أعمال كل سلسلة بترتيبها، وفيها مدخل دليل Fate.
-// السجل الشخصي في المتصفح بالمفتاح animeg.progress: { v: 1, a: { رقم العمل في MyAnimeList: { s: القائمة, p: الحلقات, r: التقييم, b: البداية, e: النهاية } } }
+// السجل الشخصي في المتصفح بالمفتاح animeg.progress: { v: 1, a: { رقم العمل في MyAnimeList: { s: القائمة, p: الحلقات, r: التقييم, b: البداية, e: النهاية, add: وقت إضافته } } }
+// add (E99): وقت دخول العمل سجلّك بالملّي ثانية، لفرز «آخر ما تمت إضافته». يُختم حين يدخل السجلَّ أول مرة (من الصفحة، أو «أضف أنمي»، أو وصل من حساباتك
+// بوقت تعديله هناك، أو استيراد ملف وفي السجل غيره)، ولا يتغير بعدها. وما دخل قبله بلا وقت يُرتَّب بتاريخ دخوله القائمة (at في الكتالوج من list.json).
 // ويُزامَن بين أجهزتك (site/sync.js). لا شيء منه في المستودع: يدخل باستيراد ملف تصدير MyAnimeList (site/anime-mal.js) أو بالربط بـSIMKL.
 // البيانات العامة (الأسماء والصور والعلاقات وأماكن العرض) تُبنى في scripts/build-anime.mjs من MyAnimeList وTMDB.
 // «ورقة التوقيت» في بطاقة العمل: حلقاته واحدة واحدة (data/eps/<رقم العمل>.json، يبنيها scripts/build-anime-episodes.mjs)، تبدأ من الحلقة التالية،
@@ -60,7 +62,8 @@ const SPRITE = `<svg hidden aria-hidden="true"><defs>
 let P;
 const sane = x => { const o = {}; if (!x || typeof x !== 'object') return null; if (LNAME[x.s]) o.s = x.s; else return null;
   if (Number.isInteger(x.p) && x.p > 0) o.p = x.p; if (Number.isInteger(x.r) && x.r >= 1 && x.r <= 10) o.r = x.r;
-  for (const k of ['b', 'e']) if (/^\d{4}(-\d{2}(-\d{2})?)?$/.test(x[k] || '')) o[k] = x[k]; return o; };
+  for (const k of ['b', 'e']) if (/^\d{4}(-\d{2}(-\d{2})?)?$/.test(x[k] || '')) o[k] = x[k];
+  if (Number.isInteger(x.add) && x.add > 1e12) o.add = x.add; return o; };
 function load() { let s; try { s = JSON.parse(store.get(KEY)); } catch {} P = { v: 1, a: {} };
   if (s && typeof s.a === 'object' && s.a) for (const [k, v] of Object.entries(s.a)) { const o = sane(v); if (o && /^\d+$/.test(k)) P.a[k] = o; } }
 const save = () => { store.set(KEY, JSON.stringify(P)); syncTouch('anime'); };
@@ -161,7 +164,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <label class="search">${ic('search')}<span class="sr">ابحث في أنمياتي</span><input id="q" type="search" placeholder="ابحث: أنمي، استوديو، سنة" autocomplete="off" enterkeyhint="search"></label>
   <div class="views" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="list" aria-pressed="true">الأعمال</button><button data-act="view" data-v="worlds" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
   <div class="lists" id="lists" role="group" aria-label="قوائمي"></div>
-  <div class="tools" id="tools"><select id="sort" aria-label="الترتيب"><option value="mal">ترتيب قائمتي</option><option value="score">تقييمي، الأعلى أولاً</option><option value="pub">تقييم MyAnimeList</option><option value="new">الأحدث صدوراً</option><option value="old">الأقدم صدوراً</option><option value="prog">الأقرب إلى الإكمال</option></select>
+  <div class="tools" id="tools"><select id="sort" aria-label="الترتيب"><option value="mal">ترتيب قائمتي</option><option value="added">آخر ما تمت إضافته</option><option value="score">تقييمي، الأعلى أولاً</option><option value="pub">تقييم MyAnimeList</option><option value="new">الأحدث صدوراً</option><option value="old">الأقدم صدوراً</option><option value="prog">الأقرب إلى الإكمال</option></select>
     <select id="type" aria-label="النوع"><option value="">كل الأنواع</option></select>
     <div class="gt-rail gwrap" id="gwrap">${listBtn('list')}<div class="gchips" id="gchips" role="group" aria-label="التصنيفات" data-drag></div></div><p class="gnote" id="gnote" aria-live="polite" hidden></p>
     <select id="names" class="names" aria-label="لغة الأسماء"><option value="romaji">الأسماء كما في MyAnimeList</option><option value="english">الأسماء بالإنجليزية</option></select></div></nav>
@@ -282,7 +285,9 @@ function visible() { const log = hasLog(), list = log ? ui.list : 'all'; let l =
   D.found = null; const q = fold(ui.q || '').trim();
   if (q) { const hit = l.filter(a => hay(a).includes(q) || arHit(a, ui.q)); if (hit.length) l = hit; else { const r = find(D.prep ||= prepare(D.list.filter(mine), a => [a.t, a.en, ...(a.an || [])]), ui.q, { limit: 12, min: 50 }); const ids = new Set(r.hits.map(h => h.id)); l = l.filter(a => ids.has(a.id)); D.found = r.meant?.name || null; } }
   const sc = a => me(a.id)?.r || 0, ratio = a => { const m = me(a.id); return a.eps && m?.p ? m.p / a.eps : 0; }, ord = (a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9) || a.id - b.id;
-  const S = { mal: ord, score: (a, b) => sc(b) - sc(a) || ord(a, b), pub: (a, b) => (b.sc || 0) - (a.sc || 0) || ord(a, b), new: (a, b) => (b.from || '0') < (a.from || '0') ? -1 : (b.from || '0') > (a.from || '0') ? 1 : ord(a, b),
+  // آخر ما تمت إضافته (E99): وقت دخوله سجلّك، وإلا يوم دخوله القائمة (at)، والمتساوي بترتيب القائمة
+  const addOf = a => me(a.id)?.add || (a.at ? Date.parse(a.at) : 0);
+  const S = { mal: ord, added: (a, b) => addOf(b) - addOf(a) || ord(a, b), score: (a, b) => sc(b) - sc(a) || ord(a, b), pub: (a, b) => (b.sc || 0) - (a.sc || 0) || ord(a, b), new: (a, b) => (b.from || '0') < (a.from || '0') ? -1 : (b.from || '0') > (a.from || '0') ? 1 : ord(a, b),
     old: (a, b) => (a.from || '9') < (b.from || '9') ? -1 : (a.from || '9') > (b.from || '9') ? 1 : ord(a, b), prog: (a, b) => ratio(b) - ratio(a) || ord(a, b) };
   return l.sort(S[ui.sort] || ord); }
 let cur = [];
@@ -315,7 +320,7 @@ function renderAll(keepShown) { renderSky(); renderLists(); if (ui.view === 'wor
 
 // ---------- تعديل السجل. كل تعديل يُحفظ ويُزامَن فوراً، ومعه «تراجع»
 // وكل تعديل وتراجع عنه يصل حساباتك المربوطة عبر الخادم (accounts.js، E84)
-function commit(id, before, say) { const m = P.a[id]; if (m) { if (!m.p) delete m.p; if (!m.r) delete m.r; if (!m.b) delete m.b; if (!m.e) delete m.e; if (!m.s) delete P.a[id]; }
+function commit(id, before, say) { const m = P.a[id]; if (m) { if (!m.p) delete m.p; if (!m.r) delete m.r; if (!m.b) delete m.b; if (!m.e) delete m.e; if (!m.s) delete P.a[id]; else if (!before && !m.add) m.add = Date.now(); }
   save(); accMark(id, P.a[id]); const moved = (before?.s || '') !== (P.a[id]?.s || ''); redraw(id, moved);
   if (say) toast(say, () => { const cur = P.a[id] ? { ...P.a[id] } : null; if (before) P.a[id] = before; else delete P.a[id]; save(); accMark(id, P.a[id]); redraw(id, true); }); }
 // ما تغيّر مكانه (دخل قائمة أو خرج منها) يُعاد رسم الصفحة له، وما تغيّر تقدّمه فقط يُحدَّث سِله في مكانه
@@ -681,7 +686,7 @@ async function sendAdd(id, s, info, pw) {
   if (!r.ok) throw new Error(j.error ? esc(j.error) : 'تعذّرت الإضافة الآن. حاول بعد قليل.');
   store.set(PASS, pw); const m = addedMap(); m[id] = { t: info.t, s, at: today, ty: info.type, n: info.eps, y: info.y, im: info.im, ...(!info.im && info.iu ? { iu: info.iu } : {}), ...(info.ad ? { ad: 1 } : {}) }; store.set(ADDK, JSON.stringify(m));
   enroll(localOf(id, m[id])); const v = LIVE.has(id) ? await LIVE.get(id) : null, a = D.by.get(id); if (v && a) fillPending(a, v);
-  if (!P.a[id]) { P.a[id] = { s }; save(); accMark(id, P.a[id]); } renderAll(true); drawAddRes(); toast(`${ltr(info.t)} في «${LNAME[s]}». تكتمل حلقاته وأماكن عرضه مع البناء القادم.`); }
+  if (!P.a[id]) { P.a[id] = { s, add: Date.now() }; save(); accMark(id, P.a[id]); } renderAll(true); drawAddRes(); toast(`${ltr(info.t)} في «${LNAME[s]}». تكتمل حلقاته وأماكن عرضه مع البناء القادم.`); }
 const addFail = e => e instanceof TypeError ? 'تعذّر الاتصال. تحقق من الشبكة ثم حاول.' : e.message;
 async function addMal(btn) { const row = btn.closest('.arow'), id = +row.dataset.mal, s = btn.dataset.s, x = ADD.mal?.find(m => m.id === id); if (!x || !LNAME[s]) return;
   const field = row.querySelector('.add-pass'), pw = field?.value || pass();
@@ -834,6 +839,7 @@ function applyRemote(changes) { let n = 0;
     const p = a?.eps ? Math.min(a.eps, c.p || 0) : c.p || 0, o = { ...(m || {}), s: c.s, p, r: c.r || 0 };
     if (m && m.s === o.s && (m.p || 0) === p && (m.r || 0) === o.r) continue;
     if (!o.b && p > 0) o.b = today; if (o.s === 'completed' && !o.e) o.e = today; for (const k of ['p', 'r', 'b', 'e']) if (!o[k]) delete o[k];
+    if (!m && c.t > 1e12) o.add = Math.round(c.t);   // دخل سجلّك من حساباتك: وقت تعديله هناك (ما بدأ به المحور بلا وقت يبقى بلا وقت)
     P.a[id] = o; n++; }
   if (!n) return; save(); renderAll(true); toast(`وصل من حساباتك تحديث ${nWorks(n)}`); }
 function drawImp() { $('#imp-body').innerHTML = impHTML(); }
@@ -841,10 +847,10 @@ function openImport() { IMP.msg = ''; drawImp(); const d = $('#imp'); if (!d.ope
 async function readFile(f) { if (!f) return; IMP.msg = ''; try { IMP.mal = await readMalFile(f); if (!IMP.mal.entries.length) { IMP.mal = null; IMP.msg = 'الملف سليم لكنه بلا أعمال.'; } }
   catch (e) { IMP.mal = null; IMP.ok = false; IMP.msg = esc(e.message || 'تعذّرت قراءة الملف.'); } drawImp(); }
 // كل استيراد يحفظ قبله نسخة من السجل (animeg.progress.bak) يُرجع إليها بزر «تراجع عن آخر استيراد»
-function applyEntries(list, how) { store.set(KEY + '.bak', JSON.stringify(P)); const r = { n: 0, added: 0, moved: 0, filled: 0 };
+function applyEntries(list, how) { store.set(KEY + '.bak', JSON.stringify(P)); const r = { n: 0, added: 0, moved: 0, filled: 0 }, had = hasLog(), now = Date.now();
   for (const e of list) { const o = toMine(e), m = P.a[e.id]; if (!o) continue; r.n++;
-    if (!m) { P.a[e.id] = o; r.added++; continue; } if (how === 'new') continue;
-    const was = JSON.stringify(m); P.a[e.id] = o; if (JSON.stringify(P.a[e.id]) !== was) r.moved++; }
+    if (!m) { P.a[e.id] = had ? { ...o, add: now } : o; r.added++; continue; } if (how === 'new') continue;   // أول استيراد ليس «إضافة»: بلا وقت
+    if (m.add) o.add = m.add; const was = JSON.stringify(m); P.a[e.id] = o; if (JSON.stringify(P.a[e.id]) !== was) r.moved++; }
   save(); renderAll(); return r; }
 
 // ---------- الأحداث

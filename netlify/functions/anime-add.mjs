@@ -3,6 +3,7 @@
 // محمية بكلمة سر «أضف لعبة» (ADD_GAME_PASSWORD، وإن لم توجد فكلمة سر «أضف فيلماً» ADD_FILM_PASSWORD). GH_TOKEN رمز GitHub بصلاحية الكتابة على المستودع.
 // المفاتيح تُقرأ من متغيرات Netlify ولا تُكتب في أي ملف. ولا يصل من سجل صاحب الموقع شيء: رقم العمل في MyAnimeList واسمه ونوعه وعدد حلقاته، كما يكتبها scripts/anime-list.mjs --add.
 // وعمل +18 (تصنيفه Rx: يظهر في البحث والفلتر مرفوع وحده، E65) يُوسم ad في القائمة، فلا يظهر والفلتر قائم ولو سبق البناءُ سحبَ معلوماته، وعنوان إيداعه برقمه بلا اسمه.
+// at: يوم الإضافة بتوقيت الرياض، لفرز «آخر ما تمت إضافته» (E99).
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { tmdb, hasKey } from '../../scripts/lib-tmdb.mjs';
 
@@ -14,6 +15,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const password = () => process.env.ADD_GAME_PASSWORD || process.env.ADD_FILM_PASSWORD;
 // كما في scripts/anime-list.mjs: سطر لكل عمل، وما ليس من ملف MyAnimeList يأخذ موضعه من ترتيب الأسماء الذي يرتب به MyAnimeList القائمة
 const write = list => '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n', up = s => String(s).toUpperCase();
+export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());   // YYYY-MM-DD
 export const place = (list, p) => { const i = list.findIndex(x => up(x.title) > up(p.title)); list.splice(i < 0 ? list.length : i, 0, p); return list; };
 
 // يضيف العمل إلى القائمة في المستودع. يعيد true إن أُضيف، وfalse إن كان فيها. يعيد المحاولة إن تغيّر الملف بين القراءة والكتابة
@@ -62,7 +64,7 @@ export default async req => {
   const type = TYPES.includes(b.type) ? b.type : 'TV', eps = Number.isInteger(+b.eps) && +b.eps >= 0 && +b.eps <= 5000 ? +b.eps : 0;
   if (!Number.isInteger(mal) || mal <= 0 || mal > 9999999 || !title) return json(400, { error: 'طلب غير صالح.' });
   if (!process.env.GH_TOKEN) return json(500, { error: 'إعدادات الخادم ناقصة: GH_TOKEN غير موجود في Netlify.' });
-  try { return json(200, { state: await add({ mal, title, type, eps, ...(b.ad === 1 || b.ad === true ? { ad: 1 } : {}) }) ? 'added' : 'exists' }); }
+  try { return json(200, { state: await add({ mal, title, type, eps, ...(b.ad === 1 || b.ad === true ? { ad: 1 } : {}), at: today() }) ? 'added' : 'exists' }); }
   catch (e) { if (e.gh === 401 || e.gh === 403 || e.gh === 404) return json(502, { error: 'تعذّرت الإضافة في GitHub: الرمز GH_TOKEN غير صالح أو بلا صلاحية الكتابة على المستودع.' });
     if (e.broken) return json(502, { error: 'تعذّرت قراءة قائمة الأعمال في المستودع، فلم يُكتب شيء.' });
     console.error(e); return json(502, { error: 'تعذّرت الإضافة الآن. حاول بعد قليل.' }); }

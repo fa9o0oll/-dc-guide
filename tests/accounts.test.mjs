@@ -102,6 +102,7 @@ r = await call('/sync', { body: { since: 0, full: { 1: { s: 'watching', p: 3 }, 
 const byId = a => Object.fromEntries(a.map(x => [x.id, x]));
 let ch = byId(r.j.changes);
 check('ما في MAL أبعد يدخل سجلّك (عمل 1: 5 حلقات وتقييمه)، وما فيه وليس عندك يدخل (عمل 3)', ch[1]?.p === 5 && ch[1].s === 'watching' && ch[1].r === 8 && ch[3]?.s === 'completed' && ch[3].p === 12 && !ch[2] && !ch[4], r.j.changes);
+check('ومعه وقته هناك (t: updated_at)، فتختم به الصفحة وقت دخوله سجلّك (E99)', ch[3]?.t === Date.parse('2026-01-01T00:00:00Z'), r.j.changes);
 check('وما عندك وليس في MAL يُضاف إليه (2 و4)', J(sent.filter(x => x[0] === 'mal').map(x => x.slice(1)).sort()) === J([[2, 'plan_to_watch', 0, 0], [4, 'plan_to_watch', 0, 0]]), sent.filter(x => x[0] === 'mal'));
 check('وSIMKL يلحق: حلقتا 1 الزائدتان وحدهما، و3 بحلقاته وإكماله وتقييمه، و2 و4 في «سأشاهده» (والفيلم بلا حلقات)', SK.get(1).watched_episodes_count === 5 && SK.get(1).user_rating === 8 && SK.get(3).status === 'completed' && SK.get(3).watched_episodes_count === 12
   && SK.get(2).status === 'plantowatch' && SK.get(4).status === 'plantowatch' && SK.get(4).watched_episodes_count === 0 && J(sent.find(x => x[0] === 'sk' && x[1] === '/sync/history')[2].shows.find(s => s.ids.mal === 1).seasons[0].episodes) === J([{ number: 4 }, { number: 5 }]), [...SK]);

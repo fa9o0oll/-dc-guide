@@ -191,9 +191,9 @@ await B.tap('.rail .cel[data-id="37989"] [data-act=plus]'); await new Promise(r 
 await A.page.keyboard.press('Escape'); await A.page.waitForFunction(() => document.querySelector('.rail .cel[data-id="37989"] .tc b')?.textContent === '8', null, { timeout: 8000 }).catch(() => {});
 check('«+» على الجوال يظهر على الكمبيوتر حيّاً', tree[R + '/anime']['p|37989'].v === '8' && await A.page.textContent('.rail .cel[data-id="37989"] .tc b') === '8');
 // من جهاز ثالث: تقدّم صحيح يُقبل، وتقييم خارج 1–10 لا يُحفظ كما هو (يُعامل إلغاءً)
-await fetch(dbUrl + '/update', { method: 'POST', body: JSON.stringify({ path: R + '/anime', obj: { 'p|52701': { v: '6' }, 'r|1735': { v: '99' } } }) });
+await fetch(dbUrl + '/update', { method: 'POST', body: JSON.stringify({ path: R + '/anime', obj: { 'p|52701': { v: '6' }, 'r|1735': { v: '99' }, 'i|52701': { v: '1764320400000' }, 'i|1735': { v: 'soon' } } }) });
 await A.page.waitForFunction(() => JSON.parse(localStorage.getItem('animeg.progress')).a[52701]?.p === 6, null, { timeout: 8000 }).catch(() => {});
-{ const a = (await A.local('animeg.progress')).a; check('قيمة من القاعدة تُقبل إن صحّت صيغتها فقط', a[52701].p === 6 && a[1735].r === undefined && a[1735].p === 393, JSON.stringify([a[52701], a[1735]])); }
+{ const a = (await A.local('animeg.progress')).a; check('قيمة من القاعدة تُقبل إن صحّت صيغتها فقط (ووقت الإضافة رقماً، E99)', a[52701].p === 6 && a[52701].add === 1764320400000 && a[1735].r === undefined && a[1735].add === undefined && a[1735].p === 393, JSON.stringify([a[52701], a[1735]])); }
 
 console.log('\n== الأعطال والإيقاف');
 const C = await device('جهاز ثالث', { width: 390, height: 844 }, true); deny = true;

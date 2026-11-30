@@ -24,7 +24,7 @@ globalThis.fetch = async (url, opt = {}) => { const u = new URL(url), m = opt.me
   return res(404, {}); };
 const { default: handler, config, place, TYPES } = await import('../netlify/functions/anime-add.mjs');
 const post = async body => { const r = await handler(new Request('https://x/api/anime-add', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })); return { status: r.status, ...(await r.json()) }; };
-const ok = { password: 'open-sesame-42' }, list = () => JSON.parse(GH.file);
+const ok = { password: 'open-sesame-42' }, list = () => JSON.parse(GH.file), day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());   // at: يوم الإضافة بتوقيت الرياض (E99)
 
 console.log('دالة «أضف أنمي» في أنمياتي');
 check('المسار /api/anime-add', config.path === '/api/anime-add' && TYPES.includes('TV') && TYPES.includes('Movie'));
@@ -37,7 +37,7 @@ for (const bad of [{ mal: 0, title: 'x' }, { mal: 'x', title: 'x' }, { mal: 1.5,
 
 r = await post({ ...ok, mal: 52991, title: 'Sousou no Frieren', type: 'TV', eps: 28 });
 check('عمل جديد: يُكتب في القائمة على main بإيداع يحمل [skip ci]، في موضعه من ترتيب الأسماء', r.status === 200 && r.state === 'added' && GH.puts[0] === 'anime: add Sousou no Frieren (#52991) [skip ci]'
-  && list().map(x => x.mal).join() === '5525,1535,21,52991' && JSON.stringify(list()[3]) === '{"mal":52991,"title":"Sousou no Frieren","type":"TV","eps":28}', [r, GH.puts, list()]);
+  && list().map(x => x.mal).join() === '5525,1535,21,52991' && JSON.stringify(list()[3]) === `{"mal":52991,"title":"Sousou no Frieren","type":"TV","eps":28,"at":"${day}"}`, [r, GH.puts, list()]);
 check('شكل الملف كما يكتبه scripts/anime-list.mjs: سطر لكل عمل', GH.file === write(list()) && GH.file.split('\n').length === list().length + 3, GH.file);
 r = await post({ ...ok, mal: 52991, title: 'Sousou no Frieren' });
 check('العمل نفسه ثانية: موجود ولا كتابة', r.state === 'exists' && GH.puts.length === 1, r);
@@ -61,7 +61,7 @@ delete process.env.ADD_GAME_PASSWORD; delete process.env.ADD_FILM_PASSWORD; r = 
 // فلتر +18 (E65): عمل +18 يُضاف والفلتر مرفوع يُوسم ad في القائمة، وعنوان إيداعه برقمه بلا اسمه
 process.env.ADD_FILM_PASSWORD = 'open-sesame-42'; process.env.GH_TOKEN = 'test-token';
 r = await post({ ...ok, mal: 70010, title: 'Velvet Found', type: 'OVA', eps: 3, ad: 1 });
-check('عمل +18: يُوسم ad في القائمة، وعنوان إيداعه برقمه بلا اسمه ويحمل [skip ci]', r.state === 'added' && JSON.stringify(list().find(x => x.mal === 70010)) === '{"mal":70010,"title":"Velvet Found","type":"OVA","eps":3,"ad":1}' && GH.puts.at(-1) === 'anime: add +18 (#70010) [skip ci]', [r, GH.puts.at(-1), list().find(x => x.mal === 70010)]);
+check('عمل +18: يُوسم ad في القائمة، وعنوان إيداعه برقمه بلا اسمه ويحمل [skip ci]', r.state === 'added' && JSON.stringify(list().find(x => x.mal === 70010)) === `{"mal":70010,"title":"Velvet Found","type":"OVA","eps":3,"ad":1,"at":"${day}"}` && GH.puts.at(-1) === 'anime: add +18 (#70010) [skip ci]', [r, GH.puts.at(-1), list().find(x => x.mal === 70010)]);
 r = await post({ ...ok, mal: 70011, title: 'Plain Thing', ad: 'yes' });
 check('وسم غير صريح (ليس 1 ولا true) لا يُكتب، والعمل عادي باسمه في العنوان', r.state === 'added' && !('ad' in list().find(x => x.mal === 70011)) && GH.puts.at(-1) === 'anime: add Plain Thing (#70011) [skip ci]', [list().find(x => x.mal === 70011), GH.puts.at(-1)]);
 check('ترتيب الأسماء كما في scripts/anime-list.mjs', place([{ title: 'b' }, { title: 'D' }], { title: 'C' }).map(x => x.title).join() === 'b,C,D' && place([{ title: 'a' }], { title: 'z' }).map(x => x.title).join() === 'a,z');

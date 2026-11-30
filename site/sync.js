@@ -14,9 +14,9 @@ const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-', CFG = 'guide
 const GUIDES = { dc: 'dcg.progress', marvel: 'marvelg.progress', fate: 'fateg.progress', films: 'filmsg.progress', games: 'gamesg.progress', anime: 'animeg.progress' };
 const OK = { w: ['watched', 'watching', 'list', 'skip'], f: ['watched', 'next'], g: ['play', 'new', 'done', 'seen'], a: ['watching', 'completed', 'hold', 'dropped', 'plan'] };
 // قيم الألعاب غير القائمة: رمز منصة، وتاريخ، وعدد ساعات. وكل علامة لعبة تقابل حقلاً في سجلها
-// وقيم الأنمي غير القائمة: عدد حلقات، وتقييم من 1 إلى 10، وتاريخ قد يكون سنة فقط أو سنة وشهراً (كما في MyAnimeList)
-const FORM = { n: /^[a-z0-9]{2,10}$/, d: /^\d{4}-\d{2}-\d{2}$/, h: /^\d{1,5}$/, p: /^\d{1,5}$/, r: /^(10|[1-9])$/, b: /^\d{4}(-\d{2}(-\d{2})?)?$/, z: /^\d{4}(-\d{2}(-\d{2})?)?$/ };
-const GAME = { g: 's', n: 'on', d: 'at', h: 'h' }, ANIME = { a: 's', p: 'p', r: 'r', b: 'b', z: 'e' };
+// وقيم الأنمي غير القائمة: عدد حلقات، وتقييم من 1 إلى 10، وتاريخ قد يكون سنة فقط أو سنة وشهراً (كما في MyAnimeList)، ووقت الإضافة بالملّي ثانية (i، E99)
+const FORM = { n: /^[a-z0-9]{2,10}$/, d: /^\d{4}-\d{2}-\d{2}$/, h: /^\d{1,5}$/, p: /^\d{1,5}$/, r: /^(10|[1-9])$/, b: /^\d{4}(-\d{2}(-\d{2})?)?$/, z: /^\d{4}(-\d{2}(-\d{2})?)?$/, i: /^\d{13}$/ };
+const GAME = { g: 's', n: 'on', d: 'at', h: 'h' }, ANIME = { a: 's', p: 'p', r: 'r', b: 'b', z: 'e', i: 'add' };
 const RULE = '"u": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" } }';
 // على Netlify تُخدَم صفحات الدخول من نطاق الموقع نفسه (الوكيل في netlify.toml)، فلا يعتمد الدخول على تخزين الطرف الثالث الذي تحجبه بعض المتصفحات
 const withHost = c => /\.netlify\.app$/.test(location.hostname) ? { ...c, authDomain: location.host } : c;
@@ -36,13 +36,13 @@ function flat(id, s) { const o = {};
 function put(s, p, v) { const [k, a, b] = p.split('|');
   if (k === 'f') { s.films ||= {}; if (v) s.films[a] = v; else delete s.films[a]; }
   else if (GAME[k]) { s.games ||= {}; const g = s.games[a] ||= {}; if (v) g[GAME[k]] = k === 'h' ? +v : v; else delete g[GAME[k]]; if (!Object.keys(g).length) delete s.games[a]; }
-  else if (ANIME[k]) { s.a ||= {}; const x = s.a[a] ||= {}; if (v) x[ANIME[k]] = k === 'p' || k === 'r' ? +v : v; else delete x[ANIME[k]]; if (!Object.keys(x).length) delete s.a[a]; }
+  else if (ANIME[k]) { s.a ||= {}; const x = s.a[a] ||= {}; if (v) x[ANIME[k]] = k === 'p' || k === 'r' || k === 'i' ? +v : v; else delete x[ANIME[k]]; if (!Object.keys(x).length) delete s.a[a]; }
   else if (k === 'k') { s.dups ||= {}; if (v) s.dups[a] = 1; else delete s.dups[a]; }
   else if (k === 'w') { s.works ||= {}; if (v) s.works[a] = v; else delete s.works[a]; }
   else if (k === 'e') { s.eps ||= {}; if (v) (s.eps[a] ||= {})[b] = 1; else if (s.eps[a]) { delete s.eps[a][b]; if (!Object.keys(s.eps[a]).length) delete s.eps[a]; } } }
 // ما يأتي من القاعدة بيانات لا أكثر: لا نقبل إلا القيم المعروفة، وما عداها يُعامل كأنه إلغاء
 const clean = (p, v) => p[0] === 'e' || p[0] === 'k' ? (v ? 1 : undefined) : FORM[p[0]] ? (FORM[p[0]].test(String(v)) ? String(v) : undefined) : OK[p[0]]?.includes(v) ? v : undefined;
-const valid = p => /^([fwgndhaprbz]\|[^|]+|k\|\d{1,9}(-\d{1,9}){1,15}|e\|[^|]+\|\d+-\d+)$/.test(p);
+const valid = p => /^([fwgndhaprbzi]\|[^|]+|k\|\d{1,9}(-\d{1,9}){1,15}|e\|[^|]+\|\d+-\d+)$/.test(p);
 // مفاتيح Firebase لا تقبل . # $ [ ] /
 const enc = p => p.replace(/[.#$\[\]\/%]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 const dec = k => k.replace(/%([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));

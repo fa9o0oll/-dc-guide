@@ -62,6 +62,8 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     return J({ error: 'not_found' }, 404); });
   const tap = async sel => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); return mobile ? l.tap() : l.click(); };
   const log = () => page.evaluate(() => JSON.parse(localStorage.getItem('animeg.progress') || '{"a":{}}').a);
+  // عمل دخل سجلّك الآن: حالته وحدها ومعها وقت دخوله (add، E99)
+  const fresh = (r, s) => !!r && JSON.stringify({ ...r, add: 0 }) === JSON.stringify({ s, add: 0 }) && Math.abs(r.add - Date.now()) < 6e4;
   const lists = () => page.$$eval('#lists button', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
   const toastText = () => page.evaluate(() => { const t = document.querySelector('#toast'); return t.classList.contains('on') ? t.textContent : ''; });
   const snap = async n => { if (shots) await page.screenshot({ path: `${shots}/anime-${name}-${n}.png` }); };
@@ -273,6 +275,15 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   await tap('#lists [data-l=completed]'); await page.selectOption('#sort', 'pub');
   check('الفرز بتقييم MyAnimeList', (await page.$$eval('#grid .cel', c => c.map(x => x.dataset.id))).join(',') === '5114,11061,199,136', await page.$$eval('#grid .cel', c => c.map(x => x.dataset.id)));
   await page.selectOption('#sort', 'mal'); check('وترتيب القائمة هو ترتيبها في MyAnimeList', (await page.$$eval('#grid .cel', c => c.map(x => x.dataset.id))).join(',') === '11061,136,5114,199');
+  // «آخر ما تمت إضافته» (E99): وقت دخول العمل سجلّك (add) أولاً، ثم يوم دخوله القائمة (at في الكتالوج)، والمتساوي بترتيب القائمة
+  check('خيار «آخر ما تمت إضافته» بعد «ترتيب قائمتي»', await page.$$eval('#sort option', o => o.slice(0, 2).map(x => x.value + ':' + x.textContent).join('|')) === 'mal:ترتيب قائمتي|added:آخر ما تمت إضافته');
+  { const set = at => { for (const a of FX.anime) if (a.ord != null) { if (at) a.at = a.id === 199 ? '2026-11-25' : '2026-11-20'; else delete a.at; } };
+    await page.selectOption('#sort', 'added'); set(true);
+    await page.evaluate(() => { const k = 'animeg.progress', j = JSON.parse(localStorage.getItem(k)); j.a[5114].add = Date.parse('2026-11-28T09:00:00Z'); localStorage.setItem(k, JSON.stringify(j)); });
+    await page.goto('about:blank'); await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel');
+    const got = (await page.$$eval('#grid .cel', c => c.map(x => x.dataset.id))).join(',');
+    check('«آخر ما تمت إضافته»: ما له وقت في سجلّك أولاً، ثم الأحدث دخولاً القائمة، والباقي بترتيبها، والفرز يبقى بعد إعادة الفتح', got === '5114,199,11061,136' && await page.$eval('#sort', x => x.value) === 'added', got);
+    set(false); await page.selectOption('#sort', 'mal'); }
   await page.selectOption('#names', 'english'); check('الأسماء بالإنجليزية لمن له اسم إنجليزي', await page.textContent('#grid .cel[data-id="11061"] h3') === 'Hunter x Hunter' && await page.textContent('#grid .cel[data-id="5114"] h3') === 'Fullmetal Alchemist: Brotherhood'); await page.selectOption('#names', 'romaji');
 
   // ---------- «أضف أنمي»: البحث في «أنمياتي» (ومعه أقرباء السلاسل)، ثم في MyAnimeList (Jikan مُحاكى)، والإضافة بكلمة السر (الدالة مُحاكاة)
@@ -313,7 +324,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     await page.fill('#add-q', 'hunter'); await page.waitForFunction(() => document.querySelectorAll('#add-res .arow').length === 4);
     check('البحث في كل ما في «أنمياتي»: ما في قائمتك بحالته، والقريب الذي ليس فيها بزرّي الإضافة، بترتيب الصدور', (await rows()).join(' | ') === '136:في «أكملته» | 137:2 | 11061:في «أكملته» | 13271:في «سأشاهده»', await rows());
     await tap('#add-res .arow[data-id="137"] [data-act=add-to][data-s=plan]');
-    check('إضافته إلى «سأشاهده» تدخل سجلّك وتتغير حالته في النافذة، ومعها «تراجع» ظاهر فوق النافذة', JSON.stringify((await log())[137]) === '{"s":"plan"}' && (await rows())[1] === '137:في «سأشاهده»' && /سأشاهده/.test(await toastText())
+    check('إضافته إلى «سأشاهده» تدخل سجلّك وتتغير حالته في النافذة، ومعها «تراجع» ظاهر فوق النافذة', fresh((await log())[137], 'plan') && (await rows())[1] === '137:في «سأشاهده»' && /سأشاهده/.test(await toastText())
       && await page.evaluate(() => document.querySelector('#toast').closest('dialog')?.id === 'addd'), [await rows(), await toastText()]);
     await tap('#toast [data-act=undo]');
     check('و«تراجع» يعيده كما كان، والنافذة تتحدث', (await log())[137] === undefined && (await rows())[1] === '137:2', await rows());
@@ -369,14 +380,14 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     await page.fill('#add-res .add-pass', 'open-sesame'); await tap('#add-res .arow[data-mal="52991"] [data-act=add-mal][data-s=plan]'); await page.waitForSelector('#add-res .arow[data-mal="52991"] .astate');
     const sent = adds.at(-1), keys = Object.keys(sent).sort().join();
     check('تُرسل الإضافة رقم العمل واسمه ونوعه وحلقاته فقط، ويدخل سجلّك «سأشاهده»، وصفّه يبقى في موضعه بحالته ومعه «بطاقته»', keys === 'eps,mal,password,title,type' && sent.mal === 52991 && sent.title === 'Sousou no Frieren' && sent.type === 'TV' && sent.eps === 28
-      && JSON.stringify((await log())[52991]) === '{"s":"plan"}' && /أُضيف إلى «سأشاهده»/.test(await page.textContent('#add-res .arow[data-mal="52991"] .astate')) && await page.locator('#add-res .arow[data-mal="52991"] .aacts [data-act=open][data-id="52991"]').count() === 1 && await page.locator('#add-res .arow[data-mal="52991"] :is(.aart, .ainfo)[data-act=open]').count() === 2 && await works() === w0 + 1
+      && fresh((await log())[52991], 'plan') && /أُضيف إلى «سأشاهده»/.test(await page.textContent('#add-res .arow[data-mal="52991"] .astate')) && await page.locator('#add-res .arow[data-mal="52991"] .aacts [data-act=open][data-id="52991"]').count() === 1 && await page.locator('#add-res .arow[data-mal="52991"] :is(.aart, .ainfo)[data-act=open]').count() === 2 && await works() === w0 + 1
       && (await rows()).join(' | ') === '11061:في «أكملته» | mal52991:أُضيف إلى «سأشاهده» | mal56876:2' && /اضغط اسم العمل أو غلافه تفتح بطاقته/.test(await page.textContent('#add-res'))
       && await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('animeg.added'))[52991]; return a?.s === 'plan' && a.ty === 'TV' && a.n === 28 && a.y === 2023 && a.ad === undefined && localStorage.getItem('animeg.pass') === 'open-sesame'; }), [sent, await works(), w0, await rows()]);
     await tap('#add-res .arow[data-mal="56876"] .aart'); await page.waitForSelector('#sheet[open] .pkadd'); await page.waitForFunction(() => /second season/i.test(document.querySelector('#sheet-body .ov.en')?.textContent || ''));
     await tap('#sheet-body .pkadd [data-act=add-live][data-s=watching]'); await page.waitForSelector('#sheet-body .mine:not(.pkadd)');
     v = await pk();
     check('ومن بطاقة الاطلاع: كلمة السر محفوظة فيُضاف بلا سؤال إلى القائمة التي اخترتها، وتصير البطاقة بطاقته في قائمتك بغلافه ونبذته (وطلب ترجمتها)، وصفّه في النافذة يتحدث', adds.length === 3 && adds[2].password === 'open-sesame' && adds[2].mal === 56876 && adds[2].eps === 0
-      && JSON.stringify((await log())[56876]) === '{"s":"watching"}' && v.hash === '#a56876' && v.mine && v.tr && !v.adds && /أُضيف من MyAnimeList ولم يدخل بياناتك بعد/.test(v.note) && /s4\.anilist\.co/.test(v.img) && /أُضيف إلى «أشاهده الآن»/.test(await page.textContent('#add-res .arow[data-mal="56876"] .astate'))
+      && fresh((await log())[56876], 'watching') && v.hash === '#a56876' && v.mine && v.tr && !v.adds && /أُضيف من MyAnimeList ولم يدخل بياناتك بعد/.test(v.note) && /s4\.anilist\.co/.test(v.img) && /أُضيف إلى «أشاهده الآن»/.test(await page.textContent('#add-res .arow[data-mal="56876"] .astate'))
       && await page.evaluate(() => /^https:\/\/s4\.anilist\.co\//.test(JSON.parse(localStorage.getItem('animeg.added'))[56876]?.iu || '')), [adds.slice(2), v]);
     await page.keyboard.press('Escape'); await page.waitForSelector('#sheet', { state: 'hidden' });
     await page.keyboard.press('Escape'); await page.waitForSelector('#addd', { state: 'hidden' });
@@ -456,7 +467,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   await snap('6-world'); await overflow('بوابة العالم'); await tap('#wsheet .gn-b[data-id="137"]'); await page.waitForSelector('#sheet[open]');
   check('البطاقة فوق البوابة تلبس ألوان عالمها', await page.evaluate(() => document.querySelector('#sheet').classList.contains('themed') && /--wc1/.test(document.querySelector('#sheet').style.cssText)));
   await tap('#sheet [data-act=status][data-s=plan]');
-  check('عمل من العالم ليس في القائمة يُضاف منه، ومحطته تتحدّث', JSON.stringify((await log())[137]) === '{"s":"plan"}' && await page.textContent('#wsheet .gn-b[data-id="137"] .chip') === 'سأشاهده');
+  check('عمل من العالم ليس في القائمة يُضاف منه، ومحطته تتحدّث', fresh((await log())[137], 'plan') && await page.textContent('#wsheet .gn-b[data-id="137"] .chip') === 'سأشاهده');
   await page.goBack(); await page.waitForSelector('#sheet', { state: 'hidden' }); await page.goBack(); await page.waitForSelector('#wsheet', { state: 'hidden' });
   check('الرجوع يغلق البطاقة ثم البوابة', await page.evaluate(() => !document.querySelector('#sheet').open && !document.querySelector('#wsheet').open));
   await tap('#worlds button.wc >> nth=1'); await page.waitForSelector('#wsheet[open].gw'); await page.waitForSelector('#wsheet .gn');
@@ -740,7 +751,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
           return cov(a(70010)) && cov(a(70012)) && cov(document.querySelector('#add-res .arow[data-id="70002"]')) && !a(70011).hasAttribute('data-ad') && !a(70011).querySelector('.x18') && getComputedStyle(a(70011).querySelector('img')).filter === 'none'; }), [jik, await rows()]);
       await snap('18-add'); await overflow('أضف والفلتر مرفوع');
       await tap('#add-res .arow[data-mal="70010"] [data-act=add-mal][data-s=watching]'); await page.waitForSelector('#add-res .arow[data-mal="70010"] .astate');
-      check('إضافة عمل +18 تحمل الوسم ad، وتدخل القائمة والسجل فوراً ببطاقة مؤقتة مغطاة', adds.length === 1 && adds[0].ad === 1 && adds[0].mal === 70010 && Object.keys(adds[0]).sort().join() === 'ad,eps,mal,password,title,type' && (await log())[70010]?.s === 'watching'
+      check('إضافة عمل +18 تحمل الوسم ad، وتدخل القائمة والسجل فوراً ببطاقة مؤقتة مغطاة', adds.length === 1 && adds[0].ad === 1 && adds[0].mal === 70010 && Object.keys(adds[0]).sort().join() === 'ad,eps,mal,password,title,type' && (await log())[70010]?.s === 'watching' && Math.abs((await log())[70010].add - Date.now()) < 6e4
         && await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('animeg.added'))[70010], c = document.querySelector('.rail .cel[data-id="70010"]'); return a?.ad === 1 && a.im === '9/70010' && !!c && c.querySelector('.cel-art').classList.contains('x18') && /\/9\/70010t\.webp$/.test(c.querySelector('img').getAttribute('src')); }), [adds, await rows()]);
       await tap('#addd [data-act=close]'); await page.waitForSelector('#addd', { state: 'hidden' }); }
     await tap('.top .r18-eye'); await page.waitForFunction(() => document.documentElement.hasAttribute('data-r18-open'));

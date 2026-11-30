@@ -179,7 +179,8 @@ export async function syncAnime(S, { guide = 'anime', edits = [], full = null, e
     try { if ((pull && !(fresh && now() - (st.at[k] || 0) < fresh)) || !st.shadow[k]) { const R = await SVC[k].pull(t, st.mark[k], st.eps); if (!R.same) { merge(st, k, R); if (R.mark) st.mark[k] = R.mark; } } } catch (e) { await oops(k, t, e); } }
   for (const [k, t] of Object.entries(live)) { if (deadline && Date.now() > deadline) break; try { await pushTo(S, st, k, t, budget, deadline); st.err[k] = ''; st.at[k] = now(); } catch (e) { await oops(k, t, e); } }
   await S.set('anime', st);
-  const changes = Object.entries(st.items).filter(([, h]) => h.rev > since && h.src !== g).map(([id, h]) => ({ id: +id, ...(val(h) || { s: null }), src: h.src }));
+  // t: وقت التعديل (MyAnimeList: updated_at، والصفحة والدليل: وقت تعديلك)؛ به تختم الصفحة وقت دخول عمل جديد سجلّها (E99). وما بدأ به المحور بلا وقت يصل بلا t
+  const changes = Object.entries(st.items).filter(([, h]) => h.rev > since && h.src !== g).map(([id, h]) => ({ id: +id, ...(val(h) || { s: null }), src: h.src, ...(h.t > 1e12 ? { t: h.t } : {}) }));
   return { rev: st.rev, changes, needEps: g === 'site' && !!build && st.build !== build }; }
 
 // ---------- المسلسلات ↔ Trakt (E87، التفاصيل في scripts/lib-trakt.mjs): الرمز يُجدَّد هنا كغيره، وانتهاء الربط يُحفظ

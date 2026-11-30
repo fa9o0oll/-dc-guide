@@ -167,7 +167,7 @@ const texts = Array.from({ length: 32 }, () => ({}));
 const anime = all.map((id, ord) => { const r = cache.get(id)?.d, b = basics.get(id), ad = adult.has(id), m = fribb[id] || {}, t = m.tm, prev = prevBy.get(id);
   const T = t && tmdbOk ? (t.k === 'tv' ? tv.get(t.id) : movie.get(t.id)) : null, S = T?.seasons?.[t?.s];
   const a = { id, t: r?.title || b?.title || String(id), type: r?.type || b?.type || '', eps: r ? r.eps : b?.eps || 0 };
-  if (inList.has(id)) a.ord = ord; else a.x = 1;                 // x: ليس في القائمة، دخل لإكمال سلسلته
+  if (inList.has(id)) { a.ord = ord; if (/^\d{4}-\d{2}-\d{2}$/.test(b?.at || '')) a.at = b.at; } else a.x = 1;   // x: ليس في القائمة، دخل لإكمال سلسلته. at: يوم دخوله القائمة (E99)
   if (ad) a.ad = 1;                                               // +18: يخفيه فلتر العين، ومعلوماته كاملة كغيره (E73)
   if (r) { if (r.en && r.en !== a.t) a.en = r.en; if (r.year) a.y = r.year; if (r.season) a.se = r.season; a.st = r.status; if (r.from) a.from = r.from;
     if (r.img) a.img = r.img; if (r.score) { a.sc = r.score; a.sv = r.votes; } if (r.dur) a.dur = r.dur;
