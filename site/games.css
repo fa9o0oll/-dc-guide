@@ -75,7 +75,7 @@ bdi[dir=ltr]{direction:ltr;unicode-bidi:isolate}
 .mm-slot.swap>:nth-child(2){animation-delay:.03s}.mm-slot.swap>:nth-child(n+3){animation-delay:.06s}
 @keyframes slot-in{from{opacity:0;transform:translateY(8px)}}
 /* مزاجك الليلة: الأنواع التي في «لعبة جديدة»، تختار واحداً فيأتي الاقتراح منه */
-.mood{display:flex;align-items:center;gap:10px;margin-top:16px;min-width:0}
+.mood{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin-top:16px;min-width:0}.mood>.gt-rail{grid-column:1/-1}
 .mood-l{flex:none;font-family:var(--display);font-size:1.1rem;color:var(--vi)}
 .mood-c{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask:linear-gradient(90deg,transparent,#000 24px);mask:linear-gradient(90deg,transparent,#000 24px);padding-inline-end:2px}
 .mood-c::-webkit-scrollbar{display:none}
@@ -93,7 +93,6 @@ bdi[dir=ltr]{direction:ltr;unicode-bidi:isolate}
   .mi .cur,.mi .mt small{display:none}
   .mi .mt b{font-size:1.3rem}.mi .n{font-size:1.2rem}
   .mi[aria-pressed=true]{background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 -2px 0 var(--c)}
-  .mood{flex-direction:column;align-items:stretch;gap:6px}
 }
 
 /* قادم في سلاسلك: مصغَّر إلى سطر واحد (عددها، وأقربها بعدّه) يفتحه زرّه ويصغّره، وشريطه تحته حين يُفتح. السطر كله زر */
@@ -715,3 +714,7 @@ section.sec{padding:22px clamp(14px,3vw,30px) 0}
 .pexit{position:fixed;inset:0;z-index:500;transform-origin:0 0;pointer-events:none;will-change:transform}
 /* «المزاج» بأكثر من نوع: سطر يقول هل الاقتراح يجمعها كلها أم أقربها */
 .mood-hint{margin-top:6px;font-size:.82rem;line-height:1.6;color:var(--mute);max-width:60ch}
+
+/* قائمة الأنواع ودليلها (E97): بنفسجي «مزاجك الليلة»، وزر القائمة بزجاج شرائحه */
+:root{--gt-a:var(--vi);--gt-on:#120a2c}
+.mood{--gt-lb-bg:rgba(7,8,24,.66);--gt-lb-line:rgba(167,139,255,.32)}

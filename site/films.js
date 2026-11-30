@@ -9,6 +9,7 @@ import { miniDoor, portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين البوابات: التكبير والقرص بإصبعين والميلان مع الجوال (data-zoom وdata-zoom-pinch)
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
+import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاج السهرة» (E97)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من سلسلته» والعدد الترتيبي
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
 const BUILD = '__BUILD__', KEY = 'filmsg.progress', PEND = 'filmsg.pending', PASS = 'filmsg.pass', IMG = 'https://image.tmdb.org/t/p/';
@@ -67,12 +68,32 @@ const st = id => P.films[id] || '';
 // ov: ترتيب عرض السلسلة في البطاقة (الأحداث أولاً، ويمكن التبديل إلى الصدور)
 const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list', view: 'grid', series: false, ov: 'chrono' };
 
+// ---------- قائمة الأنواع ودليلها (E97): بجانب «مزاج السهرة»، تُسجَّل قبل رسم الصفحة. أنواع الأفلام في TMDB باسمها الإنجليزي ووصف قصير
+const GENRE_EN = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science Fiction', 10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western' };
+const GENRE_ABOUT = { 28: 'معارك ومطاردات وانفجارات', 12: 'رحلة إلى المجهول وغايات بعيدة', 16: 'أفلام مرسومة أو مصنوعة بالحاسوب', 35: 'الضحك أولاً', 80: 'مجرمون ولصوص ومحققون', 99: 'أحداث وأناس حقيقيون', 18: 'صراعات ومشاعر إنسانية',
+  10751: 'يناسب العائلة كلها', 14: 'سحر وعوالم خيالية', 36: 'أحداث وحقب من التاريخ', 27: 'خوف وتوتر ومشاهد مفزعة', 10402: 'الموسيقى والغناء في قلب القصة', 9648: 'لغز يُكشف شيئاً فشيئاً', 10749: 'قصة حب في قلب الأحداث',
+  878: 'علم وتقنية ومستقبل', 10770: 'صُنع للعرض على التلفزيون', 53: 'خطر وتوتر يتصاعدان حتى النهاية', 10752: 'حروب وجنود وساحات معارك', 37: 'الغرب الأمريكي ورعاة البقر' };
+genreCtx('mood', { look: 'films', noun: 'نوع', nouns: 'الأنواع', any: 'أي نوع', title: 'دليل الأنواع', note: 'الأعداد مما لم تشاهده من أفلام قائمتك',
+  hint: 'المس نوعاً أو أكثر، فيأتي الاقتراح مما يجمعها.', go: 'اعرض الاقتراح', count: n => nFilms(n), total: () => D.films.filter(tonightOk).length,
+  // كل نوع في أفلام قائمتك، وما لا يصلح منه الليلة يقال لماذا
+  items: () => { const ok = D.films.filter(tonightOk), mv = D.films.filter(f => f.kind === 'movie'), n = {}, seen = new Set();
+    for (const f of ok) for (const g of f.genres) if (GENRE_EN[g]) n[g] = (n[g] || 0) + 1;
+    for (const f of mv) for (const g of f.genres) if (GENRE_EN[g]) seen.add(g);
+    return [...seen].map(g => { const c = n[g] || 0, left = mv.filter(f => f.genres.includes(g) && st(f.id) !== 'watched');
+      return { k: String(g), name: GENRES[g], en: GENRE_EN[g], n: c, on: moods.includes(String(g)), about: GENRE_ABOUT[g] || '',
+        why: c ? '' : !left.length ? 'شاهدت كل ما في قائمتك منه' : left.every(unreleased) ? 'ما بقي منه لم يُعرض بعد' : 'ما بقي منه تنقصه صورته، فلا يدخل الاقتراح',
+        thumbs: c ? ok.filter(f => !f.adult && f.poster && f.genres.includes(g)).sort((a, b) => (aud(b)?.v || 0) - (aud(a)?.v || 0)).slice(0, 3).map(f => IMG + 'w92' + f.poster) : [] }; }); },
+  toggle: k => setMood(k),
+  match: () => D.films.filter(f => tonightOk(f) && moods.every(m => f.genres.includes(+m))).length,
+  say: (m, k) => !m ? 'لا فيلم في قائمتك يجمعها كلها، فيأتي الاقتراح بأقربها.' : k > 1 ? (m === 1 ? 'يجمعها كلها فيلم واحد، وهو الاقتراح.' : `يجمعها كلها ${nFilms(m)}، ومنها الاقتراح.`) : m === 1 ? 'فيلم واحد، وهو الاقتراح.' : `الاقتراح من بين ${nFilms(m)}.`,
+  show: () => { const t = $('#tonight'); if (t && !t.hidden) t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
+
 document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 <header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a><h1>قائمة أفلامي</h1>
   ${eyeBtn()}<button class="btn sec lbx-b" data-act="lbx" aria-label="حسابي في Letterboxd"><bdi dir="ltr">Letterboxd</bdi></button><button class="btn pri add" data-act="add">${ic('plus')}<span>أضف فيلماً</span><span class="sr">أضف فيلماً</span></button><p class="tally" id="tally"></p></header>
 <section class="tonight" id="tonight" hidden><div class="bd"></div><p class="lbl">اقتراح الليلة</p><h2 dir="ltr"></h2><p class="meta"></p>
   <div class="acts"><button class="btn pri" data-act="open-tonight">افتح بطاقته</button><button class="btn sec" data-act="reroll">${ic('roll')}اقتراح آخر</button></div>
-  <div class="mood" role="group" aria-labelledby="mood-l"><span class="mood-l" id="mood-l">مزاج السهرة</span><div class="mood-c" id="mood" data-drag></div></div><p class="mood-hint" id="mood-hint" hidden></p></section>
+  <div class="mood" role="group" aria-labelledby="mood-l"><span class="mood-l" id="mood-l">مزاج السهرة</span>${guideBtn('mood')}<div class="gt-rail">${listBtn('mood')}<div class="mood-c" id="mood" data-drag></div></div></div><p class="mood-hint" id="mood-hint" hidden></p></section>
 <nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a><label class="search">${ic('search')}<span class="sr">ابحث في القائمة</span><input id="q" type="search" placeholder="ابحث: فيلم، مخرج، سنة" autocomplete="off" enterkeyhint="search"></label>
   <div class="tabs" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true">الأفلام</button><button data-act="view" data-v="series" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
   <div class="chips" id="chips"></div></nav>
@@ -185,11 +206,13 @@ try { moods = (localStorage.getItem('films.mood') || '').split(',').filter(Boole
 // أفلام +18 تدخل الاقتراح والعين مفتوحة، وتخرج منه حين تُغلق (E78)، وخلفيتها لا تظهر حتى تُكشف (tonightBd)
 const tonightOk = f => (!f.adult || isOpen()) && f.backdrop && f.kind === 'movie' && !unreleased(f) && st(f.id) !== 'watched';
 const fits = (gs, ms) => ms.filter(m => gs.includes(m)).length;
+// لمسة تضيف النوع ولمسة ترفعه، و«أي نوع» ('') يرفعها كلها؛ من الشريط ومن قائمة الأنواع ودليلها (E97)
+function setMood(g) { moods = !g ? [] : moods.includes(g) ? moods.filter(x => x !== g) : [...moods, g]; try { localStorage.setItem('films.mood', moods.join()); } catch {} moodChips(); tonightId = null; reroll(false); }
 function moodChips() { const n = {}; for (const f of D.films) if (tonightOk(f)) for (const g of f.genres) if (GENRES[g]) n[g] = (n[g] || 0) + 1;
   moods = moods.filter(g => n[g]);
   const all = D.films.filter(tonightOk).length, chip = (g, t, c) => `<button type="button" class="chip" data-act="mood" data-g="${g}" aria-pressed="${String(g ? moods.includes(g) : !moods.length)}">${t}<small>${c}</small></button>`;
   // المختار أولاً، فلا يبقى منه شيء خارج الشريط لا يُرى (E76)، ثم البقية بأعدادها
-  $('#mood').innerHTML = chip('', 'أي نوع', all) + [...moods.map(g => [g, n[g]]), ...Object.entries(n).filter(([g]) => !moods.includes(g)).sort((a, b) => b[1] - a[1])].map(([g, c]) => chip(g, GENRES[g], c)).join(''); }
+  $('#mood').innerHTML = chip('', 'أي نوع', all) + [...moods.map(g => [g, n[g]]), ...Object.entries(n).filter(([g]) => !moods.includes(g)).sort((a, b) => b[1] - a[1])].map(([g, c]) => chip(g, GENRES[g], c)).join(''); listBadge('mood', moods.length); }
 function tonightBd() { const f = D.byId.get(tonightId), bd = $('#tonight .bd'); if (!f || !bd) return; if (f.adult && covered(f.id)) { bd.replaceChildren(); return; }
   const src = IMG + (innerWidth * devicePixelRatio > 1000 ? 'w1280' : 'w780') + f.backdrop; if (bd.querySelector('img')?.src === src) return;
   const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = src; img.onload = () => { if (D.byId.get(tonightId) !== f) return; bd.replaceChildren(img); requestAnimationFrame(() => img.classList.add('in')); }; }
@@ -660,7 +683,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'view') setView(t.dataset.v);
   else if (act === 'reroll') reroll(false);
   else if (act === 'to-order') $('#wslot')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-  else if (act === 'mood') { const g = t.dataset.g; moods = !g ? [] : moods.includes(g) ? moods.filter(x => x !== g) : [...moods, g]; try { localStorage.setItem('films.mood', moods.join()); } catch {} moodChips(); tonightId = null; reroll(false); }
+  else if (act === 'mood') setMood(t.dataset.g);
   else if (act === 'open-tonight') openFilm(tonightId);
   else if (act === 'add') openAdd();
   else if (act === 'room') toggleEye();   // العين: ترفع الفلتر أو تعيده (site/adult.js)

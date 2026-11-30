@@ -14,7 +14,8 @@ import './rail.js?v=__BUILD__'; // شريط المزاج في «اقتراح ا�
 const BUILD = '__BUILD__'; // يُستبدل برقم النشر حتى لا يعرض المتصفح نسخة قديمة من الملفات
 const G = GUIDES[document.documentElement.dataset.guide] || GUIDES.dc;
 const { THEMES, SHOW_COLORS = {} } = await import(`./themes-${G.id}.js?v=${BUILD}`);
-const { GENRE = {} } = G.suggest ? await import(`./anime-genres.js?v=${BUILD}`) : {};   // أسماء تصنيفات MyAnimeList بالعربية، للدليل الذي فيه «اقتراح الليلة»
+const { GENRE = {}, ABOUT = {}, FAMS = [], famOf = () => '' } = G.suggest ? await import(`./anime-genres.js?v=${BUILD}`) : {};   // أسماء تصنيفات MyAnimeList بالعربية وأسرها ووصفها، للدليل الذي فيه «اقتراح الليلة»
+const GT = G.suggest ? await import(`./genres.js?v=${BUILD}`) : null;   // قائمة التصنيفات ودليلها بجانب «مزاجك الليلة» (E97)
 document.body.insertAdjacentHTML('afterbegin', shell(G));
 portalBack(document.documentElement.dataset.guide || 'dc');
 // حين تغيب الترويسة عن الشاشة ينتقل شعار الدليل إلى أول الشريط الثابت، زرّاً للعودة إلى البوابات، ويعود حين تظهر
@@ -769,6 +770,25 @@ function sgPool() { const out = [], used = new Set(), steps = D.order?.paths?.[0
   const place = st => D.placements.find(p => p.work === st.work && (p.season ?? null) === (st.season ?? null)), nx = steps.map(place).find(p => p && !sgDone(p) && !isSoon(D.works.get(p.work)));
   const c = nx && out.find(c => sKey(c.p) === sKey(nx)); if (c && c.why !== 'watching') c.why = nx === place(steps[0]) ? 'begin' : 'path';
   return out.sort((a, b) => SGW[a.why] - SGW[b.why] || (rating(b.w, b.p)?.v || 0) - (rating(a.w, a.p)?.v || 0)); }
+// لمسة تضيف التصنيف ولمسة ترفعه، و«أي شيء» ('') يرفعها كلها؛ من الشريط ومن قائمة التصنيفات ودليلها (E97)
+function sgMood(g) { SG.moods = !g ? [] : SG.moods.includes(g) ? SG.moods.filter(x => x !== g) : [...SG.moods, g]; try { localStorage.setItem(KEY + '.mood', SG.moods.join('|')); } catch {} SG.id = ''; refreshPick(); }
+// قائمة التصنيفات ودليلها (E97): أشكال العمل (مسلسل، فيلم، أوفا…) أسرة أولى، ثم أسر MyAnimeList كما في «أنمياتي» وبأوصافها
+const SGFORM = { 'مسلسل أنمي': 'حلقات على موسم أو أكثر', 'فيلم أنمي': 'فيلم يُشاهد في جلسة واحدة', 'حلقة خاصة': 'حلقة خارج المواسم تكمل القصة أو تحتفي بها', 'أوفا': 'حلقات صدرت للمشاهدة المنزلية لا للتلفزيون',
+  'فيلم تلفزيوني': 'فيلم صُنع للعرض على التلفزيون', 'حلقات قصيرة': 'حلقات من دقائق معدودة' };
+if (GT) GT.genreCtx('mood', { look: 'fate', noun: 'تصنيف', nouns: 'التصنيفات', any: 'أي شيء', title: 'دليل التصنيفات', note: 'الأعداد مما ينتظرك الآن في ترتيب المشاهدة',
+  hint: 'المس تصنيفاً أو أكثر، فيأتي الاقتراح مما يجمعها.', go: 'اعرض الاقتراح', fams: [{ k: 'form', name: 'الشكل', about: 'مسلسل أو فيلم أو حلقات خاصة' }, ...FAMS], count: n => cnt(n, 'work'), total: () => sgPool().length,
+  // كل تصنيف في أعمال العالم المعروض، وما لا يصلح منه الآن يقال لماذا: شاهدته كله، أو لم يُعرض ما بقي، أو تصله بعد ما قبله
+  items: () => { const pool = sgPool(), n = new Map(), seen = new Set(), all = D.placements.filter(p => ui.uni === 'all' || p.universe === ui.uni).map(p => ({ p, w: D.works.get(p.work) })).filter(c => c.w);
+    for (const c of pool) for (const t of sgTags(c)) n.set(t, (n.get(t) || 0) + 1);
+    for (const c of all) for (const t of sgTags(c)) seen.add(t);
+    return [...seen].map(t => { const form = t.startsWith('t:'), name = form ? t.slice(2) : GENRE[t] || t, k = n.get(t) || 0, its = all.filter(c => sgTags(c).includes(t));
+      return { k: t, name, en: form ? '' : t, n: k, on: SG.moods.includes(t), rank: form ? 0 : 1, fam: form ? 'form' : famOf(t), about: form ? SGFORM[name] || '' : ABOUT[t] || '',
+        why: k ? '' : its.every(c => sgDone(c.p)) ? 'شاهدت كل ما فيه' : its.every(c => sgDone(c.p) || isSoon(c.w)) ? 'ما بقي منه لم يُعرض بعد' : 'تصله بعد ما قبله في ترتيب المشاهدة',
+        thumbs: k ? pool.filter(c => c.w.poster && sgTags(c).includes(t)).slice(0, 3).map(c => img(c.w.poster, 'w92')) : [] }; }); },
+  toggle: k => sgMood(k),
+  match: () => sgPool().filter(c => SG.moods.every(m => sgTags(c).includes(m))).length,
+  say: (m, k) => !m ? 'لا عمل مما ينتظرك يجمعها كلها، فيأتي الاقتراح بأقربها.' : k > 1 ? (m === 1 ? 'يجمعها كلها عمل واحد، وهو الاقتراح.' : `يجمعها كلها ${cnt(m, 'work')}، ومنها الاقتراح.`) : m === 1 ? 'عمل واحد، وهو الاقتراح.' : `الاقتراح من بين ${cnt(m, 'work')}.`,
+  show: () => $('#pick')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) });
 function pickHTML(step) { if (!SG || ui.view !== 'cards' || $('#q').value.trim() || $('#fType').value || $('#fStatus').value) return '';
   const pool = sgPool(); if (!pool.length) return '';
   const n = new Map(); for (const c of pool) for (const t of sgTags(c)) n.set(t, (n.get(t) || 0) + 1); SG.moods = SG.moods.filter(m => n.has(m));
@@ -786,7 +806,7 @@ function pickHTML(step) { if (!SG || ui.view !== 'cards' || $('#q').value.trim()
     <div class="pick-in"><p class="pick-l">اقتراح الليلة${good.length > 1 ? `<small>${i + 1} من ${good.length}</small>` : ''}</p><h2>${ltr(titleOf(p))}</h2>
       <p class="pick-w"><b>${SGWHY[why]}</b><span>${esc(u.name)}</span></p><p class="pick-m">${meta}</p>
       <div class="actions"><button class="cta" data-act="open" data-id="${w.id}"${p.season ? ` data-season="${p.season}"` : ''} data-uni="${u.id}"><span>افتح بطاقته</span></button>${good.length > 1 ? `<button data-act="pick-next">${ic('pick')}<span>اقتراح آخر</span></button>` : ''}${why === 'watching' ? '' : `<button data-act="pick-start" data-k="${esc(sKey(p))}">${ic('play')}<span>سأبدأه الآن</span></button>`}</div>
-      <div class="pick-mood" role="group" aria-label="مزاجك الليلة"><span>مزاجك الليلة</span><div class="mood-c pick-c" data-drag>${chip('', 'أي شيء', pool.length)}${chips}</div></div>${hint}</div></section>`; }
+      <div class="pick-mood" role="group" aria-label="مزاجك الليلة"><span>مزاجك الليلة</span>${GT.guideBtn('mood')}<div class="gt-rail">${GT.listBtn('mood', SG.moods.length)}<div class="mood-c pick-c" data-drag>${chip('', 'أي شيء', pool.length)}${chips}</div></div></div>${hint}</div></section>`; }
 // يعيد رسم الاقتراح في مكانه (بعد تغيير حالة عمل، أو مزاج، أو «اقتراح آخر») بلا إعادة رسم الصفحة
 function refreshPick(step = 0) { if (!SG) return; const el = $('#pick'), html = pickHTML(step); if (el) { if (html) el.outerHTML = html; else el.remove(); } else if (html && $('#main .uni')) $('#main .uni').insertAdjacentHTML('beforebegin', html); }
 // زر «ماذا أشاهد؟»: يأخذك إلى الاقتراح في صفحة البطاقات بلا تصفية
@@ -838,7 +858,7 @@ document.addEventListener('click', ev => {
     case 'guide': openGuide(); break;
     case 'tonight': if (ui.sheet) closeSheet(); setTimeout(SG ? pickGo : tonight, 60); break;
     case 'pick-next': refreshPick(1); break;
-    case 'pick-mood': { const g = d.g; SG.moods = !g ? [] : SG.moods.includes(g) ? SG.moods.filter(x => x !== g) : [...SG.moods, g]; try { localStorage.setItem(KEY + '.mood', SG.moods.join('|')); } catch {} SG.id = ''; refreshPick(); break; }
+    case 'pick-mood': sgMood(d.g); break;
     case 'pick-start': { const k = d.k, was = store.works[k]; store.works[k] = 'watching'; save(); listMark(k, was); filmMark(k, was); syncStatus(k); stats(); refreshProgress(); refreshPick(); toast('بدأته: صار في «أشاهده»'); break; }
   }
 });
