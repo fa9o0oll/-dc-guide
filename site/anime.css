@@ -138,9 +138,11 @@ main{padding:12px var(--pad) 56px}
 .more{grid-column:1/-1;height:1px}
 
 /* ---------- السِل: ورقة التحريك الشفافة. الصورة تملؤها كلها، وثقوب التثبيت الثلاثة (شق، دائرة، شق) مثقوبة في أعلاها فيظهر منها ما خلفها،
-   وحافة الأسيتات خط لامع رفيع، وتعبرها لمعة مائلة حين يقف عليها المؤشر. الظل الملون المزاح هو الورقة التي تحتها */
+   وحافة الأسيتات خط لامع رفيع، وتعبرها لمعة مائلة حين يقف عليها المؤشر. الظل الملون المزاح هو الورقة التي تحتها.
+   القناع شكل لا لون (E103): مسار واحد تُثقب فيه الثقوب بقاعدة evenodd، فيُقرأ بشفافيته وحدها. والتغميق التلقائي في Chrome (Auto Dark Mode
+   مع تفضيل الوضع الفاتح) يلوّن حتى الصفحة الداكنة ولا يُستثنى منه شيء، فكان يقلب ألوان قناع <mask> اللوني فيصير البوستر شبه شفاف إلا ثقوبه */
 .cel{position:relative;display:grid;gap:7px;align-content:start;min-width:0}
-.cel-art{--holes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 308'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='200' height='308' fill='%23fff'/%3E%3Crect x='61' y='8' width='21' height='7' rx='3.5'/%3E%3Ccircle cx='100' cy='11.5' r='5.2'/%3E%3Crect x='118' y='8' width='21' height='7' rx='3.5'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='200' height='308' mask='url(%23m)'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;position:relative;display:block;width:100%;aspect-ratio:2/3.08;border-radius:10px;background:none;box-shadow:5px 6px 0 -1px color-mix(in srgb,var(--ac,#7fd4ff) 24%,transparent),0 10px 22px -12px #000;transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease}
+.cel-art{--holes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 308'%3E%3Cpath fill-rule='evenodd' d='M0 0H200V308H0ZM64.5 8H78.5A3.5 3.5 0 0 1 78.5 15H64.5A3.5 3.5 0 0 1 64.5 8ZM94.8 11.5A5.2 5.2 0 1 1 105.2 11.5A5.2 5.2 0 1 1 94.8 11.5ZM121.5 8H135.5A3.5 3.5 0 0 1 135.5 15H121.5A3.5 3.5 0 0 1 121.5 8Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;position:relative;display:block;width:100%;aspect-ratio:2/3.08;border-radius:10px;background:none;box-shadow:5px 6px 0 -1px color-mix(in srgb,var(--ac,#7fd4ff) 24%,transparent),0 10px 22px -12px #000;transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease}
 .cel-art img,.cel-art .ph,.cel-art::after{-webkit-mask:var(--holes);mask:var(--holes)}
 .cel-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--card)}
 .cel-art .ph{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;font-family:var(--display);font-weight:700;font-size:3rem;color:var(--line);background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--bg2) 10px 20px)}
@@ -184,8 +186,12 @@ main{padding:12px var(--pad) 56px}
 .air .ck-d i{font-style:normal;font-size:.9rem;color:var(--dim)}.air .ck-t{font-size:1.05rem;color:var(--ink)}.air .ck-now{font-size:1.15rem;color:var(--hk)}
 @media (max-width:560px){.air{grid-template-columns:auto minmax(0,1fr);gap:8px 14px;padding:12px 14px}.air .ck,.air-r{grid-column:2;justify-items:start}}
 .cel h3{font-size:.9rem;font-weight:600;line-height:1.35;min-height:2.7em;direction:ltr;text-align:right;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cel .meta{font-size:.76rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* سطر واحد قطعه لا تنكسر (.mi، وفاصل كل قطعة « · » في أولها): ما لا يتسع له السطر ينزل إلى سطر ثانٍ مخفي فيسقط كاملاً بفاصله،
+   والأولى تُقص بنقاط إن طالت وحدها. pre تُبقي مسافتي الفاصل في أول القطعة */
+.cel .meta{font-size:.76rem;line-height:1.5;height:1.5em;color:var(--mute);overflow:hidden}
+.cel .meta .mi{display:inline-block;vertical-align:top;max-width:100%;white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .cel .meta bdi{color:var(--dim)}
+.cel .meta .msc{color:var(--amber);font-weight:600;font-variant-numeric:tabular-nums}   /* تقييمه في MyAnimeList (E104)، بلون رقمه في البطاقة */
 .cel.out .cel-art{opacity:.55}
 /* مخطط التوقيت: خانة لكل حلقة حتى 26، وشريط متصل لما زاد */
 .prog{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px}
@@ -347,9 +353,19 @@ dialog::backdrop{background:rgba(6,7,22,.8)}
 .xk[aria-pressed=true]{background:color-mix(in srgb,var(--cel) 15%,var(--bg2));border-color:color-mix(in srgb,var(--cel) 60%,transparent);color:var(--cel)}
 .xk:active{transform:scale(.92)}
 .xr.fut .xn,.xr.fut .xb{opacity:.6}
-.xd{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:start;padding:12px 14px 14px;border-top:1px dashed var(--line);background:var(--bg2)}
+.xd{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:start;padding:12px 14px 14px;border-top:1px dashed var(--line);background:var(--bg2)}
 .xd.bare{grid-template-columns:minmax(0,1fr)}
-.xd img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--bg);display:block}
+/* صور الحلقة (E105): الأولى بعرض عمودها ونسبتها الحقيقية حين تصل (auto)، وما بعدها شريط مصغّرات يمرّ أفقياً بنسبها من TMDB (--r).
+   كلها تكبر بلمسة في مكبّر البوابة (zoom.js)، وأيقونة التكبير على الأولى وحدها (على المصغّرة الصغيرة تغطيها) */
+.xg{display:grid;gap:8px;align-content:start;min-width:0}
+.xg button{display:block;padding:0;border:0;line-height:0;overflow:hidden;background:var(--bg)}
+.xgm{width:100%;border-radius:8px}
+.xgm img{display:block;width:100%;height:auto;aspect-ratio:auto var(--r,16/9);object-fit:cover}
+.xgt{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:3px}
+.xgs{flex:none;height:56px;aspect-ratio:var(--r,16/9);border-radius:6px;scroll-snap-align:start;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.xgs img{display:block;width:100%;height:100%;object-fit:cover}
+.xgs[data-zoom]::after{display:none}
+.xg .lbl{font-size:.78rem}
 .xd>div{display:grid;gap:8px}
 .xd .ov{font-size:.94rem;line-height:1.85}.xd .ov.en{font-size:.9rem;line-height:1.7}
 .xask{grid-column:1/-1;display:grid;gap:10px;padding:12px 14px;border-top:1px dashed var(--line);background:color-mix(in srgb,var(--amber) 9%,var(--bg2))}

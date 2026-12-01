@@ -193,7 +193,10 @@ function progHTML(a, m, plus = true) { const tot = a.eps || 0, p = m?.p || 0, ti
     ${plus && (!tot || p < tot) ? `<button class="plus" data-act="plus" data-id="${a.id}" aria-label="شاهدت الحلقة ${p + 1} من ${esc(a.t)}">${ic('plus')}</button>` : ''}</div>`; }
 function celHTML(a, where, i = 0) { const m = me(a.id), s = m?.s, live = s === 'watching' || s === 'hold', next = a.nx && live && a.nx.date >= today ? daysTo(a.nx.date) : null, air = airOf(a);
   const sizes = where === 'rail' ? '(max-width:560px) 150px, 206px' : '(max-width:560px) 46vw, 190px';
-  const meta = (air ? [typeOf(a), air.label || 'لم يُعلن موعده'] : [typeOf(a), a.y || '', s === 'completed' && m.e ? `أكملته ${m.e.slice(0, 4)}` : a.type !== 'Movie' && a.eps ? nEps(a.eps) : a.st === 'airing' ? 'يُعرض الآن' : '']).filter(Boolean).join(' · ');
+  // سطر المعلومات: تقييمه في MyAnimeList أوله (E104)، ثم النوع والسنة وما بعدهما. كل معلومة قطعة لا تنكسر، وما لا يتسع له عرض البطاقة يسقط كاملاً
+  // من آخر السطر (anime.css) فلا تُقص كلمة. وعدد الحلقات لا يتكرر فيه لما تشاهده: شريط التقدم تحته يقول «من 12»
+  const msc = a.sc ? `<span class="sr">تقييمه في MyAnimeList </span><bdi class="msc" dir="ltr" title="تقييمه في MyAnimeList">★ ${a.sc.toFixed(2)}</bdi>` : '';
+  const meta = [msc, ...(air ? [typeOf(a), air.label || 'لم يُعلن موعده'] : [typeOf(a), a.y || '', s === 'completed' && m.e ? `أكملته ${m.e.slice(0, 4)}` : a.type !== 'Movie' && a.eps ? (live ? '' : nEps(a.eps)) : a.st === 'airing' ? 'يُعرض الآن' : ''])].filter(Boolean).map((x, i) => `<span class="mi">${i ? ' · ' : ''}${x}</span>`).join('');
   return `<article class="cel${a.x && !m ? ' out' : ''}" data-id="${a.id}"${marks(a.id, a.ad)} style="--i:${i}${a.ac ? `;--ac:#${a.ac}` : ''}">
     <button class="cel-art${xc(a)}" data-act="open" data-id="${a.id}" aria-label="بطاقة ${esc(a.t)}">${art(a, sizes, where === 'rail' && i < 6)}
       ${where !== 'rail' && ui.list === 'all' && ui.view === 'list' ? flag(s) : ''}${m?.r ? `<span class="stamp${m.r === 10 ? ' top10' : ''}" title="تقييمك ${m.r} من 10">${m.r}</span>` : ''}
@@ -720,6 +723,33 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter') return;
 const arGo = () => { const v = $('#add-res .arpass .add-pass')?.value || ''; if (!v) { ADD.arPass = { msg: 'اكتب كلمة السر أولاً.' }; drawAddRes(); $('#add-res .arpass .add-pass')?.focus(); return; } findAr(ADD.q.trim(), v); };
 
 const pageOf = n => n <= 60 ? n : n <= 300 ? 25 : 50;
+const xov = e => e.oa ? `<p class="ov">${esc(e.oa)}</p>` : e.ov ? `<span class="lbl">الملخص بالإنجليزية (الترجمة العربية قيد الإعداد)</span><p class="ov en">${esc(e.ov)}</p>` : '<p class="lbl">لا ملخص لهذه الحلقة في المصدر.</p>';
+// ---------- صور الحلقة (E105): صورتها في ملف الحلقات أولاً، ثم كل ما في TMDB لها، تُطلب حين تُفتح الحلقة (/api/anime-stills،
+// netlify/functions/anime-stills.mjs) وتُحفظ للجلسة. كلها في مجموعة واحدة للمكبّر (zoom.js: data-zoom-set): تُكبَّر بلمسة ويُتنقّل بينها بالسحب.
+// والصورة بنسبتها الحقيقية (aspect-ratio: auto)، فيفتحها المكبّر كاملة بلا قص
+const STILLS = new Map(), nPics = n => count(n, ['صورة واحدة', 'صورتان', 'صور', 'صورة', 'صورة']);
+const stillKey = e => `${X.tv}/${e.se}/${e.ep}`, stillsOf = e => { const v = STILLS.get(stillKey(e)); return Array.isArray(v) ? v : null; };
+function galHTML(e) { const more = stillsOf(e), first = e.st && (more?.find(x => x[0] === e.st) || [e.st]), all = [...(first ? [first] : []), ...(more || []).filter(x => x[0] !== e.st)], n = all.length; if (!n) return '';
+  const name = `الحلقة ${num(e.n)}${e.ta || e.t ? `: ${e.ta || e.t}` : ''}`;
+  const tile = (x, i) => `<button type="button" class="${i ? 'xgs' : 'xgm'}" data-zoom="${D.base}original${x[0]}" data-zoom-title="${esc(name)}" aria-label="${n > 1 ? `كبّر الصورة ${num(i + 1)} من ${num(n)}` : 'كبّر صورة الحلقة'}"${x[1] ? ` style="--r:${x[1]}/${x[2]}"` : ''}>`
+    + `<img ${i ? 'loading="lazy" ' : ''}decoding="async" alt="" src="${D.base}${i ? 'w185' : 'w300'}${x[0]}"${i ? '' : ` srcset="${D.base}w300${x[0]} 300w, ${D.base}original${x[0]} 1280w" sizes="(max-width:560px) 92vw, 300px"`}></button>`;
+  const note = !more ? '' : n > 1 ? `${nPics(n)} للحلقة من ${ltr('TMDB')}، تكبر بلمسة` : `لا صور أخرى لهذه الحلقة في ${ltr('TMDB')}`;
+  return `<div class="xg" data-zoom-set>${tile(all[0], 0)}${n > 1 ? `<div class="xgt">${all.slice(1).map((x, i) => tile(x, i + 1)).join('')}</div>` : ''}${note ? `<p class="lbl">${note}</p>` : ''}</div>`; }
+const xdHTML = e => { const g = galHTML(e); return `<div class="xd${g ? '' : ' bare'}">${g}
+        <div>${xov(e)}<p class="lbl"><a href="https://www.themoviedb.org/tv/${X.tv}/season/${e.se}/episode/${e.ep}" target="_blank" rel="noopener">صفحة الحلقة في ${ltr('TMDB')}</a></p></div></div>`; };
+// تُطلب صور الحلقة المفتوحة مرة في الجلسة، ويُعاد طلبها بعد خطأ حين تُفتح ثانية. وحين تصل يُبدَّل معرضها وحده (الصورة الأولى تبقى كما هي، فلا
+// ينقطع مكبّر فُتح عليها)
+function wantStills(a, retry) { const e = X.open && X.list?.find(x => x.n === X.open); if (!e || !X.tv || e.se == null || e.ep == null) return;
+  const k = stillKey(e), v = STILLS.get(k); if (v === 'x' && retry) STILLS.delete(k); else if (STILLS.has(k)) return;
+  STILLS.set(k, 'wait');
+  fetch(`/api/anime-stills?tv=${X.tv}&s=${e.se}&e=${e.ep}`).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+    .then(j => { const seen = new Set(); STILLS.set(k, (Array.isArray(j?.st) ? j.st : []).filter(x => Array.isArray(x) && /^\/[\w-]+\.(?:jpe?g|png|webp)$/.test(x[0]) && !seen.has(x[0]) && seen.add(x[0]))
+      .map(x => +x[1] > 0 && +x[2] > 0 ? [x[0], +x[1], +x[2]] : [x[0]])); }, () => STILLS.set(k, 'x'))
+    .then(() => { if (X.id !== a.id || X.open !== e.n || open !== a.id) return; const xd = $(`#xs .xr[data-n="${e.n}"] .xd`); if (!xd) return;
+      const g = galHTML(e), old = xd.querySelector('.xg'); if (!g) return;
+      if (!old) { xd.classList.remove('bare'); xd.insertAdjacentHTML('afterbegin', g); return; }
+      const t = document.createElement('div'); t.innerHTML = g; const fresh = t.firstElementChild;
+      for (const x of old.querySelectorAll('.xgt, .lbl')) x.remove(); for (const x of [...fresh.children].slice(1)) old.append(x); }); }
 // ما لم يُعرض بعد: بتاريخه إن عُرف، وإلا فما بعد آخر حلقة عُرضت في عمل ما زال يُعرض
 const lastAired = L => { let k = 0; for (const e of L) if (e.d && e.d <= today) k = e.n; return k; };
 function xsHTML(a) { const L = X.list, tot = L.length, ro = X.fit === 'loose', p = ro ? 0 : Math.min(me(a.id)?.p || 0, tot), next = !ro && p < tot ? p + 1 : 0, size = pageOf(tot), aired = a.st === 'airing' ? lastAired(L) : tot;
@@ -728,7 +758,6 @@ function xsHTML(a) { const L = X.list, tot = L.length, ro = X.fit === 'loose', p
   const wave = X.wave; X.wave = null;
   const row = e => { const done = e.n <= p, nx = e.n === next, f = fut(e), on = X.open === e.n, k = wave && e.n >= wave[0] && e.n <= wave[1] ? Math.abs(e.n - wave[2]) : -1;
     const when = !e.d ? (f ? 'لم يُحدَّد موعدها' : '') : f ? `${daysTo(e.d) <= 0 ? 'تُعرض اليوم' : daysTo(e.d) === 1 ? 'تُعرض غداً' : 'تُعرض بعد ' + nDays(daysTo(e.d))}، ${dateAr(e.d)}` : dateAr(e.d);
-    const ov = e.oa ? `<p class="ov">${esc(e.oa)}</p>` : e.ov ? `<span class="lbl">الملخص بالإنجليزية (الترجمة العربية قيد الإعداد)</span><p class="ov en">${esc(e.ov)}</p>` : '<p class="lbl">لا ملخص لهذه الحلقة في المصدر.</p>';
     return `<li class="xr${done ? ' done' : ''}${nx ? ' upnext' : ''}${f ? ' fut' : ''}${k >= 0 ? ' wave' : ''}" data-n="${e.n}"${k >= 0 ? ` style="--k:${Math.min(k, 14)}"` : ''}>
       <span class="xn"${e.n > 999 ? ' data-w="4"' : ''}>${e.n}</span>
       <button class="xb" data-act="ep-open" data-n="${e.n}" aria-expanded="${on}"><span class="xw"><span class="xt">${e.ta ? esc(e.ta) : e.t ? ltr(e.t) : `الحلقة ${num(e.n)}`}</span>${e.ta && e.t ? `<span class="xe">${esc(e.t)}</span>` : ''}
@@ -736,8 +765,7 @@ function xsHTML(a) { const L = X.list, tot = L.length, ro = X.fit === 'loose', p
         ${e.st && !on ? `<img class="xi" loading="lazy" decoding="async" alt="" src="${D.base}w300${e.st}">` : ''}${ic('down')}</button>
       ${ro ? '' : f ? '<span></span>' : `<button class="xk" data-act="ep-tick" data-id="${a.id}" data-n="${e.n}" aria-pressed="${done}" aria-label="${done ? `الحلقة ${e.n}: شاهدتها. اضغط لتجعلها آخر ما شاهدت` : `شاهدت حتى الحلقة ${e.n}`}">${ic('check')}</button>`}
       ${X.ask === e.n ? `<div class="xask" role="group" aria-label="تأكيد"><p>ترجع إلى الحلقة ${num(e.n)}؟ يُلغى تعليم ${nEps(p - e.n)} بعدها.</p><div class="acts"><button class="btn pri" data-act="ep-back" data-id="${a.id}" data-n="${e.n}">نعم، ارجع إليها</button><button class="btn ghost" data-act="ep-keep">لا، أبقِها</button></div></div>` : ''}
-      ${on ? `<div class="xd${e.st ? '' : ' bare'}">${e.st ? `<img loading="lazy" decoding="async" alt="" src="${D.base}w300${e.st}" srcset="${D.base}w300${e.st} 300w, ${D.base}original${e.st} 1280w" sizes="(max-width:560px) 92vw, 260px">` : ''}
-        <div>${ov}<p class="lbl"><a href="https://www.themoviedb.org/tv/${X.tv}/season/${e.se}/episode/${e.ep}" target="_blank" rel="noopener">صفحة الحلقة في ${ltr('TMDB')}</a></p></div></div>` : ''}</li>`; };
+      ${on ? xdHTML(e) : ''}</li>`; };
   const pages = X.all && tot > size ? `<div class="xpages" role="group" aria-label="صفحات الحلقات">${Array.from({ length: Math.ceil(tot / size) }, (_, i) => { const f = i * size + 1, t = Math.min(tot, f + size - 1); return `<button data-act="ep-page" data-from="${f}" aria-pressed="${X.from === f}">${f}–${t}</button>`; }).join('')}</div>` : '';
   const untr = L.some(e => e.ov ? !e.oa : e.t && !e.ta); if (!untr) unask(a.id, 'eps');   // حلقة لها ملخص تُعدّ مترجمة بملخصها، وما لا ملخص لها فبعنوانها
   const count = !a.eps || tot === a.eps ? nEps(tot) : X.fit ? `${nEps(tot)} هنا، و${num(a.eps)} في ${ltr('MyAnimeList')}` : tot < a.eps ? `${nEps(tot)} من ${num(a.eps)}` : nEps(tot);
@@ -747,7 +775,7 @@ function xsHTML(a) { const L = X.list, tot = L.length, ro = X.fit === 'loose', p
     ${pages}<ol class="xsheet${ro ? ' ro' : ''}">${rows.map(row).join('')}</ol>
     <div class="acts">${X.all ? `<button class="btn quiet" data-act="ep-less">${ro ? 'أول الحلقات فقط' : next ? 'الحلقة التالية وما حولها فقط' : 'آخر الحلقات فقط'}</button>` : tot > rows.length ? `<button class="btn ghost" data-act="ep-all">كل الحلقات (${num(tot)})</button>` : ''}</div>
     <p class="lbl">${note}</p>${untr ? trHTML(a, 'eps') : ''}</section>`; }
-const drawXs = a => { const b = $('#xs'); if (!b || X.id !== a.id || !X.list) return; b.outerHTML = xsHTML(a);
+const drawXs = (a, retry) => { const b = $('#xs'); if (!b || X.id !== a.id || !X.list) return; b.outerHTML = xsHTML(a); wantStills(a, retry);
   const on = $('#xs .xpages [aria-pressed=true]'), bar = on?.parentNode; if (on) bar.scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - (bar.getBoundingClientRect().left + bar.clientWidth / 2); };   // صفحة الحلقات الحالية في وسط شريطها
 function showEps(a) { if (!$('#xs')) return; if (X.id === a.id && X.list) return drawXs(a);
   X.id = a.id; X.list = null; X.fit = ''; X.all = false; X.open = X.ask = 0; X.wave = null;
@@ -870,7 +898,7 @@ document.addEventListener('click', async e => { const t = e.target.closest('[dat
     case 'tr-ask': askTr(t); break;
     case 'ep-back': { const n = +d.n; X.ask = 0; X.wave = [n + 1, me(id)?.p || n, me(id)?.p || n]; setProgress(id, n); break; }
     case 'ep-keep': X.ask = 0; drawXs(D.by.get(open)); break;
-    case 'ep-open': X.open = X.open === +d.n ? 0 : +d.n; drawXs(D.by.get(open)); break;
+    case 'ep-open': X.open = X.open === +d.n ? 0 : +d.n; drawXs(D.by.get(open), true); break;
     case 'ep-all': { const a = D.by.get(open), tot = X.list.length, size = pageOf(tot), at = X.fit === 'loose' ? 1 : Math.min(tot, (me(open)?.p || 0) + 1); X.all = true; X.from = Math.floor((at - 1) / size) * size + 1; drawXs(a); break; }
     case 'ep-less': X.all = false; drawXs(D.by.get(open)); $('#xs')?.scrollIntoView({ block: 'nearest' }); break;
     case 'ep-page': X.from = +d.from; X.open = 0; drawXs(D.by.get(open)); $('#xs')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); break;

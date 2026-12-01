@@ -485,15 +485,35 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   // ---------- ورقة التوقيت: حلقات العمل في بطاقته
   { const before = JSON.stringify(await log()), rec = async id => (await log())[id], xr = () => page.$$eval('#xs .xr', r => r.map(x => x.dataset.n + (x.classList.contains('done') ? '✓' : '') + (x.classList.contains('upnext') ? '›' : '') + (x.classList.contains('fut') ? '~' : '')).join(' '));
     const undo = async () => { await tap('#toast [data-act=undo]'); await page.waitForTimeout(60); };
+    check('تقييم MyAnimeList أول سطر المعلومات خارج البطاقة (E104)، وعدد الحلقات لا يتكرر فيه لما تشاهده (شريط التقدم يقوله)', await page.evaluate(() => {
+      const mi = [...document.querySelectorAll('.rail .cel[data-id="1735"] .meta .mi')], top = mi[0]?.getBoundingClientRect().top;
+      return mi.map(x => x.textContent.replace(/^ · /, '')).join(' | ') === 'تقييمه في MyAnimeList ★ 8.28 | مسلسل | 2007' && document.querySelector('.rail .cel[data-id="1735"] .meta').textContent === 'تقييمه في MyAnimeList ★ 8.28 · مسلسل · 2007' && mi[0].querySelector('.msc').textContent === '★ 8.28' && mi.every(x => Math.abs(x.getBoundingClientRect().top - top) < 2)
+        && getComputedStyle(mi[0].querySelector('.msc')).color === 'rgb(255, 196, 107)'; }), await page.$$eval('.rail .cel[data-id="1735"] .meta .mi', m => m.map(x => x.textContent)));
+    check('سطر المعلومات سطر واحد في كل بطاقة: ما لا يتسع يسقط كاملاً بلا كلمة مقصوصة، والتقييم يبقى ظاهراً', await page.evaluate(() => [...document.querySelectorAll('.cel .meta')].every(p => {
+      const mi = [...p.querySelectorAll('.mi')], r = p.getBoundingClientRect(); return p.scrollHeight <= Math.ceil(r.height) + 30 && mi.every(x => { const b = x.getBoundingClientRect(); return b.top - r.top < 2 ? b.width <= r.width + 1 : b.top >= r.bottom - 1; })
+        && (!p.querySelector('.msc') || (b => b.top - r.top < 2 && b.width > 20)(p.querySelector('.msc').getBoundingClientRect())); })));
     await tap('.rail .cel[data-id="1735"] [data-act=open]'); await page.waitForSelector('#sheet[open]'); await page.waitForSelector('#xs .xr');
     check('ورقة التوقيت تفتح على الحلقة التالية وما حولها: آخر ما شوهد، ثم التالية، ثم ثلاث بعدها', await xr() === '393✓ 394› 395 396 397' && /500 حلقة · شاهدت 393/.test(await page.textContent('#xs h3')) && /كل الحلقات \(500\)/.test(await page.textContent('#xs [data-act=ep-all]')), await xr());
     check('عنوان الحلقة المترجم بالعربية وتحته الأصل، وغير المترجم بحروفه، وما لا عنوان له برقمه', await page.evaluate(() => { const r = n => document.querySelector(`#xs .xr[data-n="${n}"]`);
       return r(394).querySelector('.xt').textContent === 'اختبارات التشونين الجديدة' && r(394).querySelector('.xe').textContent === 'The New Chunin Exams' && /التالية/.test(r(394).querySelector('.xm').textContent) && /★ 8\.1/.test(r(394).querySelector('.xm').textContent)
         && r(395).querySelector('.xt bdi').textContent === 'The Chunin Exams Begin!' && !r(395).querySelector('.xe') && r(396).querySelector('.xt').textContent === 'الحلقة 396' && /2014/.test(r(393).querySelector('.xm').textContent); }));
+    const stillQ = []; await page.route(base + '/api/anime-stills**', r => { const u = new URL(r.request().url()); stillQ.push(u.search);
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ st: u.searchParams.get('e') === '19' ? [['/still394.jpg', 1920, 1080], ['/s394b.jpg', 1920, 1080], ['/s394c.jpg', 1440, 1080], ['/bad path.jpg', 9, 9], ['/s394b.jpg', 1920, 1080]] : [] }) }); });
     await tap('#xs .xr[data-n="394"] .xb');
     check('فتح الحلقة يعرض صورتها وملخصها العربي ورابط صفحتها', await page.evaluate(() => { const d = document.querySelector('#xs .xr[data-n="394"] .xd'); return !!d && d.querySelector('.ov:not(.en)').textContent === 'يتذكر ناروتو الاختبارات التي أقيمت وهو غائب عن القرية.' && !/قيد الإعداد/.test(d.textContent)
       && /\/w300\/still394\.jpg$/.test(d.querySelector('img').getAttribute('src')) && d.querySelector('a').href === 'https://www.themoviedb.org/tv/31910/season/16/episode/19' && document.querySelector('#xs .xr[data-n="394"] .xb').getAttribute('aria-expanded') === 'true'; }));
+    await page.waitForSelector('#xs .xr[data-n="394"] .xg .xgt', { timeout: 5000 }).catch(() => {});
+    check('صور الحلقة (E105): تُطلب برقم المسلسل وموسمها وحلقتها، وأولها صورتها ثم ما في TMDB بنسبها، بلا تكرار ولا مسار غريب، وكلها مجموعة واحدة للمكبّر', await page.evaluate(() => {
+      const g = document.querySelector('#xs .xr[data-n="394"] .xg'); return !!g && g.hasAttribute('data-zoom-set') && /\/w300\/still394\.jpg$/.test(g.querySelector('.xgm img').getAttribute('src'))
+        && g.querySelector('.xgm').dataset.zoom.endsWith('/original/still394.jpg') && [...g.querySelectorAll('.xgs img')].map(i => i.getAttribute('src').split('/').slice(-2).join('/')).join() === 'w185/s394b.jpg,w185/s394c.jpg'
+        && g.querySelectorAll('[data-zoom]').length === 3 && g.querySelector('.xgs:last-child').style.getPropertyValue('--r') === '1440/1080' && /^3 صور للحلقة من TMDB/.test(g.querySelector('.lbl').textContent); }) && stillQ.join() === '?tv=31910&s=16&e=19', stillQ);
+    await tap('#xs .xr[data-n="394"] .xgs:last-child'); await page.waitForSelector('dialog.pz[open]'); await page.waitForTimeout(500);
+    check('لمسة على صورة تفتحها في المكبّر بموضعها من صور الحلقة وعنوانها', /3 من 3/.test(await page.textContent('dialog.pz .pz-n')) && /الحلقة 394: اختبارات التشونين الجديدة/.test(await page.textContent('dialog.pz .pz-cap')), [await page.textContent('dialog.pz .pz-n'), await page.textContent('dialog.pz .pz-cap')]);
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog.pz[open]'), null, { timeout: 3000 }).catch(() => {});
+    check('Esc يغلق المكبّر وحده والبطاقة باقية', await page.evaluate(() => !document.querySelector('dialog.pz[open]') && !!document.querySelector('#sheet[open]')));
     await tap('#xs .xr[data-n="395"] .xb');
+    await page.waitForFunction(() => /لا صور أخرى/.test(document.querySelector('#xs .xr[data-n="395"] .xg')?.textContent || ''), null, { timeout: 3000 }).catch(() => {});
+    check('حلقة ليس لها في TMDB غير صورتها: تُكبَّر وحدها، ويُقال إن لا صور أخرى لها', await page.evaluate(() => { const g = document.querySelector('#xs .xr[data-n="395"] .xg'); return !!g && g.querySelectorAll('[data-zoom]').length === 1 && !g.querySelector('.xgt') && /لا صور أخرى لهذه الحلقة في TMDB/.test(g.textContent); }) && stillQ.at(-1) === '?tv=31910&s=16&e=20', stillQ);
     check('ملخص لم يُترجم يُعرض بالإنجليزية معلَّماً، وفتح حلقة يطوي الأخرى', await page.evaluate(() => { const d = document.querySelector('#xs .xr[data-n="395"] .xd'); return !!d && /الملخص بالإنجليزية \(الترجمة العربية قيد الإعداد\)/.test(d.textContent) && !!d.querySelector('.ov.en') && document.querySelectorAll('#xs .xd').length === 1; }));
     await tap('#xs .xr[data-n="396"] .xb');
     check('حلقة بلا ملخص ولا صورة في المصدر يُقال عنها ذلك', await page.evaluate(() => { const d = document.querySelector('#xs .xr[data-n="396"] .xd'); return !!d && d.classList.contains('bare') && !d.querySelector('img') && /لا ملخص لهذه الحلقة في المصدر/.test(d.textContent); }));
@@ -793,6 +813,27 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   check('بلا أخطاء برمجية', errs.length === 0, errs.slice(0, 3));
   await ctx.close();
 }
-await browser.close(); server.close();
+await browser.close();
+
+// التغميق التلقائي في Chrome (E103): مع تفضيل الوضع الفاتح يلوّن الصفحة الداكنة أيضاً ولا يُستثنى منه شيء (color-scheme: only لا يمنعه).
+// فقناع ثقوب البوستر شكل بشفافيته لا قناع لوني يُقلب: البوستر بلونه كما هو، والثقوب مثقوبة يظهر منها ما خلفها
+{ console.log('\n== التغميق التلقائي في Chrome');
+  const css = fs.readFileSync(path.join(siteDir, 'anime.css'), 'utf8'), holes = /--holes:url\("([^"]+)"\)/.exec(css)?.[1] || '';
+  check('قناع الثقوب مسار واحد بقاعدة evenodd، بلا <mask> لوني', /fill-rule='evenodd'/.test(holes) && !/%3Cmask/i.test(holes), holes.slice(0, 120));
+  const dark = await chromium.launch({ args: ['--blink-settings=forceDarkModeEnabled=true'] });
+  for (const [scheme, label] of [['light', 'والمتصفح يغمّق الصفحات بنفسه'], ['dark', 'بلا تغميق']]) {
+    const ctx = await dark.newContext({ viewport: { width: 707, height: 823 }, deviceScaleFactor: 1, colorScheme: scheme, locale: 'ar-SA' }), page = await ctx.newPage();
+    await page.route(/cdn\.myanimelist\.net|image\.tmdb\.org/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(300, 440, '#ffcc00') }));
+    await page.route(u => !u.href.startsWith(base) && !/cdn\.myanimelist\.net|image\.tmdb\.org/.test(u.href), r => r.abort());
+    await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel-art img'); await page.waitForFunction(() => [...document.querySelectorAll('#grid .cel-art img')].slice(0, 3).every(i => i.complete && i.naturalWidth));
+    await page.evaluate(() => { const c = document.querySelector('#grid .cel-art'); scrollTo(0, scrollY + c.getBoundingClientRect().top - 120); }); await page.waitForTimeout(900);
+    const b = await page.evaluate(() => { const r = document.querySelector('#grid .cel-art').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    // البكسلات من لقطة الشاشة نفسها: وسط البوستر، ووسط الدائرة المثقوبة (100، 11.5 من 200×308)
+    const px = async (x, y) => { const buf = await page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 1, height: 1 } }); return page.evaluate(async u => { const im = new Image(); im.src = u; await im.decode(); const c = new OffscreenCanvas(1, 1), g = c.getContext('2d'); g.drawImage(im, 0, 0); return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)]; }, 'data:image/png;base64,' + buf.toString('base64')); };
+    const mid = await px(b.x + b.w / 2, b.y + b.h / 2), hole = await px(b.x + b.w / 2, b.y + b.h * 11.5 / 308), near = (c, t) => c.every((v, i) => Math.abs(v - t[i]) <= 14);
+    check(`${label}: البوستر بلونه كاملاً، والثقب مثقوب`, near(mid, [255, 204, 0]) && !near(hole, [255, 204, 0]) && hole.every(v => v < 90), { mid, hole });
+    await ctx.close(); }
+  await dark.close(); }
+server.close();
 console.log(fails.length ? `\n❌ فشل ${fails.length}: ${fails.join(' | ')}` : '\n✅ كل فحوص بوابة أنمياتي نجحت');
 process.exit(fails.length ? 1 : 0);
