@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T20:15:41.531Z",
+ "generatedAt": "2026-12-01T21:06:02.997Z",
  "counts": {
   "works": 1047,
   "withEntry": 680,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 60,
   "infoEntries": 814,
-  "bytes": 364044,
-  "seconds": 33
+  "bytes": 364329,
+  "seconds": 53
  },
  "missing": [
   {
@@ -9039,8 +9039,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
