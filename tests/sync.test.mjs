@@ -8,7 +8,10 @@ import { fixture } from './fixtures/games.mjs';
 import { catalog as animeCatalog, malGz } from './fixtures/anime.mjs';
 const siteDir = path.resolve(new URL('../site', import.meta.url).pathname), shots = process.argv[2];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+// قائمة أفلامي: لمسلسل Rome مواسمه وما عُرض منها (sa، E106) كما يكتبها البناء، فتُخرم حلقته
 const site = http.createServer((q, r) => { const f = path.join(siteDir, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (f.endsWith('/films/data/films.json')) return fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } const j = JSON.parse(b), rome = j.films.find(x => x.id === 't1891'); if (rome) rome.sa = [[1, 12, 12], [2, 10, 10]];
+    r.writeHead(200, { 'content-type': MIME['.json'] }); r.end(JSON.stringify(j)); });
   fs.readFile(f, (e, b) => e ? (r.writeHead(404), r.end()) : (r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }), r.end(b))); }).listen(0);
 const base = `http://127.0.0.1:${site.address().port}`;
 
@@ -152,6 +155,11 @@ await B.tap('#toast button'); // تراجع عن تعليم الفيلم
 await A.page.waitForFunction(() => !/شاهدت/.test(document.querySelector('.door.films [data-stat]')?.textContent || 'شاهدت'));
 check('التراجع على الجوال يحدّث عدّاد الباب على الكمبيوتر حيّاً', true);
 await A.open('/films/'); check('صفحة الأفلام على الكمبيوتر تفتح بلا أخطاء والمزامنة تعمل', (await A.page.textContent('.foot [data-sync-label]')).includes('تعمل'));
+// حلقات مسلسلات القائمة (E106): كل حلقة علامة وحدها e|tرقم|م-ح، كحلقات دليلَي DC ومارفل
+await B.page.evaluate(() => document.querySelector('[data-act=view][data-v=tv]').click()); await B.tap('#f-t1891 [data-act=punch]'); await new Promise(r => setTimeout(r, 500));
+check('حلقة مسلسل خُرمت في قائمة أفلامي على الجوال وصلت القاعدة علامةً وحدها', tree[R + '/films']?.['e|t1891|1-1']?.v === 1);
+await A.page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('filmsg.progress')).eps?.t1891?.['1-1'] === 1; } catch { return false; } }, null, { timeout: 5000 }).catch(() => {});
+check('ووصلت سجل الكمبيوتر وتذكرته', (await A.local('filmsg.progress'))?.eps?.t1891?.['1-1'] === 1);
 
 console.log('\n== الألعاب: إسكات تنبيه المكرر وحالة اللعبة يصلان الجهاز الآخر');
 // قائمة فيها لعبتان بالاسم نفسه (Minecraft وسجل آخر لها): «لا» على جهاز يُسكت التنبيه على الجهازين (علامة k في القاعدة)

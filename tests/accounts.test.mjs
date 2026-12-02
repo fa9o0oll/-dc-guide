@@ -197,6 +197,8 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
   let l = await call('/link', { body: { svc: 'trakt', from: 'marvel' } });
   check('Trakt قبل لصق رقم التطبيق في Netlify: «لم يُجهَّز بعد»، والحال تقول ذلك', l.status === 400 && /لم يُجهَّز/.test(l.j.error) && (await call('', { method: 'GET' })).j.links.trakt.ready === false, l.j);
   process.env.TRAKT_CLIENT_ID = 'trakt-client'; sent.length = 0;
+  { const lf = await call('/link', { body: { svc: 'trakt', from: 'films' } }), fb = await call('/callback/trakt?code=c1&state=wrong', { method: 'GET', pass: '' });
+    check('ربط Trakt من قائمة أفلامي (لحلقات مسلسلاتها، E106) يعود إليها', !!lf.j.url && /\/films\/\?linked=trakt&fail=state$/.test(fb.location) && !(await S.get('tok/trakt')), fb.location); sent.length = 0; }
   l = await call('/link', { body: { svc: 'trakt', from: 'marvel' } }); const ta = new URL(l.j.url); TR.challenge = ta.searchParams.get('code_challenge');
   check('ربط Trakt: صفحة موافقته في auth.trakt.tv برقم التطبيق وحده، ورجوع إلى الخادم كما سُجّل في التطبيق، وتحدٍّ S256', ta.origin + ta.pathname === 'https://auth.trakt.tv/oauth/authorize' && ta.searchParams.get('client_id') === 'trakt-client'
     && ta.searchParams.get('redirect_uri') === 'https://watch.example/api/accounts/callback/trakt' && ta.searchParams.get('response_type') === 'code' && ta.searchParams.get('code_challenge_method') === 'S256' && /^[A-Za-z0-9_-]{43}$/.test(TR.challenge) && !!ta.searchParams.get('state') && !sent.length, l.j);
@@ -249,6 +251,17 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
   check('و«سأشاهده» على مسلسل في القائمة قائمة المشاهدة (700)', TR.wl.has(700), [...TR.wl.keys()]);
   r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev } }); ch = byId(r);
   check('وما اكتمل في Trakt يصير «شاهدته» في القائمة (بمفاتيحها t500 وt600)', ch.t500?.done === true && ch.t600?.done === true && !ch.t700?.done, r.j.changes);
+  // حلقات مسلسلات القائمة (E106): تُرسل حلقةً حلقة بوقت خرمها، ويصلها ما شوهد في Trakt حلقةً حلقة، ولا يعود إليها ما أرسلته
+  { trShow(800, [4]); sent.length = 0; const t1 = Date.parse('2026-11-30T20:00:00.000Z');
+    r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, known: [500, 600, 700, 800], edits: [{ id: 'tv800|1-1', on: 1, t: t1 }, { id: 'tv800|1-2', on: 1, t: t1 + 60e3 }] } });
+    const e800 = posts('/sync/history').at(-1)?.shows?.find(x => x.ids.tmdb === 800);
+    check('حلقة تُخرم في قائمة أفلامي تصل Trakt وحدها بوقت خرمها (800: 1-1 و1-2)', J(e800?.seasons) === J([{ number: 1, episodes: [{ number: 1, watched_at: new Date(t1).toISOString() }, { number: 2, watched_at: new Date(t1 + 60e3).toISOString() }] }])
+      && TR.shows.get(800).w.has('1-1') && TR.shows.get(800).w.has('1-2') && !(r.j.changes || []).some(c => c.id === 't800'), [e800, r.j.changes]);
+    TR.shows.get(800).w.set('1-3', '2026-12-01T10:00:00.000Z'); TR.act++;
+    r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev } }); const c8 = byId(r).t800;
+    check('وما شوهد في Trakt يصل القائمة حلقةً حلقة (t800: 1-3 وحدها، بلا ما أرسلته)، ولم يكتمل بعد', J(c8?.e) === J(['1-3']) && !c8?.x?.length && c8?.done === false, r.j.changes);
+    r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, edits: [{ id: 'tv800|1-1', on: 0, t: Date.now() }] } });
+    check('وإزالة علامة حلقة من القائمة تزيلها من سجل Trakt', !TR.shows.get(800).w.has('1-1') && TR.shows.get(800).w.has('1-2'), [...TR.shows.get(800).w.keys()]); }
   const tk = await S.get('tok/trakt'); await S.set('tok/trakt', { ...tk, exp: Date.now() + 60e3 }); sent.length = 0; r = await dc({ since: r.j.rev }); const tk2 = await S.get('tok/trakt');
   check('الرمز يُجدَّد قبل انتهائه بلا سر، ورمز التجديد الجديد يُحفظ في الحال (لمرة واحدة)', J(sent.find(x => x[0] === 'tr-token')) === J(['tr-token', 'refresh_token', '', '', 'https://watch.example/api/accounts/callback/trakt'])
     && tk2.refresh === TR.refresh && tk2.refresh !== tk.refresh && tk2.exp > Date.now() + 86400e3 && r.status === 200, [sent.filter(x => x[0] === 'tr-token'), tk2.refresh, TR.refresh]);

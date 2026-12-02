@@ -110,3 +110,26 @@ export async function processFranchises(raw, get) {
 const kindBits = d => JSON.parse(JSON.stringify({ genres: d.genres?.length ? d.genres.map(g => g.id) : undefined, lang: d.original_language || undefined, runtime: d.runtime || undefined }));
 export const basicMovie = d => ({ title: d.title, date: d.release_date || null, year: d.release_date ? +d.release_date.slice(0, 4) : null, poster: d.poster_path || null, rating: d.vote_count ? Math.round(d.vote_average * 10) / 10 : null, ...kindBits(d) });
 export const basicTv = d => ({ title: d.name, date: d.first_air_date || null, year: d.first_air_date ? +d.first_air_date.slice(0, 4) : null, poster: d.poster_path || null, rating: d.vote_count ? Math.round(d.vote_average * 10) / 10 : null, seasons: d.number_of_seasons || null, tv: true, ...kindBits(d) });
+
+// ---------- حلقات مسلسلات «قائمة أفلامي» (E106): مواسم المسلسل في TMDB بالإنجليزية والعربية، بصيغة حلقات دليلَي DC ومارفل (build-site-data) نفسها،
+// فتعمل عليها أداة العناية بملخصات الحلقات (episodes-care) كما تعمل عليهما. الخاصة (الموسم 0) آخراً، ولا تدخل في عدّ المسلسل.
+// يعيد { id, tmdb, seasons: [{ n, name?, poster?, episodes: [{ n, name, nameAr, date, runtime, still, rating, votes, overviewEn, overviewAr }] }] }
+const arText = s => /[؀-ۿ]/.test(s || '') ? s.trim() : null;
+export async function tvEpisodes(tmdb, id) {
+  const d = await tmdb('/tv/' + id, { language: 'en-US' }), list = (d.seasons || []).filter(s => Number.isInteger(s.season_number) && (s.episode_count || 0) > 0);
+  const order = [...list.filter(s => s.season_number > 0), ...list.filter(s => s.season_number === 0)];
+  const seasons = (await Promise.all(order.map(async s => { const n = s.season_number;
+    const [en, ar] = await Promise.all([tmdb(`/tv/${id}/season/${n}`, { language: 'en-US' }), tmdb(`/tv/${id}/season/${n}`, { language: 'ar' }).catch(() => null)]);
+    const arBy = new Map((ar?.episodes || []).map(e => [e.episode_number, e]));
+    const episodes = (en?.episodes || []).filter(e => Number.isInteger(e.episode_number)).map(e => { const a = arBy.get(e.episode_number) || {}, an = arText(a.name);
+      return { n: e.episode_number, name: (e.name || '').trim() || null, nameAr: an && an !== e.name && !/^الحلقة\s*\d+$/.test(an) ? an : null, date: e.air_date || null, runtime: e.runtime || null,
+        still: e.still_path || null, rating: e.vote_count >= 1 ? Math.round(e.vote_average * 10) / 10 : null, votes: e.vote_count || 0,
+        overviewEn: (e.overview || '').trim() || null, overviewAr: arText(a.overview) }; });
+    const name = (s.name || '').trim(), generic = !name || /^(season|specials?)\s*\d*$/i.test(name) || name === `Season ${n}`;
+    return episodes.length ? { n, ...(generic ? {} : { name }), ...(s.poster_path ? { poster: s.poster_path } : {}), episodes } : null; }))).filter(Boolean);
+  return { id: 't' + d.id, tmdb: d.id, seasons };
+}
+// لكل موسم (بلا الخاصة): [رقمه، عدد حلقاته، ما عُرض منها حتى today، ورقم أول حلقة فيه إن لم يكن 1]. تذكرة الموسم في الصفحة تُرسم منه
+// بلا ملف الحلقات (وحلقات الموسم متتالية من أولها في TMDB)
+export const seasonsAired = (file, today) => (file?.seasons || []).filter(s => s.n > 0).map(s => { const f = s.episodes[0]?.n ?? 1;
+  return [s.n, s.episodes.length, s.episodes.filter(e => e.date && e.date <= today).length, ...(f !== 1 ? [f] : [])]; });

@@ -1,17 +1,21 @@
-// العناية بملخصات حلقات دليلَي DC ومارفل (E96): ما بقي بلا ترجمة عربية، والتالي منه بنصه الإنجليزي، وإضافة ما تُرجم، والفحص.
+// العناية بملخصات حلقات دليلَي DC ومارفل (E96) ومسلسلات «قائمة أفلامي» (E106): ما بقي بلا ترجمة عربية، والتالي منه بنصه الإنجليزي، وإضافة ما تُرجم، والفحص.
 // المصدر: الحلقات المبنية في site/<الدليل>/data/episodes/<العمل>.json (overviewEn)، والترجمة في
-// data/translations/episodes/<العمل>.json (DC) أو data/marvel/translations/episodes/<العمل>.json: { "<الموسم>-<الحلقة>": "الملخص" }.
-// قواعدها في docs/GLOSSARY.md (DC) وdocs/GLOSSARY-marvel.md: ترجمة بالمعنى بجمل قصيرة، والأسماء بلفظها، وبلا حرق يتجاوز ملخص الحلقة.
-//   node scripts/episodes-care.mjs pending [dc|marvel]           ما بقي لكل عمل (وفي آخره المجموع)
-//   node scripts/episodes-care.mjs next <dc|marvel> [عدد] [العمل]  التالي من الحلقات بنصها الإنجليزي (من أول عمل بقي فيه شيء، أو من المسمّى)
-//   node scripts/episodes-care.mjs add <dc|marvel> <ملف.json>      { "<العمل>": { "<م-ح>": "الملخص" } } يُدمج في ملفات الترجمة
-//   node scripts/episodes-care.mjs check [dc|marvel]             كل مفتاح ترجمة له حلقة بنص في البيانات المبنية، ولا ملخص فارغ ولا لاتيني خالص
+// data/translations/episodes/<العمل>.json (DC) أو data/<marvel|films>/translations/episodes/<العمل>.json: { "<الموسم>-<الحلقة>": "الملخص" }.
+// والعمل في قائمة أفلامي رقمه في TMDB بحرف t (t225180). قواعدها في docs/GLOSSARY.md (DC) وdocs/GLOSSARY-marvel.md: ترجمة بالمعنى بجمل قصيرة،
+// والأسماء بلفظها، وبلا حرق يتجاوز ملخص الحلقة (ومسلسلات القائمة على القواعد نفسها).
+//   node scripts/episodes-care.mjs pending [dc|marvel|films]           ما بقي لكل عمل (وفي آخره المجموع)
+//   node scripts/episodes-care.mjs next <dc|marvel|films> [عدد] [العمل]  التالي من الحلقات بنصها الإنجليزي (من أول عمل بقي فيه شيء، أو من المسمّى)
+//   node scripts/episodes-care.mjs add <dc|marvel|films> <ملف.json>      { "<العمل>": { "<م-ح>": "الملخص" } } يُدمج في ملفات الترجمة
+//   node scripts/episodes-care.mjs check [dc|marvel|films]             كل مفتاح ترجمة له حلقة بنص في البيانات المبنية، ولا ملخص فارغ ولا لاتيني خالص
 import fs from 'node:fs';
-const root = new URL('../', import.meta.url), G = ['dc', 'marvel'];
+const root = new URL('../', import.meta.url), G = ['dc', 'marvel', 'films'];
 const trDir = g => new URL(g === 'dc' ? 'data/translations/episodes/' : `data/${g}/translations/episodes/`, root);
 const epDir = g => new URL(`site/${g}/data/episodes/`, root);
 const rd = (u, fb) => { try { return JSON.parse(fs.readFileSync(u)); } catch { return fb; } };
-const order = g => { const b = rd(new URL(`site/${g}/data/base.json`, root), { placements: [] }), seen = new Set(), out = [];
+// قائمة أفلامي: ما أُضيف بالزر أحدثه أولاً (غالباً ما تشاهده الآن)، ثم مسلسلات القائمة بترتيبها
+const order = g => { if (g === 'films') { const tv = (rd(new URL('site/films/data/films.json', root), { films: [] }).films || []).filter(f => f.kind === 'tv');
+    return [...tv.filter(f => f.src === 'added').sort((a, b) => (b.ord || 0) - (a.ord || 0)), ...tv.filter(f => f.src !== 'added')].map(f => f.id); }
+  const b = rd(new URL(`site/${g}/data/base.json`, root), { placements: [] }), seen = new Set(), out = [];
   for (const p of [...b.placements].sort((a, c) => a.universe.localeCompare(c.universe) || a.position - c.position)) if (!seen.has(p.work)) { seen.add(p.work); out.push(p.work); }
   return out; };
 // لكل عمل: الحلقات ذات النص الإنجليزي التي لا عربية لها في البناء ولا في ملف ترجمتنا
@@ -48,4 +52,4 @@ else if (cmd === 'check') { const bad = [];
       const keys = new Set((ep.seasons || []).flatMap(s => (s.episodes || []).map(e => `${s.n}-${e.n}`)));
       for (const [k, v] of Object.entries(tr)) { if (!keys.has(k)) bad.push(`${g} ${id} ${k}: بلا حلقة`); if (!/[؀-ۿ]/.test(v)) bad.push(`${g} ${id} ${k}: ليس عربياً`); } } }
   console.log(bad.length ? bad.join('\n') : 'سليم'); process.exit(bad.length ? 1 : 0); }
-else { console.log('pending | next <dc|marvel> [n] [work] | add <dc|marvel> <file> | check'); }
+else { console.log('pending | next <dc|marvel|films> [n] [work] | add <dc|marvel|films> <file> | check'); }

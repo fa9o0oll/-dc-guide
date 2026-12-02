@@ -7,10 +7,14 @@ const works = (n) => { const m = n % 100; return n === 1 ? 'عمل واحد' : n
 const films = (n) => { const m = n % 100; return n === 1 ? 'فيلم واحد' : n === 2 ? 'فيلمين' : `${n} ${m >= 3 && m <= 10 ? 'أفلام' : m >= 11 ? 'فيلماً' : 'فيلم'}`; };
 const games = (n) => { const m = n % 100; return n === 1 ? 'لعبة واحدة' : n === 2 ? 'لعبتين' : `${n} ${m >= 3 && m <= 10 ? 'ألعاب' : 'لعبة'}`; };
 const progress = door => { try { return JSON.parse(localStorage.getItem(door.dataset.key) || '{}'); } catch { return {}; } };
+// قائمة أفلامي (E106): المسلسل يُعدّ فيما شاهدته حين تكمله كما تعدّه صفحته (doneOf في films.js): انتهى عرضه وآخر حلقة عُرضت منه مخرومة
+// (sa من البناء: لكل موسم [رقمه، حلقاته، ما عُرض منها، أول حلقة إن لم تكن 1]، وحلقاته في سجلها eps)
+const tvDone = (door, pr) => (door.tv || []).filter(w => { const a = (w.sa || []).filter(x => x[2] > 0).pop();
+  return (w.status === 'Ended' || w.status === 'Canceled') && !!a && !!pr.eps?.[w.id]?.[`${a[0]}-${(a[3] ?? 1) + a[2] - 1}`]; }).length;
 // العدّاد: ما شاهدته من كل دليل، وفي ألعابي ما ختمته
 // أعمال +18 (يخفيها فلتر العين في بوابتها، site/adult.js) لا تدخل عدّاد الباب: لا في المجموع ولا في ما شوهد منها (door.x18: أرقامها في كتالوج البوابة)
 const stat = door => { if (!door.dataset.total) return; const pr = progress(door), isGames = door.dataset.guide === 'games', isAnime = door.dataset.guide === 'anime', x = door.x18 || new Set(), n = (o, ok) => Object.entries(o || {}).filter(([k, v]) => !x.has(String(k)) && ok(v)).length;
-  const seen = isGames ? n(pr.games, v => v?.s === 'done') : isAnime ? n(pr.a, v => v?.s === 'completed') : n(pr.works || pr.films, v => v === 'watched');
+  const seen = isGames ? n(pr.games, v => v?.s === 'done') : isAnime ? n(pr.a, v => v?.s === 'completed') : n(pr.works || pr.films, v => v === 'watched') + tvDone(door, pr);
   door.querySelector('[data-stat]').textContent = seen ? `${isGames ? 'ختمت' : isAnime ? 'أكملت' : 'شاهدت'} ${seen} من ${door.dataset.total}` : door.dataset.total; };
 
 // ---------- القاعة على الشاشات الأضيق من 1024: تُمرَّر أفقياً، والبوابة في الوسط تواجهك وجاراها مائلان (الميل في hub.css)
@@ -104,6 +108,7 @@ await Promise.all([...document.querySelectorAll('.door[data-key]')].map(async do
       door.dataset.total = works(mine.length);
     } else {
       const items = (cat.works || cat.films).filter(w => !w.adult), art = items.find(w => w.id === door.dataset.art) || items.find(w => w.backdrop);
+      if (cat.films) door.tv = items.filter(w => w.kind === 'tv' && w.sa);
       if (art?.backdrop) usual = cat.imageBase + tmdbSize + art.backdrop;
       door.dataset.total = cat.works ? works(items.length) : films(items.length);
     }

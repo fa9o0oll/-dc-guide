@@ -15,7 +15,7 @@ const { default: handler, config, pick } = await import('../netlify/functions/an
 const get = async (q, method = 'GET') => { const r = await handler(new Request('https://x/api/anime-stills' + q, { method })); return { status: r.status, h: Object.fromEntries(r.headers), ...(await r.json()) }; };
 
 console.log('دالة صور الحلقة في أنمياتي');
-check('المسار /api/anime-stills', config.path === '/api/anime-stills');
+check('المساران /api/anime-stills و/api/stills (مسلسلات قائمة أفلامي، E106)', JSON.stringify(config.path) === JSON.stringify(['/api/anime-stills', '/api/stills']));
 check('غير GET مرفوض', (await get('?tv=30991&s=1&e=1', 'POST')).status === 405);
 const before = TM.calls.length;
 for (const q of ['', '?tv=30991', '?tv=0&s=1&e=1', '?tv=abc&s=1&e=1', '?tv=30991&s=-1&e=1', '?tv=30991&s=1&e=1.5', '?tv=30991&s=1&e=99999', '?tv=12345678&s=1&e=1', '?tv=30991&s=1&e=1%2F..%2F'])

@@ -3,7 +3,7 @@
 // التثبيت اليدوي في data/films/pins.json يتقدم على المطابقة الآلية. ما لا يتطابق بثقة يُكتب في تقرير ولا يُخمَّن بصمت.
 import fs from 'node:fs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
-import { search, shape, shapeCollection, detailPath, detailParams, COUNTRY, processFranchises, basicMovie, basicTv } from './lib-films.mjs';
+import { search, shape, shapeCollection, detailPath, detailParams, COUNTRY, processFranchises, basicMovie, basicTv, tvEpisodes, seasonsAired } from './lib-films.mjs';
 if (!hasKey()) { console.error('missing TMDB_API_KEY'); process.exit(1); }
 const root = new URL('../', import.meta.url), SRC = new URL('data/films/', root), OUT = new URL('site/films/data/', root), GEN = new URL('data/generated/films/', root);
 const rd = (u, fb) => fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : fb;
@@ -47,6 +47,25 @@ const tr = rd(new URL('translations.json', SRC), {});
 const list = [...films.values()].filter(f => f.id && !removed.has(f.id));
 for (const f of list) if (tr[f.id]) { f.overviewAr = tr[f.id]; f.arSource = 'guide'; }   // ونبذات أعمال +18 تُترجم كغيرها (E69)
 list.sort((a, b) => (a.ord ?? 9e9) - (b.ord ?? 9e9) || a.title.localeCompare(b.title, 'en'));
+
+// 3ب) حلقات المسلسلات (E106): ملف لكل مسلسل في site/films/data/episodes/ بمواسمه وحلقاته، وعدد حلقات كل موسم وما عُرض منها (sa) في سجله.
+// ترجماتنا لملخصات الحلقات (data/films/translations/episodes/<المسلسل>.json: { "م-ح": "الملخص" }) تتقدم على TMDB العربية.
+// وإن تعذّر جلب مسلسل بقي ملفه السابق (وعُدّ ما عُرض منه بتاريخ اليوم)، وملف مسلسل خرج من القائمة يُحذف
+const EPD = new URL('episodes/', OUT), TRE = new URL('translations/episodes/', SRC), today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+fs.mkdirSync(EPD, { recursive: true }); report.episodes = { series: 0, episodes: 0, arabic: 0, ours: 0, failed: [] };
+const tvs = list.filter(f => f.kind === 'tv');
+await Promise.all(tvs.map(async f => { const u = new URL(f.id + '.json', EPD); let file = null;
+  try { file = await tvEpisodes(tmdb, f.tmdb); } catch (e) { report.episodes.failed.push(`${f.adult ? '+18 #' + f.tmdb : f.id}: ${e.message}`); file = rd(u, null); }
+  if (!file?.seasons?.length) return;
+  const tr = rd(new URL(f.id + '.json', TRE), {});
+  for (const x of file.seasons) for (const e of x.episodes) { const k = `${x.n}-${e.n}`; if (tr[k]) { e.overviewAr = tr[k]; e.arSource = 'guide'; report.episodes.ours++; } else delete e.arSource;
+    report.episodes.episodes++; if (e.overviewAr) report.episodes.arabic++; }
+  fs.writeFileSync(u, JSON.stringify(file) + '\n'); f.sa = seasonsAired(file, today); report.episodes.series++; }));
+for (const x of fs.readdirSync(EPD)) if (x.endsWith('.json') && !tvs.some(f => f.id + '.json' === x)) fs.unlinkSync(new URL(x, EPD));
+console.log('FILMS episodes ' + JSON.stringify(report.episodes));
+// على فروع العمل: سطر لكل مسلسل في سجل البناء (ملفات البناء لا تُنزَّل في جلسات Claude)، وعمل +18 برقمه بلا اسم ولا أسماء مواسمه
+if (/^refs\/heads\/(?!main$)/.test(process.env.GITHUB_REF || '')) for (const f of tvs) { const x = rd(new URL(f.id + '.json', EPD), null), all = (x?.seasons || []).flatMap(s => s.episodes);
+  console.log(`FILMS ep ${f.adult ? '+18 #' + f.tmdb : f.id + ' ' + f.title} | ${f.status} | sa ${JSON.stringify(f.sa || null)} | next ${JSON.stringify(f.next || null)} | seasons ${(x?.seasons || []).map(s => s.n + (s.name && !f.adult ? ' «' + s.name + '»' : '') + ':' + s.episodes.length + (s.episodes[0] && s.episodes[0].n !== 1 ? '@' + s.episodes[0].n : '')).join(', ')} | stills ${all.filter(e => e.still).length}/${all.length} | ar ${all.filter(e => e.overviewAr).length} | nameAr ${all.filter(e => e.nameAr).length} | no-date ${all.filter(e => !e.date).length}`); }
 
 // 4) الكتابة: films.json للبطاقات، more.json للتفاصيل التي تُحمَّل عند الحاجة
 const heavy = ['overviewEn', 'overviewAr', 'cast', 'countries', 'arSource', 'titleAr', 'directors'];

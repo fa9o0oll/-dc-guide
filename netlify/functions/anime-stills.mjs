@@ -33,4 +33,5 @@ export default async req => {
   } finally { clearTimeout(timer); }
 };
 
-export const config = { path: '/api/anime-stills' };
+// والمسار العام /api/stills لمسلسلات «قائمة أفلامي» (E106): الدالة نفسها
+export const config = { path: ['/api/anime-stills', '/api/stills'] };

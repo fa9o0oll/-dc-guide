@@ -30,6 +30,7 @@ const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-3.5-5 3.5z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11.5" rx="2"/><path d="M9 3.5l3 3 3-3M8 21h8"/></symbol>
 <symbol id="i-roll" viewBox="0 0 24 24"><path d="M4 7.5h3c2 0 3.2 1.2 4.5 4.5s2.5 4.5 4.5 4.5h4M4 16.5h3c1.1 0 1.9-.4 2.7-1.3M20 7.5h-4c-1.1 0-1.9.4-2.7 1.3M17.5 5L20 7.5 17.5 10M17.5 14l2.5 2.5-2.5 2.5"/></symbol></defs></svg>`;
 
 // عدّ عربي: 1 فيلم واحد، 2 فيلمان، 3 إلى 10 أفلام، 11 فأكثر فيلماً
@@ -67,7 +68,34 @@ try { P = { films: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } cat
 const save = () => { try { P.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(P)); } catch {} syncTouch('films'); };
 const st = id => P.films[id] || '';
 // ov: ترتيب عرض السلسلة في البطاقة (الأحداث أولاً، ويمكن التبديل إلى الصدور)
-const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list', view: 'grid', series: false, ov: 'chrono' };
+const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list', view: 'grid', series: false, ov: 'chrono', tst: 'todo', tsort: 'recent', tvKey: '' };
+
+// ---------- المسلسلات (E106): قاعة ثانية في القائمة نفسها، وكل مسلسل «تذكرة موسم» تُخرم ثقوبها حلقةً حلقة.
+// سجل الحلقات P.eps[المسلسل] = { 'الموسم-الحلقة': 1 } (والمسلسل tرقمه في TMDB)، يزامَن بين الأجهزة (sync.js: e|المسلسل|م-ح) ومع Trakt حلقةً حلقة
+// (tvرقم|م-ح، المحور series في scripts/lib-trakt.mjs). و«التالي في المشاهدة» على المسلسل كله كما كان (P.films = next، قائمة المشاهدة في Trakt).
+// وP.lw[المسلسل]: آخر ما شاهدت منه على هذا الجهاز (لترتيب «آخر ما شاهدته»). ومن البناء f.sa: لكل موسم [رقمه، حلقاته، ما عُرض منها، أول حلقة إن لم تكن 1].
+// حاله من حلقاته: لم تبدأه (أو «التالي»)، تشاهده (بعد آخر حلقة شاهدتها حلقة معروضة)، لحقت عليه (يُعرض وما بعد آخر ما شاهدت لم يُعرض بعد)، أكملته (انتهى عرضه)
+const isTv = f => f?.kind === 'tv';
+const epsOf = id => P.eps?.[id] || {};
+const nEps = n => count(n, ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة', 'حلقة']), nSeasons = n => count(n, ['موسم واحد', 'موسمان', 'مواسم', 'موسماً', 'موسم']);
+const nShows = n => count(n, ['مسلسل واحد', 'مسلسلان', 'مسلسلات', 'مسلسلاً', 'مسلسل']), inSeasons = n => count(n, ['موسم واحد', 'موسمين', 'مواسم', 'موسماً', 'موسم']);
+const ended = f => f.status === 'Ended' || f.status === 'Canceled';
+// ما عُرض من حلقاته بترتيبها، والحلقة القادمة إن حلّ موعدها بعد آخر بناء
+function airedKeys(f) { const out = []; for (const [s, , a, b = 1] of f.sa || []) for (let i = 0; i < a; i++) out.push(`${s}-${b + i}`);
+  const n = f.next; if (n && n.date <= today && !out.includes(`${n.s}-${n.e}`)) out.push(`${n.s}-${n.e}`); return out; }
+const totalEps = f => (f.sa || []).reduce((t, x) => t + x[1], 0) || f.episodes || 0;
+function tvProg(f) { const keys = airedKeys(f), e = epsOf(f.id), seen = keys.filter(k => e[k]).length, last = keys.findLastIndex(k => e[k]);
+  const next = keys.slice(last + 1).find(k => !e[k]) || null, missed = last > 0 ? keys.slice(0, last).filter(k => !e[k]).length : 0;
+  const state = !seen ? (P.films[f.id] === 'next' ? 'next' : '') : next ? 'watching' : ended(f) ? 'done' : 'caught';
+  const nx = next ? next.split('-').map(Number) : null, lastK = last >= 0 ? keys[last].split('-').map(Number) : null;
+  return { seen, aired: keys.length, total: totalEps(f), next: nx, last: lastK, missed, state, season: nx?.[0] ?? (lastK ? (f.next && f.next.s > lastK[0] ? f.next.s : lastK[0]) : f.sa?.[0]?.[0] ?? 1) }; }
+// حال المسلسل للتصفية والعدّ: «شاهدته» في قاعة الأفلام يعني أكملته
+const tvState = f => tvProg(f).state;
+const doneOf = f => isTv(f) ? tvState(f) === 'done' : st(f.id) === 'watched';
+// سجل قديم: «شاهدته» على المسلسل كله قبل أن تُعرف حلقاته يصير حلقاته المعروضة كلها (بصمت: Trakt عرفه حينها بالمسلسل كله)
+function migrateTv() { let n = 0; for (const f of D.pool.values()) if (isTv(f) && P.films[f.id] === 'watched' && f.sa?.length) {
+    const m = (P.eps ||= {})[f.id] ||= {}; if (!Object.keys(m).length) for (const k of airedKeys(f)) m[k] = 1; delete P.films[f.id]; n++; }
+  if (n) save(); }
 
 // ---------- قائمة الأنواع ودليلها (E97): بجانب «مزاج السهرة»، تُسجَّل قبل رسم الصفحة. أنواع الأفلام في TMDB باسمها الإنجليزي ووصف قصير
 const GENRE_EN = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science Fiction', 10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western' };
@@ -90,13 +118,14 @@ genreCtx('mood', { look: 'films', noun: 'نوع', nouns: 'الأنواع', any: 
   show: () => { const t = $('#tonight'); if (t && !t.hidden) t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 
 document.body.insertAdjacentHTML('beforeend', `${SPRITE}
-<header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a><h1>قائمة أفلامي</h1>
-  ${eyeBtn()}<button class="btn sec lbx-b" data-act="lbx" aria-label="حسابي في Letterboxd"><bdi dir="ltr">Letterboxd</bdi></button><button class="btn pri add" data-act="add">${ic('plus')}<span>أضف فيلماً</span><span class="sr">أضف فيلماً</span></button><p class="tally" id="tally"></p></header>
+<header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a><h1>قائمة <span class="flip" aria-hidden="true"><b>أفلامي</b><b>مسلسلاتي</b></span><span class="sr" id="h1w">أفلامي</span></h1>
+  ${eyeBtn()}<button class="btn sec lbx-b" data-act="acct" aria-label="حسابي في Letterboxd"><bdi dir="ltr">Letterboxd</bdi></button><button class="btn pri add" data-act="add">${ic('plus')}<span class="add-t">أضف فيلماً</span><span class="sr add-t">أضف فيلماً</span></button><p class="tally" id="tally"></p></header>
 <section class="tonight" id="tonight" hidden><div class="bd"></div><p class="lbl">اقتراح الليلة</p><h2 dir="ltr"></h2><p class="meta"></p>
   <div class="acts"><button class="btn pri" data-act="open-tonight">افتح بطاقته</button><button class="btn sec" data-act="reroll">${ic('roll')}اقتراح آخر</button></div>
   <div class="mood" role="group" aria-labelledby="mood-l"><span class="mood-l" id="mood-l">مزاج السهرة</span>${guideBtn('mood')}<div class="gt-rail">${listBtn('mood')}<div class="mood-c" id="mood" data-drag></div></div></div><p class="mood-hint" id="mood-hint" hidden></p></section>
+<section class="tonight nexteps" id="nexteps" hidden aria-labelledby="ne-h"><div class="bd"></div><div class="ne-in" id="ne-in"></div></section>
 <nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a><label class="search">${ic('search')}<span class="sr">ابحث في القائمة</span><input id="q" type="search" placeholder="ابحث: فيلم، مخرج، سنة" autocomplete="off" enterkeyhint="search"></label>
-  <div class="tabs" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true">الأفلام</button><button data-act="view" data-v="series" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
+  <div class="tabs" role="group" aria-label="القاعة وطريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true">الأفلام</button><button data-act="view" data-v="tv" aria-pressed="false">المسلسلات</button><button data-act="view" data-v="series" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
   <div class="chips" id="chips"></div></nav>
 <p class="count" id="count" aria-live="polite"></p>
 <main><div class="grid" id="grid"><p class="load">تُحمَّل القائمة…</p></div><div class="series" id="series" hidden></div></main>
@@ -112,10 +141,12 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <button class="btn pri" type="submit">ابحث عنه</button><p class="msg" id="add-msg" aria-live="polite"></p><div class="cands" id="cands"></div>
   <p class="hint">الفيلم يظهر هنا فوراً، ويصل إلى بقية أجهزتك خلال دقائق. سلسلته وعالمه وأعماله المرتبطة تُجلب آلياً من <bdi dir="ltr">TMDB</bdi> و<bdi dir="ltr">Wikidata</bdi>.</p></form></dialog>
 <dialog id="lbx" aria-labelledby="lbx-h"><button class="close" data-act="close-lbx" aria-label="إغلاق">${ic('x')}</button><div class="lbx-in" id="lbx-body"></div></dialog>
+<dialog id="trk" aria-labelledby="trk-h"><button class="close" data-act="close-trk" aria-label="إغلاق">${ic('x')}</button><div class="lbx-in" id="trk-body"></div></dialog>
 <div class="toast" id="toast" role="status"></div>`);
 portalBack('films');
 
-const toast = (t, undo) => { const el = $('#toast'); el.textContent = t; if (undo) { const b = Object.assign(document.createElement('button'), { textContent: 'تراجع', onclick: () => { el.classList.remove('on', 'act'); el.textContent = ''; undo(); } }); el.append(b); }
+// الإشعار يُنقل إلى النافذة المفتوحة (الطبقة العليا) فيُرى زرّ تراجعه ويُلمس فوقها، كما في «أنمياتي»
+const toast = (t, undo) => { const el = $('#toast'), host = $$('dialog[open]').pop() || document.body; if (el.parentNode !== host) host.append(el); el.textContent = t; if (undo) { const b = Object.assign(document.createElement('button'), { textContent: 'تراجع', onclick: () => { el.classList.remove('on', 'act'); el.textContent = ''; undo(); } }); el.append(b); }
   el.classList.toggle('act', !!undo); el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => { el.classList.remove('on', 'act'); setTimeout(() => { if (!el.classList.contains('on')) el.textContent = ''; }, 300); }, undo ? 5000 : 2600); };
 const get = (f) => fetch(`data/${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 
@@ -140,11 +171,39 @@ function partTag(f) { const g = groupOf(f), i = g ? g.order.findIndex(s => isHer
   if (g?.view && i === 0 && firstReleased(g) !== 0) return '<span class="tag start">بداية الأحداث</span>';
   const r = D.recOf.get(f.id); if (r === 'skip' || r === 'optional') return `<span class="tag">${r === 'skip' ? 'تجاوزه' : 'اختياري'}</span>`;
   return g && i >= 0 && g.order.length > 1 ? `<span class="tag"><bdi dir="ltr">${i + 1}/${g.order.length}</bdi></span>` : ''; }
-const tagOf = f => f.fresh ? '<span class="tag new">جديد</span>' : f.kind === 'tv' ? '<span class="tag">مسلسل</span>' : partTag(f); // موعد ما لم يصدر في لافتته أسفل البوستر
+const tagOf = f => f.fresh ? '<span class="tag new">جديد</span>' : isTv(f) ? tvTag(f, tvProg(f)) : partTag(f); // موعد ما لم يصدر في لافتته أسفل البوستر
+// وسم تذكرة الموسم: ما فاتك قبل آخر ما شاهدت (حلقات بلا علامة)، وإلا لا وسم (القاعة كلها مسلسلات)
+const tvTag = (f, p) => p.missed ? `<span class="tag">فاتتك ${nEps(p.missed)}</span>` : '';
 // خريطة العوالم تصل بعد رسم القائمة وقد تغيّر ترتيب سلسلة (عالم آلي أو ترتيب أحداث مجموعة)، فتُحدَّث الوسوم التي تغيّرت فقط
 function retag() { for (const f of D.films) { const el = document.querySelector(`#f-${f.id} .poster`); if (!el) continue; const old = el.querySelector(':scope > .tag'), html = tagOf(f);
   if ((old?.outerHTML || '') === html) continue; old?.remove(); if (html) el.querySelector('.stamp').insertAdjacentHTML('beforebegin', html); } }
-function card(f) { const s = st(f.id);
+// ---------- تذكرة الموسم (E106): بوستر المسلسل وكعبه، وفي الكعب ثقوب حلقات موسمه الجاري: المخرومة شاهدتها، والمحاطة بالبرتقالي حلقتك التالية،
+// والباهتة لم تُعرض بعد. والموسم الطويل نافذة من عشر حلقات حول التالية. وزر الخرّامة مكان «شاهدته»: لمسة تخرم حلقتك التالية
+const TVCLS = { done: 'watched', next: 'next', watching: 'watching', caught: 'caught' };
+function holesHTML(f, p, W = 10) { const row = (f.sa || []).find(x => x[0] === p.season); if (!row) return '';
+  const [s, tot, a0, b = 1] = row, e = epsOf(f.id), nx = p.next?.[0] === s ? p.next[1] : null, aired = a0 + (f.next && f.next.s === s && f.next.date <= today && f.next.e >= b + a0 ? 1 : 0);
+  let from = b, to = b + tot - 1;
+  if (tot > W) { let lastOn = 0; for (let n = b; n < b + tot; n++) if (e[`${s}-${n}`]) lastOn = n; const c = nx ?? (lastOn || b); from = Math.max(b, Math.min(c - 4, b + tot - W)); to = from + W - 1; }
+  let h = from > b ? '<i class="mo" aria-hidden="true"></i>' : '';
+  for (let n = from; n <= to; n++) h += `<i class="${e[`${s}-${n}`] ? 'on' : n === nx ? 'nx' : n >= b + aired ? 'fut' : ''}" data-k="${s}-${n}"></i>`;
+  return h + (to < b + tot - 1 ? '<i class="mo" aria-hidden="true"></i>' : ''); }
+function tvLine(f, p) { const row = (f.sa || []).find(x => x[0] === p.season), multi = (f.sa || []).length > 1, sn = multi ? `الموسم ${p.season}: ` : '';
+  if (p.state === 'done') return `أكملته: ${nEps(p.seen)}`;
+  if (p.state === 'caught') return f.next && f.next.date > today ? `لحقت عليه، ${f.next.e === 1 ? `والموسم ${f.next.s} قادم` : `والحلقة ${f.next.e} قادمة`}` : 'لحقت عليه، وبانتظار حلقات أخرى';
+  if (p.state === 'watching' && row) { const seenS = Object.keys(epsOf(f.id)).filter(k => k.startsWith(p.season + '-')).length; return `${sn}شاهدت ${seenS} من ${row[1]}`; }
+  if (!p.aired) return f.next ? `يبدأ بعد ${nDays(Math.max(0, daysTo(f.next.date)))}` : 'لم يُعرض بعد';
+  return `${nEps(p.total)}${multi ? ` في ${inSeasons(f.sa.length)}` : ''}`; }
+const epName = (s, e) => `الحلقة ${e} من الموسم ${s}`;
+function punchBtn(f, p) { const t = esc(f.title);
+  if (p.next) return `<button class="seen punch" data-act="punch" aria-label="شاهدت ${epName(...p.next)}: ${t}">${ic('plus')}</button>`;
+  return p.state === 'done' ? `<button class="seen" data-act="open" aria-label="أكملته: افتح بطاقة ${t}">${ic('check')}</button>`
+    : `<button class="seen wait" data-act="open" aria-label="${p.aired ? 'لحقت عليه' : 'لم يُعرض بعد'}: افتح بطاقة ${t}">${ic('clock')}</button>`; }
+function tvCard(f) { const p = tvProg(f), c = TVCLS[p.state];
+  return `<article class="tk tv${c ? ' ' + c : ''}" id="f-${f.id}" data-id="${f.id}"${marks(f.id, f.adult)}>
+<button class="poster${hid(f) ? ' x18' : ''}" data-act="open" ${f.poster && !hid(f) ? `data-zoom-pinch data-zoom-title="${esc(f.title)}" ` : ''}aria-label="افتح بطاقة ${esc(f.title)}">${poster(f.poster, '(max-width:520px) 45vw, 180px', hid(f)) || slate(f)}${f.fresh ? '<span class="tag new">جديد</span>' : tvTag(f, p)}${marquee(f)}<span class="stamp" aria-hidden="true">أكملته</span></button>
+<div class="stub"><h3>${esc(f.title)}</h3><p class="meta">${f.year ? `<bdi>${f.year}</bdi>` : '<span>بلا موعد</span>'}${aud(f) ? `<span class="rate"><bdi dir="ltr">${aud(f).v.toFixed(1)}</bdi></span>` : ''}${f.seasons ? `<span>${nSeasons(f.seasons)}</span>` : ''}</p>
+${punchBtn(f, p)}<div class="holes" aria-hidden="true">${holesHTML(f, p)}</div><p class="hl">${tvLine(f, p)}</p><div class="where">${whereHTML(f)}</div></div></article>`; }
+function card(f) { if (isTv(f)) return tvCard(f); const s = st(f.id);
   return `<article class="tk${s ? ' ' + s : ''}" id="f-${f.id}" data-id="${f.id}"${marks(f.id, f.adult)}>
 <button class="poster${hid(f) ? ' x18' : ''}" data-act="open" ${f.poster && !hid(f) ? `data-zoom-pinch data-zoom-title="${esc(f.title)}" ` : ''}aria-label="افتح بطاقة ${esc(f.title)}">${poster(f.poster, '(max-width:520px) 45vw, 180px', hid(f)) || slate(f)}${tagOf(f)}${marquee(f)}<span class="stamp" aria-hidden="true">شوهد</span></button>
 <div class="stub"><h3>${esc(f.title)}</h3><p class="meta">${f.year ? `<bdi>${f.year}</bdi>` : '<span>بلا موعد</span>'}${aud(f) ? `<span class="rate"><bdi dir="ltr">${aud(f).v.toFixed(1)}</bdi></span>` : ''}${f.runtime ? `<span>${rt(f.runtime)}</span>` : f.seasons ? `<span>${count(f.seasons, ['موسم واحد', 'موسمان', 'مواسم', 'موسماً', 'موسم'])}</span>` : ''}</p>
@@ -165,38 +224,55 @@ function fuzzyFor(q) { if (fz?.q === q) return fz; const ws = fold(q).split(' ')
   if (!ws.length || D.films.some(f => literal(f, ws))) return fz = { q, ws, ids: null };
   const r = find(FP ??= prepare(D.films, f => [f.title, f.orig, D.more?.[f.id]?.titleAr]), q, { limit: 6, min: 55, spread: 8 });
   return fz = { q, ws, ids: new Set(r.hits.map(h => h.id)), meant: r.hits[0] || null }; }
-function match(f) { const s = st(f.id);
+// القاعة أولاً (E106): الأفلام في قاعتها والمسلسلات في قاعتها، ولكلٍّ أحوالها
+const TVST = { todo: s => s !== 'done', watching: s => s === 'watching' || s === 'caught', next: s => s === 'next', done: s => s === 'done', all: () => true };
+function match(f) { if (ui.view === 'tv') { if (!isTv(f) || (!(TVST[ui.tst] || TVST.all)(tvState(f)) && !(ui.tst === 'todo' && ui.q))) return false; return common(f); }
+  if (isTv(f)) return false; const s = st(f.id);
   if (ui.status === 'soon' ? !unreleased(f) : ui.status === 'todo' ? s === 'watched' && !ui.q : ui.status !== 'all' && s !== ui.status) return false;
-  if (ui.genre && !f.genres.includes(+ui.genre)) return false;
+  return common(f); }
+function common(f) { if (ui.genre && !f.genres.includes(+ui.genre)) return false;
   if (ui.decade && Math.floor((f.year || 0) / 10) * 10 !== +ui.decade) return false;
   if (ui.prov && !(ui.prov === 'any' ? f.prov && (f.prov.stream.length || f.prov.free.length) : f.prov && [...f.prov.stream, ...f.prov.free].includes(+ui.prov))) return false;
   if (ui.series && !groupOf(f)) return false;
   if (ui.q) { const z = fuzzyFor(ui.q); if (z.ids ? !z.ids.has(f.id) : !literal(f, z.ws)) return false; }
   return true; }
-function chipsHTML() { const c = (k, v, t) => `<button class="chip" data-act="status" data-v="${v}" aria-pressed="${ui[k] === v}">${t}</button>`;
+function chipsHTML() { const tv = ui.view === 'tv', L = D.films.filter(f => isTv(f) === tv), c = (k, v, t) => `<button class="chip" data-act="${k === 'tst' ? 'tst' : 'status'}" data-v="${v}" aria-pressed="${ui[k] === v}">${t}</button>`;
   const sel = (k, label, opts) => `<select class="pick${ui[k] ? ' on' : ''}" data-k="${k}" aria-label="${label}"><option value="">${label}</option>${opts.map(([v, t]) => `<option value="${v}"${String(ui[k]) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-  const provs = {}; for (const f of D.films) for (const id of new Set([...(f.prov?.stream || []), ...(f.prov?.free || [])])) provs[id] = (provs[id] || 0) + 1;
-  const genres = {}; for (const f of D.films) for (const g of f.genres) genres[g] = (genres[g] || 0) + 1;
-  const decades = [...new Set(D.films.map(f => Math.floor((f.year || 0) / 10) * 10).filter(Boolean))].sort((a, b) => b - a);
-  const nSeen = D.films.filter(f => st(f.id) === 'watched').length;
-  return c('status', 'todo', 'لم أشاهده') + c('status', 'next', 'التالي') + c('status', 'watched', `شاهدته${nSeen ? ` <bdi>${nSeen}</bdi>` : ''}`) + c('status', 'all', 'الكل مع ما شاهدته') + (D.films.some(unreleased) ? c('status', 'soon', 'لم يصدر بعد') : '')
+  const provs = {}; for (const f of L) for (const id of new Set([...(f.prov?.stream || []), ...(f.prov?.free || [])])) provs[id] = (provs[id] || 0) + 1;
+  const genres = {}; for (const f of L) for (const g of f.genres) genres[g] = (genres[g] || 0) + 1;
+  const decades = [...new Set(L.map(f => Math.floor((f.year || 0) / 10) * 10).filter(Boolean))].sort((a, b) => b - a);
+  const nSeen = L.filter(doneOf).length, n = k => L.filter(f => tvState(f) === k).length, w = tv ? n('watching') + n('caught') : 0;
+  const status = tv ? c('tst', 'todo', 'لم أكمله') + (w ? c('tst', 'watching', `أشاهده <bdi>${w}</bdi>`) : '') + (n('next') ? c('tst', 'next', 'التالي') : '') + c('tst', 'done', `أكملته${nSeen ? ` <bdi>${nSeen}</bdi>` : ''}`) + c('tst', 'all', 'الكل')
+    : c('status', 'todo', 'لم أشاهده') + c('status', 'next', 'التالي') + c('status', 'watched', `شاهدته${nSeen ? ` <bdi>${nSeen}</bdi>` : ''}`) + c('status', 'all', 'الكل مع ما شاهدته') + (L.some(unreleased) ? c('status', 'soon', 'لم يصدر بعد') : '');
+  const [sk, SS] = tv ? ['tsort', TSORTS] : ['sort', SORTS];
+  return status
     + sel('prov', 'أين يُعرض', [['any', 'متاح باشتراك أو مجاناً'], ...Object.entries(provs).sort((a, b) => b[1] - a[1]).map(([id]) => [id, D.prov[id]?.name || id])])
     + sel('genre', 'النوع', Object.entries(genres).sort((a, b) => b[1] - a[1]).map(([g]) => [g, GENRES[g] || g]))
     + sel('decade', 'العقد', decades.map(d => [d, `${d} – ${d + 9}`]))
-    + `<button class="chip" data-act="only-series" aria-pressed="${ui.series}">ضمن سلسلة</button>`
-    + `<select class="pick on" data-k="sort" aria-label="الترتيب">${Object.entries(SORTS).map(([k, [t]]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`; }
-const filtered = () => ui.status !== 'todo' || ui.genre || ui.decade || ui.prov || ui.series || ui.q;
+    + (tv ? '' : `<button class="chip" data-act="only-series" aria-pressed="${ui.series}">ضمن سلسلة</button>`)
+    + `<select class="pick on" data-k="${sk}" aria-label="الترتيب">${Object.entries(SS).map(([k, [t]]) => `<option value="${k}"${ui[sk] === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`; }
+const filtered = () => (ui.view === 'tv' ? ui.tst !== 'todo' : ui.status !== 'todo' || ui.series) || ui.genre || ui.decade || ui.prov || ui.q;
+// ترتيب قاعة المسلسلات: «آخر ما شاهدته» يبدأ بما تشاهده (أحدثه أولاً)، ثم ما لحقت عليه، ثم «التالي»، ثم ما لم تبدأه، وآخرها ما أكملته
+const TRANK = { watching: 0, caught: 1, next: 2, '': 3, done: 4 }, lw = f => P.lw?.[f.id] || 0;
+const airKey = f => { const p = tvProg(f); return p.next ? '0' : f.next?.date ? '1' + f.next.date : '9'; };
+const TSORTS = { recent: ['آخر ما شاهدته', (a, b) => TRANK[tvState(a)] - TRANK[tvState(b)] || lw(b) - lw(a) || SORTS.list[1](a, b)], air: ['الحلقة القادمة أقرب', (a, b) => airKey(a).localeCompare(airKey(b)) || lw(b) - lw(a)],
+  list: SORTS.list, new: SORTS.new, rate: SORTS.rate, az: SORTS.az };
+const cmp = () => ui.view === 'tv' ? (TSORTS[ui.tsort] || TSORTS.recent)[1] : SORTS[ui.sort][1];
 function apply(resort) { const grid = $('#grid');
-  if (resort) { const sorted = [...D.films].sort(SORTS[ui.sort][1]), frag = document.createDocumentFragment(); for (const f of sorted) { const el = document.getElementById('f-' + f.id); if (el) frag.append(el); } grid.append(frag); }
+  if (resort) { const sorted = [...D.films].sort(cmp()), frag = document.createDocumentFragment(); for (const f of sorted) { const el = document.getElementById('f-' + f.id); if (el) frag.append(el); } grid.append(frag); }
   let shown = 0; for (const f of D.films) { const el = document.getElementById('f-' + f.id); if (!el) continue; const ok = match(f); el.hidden = !ok; if (ok) shown++; }
-  let empty = $('.empty', grid); if (!shown && !empty) grid.insertAdjacentHTML('beforeend', '<p class="empty">لا شيء يطابق هذه التصفية. جرّب إزالة أحد الشروط.</p>'); else if (shown && empty) empty.remove();
-  const hid = D.films.filter(f => st(f.id) === 'watched').length;
+  const inTv = ui.view === 'tv', L = D.films.filter(f => isTv(f) === inTv), hid = L.filter(doneOf).length;
+  const none = inTv && !L.length ? 'لا مسلسل في قائمتك بعد. أضفه بزر «أضف مسلسلاً»، فيصير هنا تذكرة موسم تُخرم حلقةً حلقة.' : 'لا شيء يطابق هذه التصفية. جرّب إزالة أحد الشروط.';
+  const empty = $('.empty', grid); if (shown) empty?.remove(); else if (empty) empty.textContent = none; else grid.insertAdjacentHTML('beforeend', `<p class="empty">${none}</p>`);
   const z = ui.q && fuzzyFor(ui.q), meant = z?.ids && z.meant ? `هل تقصد <button data-act="meant" data-q="${esc(z.meant.title)}"><bdi>${esc(z.meant.title)}</bdi></button>؟ ` : '';
-  $('#count').innerHTML = ui.view === 'series' ? '' : filtered() ? `${meant}يظهر ${shown} من ${D.films.length} <button data-act="reset">${ui.status === 'all' && !(ui.genre || ui.decade || ui.prov || ui.series || ui.q) ? 'أخفِ ما شاهدته' : 'أزل التصفية'}</button>` : hid ? `ما شاهدته مخفي (${hid}) <button data-act="show-all">أظهر الكل</button>` : '';
-  const seen = hid, tv = D.films.filter(f => f.kind === 'tv').length, mv = D.films.length - tv;
-  $('#tally').textContent = `${nFilms(mv)}${tv ? ` و${count(tv, ['مسلسل واحد', 'مسلسلان', 'مسلسلات', 'مسلسلاً', 'مسلسل'])}` : ''}${seen ? ` · شاهدت ${seen} · بقي ${D.films.length - seen}` : ''}`;
-  const wc = $('[data-act=status][data-v=watched]'); if (wc) wc.innerHTML = `شاهدته${seen ? ` <bdi>${seen}</bdi>` : ''}`; }
-function renderGrid() { $('#grid').innerHTML = [...D.films].sort(SORTS[ui.sort][1]).map(card).join(''); $('#chips').innerHTML = chipsHTML(); apply(false); }
+  // ما يطابق البحث في القاعة الأخرى يقال، وزرّه ينقل إليها
+  const other = ui.q && !z?.ids ? D.films.filter(f => isTv(f) !== inTv && literal(f, z.ws)).length : 0, there = other ? ` <button data-act="view" data-v="${inTv ? 'grid' : 'tv'}">${inTv ? (other === 1 ? 'وفيلم يطابقه في قاعة الأفلام' : `و${nFilms(other)} تطابقه في قاعة الأفلام`) : (other === 1 ? 'ومسلسل يطابقه في قاعة المسلسلات' : `و${nShows(other)} تطابقه في قاعة المسلسلات`)}</button>` : '';
+  const doneW = inTv ? 'أكملته' : 'شاهدته', allOnly = (inTv ? ui.tst : ui.status) === 'all' && !(ui.genre || ui.decade || ui.prov || ui.series || ui.q);
+  $('#count').innerHTML = ui.view === 'series' ? '' : filtered() ? `${meant}يظهر ${shown} من ${L.length}${there} <button data-act="reset">${allOnly ? `أخفِ ما ${doneW}` : 'أزل التصفية'}</button>` : hid ? `ما ${doneW} مخفي (${hid}) <button data-act="show-all">أظهر الكل</button>` : '';
+  const tvN = D.films.filter(isTv).length, mv = D.films.length - tvN, seen = D.films.filter(doneOf).length;
+  $('#tally').textContent = `${nFilms(mv)}${tvN ? ` و${nShows(tvN)}` : ''}${seen ? ` · شاهدت ${seen} · بقي ${D.films.length - seen}` : ''}`;
+  const wc = $(inTv ? '[data-act=tst][data-v=done]' : '[data-act=status][data-v=watched]'); if (wc) wc.innerHTML = `${doneW}${hid ? ` <bdi>${hid}</bdi>` : ''}`; }
+function renderGrid() { $('#grid').innerHTML = [...D.films].sort(cmp()).map(card).join(''); $('#chips').innerHTML = chipsHTML(); apply(false); }
 
 // ---------- اقتراح الليلة ----------
 // «مزاج السهرة»: تختار نوعاً أو أكثر (أكشن، كوميديا…) فيأتي الاقتراح وكل «اقتراح آخر» منها، ويُحفظ اختيارك. لمسة تضيف النوع ولمسة ثانية ترفعه،
@@ -227,12 +303,68 @@ function reroll(first) { const ok = f => tonightOk(f) && f.id !== tonightId, ms 
   // وأقرب ما وُجد حين لا فيلم يجمعها كلها: يقال ما فيه منها وما ليس فيه بأسمائها (E76)
   if (ms.length >= 2) { const has = ms.filter(g => f.genres.includes(g)), miss = ms.filter(g => !has.includes(g));
     hint.textContent = best === ms.length ? `فيلم يجمع ${ms.map(g => GENRES[g]).join(' و')}.` : best ? `لا فيلم في قائمتك يجمعها كلها، فهذا أقربها: يجمع ${best} من ${ms.length}، فيه ${has.map(g => GENRES[g]).join(' و')} وليس فيه ${miss.map(g => GENRES[g]).join(' ولا ')}.` : 'لا فيلم في قائمتك من هذه الأنواع.'; }
-  tonightId = f.id; box.hidden = false; $('h2', box).textContent = f.title;
+  tonightId = f.id; box.hidden = hall === 'tv'; $('h2', box).textContent = f.title;
   // أنواع المزاج المختارة أولاً (فيظهر ما جمعه الفيلم منها)، ثم غيرها حتى نوعين، وثلاثة إن جمع ثلاثة مما اخترت
   const hit = f.genres.filter(g => moods.includes(String(g))), gs = [...hit, ...f.genres.filter(g => !moods.includes(String(g)))].filter(g => GENRES[g]).slice(0, Math.min(3, Math.max(2, hit.length)));
   $('.meta', box).textContent = [f.year, rt(f.runtime), gs.map(g => GENRES[g]).join('، '), aud(f) ? `تقييم ${aud(f).name} ${aud(f).v.toFixed(1)}` : ''].filter(Boolean).join(' · ');
   tonightBd();
   if (!first) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } }
+
+// ---------- ملفات الحلقات (E106): site/films/data/episodes/<المسلسل>.json، تُطلب حين تلزم (البطاقة و«حلقتك التالية») وتُحفظ للجلسة
+const EPS = new Map();
+const getEps = id => { if (!EPS.has(id)) EPS.set(id, get(`episodes/${id}.json`).catch(() => { EPS.delete(id); return null; })); return EPS.get(id); };
+const epOf = (file, s, e) => file?.seasons?.find(x => x.n === s)?.episodes.find(x => x.n === e) || null;
+const epTitle = ep => ep?.nameAr ? esc(ep.nameAr) : ep?.name ? `<bdi dir="ltr">${esc(ep.name)}</bdi>` : '';
+
+// ---------- الخرم: تعليم الحلقات وإزالتها. كل حلقة تصل Trakt وحدها (tvرقم|م-ح)، وأول حلقة تُخرج المسلسل من «التالي» (قائمة المشاهدة هناك).
+// quiet: ما وصل من Trakt أو من سجل قديم لا يُعاد إرساله
+function markEps(f, keys, on, quiet) { const all = P.eps ||= {}, m = all[f.id] ||= {}, done = [];
+  for (const k of keys) { if (!!m[k] === on) continue; if (on) m[k] = 1; else delete m[k]; done.push(k); if (!quiet) accMark(`tv${f.tmdb}|${k}`, { on }); }
+  if (!Object.keys(m).length) delete all[f.id]; if (!done.length) return done;
+  if (on && P.films[f.id] === 'next') { delete P.films[f.id]; if (!quiet) accMark(f.id, { s: null }); }
+  if (on && !quiet) (P.lw ||= {})[f.id] = Date.now();
+  save(); tvRedraw(f, on ? done : []); return done; }
+// زر الخرّامة: حلقتك التالية (بعد آخر ما شاهدت)
+function punch(id) { const f = D.byId.get(id); if (!f) return; const p = tvProg(f); if (!p.next) return openFilm(id);
+  const [s, e] = p.next, k = `${s}-${e}`, wasNext = P.films[id] === 'next'; markEps(f, [k], true);
+  const left = tvProg(f); toast(left.state === 'done' ? `أكملته: آخر حلقة خُرمت` : left.state === 'caught' ? `شاهدت ${epName(s, e)}، ولحقت عليه` : `شاهدت ${epName(s, e)}`, () => unpunch(f, [k], wasNext)); }
+// التراجع يعيد ما كان كله: الحلقات، و«التالي» إن أخرجه منه الخرم
+function unpunch(f, keys, wasNext) { markEps(f, keys, false); if (wasNext && !Object.keys(epsOf(f.id)).length && P.films[f.id] !== 'next') { P.films[f.id] = 'next'; save(); accMark(f.id, { s: 'next' }); tvRedraw(f); } }
+// بعد كل تعديل: التذكرة في مكانها (والمخروم الآن يسقط قرصه)، وأعداد الشرائح، و«حلقتك التالية»، وبطاقته إن كانت مفتوحة
+function tvRedraw(f, punched = []) { const el = document.getElementById('f-' + f.id);
+  if (el) { const was = el.hidden; el.outerHTML = tvCard(f); const nw = document.getElementById('f-' + f.id); nw.hidden = was;
+    for (const k of punched) nw.querySelector(`.holes i[data-k="${k}"]`)?.classList.add('pop');
+    if (!nw.hidden && !match(f) && !calm) { nw.classList.add('leaving'); setTimeout(() => { nw.classList.remove('leaving'); apply(false); }, 850); } else apply(false); }
+  if (hall === 'tv') { const c = $('#chips'), x = c.scrollLeft; c.innerHTML = chipsHTML(); c.scrollLeft = x; }
+  drawHero(punched.length > 0); if (openId === f.id) drawTv(f); }
+
+// ---------- «حلقتك التالية» (E106): رأس قاعة المسلسلات مكان «اقتراح الليلة». صورة حلقتك التالية في مسلسل تشاهده (آخر ما شاهدت أولاً) واسمها،
+// و«شاهدتها» يخرمها فتأتي التي بعدها، وشريط بمسلسلاتك الجارية للتنقل بينها. وإن لم تكن تشاهد شيئاً: أقرب حلقة قادمة لمسلسل لحقت عليه،
+// وإلا مسلسل تبدأه («التالي» أولاً)
+let heroId = null, heroSeq = 0;
+function heroPick() { const L = D.films.filter(isTv), w = L.filter(f => tvState(f) === 'watching').sort((a, b) => lw(b) - lw(a) || SORTS.list[1](a, b));
+  if (w.length) return { mode: 'next', f: w.find(x => x.id === heroId) || w[0], w };
+  const up = L.filter(f => tvState(f) === 'caught' && f.next?.date).sort((a, b) => a.next.date.localeCompare(b.next.date));
+  if (up.length) return { mode: 'soon', f: up.find(x => x.id === heroId) || up[0], w: up };
+  const fresh = L.filter(f => !tvState(f) || tvState(f) === 'next'), nx = fresh.filter(f => tvState(f) === 'next'), from = nx.length ? nx : fresh;
+  return from.length ? { mode: 'start', f: from.find(x => x.id === heroId) || from[Math.floor(Math.random() * from.length)], w: [] } : null; }
+const progShort = f => { const p = tvProg(f); return p.next ? `م${p.next[0]} · ح${p.next[1]}` : p.state === 'caught' && f.next ? `بعد ${nDays(Math.max(0, daysTo(f.next.date)))}` : ''; };
+async function drawHero(swap) { const box = $('#nexteps'), seq = ++heroSeq; if (hall !== 'tv') { box.hidden = true; return; }
+  const h = heroPick(); if (!h) { box.hidden = true; return; } const { mode, f, w } = h, p = tvProg(f); heroId = f.id; box.hidden = false; box.dataset.mode = mode;
+  const [s, e] = mode === 'soon' ? [f.next.s, f.next.e] : p.next || [p.season, (f.sa || []).find(x => x[0] === p.season)?.[3] || 1];
+  const paint = (file, first) => { if (seq !== heroSeq) return; const ep = epOf(file, s, e), t = epTitle(ep);
+    const meta = mode === 'soon' ? [f.next.date <= today ? 'تُعرض اليوم' : `بعد ${nDays(daysTo(f.next.date))}`, dateAr(f.next.date)] : mode === 'start' ? [p.total ? nEps(p.total) : '', f.sa?.length > 1 ? `في ${inSeasons(f.sa.length)}` : '', f.year] : [ep?.date ? dateAr(ep.date) : '', ep?.runtime ? rt(ep.runtime) : '', ep?.rating ? `<span class="rate">★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi></span>` : ''];
+    const acts = mode === 'soon' ? `<button class="btn pri" data-act="open" data-id="${f.id}">افتح بطاقته</button>`
+      : `<button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${mode === 'start' ? 'شاهدت الحلقة الأولى' : 'شاهدتها'}</button><button class="btn sec" data-act="open" data-id="${f.id}">افتح بطاقته</button>${mode === 'start' ? `<button class="btn sec" data-act="hero-other">${ic('roll')}مسلسل آخر</button>` : ''}`;
+    const rail = w.length > 1 ? `<div class="ne-rail" role="group" aria-label="${mode === 'soon' ? 'مسلسلات لحقت عليها' : 'مسلسلاتك الجارية'}" data-drag>${w.map(x => `<button type="button" class="ne-s" data-act="hero" data-id="${x.id}" aria-pressed="${x.id === f.id}"${marks(x.id, x.adult)}><span class="ne-p">${x.poster && !hid(x) ? `<img alt="" loading="lazy" decoding="async" src="${IMG}w154${x.poster}">` : ''}</span><b dir="ltr">${esc(x.title)}</b><small>${progShort(x)}</small></button>`).join('')}</div>` : '';
+    $('#ne-in').innerHTML = `<p class="lbl">${mode === 'next' ? 'حلقتك التالية' : mode === 'soon' ? 'لحقت على مسلسلاتك، والقادم منها' : 'ابدأ الليلة'}</p><h2 id="ne-h" dir="ltr">${esc(f.title)}</h2>
+<p class="ne-ep"><b>${mode === 'start' && !p.seen ? 'من أوله: ' : ''}الموسم ${s} · الحلقة ${e}</b>${t ? `<span class="ne-t">${t}</span>` : ''}</p><p class="meta">${meta.filter(Boolean).join(' · ')}</p>
+<div class="holes big" aria-hidden="true">${holesHTML(f, mode === 'soon' ? { ...p, season: s } : p, 16)}</div><div class="acts">${acts}</div>${rail}`;
+    if (first && swap && !calm) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
+    const still = ep?.still, bdp = f.adult && covered(f.id) ? null : still ? IMG + (innerWidth * devicePixelRatio > 1000 ? 'original' : 'w780') + still : f.backdrop ? IMG + (innerWidth * devicePixelRatio > 1000 ? 'w1280' : 'w780') + f.backdrop : null, bd = $('.bd', box);
+    if (!bdp) { bd.replaceChildren(); return; } if (bd.querySelector('img')?.src === bdp) return;
+    const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = bdp; img.onload = () => { if (seq !== heroSeq) return; bd.replaceChildren(img); requestAnimationFrame(() => img.classList.add('in')); }; };
+  paint(null, true); paint(await getEps(f.id), false); }
 
 // ---------- السلاسل والعوالم ----------
 // مجموعة العرض بالأولوية: ترتيب مراجَع يدوياً (توصيات ومسلسلات مرتبطة ومصادر)، ثم عالم من «خريطة العوالم» (Wikidata) إن ضمّ أجزاء مجموعة TMDB كلها،
@@ -292,8 +424,20 @@ function seriesHTML() { const gs = groups().filter(g => !ui.q || g.name.toLowerC
     return `<section class="fr"><header><h3 dir="ltr">${esc(g.name)}</h3><span>${nWorks(g.order.length)}${seen ? ` · شاهدت ${seen}` : ''}${mine.length < g.order.length ? ` · ${mine.length} في قائمتك` : ''}${g.curated ? ` · بتوصيات الدليل${g.view ? '، بترتيب الأحداث' : ''}` : g.auto ? ` · ${WKIND[g.kind]}، مرتّب آلياً${g.chrono ? ' حسب الأحداث' : ''}` : g.chrono ? ' · مرتّب آلياً حسب الأحداث' : ''}</span></header>${g.note ? `<p class="fr-note">${ar(g.note)}</p>` : ''}<div class="reel">${
       g.order.map((s, i) => { const f = listedOf(s), o = infoOf(s), k = kindOf(s), v = veilStep(s) && !!o.poster; return `<button class="part${f ? '' : ' out'}${f && st(f.id) === 'watched' ? ' watched' : ''}${s.rec ? ' r-' + s.rec : ''}" data-act="${f ? 'open' : 'add-part'}" data-id="${f ? f.id : ''}"${f ? '' : outRef(s)} data-q="${esc(o.title || '')}${o.year ? ' ' + o.year : ''}"${marks(keyOfStep(s) || '', adultStep(s))}>
 <span class="p${v ? ' x18' : ''}"${o.poster && !v ? ` data-zoom-pinch data-zoom-title="${esc(o.title || '')}"` : ''}>${poster(o.poster, '118px', v) || slate(o)}<span class="n">${i + 1}</span>${s.rec && s.rec !== 'watch' ? `<span class="rc ${s.rec}">${REC[s.rec]}</span>` : ''}</span><b>${esc(o.title || '')}</b><small>${[k, whenOf(o), f ? '' : 'خارج قائمتك'].filter(Boolean).join(' · ')}</small></button>`; }).join('')}</div></section>`; }).join(''); }
-function setView(v) { ui.view = v; $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('#grid').hidden = v !== 'grid'; $('#series').hidden = v !== 'series'; $('#chips').hidden = v !== 'grid';
-  if (v === 'series') $('#series').innerHTML = seriesHTML(); apply(false); }
+// القاعات (E106): الأفلام والمسلسلات في شبكة واحدة تصفّيها القاعة، والسلاسل عرض آخر. والقاعة تُحفظ في هذا المتصفح، فتعود إليها.
+// وفي قاعة المسلسلات: العنوان «قائمة مسلسلاتي» (تنقلب كلمته كلوحة مواعيد)، و«حلقتك التالية» مكان «اقتراح الليلة»، وزر الإضافة «أضف مسلسلاً»، وحسابها Trakt
+let hall = 'grid';
+function setView(v, quiet) { const was = ui.view; ui.view = v; try { localStorage.setItem('films.hall', v); } catch {}
+  $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('#grid').hidden = v === 'series'; $('#series').hidden = v !== 'series'; $('#chips').hidden = v === 'series';
+  if (v !== 'series') hall = v; const tv = hall === 'tv'; document.body.classList.toggle('tvhall', tv);
+  const fl = $('.top .flip'), word = tv ? 'مسلسلاتي' : 'أفلامي'; $('#h1w').textContent = word; document.title = `قائمة ${word}`;
+  if (fl.classList.contains('on') !== tv) { fl.classList.toggle('on', tv); if (!quiet && !calm) { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); } }
+  $$('.add-t').forEach(x => { x.textContent = tv ? 'أضف مسلسلاً' : 'أضف فيلماً'; });
+  const ab = $('.lbx-b'); ab.innerHTML = `<bdi dir="ltr">${tv ? 'Trakt' : 'Letterboxd'}</bdi>`; ab.setAttribute('aria-label', `حسابي في ${tv ? 'Trakt' : 'Letterboxd'}`);
+  $('#tonight').hidden = tv || !tonightId; drawHero();
+  if (v === 'series') { $('#series').innerHTML = seriesHTML(); return; }
+  if (was !== v) { Object.assign(ui, { genre: '', decade: '', prov: '', series: false }); $('#chips').innerHTML = chipsHTML(); }
+  apply(was !== v); }
 
 // ---------- نافذة الفيلم ----------
 const sheet = $('#sheet'), addDlg = $('#add');
@@ -450,14 +594,73 @@ async function sheetHTML(f, pv = null) { await Promise.race([D.worldsReady, new 
 <div class="tags">${f.genres.map(g => GENRES[g] ? `<span>${GENRES[g]}</span>` : '').join('')}</div></div></div>
 <div id="chslot" data-k="${keyOf(f)}">${chainHTML(f)}</div>${pv ? `<div class="sh-acts"><button class="btn pri" data-act="preview-add" data-tmdb="${f.tmdb}" data-kind="${f.kind}">${ic('plus')}أضفه إلى قائمتي</button></div>
 <section class="sec"><p class="ask">ليس في قائمتك. هذه بطاقة للاطلاع، ومعلوماتها آلية من <bdi dir="ltr">TMDB</bdi>.</p></section>`
+  : isTv(f) ? `<div id="tvacts">${tvActs(f)}</div><div id="tvnext">${tvNextHTML(f, null)}</div>`
   : `<div class="sh-acts"><button class="btn sec" data-act="set" data-v="watched" aria-pressed="${s === 'watched'}">${ic('check')}شاهدته</button><button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${s === 'next'}">${ic('mark')}التالي في المشاهدة</button></div>`}
-${f.ask ? `<section class="sec"><p class="ask">${esc(f.ask)}</p></section>` : ''}${f.src === 'added' ? '<section class="sec"><p class="ask">أُضيف بزر «أضف فيلماً»: معلوماته آلية من <bdi dir="ltr">TMDB</bdi> ولم تُراجَع يدوياً.</p></section>' : ''}
+${f.ask ? `<section class="sec"><p class="ask">${esc(f.ask)}</p></section>` : ''}${f.src === 'added' ? `<section class="sec"><p class="ask">أُضيف بزر «${isTv(f) ? 'أضف مسلسلاً' : 'أضف فيلماً'}»: معلوماته آلية من <bdi dir="ltr">TMDB</bdi> ولم تُراجَع يدوياً.</p></section>` : ''}
 <section class="sec"><h3>القصة</h3>${ov}</section>${un ? `<section class="sec"><h3>موعد الصدور</h3>${f.date ? leader(f.date, `يصدر في <bdi>${dateAr(f.date)}</bdi> حسب <bdi dir="ltr">TMDB</bdi>، والموعد قابل للتغيير.`) : leader(null, 'معلن، ولم يُحدَّد موعد صدوره بعد.')}</section>` : ''}${nextEp(f) ? (n => `<section class="sec"><h3>${n.e === 1 ? 'الموسم القادم' : 'الحلقة القادمة'}</h3>${leader(n.date, `${n.e === 1 ? `الموسم ${n.s} يبدأ` : `الموسم ${n.s}، الحلقة ${n.e}: تُعرض`} في <bdi>${dateAr(n.date)}</bdi> حسب <bdi dir="ltr">TMDB</bdi>، والموعد قابل للتغيير.`, n.e === 1 ? 'يبدأ اليوم' : 'تُعرض اليوم')}</section>`)(nextEp(f)) : ''}
-${whereSec(f)}<div id="wslot" data-k="${keyOf(f)}">${worldHTML(f)}</div>
+${isTv(f) && !pv ? `<div id="tvx">${tvxHTML(f, null)}</div>` : ''}${whereSec(f)}<div id="wslot" data-k="${keyOf(f)}">${worldHTML(f)}</div>
 ${(m.directors?.length || m.cast?.length) ? `<section class="sec"><h3>الطاقم</h3><p class="people">${m.directors?.length ? `<b>${f.kind === 'tv' ? 'صنّاع المسلسل' : 'الإخراج'}:</b> <bdi dir="ltr">${m.directors.map(esc).join(', ')}</bdi><br>` : ''}${m.cast?.length ? `<b>التمثيل:</b> <bdi dir="ltr">${m.cast.map(esc).join(', ')}</bdi>` : ''}</p></section>` : ''}
 ${linksSec(f)}`; }
+// ---------- بطاقة المسلسل (E106): «التالي في المشاهدة» قبل أن تبدأه، و«شاهدته من قبل/شاهدت كل ما عُرض» بتأكيد (لما شاهدته قبل أن يكون هنا: يصل Trakt
+// بتواريخ عرضها لا بتاريخ اليوم). ثم «حلقتك التالية» بصورتها واسمها وزرّها، وقسم «الحلقات»: المواسم، وكل حلقة بموعدها ومدتها وتقييمها، تُعلَّم وحدها
+// أو الموسم كله، وتنفتح فتظهر صورها كلها من TMDB (تكبر بلمسة) وملخصها ورابطها. وتعليم حلقة قبلها حلقات معروضة بلا علامة يسأل عنها في مكانه
+const TX = { id: null, s: null, open: null, ask: null, all: null };
+function tvActs(f) { const p = tvProg(f), left = p.aired - p.seen;
+  return `<div class="sh-acts tv-acts">${p.seen ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${P.films[f.id] === 'next'}">${ic('mark')}التالي في المشاهدة</button>`}
+${left > 0 ? (TX.all === f.id ? `<p class="tv-conf" role="group" aria-label="تأكيد">تعلّم ${nEps(left)} مشاهَدة؟ <button class="btn pri" data-act="tv-all-yes">نعم، شاهدتها</button><button class="btn sec" data-act="tv-all-no">لا</button></p>`
+  : `<button class="btn sec" data-act="tv-all">${ic('check')}${p.seen ? 'شاهدت كل ما عُرض' : 'شاهدته من قبل'}</button>`) : ''}</div>`; }
+const ovHTML = ep => ep?.overviewAr ? `<p class="ov">${ar(ep.overviewAr)}</p>` : ep?.overviewEn ? `<p class="ov en" dir="ltr" lang="en">${esc(ep.overviewEn)}</p><p class="note">الملخص بالإنجليزية، والترجمة قيد الإعداد.</p>` : '';
+const whenEp = ep => !ep?.date ? 'لم يُحدَّد موعدها' : ep.date > today ? `تُعرض بعد ${nDays(daysTo(ep.date))}، ${dateAr(ep.date)}` : dateAr(ep.date);
+function tvNextHTML(f, file) { const p = tvProg(f), all = (f.sa || []).filter(x => x[2] > 0).length > 1 ? `، و${p.seen} من ${p.aired} معروضة كلها` : '';
+  if (p.state === 'done') return `<section class="sec tn"><h3>أكملته</h3><p>شاهدت ${nEps(p.seen)}${p.missed ? `، وفاتتك ${nEps(p.missed)} قبل آخر ما شاهدت (بلا علامة في «الحلقات»)` : ''}.</p></section>`;
+  if (p.state === 'caught') return `<section class="sec tn"><h3>لحقت عليه</h3><p>شاهدت كل ما عُرض منه بعد آخر حلقة علّمتها${p.missed ? `، وفاتتك ${nEps(p.missed)} قبلها` : ''}.${f.next ? ' وموعد القادم تحته.' : ''}</p></section>`;
+  if (!p.aired) return '';
+  const [s, e] = p.next || [p.season, (f.sa || []).find(x => x[0] === p.season)?.[3] || 1];
+  const ep = epOf(file, s, e), row = (f.sa || []).find(x => x[0] === s), seenS = Object.keys(epsOf(f.id)).filter(k => k.startsWith(s + '-')).length;
+  const img = ep?.still && !(f.adult && covered(f.id)) ? `<button type="button" class="tn-i" data-zoom="${IMG}original${ep.still}" data-zoom-title="${esc(`${f.title}: ${epName(s, e)}`)}" aria-label="كبّر صورة الحلقة"><img alt="" decoding="async" src="${IMG}w300${ep.still}" srcset="${IMG}w300${ep.still} 300w, ${IMG}w780${ep.still} 780w" sizes="(max-width:560px) 92vw, 300px"></button>` : '<span class="tn-i ph" aria-hidden="true"></span>';
+  const ov = ep && (ep.overviewAr || ep.overviewEn) ? `<div class="tn-ov shield" data-act="unshield" title="المسه للكشف">${ovHTML(ep)}<span class="lbl">الملخص مخفي لتفادي الحرق. المسه للكشف.</span></div>` : '';
+  return `<section class="sec tn"><h3>${p.seen ? 'حلقتك التالية' : 'ابدأ من أوله'}</h3><div class="tn-b">${img}<div class="tn-t"><b>الموسم ${s} · الحلقة ${e}</b>${epTitle(ep) ? `<span class="tn-n">${epTitle(ep)}</span>` : file ? '' : '<span class="tn-n sk" aria-hidden="true"></span>'}
+<small>${[ep ? whenEp(ep) : '', ep?.runtime ? rt(ep.runtime) : '', ep?.rating ? `<span class="rate">★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi></span>` : ''].filter(Boolean).join(' · ')}</small>${ov}</div></div>
+<div class="tn-a"><button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${p.seen ? 'شاهدتها' : 'شاهدت الحلقة الأولى'}</button>${p.seen && row ? `<span class="tn-p">شاهدت ${seenS} من ${row[1]} في الموسم ${s}${all}</span>` : ''}</div></section>`; }
+// الحلقات: تبويب لكل موسم (والخاصة آخراً، لا تدخل العدّ)، والموسم المختار يبقى ما دامت البطاقة مفتوحة
+function tvxHTML(f, file) { if (!file) return `<section class="sec tvx"><h3>الحلقات</h3><p class="tvx-load" aria-busy="true">${(f.sa || []).length ? 'تُحمَّل الحلقات…' : 'حلقاته لم تُبنَ بعد، وتظهر بعد تحديث الموقع القادم.'}</p></section>`;
+  const p = tvProg(f), ss = file.seasons, e0 = epsOf(f.id); if (TX.id !== f.id) Object.assign(TX, { id: f.id, s: null, open: null, ask: null, all: null });
+  const cur = ss.find(x => x.n === TX.s) || ss.find(x => x.n === p.season) || ss[0]; TX.s = cur.n;
+  const done = x => x.episodes.filter(e => e0[`${x.n}-${e.n}`]).length, airedOf = x => x.episodes.filter(e => e.date && e.date <= today).length;
+  const tabs = ss.length > 1 ? `<div class="sstabs" role="tablist" aria-label="المواسم" data-drag>${ss.map(x => { const d = done(x), a = airedOf(x), full = x.n && a && d >= a;
+    return `<button type="button" role="tab" data-act="tv-s" data-s="${x.n}" aria-selected="${x === cur}"${full ? ' class="full"' : ''}>${x.n ? `الموسم ${x.n}` : 'خاصة'}<small>${full ? ic('check') : !a ? 'قادم' : `${d}/${x.episodes.length}`}</small></button>`; }).join('')}</div>` : '';
+  const airedC = airedOf(cur), allOn = airedC && cur.episodes.filter(e => e.date && e.date <= today).every(e => e0[`${cur.n}-${e.n}`]);
+  const y = cur.episodes.find(e => e.date)?.date?.slice(0, 4), nx = p.next ? p.next.join('-') : '';
+  const rows = cur.episodes.map(ep => { const k = `${cur.n}-${ep.n}`, on = !!e0[k], fut = !ep.date || ep.date > today, op = TX.open === k;
+    return `<li class="er${on ? ' done' : ''}${k === nx ? ' nx' : ''}${fut ? ' fut' : ''}" data-k="${k}"><span class="en" aria-hidden="true">${ep.n}</span>
+<button type="button" class="eb" data-act="tv-open" data-k="${k}" aria-expanded="${op}"><span class="et">${epTitle(ep) || `الحلقة ${ep.n}`}</span>${ep.nameAr && ep.name ? `<span class="ee" dir="ltr">${esc(ep.name)}</span>` : ''}
+<span class="em">${[whenEp(ep), ep.runtime ? rt(ep.runtime) : '', ep.rating && !fut ? `★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi>` : ''].filter(Boolean).join(' · ')}</span>${ep.still && !op && !(f.adult && covered(f.id)) ? `<img class="ei" loading="lazy" decoding="async" alt="" src="${IMG}w185${ep.still}">` : ''}</button>
+${fut ? '<span class="ek-none"></span>' : `<button type="button" class="ek" data-act="tv-ep" data-k="${k}" aria-pressed="${on}" aria-label="${on ? `شاهدت ${epName(cur.n, ep.n)}. المس لإزالة العلامة` : `شاهدت ${epName(cur.n, ep.n)}`}">${ic('check')}</button>`}
+${TX.ask?.k === k ? `<p class="ask-b" role="group" aria-label="ما قبلها">قبلها ${nEps(TX.ask.before.length)} معروضة بلا علامة. <button class="btn pri" data-act="tv-before">علّمها معها</button><button class="btn sec" data-act="tv-ask-no">هذه وحدها</button></p>` : ''}
+${op ? `<div class="ed">${galHTML(f, cur.n, ep)}<div>${ovHTML(ep) || '<p class="note">لا ملخص لهذه الحلقة في المصدر.</p>'}<p class="note"><a href="https://www.themoviedb.org/tv/${f.tmdb}/season/${cur.n}/episode/${ep.n}" target="_blank" rel="noopener">صفحة الحلقة في <bdi dir="ltr">TMDB</bdi></a></p></div></div>` : ''}</li>`; }).join('');
+  return `<section class="sec tvx"><h3>الحلقات<small>${p.aired ? `شاهدت ${p.seen} من ${p.aired} معروضة` : ''}${p.total > p.aired ? `، و${nEps(p.total - p.aired)} لم تُعرض` : ''}</small></h3>${tabs}
+<div class="ssbar"><span>${cur.n ? `الموسم ${cur.n}` : 'حلقات خاصة خارج ترقيم المواسم'}${cur.name ? `: <bdi dir="ltr">${esc(cur.name)}</bdi>` : ''} · ${nEps(cur.episodes.length)}${y ? ` · <bdi>${y}</bdi>` : ''}</span>${cur.n && airedC ? `<button type="button" class="btn sec" data-act="tv-season">${allOn ? 'ألغِ تعليم الموسم' : 'علّم الموسم كله'}</button>` : ''}</div>
+<ol class="eps">${rows}</ol></section>`; }
+// تحديث أجزاء بطاقة المسلسل المفتوحة في مكانها، بلا إعادة رسم البطاقة كلها (فلا يقفز موضع القراءة)
+async function drawTv(f) { const file = await getEps(f.id); if (openId !== f.id) return;
+  const a = $('#tvacts'), n = $('#tvnext'), x = $('#tvx'); if (a) a.innerHTML = tvActs(f); if (n) n.innerHTML = tvNextHTML(f, file); if (x) x.innerHTML = tvxHTML(f, file); wantStills(f); }
+// صور الحلقة المفتوحة كلها من TMDB (/api/stills، دالة anime-stills نفسها)، كما في «أنمياتي» (E105)
+const STILLS = new Map();
+function galHTML(f, s, ep) { const v = STILLS.get(`${f.tmdb}/${s}/${ep.n}`), more = Array.isArray(v) ? v : null, first = ep.still && (more?.find(x => x[0] === ep.still) || [ep.still]);
+  const all = [...(first ? [first] : []), ...(more || []).filter(x => x[0] !== ep.still)], n = all.length; if (!n || (f.adult && covered(f.id))) return '';
+  const name = esc(`${f.title}: ${epName(s, ep.n)}`), tile = (x, i) => `<button type="button" class="${i ? 'xgs' : 'xgm'}" data-zoom="${IMG}original${x[0]}" data-zoom-title="${name}" aria-label="${n > 1 ? `كبّر الصورة ${i + 1} من ${n}` : 'كبّر صورة الحلقة'}"${x[1] ? ` style="--r:${x[1]}/${x[2]}"` : ''}><img ${i ? 'loading="lazy" ' : ''}decoding="async" alt="" src="${IMG}${i ? 'w185' : 'w300'}${x[0]}"${i ? '' : ` srcset="${IMG}w300${x[0]} 300w, ${IMG}w780${x[0]} 780w" sizes="(max-width:560px) 92vw, 300px"`}></button>`;
+  const note = !more ? '' : n > 1 ? `${n === 2 ? 'صورتان' : n <= 10 ? n + ' صور' : n + ' صورة'} للحلقة من <bdi dir="ltr">TMDB</bdi>، تكبر بلمسة` : 'لا صور أخرى لهذه الحلقة في <bdi dir="ltr">TMDB</bdi>';
+  return `<div class="xg" data-zoom-set>${tile(all[0], 0)}${n > 1 ? `<div class="xgt">${all.slice(1).map((x, i) => tile(x, i + 1)).join('')}</div>` : ''}${note ? `<p class="note">${note}</p>` : ''}</div>`; }
+function wantStills(f, retry) { const k = TX.id === f.id && TX.open; if (!k) return; const [s, e] = k.split('-').map(Number), key = `${f.tmdb}/${s}/${e}`, v = STILLS.get(key);
+  if (v === 'x' && retry) STILLS.delete(key); else if (STILLS.has(key)) return; STILLS.set(key, 'wait');
+  fetch(`/api/stills?tv=${f.tmdb}&s=${s}&e=${e}`).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+    .then(j => { const seen = new Set(); STILLS.set(key, (Array.isArray(j?.st) ? j.st : []).filter(x => Array.isArray(x) && /^\/[\w-]+\.(?:jpe?g|png|webp)$/.test(x[0]) && !seen.has(x[0]) && seen.add(x[0])).map(x => +x[1] > 0 && +x[2] > 0 ? [x[0], +x[1], +x[2]] : [x[0]])); }, () => STILLS.set(key, 'x'))
+    .then(async () => { if (openId !== f.id || TX.open !== k) return; const ed = $(`#tvx .er[data-k="${k}"] .ed`), file = await getEps(f.id), ep = epOf(file, s, e); if (!ed || !ep) return;
+      const g = galHTML(f, s, ep), old = ed.querySelector('.xg'); if (!g) return; if (!old) { ed.insertAdjacentHTML('afterbegin', g); return; }
+      const t = document.createElement('div'); t.innerHTML = g; for (const x of old.querySelectorAll('.xgt, .note')) x.remove(); for (const x of [...t.firstElementChild.children].slice(1)) old.append(x); }); }
 async function openFilm(id, push = true) { const f = D.byId.get(id); if (!f) return; if (push && sheet.open && openId === id) return;   // البطاقة نفسها
-  const from = push && sheet.open ? FS.leave() : null; reopen(); openId = id; markEl($('#sheet-body'), id, f.adult); $('#sheet-body').innerHTML = await sheetHTML(f); $('#sheet-body').scrollTop = 0; if (f.fresh && !D.wworks[id]?.q) liveWorlds(f);
+  const from = push && sheet.open ? FS.leave() : null; reopen(); openId = id; if (isTv(f) && TX.id !== id) Object.assign(TX, { id, s: null, open: null, ask: null, all: null });
+  markEl($('#sheet-body'), id, f.adult); $('#sheet-body').innerHTML = await sheetHTML(f); $('#sheet-body').scrollTop = 0; if (f.fresh && !D.wworks[id]?.q) liveWorlds(f); if (isTv(f)) drawTv(f);
   if (!sheet.open) { sheet.showModal(); $('#sheet-body').scrollTop = 0;   // بعد العرض: المتصفح يعيد للنافذة موضع تمرير البطاقة السابقة حين تُعرض، وتصفيره وهي مخفية لا يؤثر
     if (!calm) sheet.animate(innerWidth <= 640 ? { transform: ['translateY(6%)', 'none'], opacity: [0, 1] } : { transform: ['scale(.97)', 'none'], opacity: [0, 1] }, { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
   } if (push) FS.open({ film: id }, '#' + id, from); else if (!FS.depth()) FS.swap({ film: id }, '#' + id); else FS.sync(); }   // من رابط مباشر: أول بطاقة في الستاك
@@ -478,6 +681,7 @@ sheet.addEventListener('click', e => { if (e.target === sheet) closeFilm(); });
 addDlg.addEventListener('click', e => { if (e.target === addDlg) addDlg.close(); });
 
 function setStatus(id, v) { const cur = st(id); if (cur === v) delete P.films[id]; else P.films[id] = v; save(); accMark(id, { s: st(id) || null }); moodChips();
+  { const f = D.byId.get(id); if (isTv(f)) { tvRedraw(f); return; } }
   const el = document.getElementById('f-' + id); if (el) { el.classList.add('stamping'); el.classList.toggle('watched', st(id) === 'watched'); el.classList.toggle('next', st(id) === 'next'); $('.seen', el).setAttribute('aria-pressed', st(id) === 'watched'); setTimeout(() => el.classList.remove('stamping'), 400); }
   if (openId === id) $$('.sh-acts [data-act=set]').forEach(b => b.setAttribute('aria-pressed', st(id) === b.dataset.v));
   if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
@@ -520,7 +724,13 @@ function lbxFile(k) { const ids = lbPending()[k], q = v => `"${String(v ?? '').r
 // ومن دليلَي DC ومارفل (E90) أفلامهما بحالها: «سأشاهده» لا ينزل بـ«شاهدته»، ولا تنتقل منهما إزالة أكثر من ثلاثة أفلام دفعة واحدة
 function accApply(changes) { let n = 0, tv = 0; const gs = [], gone = [];
   for (const c of changes) { const cur = st(c.id);
-    if (/^t\d+$/.test(c.id)) { const to = c.done ? 'watched' : c.l === 1 && cur !== 'watched' ? 'next' : c.l === 0 && cur === 'next' ? null : cur; if (to === cur) continue; if (to) P.films[c.id] = to; else delete P.films[c.id]; tv++; continue; }
+    if (/^t\d+$/.test(c.id)) { const f = D.pool.get(c.id); let n = 0;
+      if (f) { const keys = new Set(f.sa?.length ? airedKeys(f) : []); n += markEps(f, (c.e || []).filter(k => /^\d+-\d+$/.test(k)), true, true).length + markEps(f, (c.x || []).filter(k => /^\d+-\d+$/.test(k)), false, true).length;
+        if (c.done && keys.size) n += markEps(f, [...keys], true, true).length; }
+      else if (c.done && cur !== 'watched') { P.films[c.id] = 'watched'; n++; }   // مسلسل لم يصل البناء بعد: حاله كله كما كان
+      const seen = Object.keys(epsOf(c.id)).length, to = c.l === 1 && !seen && cur !== 'watched' ? 'next' : c.l === 0 && cur === 'next' ? null : P.films[c.id] || '';
+      if ((to || '') !== (P.films[c.id] || '')) { if (to) P.films[c.id] = to; else delete P.films[c.id]; n++; }
+      if (n) tv++; continue; }
     if (c.s ? cur === c.s : !cur) continue;
     if (c.src === 'dc' || c.src === 'marvel') { if (c.s === 'next' && cur === 'watched') continue; (c.s ? gs : gone).push(c); continue; }
     if (c.s) P.films[c.id] = c.s; else delete P.films[c.id]; n++; }
@@ -528,6 +738,23 @@ function accApply(changes) { let n = 0, tv = 0; const gs = [], gone = [];
   const g = gs.length + (gone.length <= 3 ? gone.length : 0), from = [...new Set([...gs, ...gone].map(c => c.src === 'dc' ? 'دليل DC' : 'دليل مارفل'))].join(' و');
   if (!n && !tv && !g) return; save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
   toast([n ? `وصل من يومياتك في Letterboxd: ${nFilms(n)}` : '', g ? `وصل من ${from}: ${nFilms(g)}` : '', tv ? `وصل من Trakt تحديث ${tv === 1 ? 'مسلسل واحد' : tv === 2 ? 'مسلسلين' : tv <= 10 ? tv + ' مسلسلات' : tv + ' مسلسلاً'}` : ''].filter(Boolean).join('، و')); }
+// ---------- Trakt للمسلسلات (E87، E106): يُربط مرة من أي بوابة (موافقة في صفحة Trakt ثم الرجوع إلى هنا)، فتتزامن حلقات مسلسلات القائمة بالاتجاهين:
+// كل حلقة تخرمها هنا تصل سجل المشاهدة هناك، وما تشاهده هناك يُخرم هنا، و«التالي في المشاهدة» قائمة المشاهدة. ومسلسلات دليلَي DC ومارفل معها
+const TK = { msg: '' };
+function trkHTML() { const st = accState(), l = st.links?.trakt || {}, msg = TK.msg ? `<p class="msg" role="status">${TK.msg}</p>` : '';
+  const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
+  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«التالي في المشاهدة» قائمة المشاهدة هناك. ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.</p>`;
+  if (st.pass || !accPass()) return head + `<form class="lbx-pass trk-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «أضف فيلماً»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>${msg}`;
+  if (l.dead) return head + `<p class="msg">انتهى الربط: افصله واربطه من جديد.</p><div class="acts"><button class="btn sec" data-act="trk-unlink">افصل</button></div>${msg}`;
+  const err = l.on && l.err ? `<p class="msg">${l.err === 'net' ? 'تعذّر الاتصال به في آخر مزامنة، ويُعاد وحده.' : l.err === 'auth' ? 'انتهى الربط: افصله واربطه من جديد.' : 'لم يقبل آخر تحديث، ويُعاد وحده.'}</p>` : '';
+  return head + (l.on ? `<p class="lbx-on">مربوط ✓${l.at ? ` · آخر مزامنة ${ago(l.at)}` : ''}</p>${err}<div class="acts"><button class="btn sec" data-act="trk-sync"${st.busy ? ' disabled' : ''}>${st.busy ? 'يزامن…' : 'زامن الآن'}</button><button class="btn sec" data-act="trk-unlink">افصل</button></div>`
+    : l.ready === false ? '<p class="hint">يُجهَّز قريباً.</p>' : `<div class="acts"><button class="btn pri" data-act="trk-link"${l.waiting ? ' disabled' : ''}>اربط حسابك في Trakt</button></div>`) + msg + (st.err ? `<p class="msg">${esc(st.err)}</p>` : ''); }
+function drawTrk() { const b = $('#trk-body'); if (b) b.innerHTML = trkHTML(); }
+function openTrk() { TK.msg = ''; drawTrk(); const d = $('#trk'); if (!d.open) d.showModal(); if (accPass()) accLinks().then(() => { drawTrk(); accSync(); }); }
+// الرجوع من صفحة موافقة Trakt (?linked=trakt): تُفتح نافذته بما جرى
+function trkBack(svc, fail) { if (svc !== 'trakt') return; setView('tv', true);
+  TK.msg = fail ? (fail === 'denied' ? 'لم توافق على الربط في Trakt.' : 'تعذّر الربط، جرّبه مرة أخرى.') : 'رُبط Trakt ✓ وتبدأ مزامنة الحلقات الآن.'; drawTrk(); const d = $('#trk'); if (!d.open) d.showModal(); }
+
 // ---------- سجلّك كله في Letterboxd (E88): صفحة Watched وقائمة المشاهدة لا يعطيهما Letterboxd لأي موقع إلا في ملف «تصدير بياناتك»
 // (letterboxd.com/settings/data). يُختار هنا كما نزل (ZIP، أو watched.csv وحده) مرة واحدة: كل فيلم شاهدته هناك يصير «شاهدته» هنا، وما ليس في
 // القائمة يُضاف إليها (بإيداع واحد في /api/add-film، ويظهر بعد تحديث الموقع بدقائق)، وقائمة المشاهدة «سأشاهده». المطابقة بالاسم والسنة:
@@ -582,7 +809,7 @@ async function lbxImport(file) { const pw = accPass(), step = t => { LB.imp = t;
   catch (err) { LB.imp = null; LB.msg = esc(err.message || 'تعذّر الاستيراد.'); drawLbx(); } }
 document.addEventListener('change', e => { const t = e.target; if (t.matches?.('.lbx-file-in') && t.files?.[0]) lbxImport(t.files[0]); });
 document.addEventListener('submit', async e => { const f = e.target;
-  if (f.matches?.('.lbx-pass')) { e.preventDefault(); accSetPass(f.querySelector('input').value); await accLinks(); drawLbx(); return; }
+  if (f.matches?.('.lbx-pass')) { e.preventDefault(); accSetPass(f.querySelector('input').value); await accLinks(); drawLbx(); drawTrk(); return; }
   if (f.matches?.('.lbx-link')) { e.preventDefault(); const v = f.querySelector('input').value, b = f.querySelector('button'); b.disabled = true; LB.msg = '';
     try { await accLink('letterboxd', { user: v }); LB.msg = 'رُبط Letterboxd، وتُقرأ يومياتك الآن.'; } catch (err) { LB.msg = esc(err.message); } drawLbx(); } });
 
@@ -662,9 +889,34 @@ function adopt(r, draw) { if (!r?.film || D.pool.has(r.film.id)) return false; c
   if (r.collection && !D.cols[r.collection.id]) { D.cols[r.collection.id] = r.collection; for (const p of r.collection.parts) D.part.set(p.tmdb, p); } register(light, heavy);
   if (draw && D.byId.has(light.id)) { $('#grid').insertAdjacentHTML('afterbegin', card(light)); $('#chips').innerHTML = chipsHTML(); apply(false); } return true; }
 
+// ---------- أحداث بطاقة المسلسل (E106)
+function tvAct(act, t) { const f = D.byId.get(openId); if (act === 'unshield') { t.classList.remove('shield'); t.removeAttribute('data-act'); t.removeAttribute('title'); return; } if (!f || !isTv(f)) return;
+  const k = t.dataset.k, keys = airedKeys(f), seasonKeys = n => keys.filter(x => x.startsWith(n + '-'));
+  if (act === 'tv-all') TX.all = f.id;
+  else if (act === 'tv-all-no') TX.all = null;
+  // «شاهدته من قبل»: حلقاته المعروضة كلها هنا، ويصل Trakt المسلسل كله فيكتب ما لم يُسجَّل فيه بتواريخ عرضها (t رقم بحال watched، كما كان)
+  else if (act === 'tv-all-yes') { TX.all = null; const add = keys.filter(x => !epsOf(f.id)[x]); markEps(f, add, true, true); accMark(f.id, { s: 'watched' }); if (P.films[f.id] === 'next') { delete P.films[f.id]; save(); }
+    (P.lw ||= {})[f.id] = Date.now(); save(); tvRedraw(f); toast(`عُلّمت ${nEps(add.length)}`); return; }
+  else if (act === 'tv-s') Object.assign(TX, { s: +t.dataset.s, open: null, ask: null });
+  else if (act === 'tv-open') { TX.open = TX.open === k ? null : k; TX.ask = null; drawTv(f).then(() => { wantStills(f, true); if (TX.open) $(`#tvx .er[data-k="${k}"]`)?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }); return; }
+  else if (act === 'tv-ep') { const on = !epsOf(f.id)[k]; TX.ask = null; markEps(f, [k], on);
+    if (on) { const i = keys.indexOf(k), before = i > 0 ? keys.slice(0, i).filter(x => !epsOf(f.id)[x]) : []; if (before.length) { TX.ask = { k, before }; drawTv(f); } }
+    return; }
+  else if (act === 'tv-before') { const b = TX.ask?.before || []; TX.ask = null; const done = markEps(f, b, true); toast(`عُلّمت ${nEps(done.length)} قبلها`, () => markEps(f, done, false)); return; }
+  else if (act === 'tv-ask-no') TX.ask = null;
+  else if (act === 'tv-season') { const ks = seasonKeys(TX.s), on = !ks.every(x => epsOf(f.id)[x]), wasNext = P.films[f.id] === 'next', done = markEps(f, ks, on);
+    toast(on ? `عُلّم الموسم ${TX.s}: ${nEps(done.length)}` : `أُزيلت علامات الموسم ${TX.s}`, () => on ? unpunch(f, done, wasNext) : markEps(f, done, true)); return; }
+  drawTv(f); }
+
 // ---------- الأحداث ----------
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act, id = t.dataset.id || t.closest('[data-id]')?.dataset.id;
   if (act === 'open') openFilm(id);
+  else if (act === 'punch') punch(id);   // زر الخرّامة: حلقتك التالية (E106)
+  else if (act === 'acct') hall === 'tv' ? openTrk() : openLbx();
+  else if (act === 'tst') { ui.tst = t.dataset.v; $$('[data-act=tst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.tst)); apply(false); }
+  else if (act === 'hero') { heroId = id; drawHero(true); }
+  else if (act === 'hero-other') { const L = D.films.filter(f => isTv(f) && (!tvState(f) || tvState(f) === 'next') && f.id !== heroId); if (L.length) heroId = L[Math.floor(Math.random() * L.length)].id; drawHero(true); }
+  else if (act?.startsWith('tv-') || act === 'unshield') tvAct(act, t);
   else if (act === 'seen') { setStatus(id, 'watched'); if (st(id) === 'watched') toast(ui.status === 'todo' && !ui.q ? 'شوهد، وانتقل إلى «شاهدته»' : 'خُتمت التذكرة: شوهد', () => setStatus(id, 'watched')); }
   else if (act === 'set') setStatus(openId, t.dataset.v);
   else if (act === 'close') closeFilm();
@@ -672,15 +924,19 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'close-add') addDlg.close();
   else if (act === 'lbx') openLbx();
   else if (act === 'close-lbx') $('#lbx').close();
+  else if (act === 'close-trk') $('#trk').close();
+  else if (act === 'trk-link') { TK.msg = ''; t.disabled = true; accLink('trakt', { from: 'films' }).then(r => { if (!r?.away) drawTrk(); }, e => { TK.msg = esc(e.message); drawTrk(); }); }
+  else if (act === 'trk-sync') accSync({ force: true }).then(drawTrk);
+  else if (act === 'trk-unlink') accUnlink('trakt').then(() => { TK.msg = 'فُصل Trakt: لا تتزامن الحلقات بعد الآن، وسجلّك هنا وهناك باقٍ.'; drawTrk(); }, e => { TK.msg = esc(e.message); drawTrk(); });
   else if (act === 'lbx-file') lbxFile(t.dataset.k);
   else if (act === 'lbx-unlink') accUnlink('letterboxd').then(() => { LB.msg = 'فُصل Letterboxd: لا تُقرأ يومياتك بعد الآن.'; drawLbx(); }, e => { LB.msg = esc(e.message); drawLbx(); });
   else if (act === 'lbx-sync') accSync({ force: true });
   else if (act === 'status') { ui.status = t.dataset.v; $$('[data-act=status]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.status)); apply(false); }
   else if (act === 'only-series') { ui.series = !ui.series; t.setAttribute('aria-pressed', ui.series); apply(false); }
-  else if (act === 'show-all') { ui.status = 'all'; $('#chips').innerHTML = chipsHTML(); apply(false); }
+  else if (act === 'show-all') { ui[hall === 'tv' ? 'tst' : 'status'] = 'all'; $('#chips').innerHTML = chipsHTML(); apply(false); }
   else if (act === 'meant-add') { $('#add-q').value = t.dataset.q; $('#add-form').requestSubmit(); }
   else if (act === 'meant') { $('#q').value = t.dataset.q; ui.q = t.dataset.q.toLowerCase(); apply(false); $('#q').focus(); }
-  else if (act === 'reset') { Object.assign(ui, { q: '', status: 'todo', genre: '', decade: '', prov: '', series: false }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); }
+  else if (act === 'reset') { Object.assign(ui, { q: '', status: 'todo', tst: 'todo', genre: '', decade: '', prov: '', series: false }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); }
   else if (act === 'view') setView(t.dataset.v);
   else if (act === 'reroll') reroll(false);
   else if (act === 'to-order') $('#wslot')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
@@ -712,14 +968,22 @@ try {
   D.worldsReady = get('worlds.json').then(w => { mergeWorlds(w); D.wok = true; refreshSlot(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); apply(ui.sort === 'list'); }).catch(() => {});
   // ما أُضيف بالزر ولم يصل البناء بعد يبقى ظاهراً من الحفظ المحلي، ويُحذف منه عند وصوله
   try { const pend = JSON.parse(localStorage.getItem(PEND) || '[]'), keep = pend.filter(r => r?.film && !D.known.has(r.film.id)); D.more ||= {}; keep.forEach(r => adopt(r, false)); localStorage.setItem(PEND, JSON.stringify(keep)); } catch {}
-  renderGrid(); moodChips(); reroll(true); lift();   // والاقتراح لا يختار عمل +18 (tonightOk)
+  migrateTv();   // «شاهدته» القديم على مسلسل صار حلقاته المعروضة (E106)
+  // القاعة التي تركتها في هذا المتصفح، أو قاعة المسلسلات لرابط مسلسل مباشر
+  { let h = ''; try { h = localStorage.getItem('films.hall') || ''; } catch {} const deep = location.hash.slice(1); if (/^t\d+$/.test(deep) && D.byId.has(deep)) h = 'tv';
+    if (h === 'tv' || h === 'series') { ui.view = h; hall = h === 'tv' ? 'tv' : 'grid'; } }
+  renderGrid(); moodChips(); reroll(true); setView(ui.view, true); lift();   // والاقتراح لا يختار عمل +18 (tonightOk)
   // حين تغيب الترويسة ينزل زر البوابات إلى أول الشريط الثابت
   { const bar = $('.bar'), g = bar.querySelector('.gate'); new IntersectionObserver(([e]) => { const on = !e.isIntersecting; bar.classList.toggle('docked', on); g.tabIndex = on ? 0 : -1; g.setAttribute('aria-hidden', String(!on)); dockEye(on); }).observe($('.top')); }
   // تغيير وصل من جهاز آخر: نعيد قراءة السجل ونرسم
   // الأفلام مع Letterboxd، والمسلسلات (tرقم) مع Trakt (E87): سجلّها كله أول مرة، وأرقام مسلسلاتها في TMDB
   awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
-  accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onState: () => { if ($('#lbx').open) drawLbx(); },
-    full: () => Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next'))), known: () => [...D.pool.values()].filter(f => f.kind === 'tv').map(f => f.tmdb) });
+  // والمسلسلات حلقةً حلقة (E106): tvرقم|م-ح { on }، وسجلها كله tvرقم { e: حلقاتها، l } بجانب حال المسلسل
+  accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, onState: () => { if ($('#lbx').open) drawLbx(); if ($('#trk').open) drawTrk(); },
+    pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null },
+    full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next')));
+      for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)), l = P.films[f.id] === 'next' ? 1 : 0; if (e.length || l) o['tv' + f.tmdb] = { e, l }; } return o; },
+    known: () => [...D.pool.values()].filter(f => f.kind === 'tv').map(f => f.tmdb) });
   initSync(id => { if (id !== 'films') return; try { P = { films: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {} renderGrid(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); });
   });
   // ‎#add=اسم وسنة: من بوابة أخرى (ألعابي تقترح إضافة فيلم اقتُبس من لعبة) يفتح «أضف فيلماً» بالبحث عنه

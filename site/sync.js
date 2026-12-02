@@ -24,9 +24,10 @@ const ls = { get: k => { try { return localStorage.getItem(k); } catch { return 
 const json = (k, d) => { try { return JSON.parse(ls.get(k)) ?? d; } catch { return d; } };
 
 // السجل ⇄ علامات مسطّحة: w|العمل ← حالته، e|العمل|الموسم-الحلقة ← 1، f|الفيلم ← حالته. «درع الحرق» إعداد للجهاز ولا يُزامَن.
+// وقائمة أفلامي: f|الفيلم أو المسلسل ← حاله، وحلقات مسلسلاتها e|tرقمه|الموسم-الحلقة ← 1 (E106)
 const blank = id => id === 'films' ? { films: {} } : id === 'games' ? { games: {} } : id === 'anime' ? { v: 1, a: {} } : { v: 1, works: {}, eps: {}, shield: true };
 function flat(id, s) { const o = {};
-  if (id === 'films') { for (const [k, v] of Object.entries(s.films || {})) if (v) o['f|' + k] = v; return o; }
+  if (id === 'films') { for (const [k, v] of Object.entries(s.films || {})) if (v) o['f|' + k] = v; for (const [w, eps] of Object.entries(s.eps || {})) for (const e of Object.keys(eps || {})) o[`e|${w}|${e}`] = 1; return o; }
   if (id === 'games') { for (const [k, g] of Object.entries(s.games || {})) for (const [p, f] of Object.entries(GAME)) if (g?.[f] != null && g[f] !== '') o[`${p}|${k}`] = String(g[f]);
     for (const [k, v] of Object.entries(s.dups || {})) if (v) o['k|' + k] = 1; return o; }
   if (id === 'anime') { for (const [k, x] of Object.entries(s.a || {})) for (const [p, f] of Object.entries(ANIME)) if (x?.[f]) o[`${p}|${k}`] = String(x[f]); return o; }
