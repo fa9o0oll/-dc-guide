@@ -175,7 +175,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   check('كلمة سر خاطئة: رسالة، والحقل يُفرَّغ، ولا تُحفظ', sent.length === 1 && await page.inputValue('#sheet .tr-pass') === '' && await page.evaluate(() => !localStorage.getItem('animeg.pass') && !localStorage.getItem('animeg.asked')), sent);
   askOk = true; await page.fill('#sheet .tr-pass', 'open-sesame'); await page.press('#sheet .tr-pass', 'Enter'); await page.waitForSelector('#sheet .tr[data-what=about] .tr-ok');
   check('الطلب يصل: رقم العمل واسمه ونوع الطلب وكلمة السر لا غير، وتظهر «وصل طلب ترجمة نبذته»، وتُحفظ كلمة السر', JSON.stringify(sent[1]) === JSON.stringify({ password: 'open-sesame', mal: 52701, what: 'about', title: 'Dungeon Meshi' })
-    && /وصل طلب ترجمة نبذته وهو ينتظر/.test((await trBox('about')).ok) && !(await trBox('about')).btn && await page.evaluate(() => localStorage.getItem('animeg.pass') === 'open-sesame' && Object.keys(JSON.parse(localStorage.getItem('animeg.asked'))).join() === '52701:about'), [sent[1], await trBox('about')]);
+    && /وصل طلب ترجمة نبذته: يُترجم قبل غيره في الترجمة التلقائية القادمة/.test((await trBox('about')).ok) && !(await trBox('about')).btn && await page.evaluate(() => localStorage.getItem('animeg.pass') === 'open-sesame' && Object.keys(JSON.parse(localStorage.getItem('animeg.asked'))).join() === '52701:about'), [sent[1], await trBox('about')]);
   await snap('4-sheet'); await overflow('بطاقة العمل');
   await tap('#sheet [data-act=score][data-r="9"]');
   check('التقييم يُحفظ ويظهر ختماً على السِل', (await log())[52701].r === 9 && await page.getAttribute('#sheet [data-act=score][data-r="9"]', 'aria-pressed') === 'true' && await page.textContent('#grid .cel[data-id="52701"] .stamp') === '9');
@@ -521,7 +521,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     check('خانة الحلقة هدف لمس كافٍ', await page.evaluate(() => [...document.querySelectorAll('#xs .xk')].every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
     check('حلقات لم تُترجم كلها: زر «ترجم لي حلقاته» تحت الورقة', (await trBox('eps'))?.btn === 'ترجم لي حلقاته', await trBox('eps'));
     await tap('#sheet .tr[data-what=eps] [data-act=tr-ask]'); await page.waitForSelector('#sheet .tr[data-what=eps] .tr-ok');
-    check('كلمة السر محفوظة: يُرسل طلب الحلقات مباشرة باسم العمل ونوعه، ولا شيء عن موضع المشاهدة', JSON.stringify(sent.at(-1)) === JSON.stringify({ password: 'open-sesame', mal: 1735, what: 'eps', title: 'Naruto: Shippuuden' }) && /وصل طلب ترجمة حلقاته وهو ينتظر/.test((await trBox('eps')).ok), sent.at(-1));
+    check('كلمة السر محفوظة: يُرسل طلب الحلقات مباشرة باسم العمل ونوعه، ولا شيء عن موضع المشاهدة', JSON.stringify(sent.at(-1)) === JSON.stringify({ password: 'open-sesame', mal: 1735, what: 'eps', title: 'Naruto: Shippuuden' }) && /وصل طلب ترجمة حلقاته: يُترجم قبل غيره في الترجمة التلقائية القادمة/.test((await trBox('eps')).ok), sent.at(-1));
     await tap('#xs .xr[data-n="394"] .xk');
     check('تعليم الحلقة التالية من خانتها: يتقدم العدّ، وتنتقل الورقة إلى ما بعدها، ومعه «تراجع»', (await rec(1735)).p === 394 && await xr() === '394✓ 395› 396 397 398' && /شاهدت الحلقة 394 من Naruto: Shippuuden/.test(await toastText()) && /394 من 500/.test(await page.textContent('#sheet .mine .tc span')), [await rec(1735), await xr(), await toastText()]);
     await undo(); check('والتراجع يعيد الورقة والعدّ', (await rec(1735)).p === 393 && await xr() === '393✓ 394› 395 396 397', await xr());
@@ -834,6 +834,32 @@ await browser.close();
     check(`${label}: البوستر بلونه كاملاً، والثقب مثقوب`, near(mid, [255, 204, 0]) && !near(hole, [255, 204, 0]) && hole.every(v => v < 90), { mid, hole });
     await ctx.close(); }
   await dark.close(); }
+// الأنمي مكانه «أنمياتي» (E109): حال ما علّمته منه في قائمة أفلامي (filmsg.progress على الجهاز نفسه) ينتقل إلى سجلّك هنا مرة واحدة،
+// برقمه في TMDB على عمل في قائمتك («شاهدته» أكملته بحلقاته، و«سأشاهده» سأشاهده)، ولا يمسّ عملاً له حال هنا. و#add=<الاسم> (من «أضف فيلماً») يفتح «أضف أنمي» ويبحث به
+{ console.log('\n== من قائمة أفلامي إلى «أنمياتي» (E109)');
+  const b2 = await chromium.launch(), ctx = await b2.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, locale: 'ar-SA' }), page = await ctx.newPage(), errs = [], jk = [];
+  page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await page.route(/cdn\.myanimelist\.net|image\.tmdb\.org/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(300, 440, '#2f6f9f') }));
+  await page.route('https://api.jikan.moe/**', r => { const u = new URL(r.request().url()); jk.push(u.searchParams.get('q'));
+    return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify({ data: [{ mal_id: 47, title: 'Akira', type: 'Movie', episodes: 1, year: 1988, images: {}, rating: 'R - 17+ (violence & profanity)' }] }) }); });
+  await page.route(u => !u.href.startsWith(base) && !/cdn\.myanimelist\.net|image\.tmdb\.org|api\.jikan\.moe/.test(u.href), r => r.abort());
+  await page.addInitScript(() => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('animeg.progress', JSON.stringify({ v: 1, a: { 11061: { s: 'watching', p: 40 } } }));
+    localStorage.setItem('filmsg.progress', JSON.stringify({ films: { m171274: 'watched', m129: 'next', t45952: 'watched', t46298: 'watched', m999999: 'watched', m4242: 'later' } })); } catch {} });   // about:blank بلا تخزين
+  await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel'); await page.waitForTimeout(900);
+  const P = () => page.evaluate(() => JSON.parse(localStorage.getItem('animeg.progress') || '{}'));
+  let p = await P(), t = await page.textContent('#toast').catch(() => '');
+  check('«شاهدته» هناك «أكملته» هنا بحلقاته (فيلماً ومسلسلاً)، و«سأشاهده» «سأشاهده»، بإشعار بالعدد', p.a?.[13271]?.s === 'completed' && p.a[13271].p === 1 && p.a?.[136]?.s === 'completed' && p.a[136].p === 62
+    && p.a?.[199]?.s === 'plan' && /قائمة أفلامي \(3 أعمال\)/.test(t), [p.a?.[13271], p.a?.[136], p.a?.[199], t]);
+  check('ولا يمسّ عملاً له حال هنا، ولا ما ليس في قائمتك', p.a[11061]?.s === 'watching' && p.a[11061].p === 40 && Object.keys(p.a).length === 4, p.a);
+  await page.evaluate(() => { const k = 'animeg.progress', j = JSON.parse(localStorage.getItem(k)); delete j.a[199]; localStorage.setItem(k, JSON.stringify(j)); });
+  await page.reload(); await page.waitForSelector('#grid .cel'); await page.waitForTimeout(900); p = await P();
+  check('ومرة واحدة: ما نُقل لا يُنقل ثانية ولو أزلته هنا', !p.a[199] && p.a[13271]?.s === 'completed' && JSON.parse(await page.evaluate(() => localStorage.getItem('anime.fromFilms'))).m129 === 1, p.a);
+  await page.goto('about:blank'); await page.goto(base + '/anime/#add=Akira'); await page.waitForSelector('#addd[open]', { timeout: 6000 }); await page.waitForFunction(() => document.querySelectorAll('#add-res .arow').length > 0, null, { timeout: 5000 }).catch(() => {});
+  const r = await page.evaluate(() => ({ q: document.querySelector('#add-q')?.value, rows: [...document.querySelectorAll('#add-res .arow')].map(x => x.dataset.mal || x.dataset.id), hash: location.hash }));
+  check('#add=<الاسم>: «أضف أنمي» مفتوح بالاسم ويبحث به في MyAnimeList', r.q === 'Akira' && jk.includes('Akira') && r.rows.includes('47') && r.hash === '#add', [r, jk]);
+  check('بلا أخطاء برمجية', !errs.length, errs.slice(0, 3));
+  await b2.close(); }
 server.close();
 console.log(fails.length ? `\n❌ فشل ${fails.length}: ${fails.join(' | ')}` : '\n✅ كل فحوص بوابة أنمياتي نجحت');
 process.exit(fails.length ? 1 : 0);

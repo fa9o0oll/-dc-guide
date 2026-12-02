@@ -268,6 +268,7 @@ section.sec{padding:20px clamp(14px,3vw,30px) 0}
 #add input{width:100%;min-width:0;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:1rem}
 #add .hint{color:var(--mute);font-size:.84rem}
 #add .msg{font-size:.92rem;color:var(--acc2)}
+#add .msg .lnk{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 /* اقتراحات أثناء الكتابة تحت الحقل: أشهر الأعمال بالبحث المتسامح، وأولها «هل تقصد…؟» إن فُهم المكتوب بالصوت لا بالحرف */
 .sugbox{display:grid;gap:6px}
 .sug{list-style:none;margin:0;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);max-height:min(44dvh,330px);overflow-y:auto;overscroll-behavior:contain}
@@ -549,6 +550,16 @@ section.sec{padding:20px clamp(14px,3vw,30px) 0}
 .tn .tn-p{color:var(--mute);font-size:.86rem}
 .tvx h3 small{margin-inline-start:10px;font-family:Plex,"Segoe UI",Tahoma,sans-serif;font-weight:400;font-size:.82rem;color:var(--mute)}
 .tvx-load{color:var(--mute)}
+/* «ترجم لي حلقاته» (E110) تحت الحلقات، وطلبه وصل */
+.tr-tv{display:grid;gap:8px;justify-items:start;margin-top:14px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--acc) 22%,transparent)}
+.tr-tv .note{margin:0}
+.tr-tv .tr-act{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.tr-tv .pass-wrap{display:grid;gap:4px;font-size:.9rem;color:var(--dim)}
+.tr-tv .pass-wrap input{min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#3a2f22);background:var(--card);color:inherit;font:inherit}
+.tr-tv .tr-ok{display:flex;gap:8px;align-items:flex-start;margin:0;color:#9fd8b0;font-size:.92rem}
+.tr-tv .tr-ok .ic{flex:none;width:18px;height:18px;margin-top:3px}
+/* بطاقة اطلاع لأنمي (E109): مكانه «أنمياتي» */
+#sheet .sh-acts a.btn{text-decoration:none}
 .sstabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(clamp(14px,3vw,30px) * -1);padding-inline:clamp(14px,3vw,30px);overscroll-behavior-x:contain}
 .sstabs::-webkit-scrollbar{display:none}
 .sstabs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.88rem;font-weight:600;color:var(--dim);white-space:nowrap}

@@ -223,11 +223,13 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
       await page.keyboard.press('Escape'); await page.waitForSelector('#sheet', { state: 'hidden' }); await page.waitForTimeout(200); if (solo) break; }
     check('الأفلام: الفيلم الذي لا سلسلة له لافتته «فيلم منفرد: قائم بذاته» بنقطة وحدها', solo?.k === 'فيلم منفرد' && /^قائم بذاته/.test(solo.t) && solo.dots === 1 && !solo.n, solo);
     await tap(`#f-${inCol.id} .poster`); await page.waitForSelector('#sheet[open] .sh-head'); await page.waitForTimeout(350); }
-  // تكبير البوستر (zoom.js المشترك): يُرفع من مكانه فوق النافذة، وEsc والرجوع والسحب تغلقه وحده وتبقى نافذة الفيلم ورابطها
+  // تكبير البوستر (zoom.js المشترك): يُرفع من مكانه فوق النافذة، وEsc والرجوع والسحب تغلقه وحده وتبقى نافذة الفيلم ورابطها.
+  // والدقة الأعلى في .pz-hi، إلا إن كان المتصفح قد عرض البوستر الصغير بها من ذاكرته (Chrome يختار من srcset أكبر ما عنده) فتكون في .pz-lo
   await tap('#sheet .sh-head [data-zoom]'); await page.waitForSelector('dialog.pz[open]'); await page.waitForTimeout(950);
   check('الأفلام: البوستر يُكبَّر فوق النافذة بعنوانه وبدقة أعلى، ومكانه فارغ', await page.evaluate(t => { const d = document.querySelector('dialog.pz'), r = d.querySelector('.pz-card').getBoundingClientRect();
-    return document.querySelector('#sheet .sh-head .poster').classList.contains('pz-lifted') && d.querySelector('.pz-cap').textContent === t && /\/(w500|w780|original)\//.test(d.querySelector('.pz-hi').src)
-      && r.width > 200 && r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 && Math.abs(r.width / r.height - 2 / 3) < .02; }, inCol.title));
+    return document.querySelector('#sheet .sh-head .poster').classList.contains('pz-lifted') && d.querySelector('.pz-cap').textContent === t && /\/(w500|w780|original)\//.test(d.querySelector('.pz-hi').src || d.querySelector('.pz-lo').src)
+      && r.width > 200 && r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 && Math.abs(r.width / r.height - 2 / 3) < .02; }, inCol.title),
+    JSON.stringify(await page.evaluate(() => { const d = document.querySelector('dialog.pz'), r = d.querySelector('.pz-card').getBoundingClientRect(); return { lifted: document.querySelector('#sheet .sh-head .poster')?.classList.contains('pz-lifted'), cap: d.querySelector('.pz-cap')?.textContent, hi: d.querySelector('.pz-hi')?.src, r: [r.width, r.height, r.left, r.right, r.top, r.bottom].map(Math.round), iw: innerWidth, ih: innerHeight }; })));
   await fits('الأفلام: البوستر المكبّر');
   await page.keyboard.press('Escape'); await page.waitForSelector('dialog.pz', { state: 'hidden' }); await page.waitForTimeout(350);
   check('الأفلام: Esc يغلق البوستر وحده ويعيده مكانه', await page.evaluate(id => document.querySelector('#sheet').open && location.hash === '#' + id && !document.querySelector('.pz-lifted') && history.state?.film === id && !history.state?.pz, inCol.id));
@@ -324,7 +326,8 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
     await page.waitForFunction(() => /لا شيء/.test(document.querySelector('#lbx .lbx-due p')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
     check('وبعد تنزيله صار معروفاً له: لا ينتظر شيء، ويقال أين يُرفع', calls.some(c => c[0] === '/films/sent' && c[1].kind === 'watched' && c[1].ids.length === seen0.length) && /لا شيء/.test(await page.textContent('#lbx .lbx-due p')) && /ارفعه من صفحة الاستيراد/.test(await page.textContent('#lbx .msg')));
     // سجلّك كله في Letterboxd من ملف «تصدير بياناتك» (E88): ما في القائمة يُطابَق هنا، والباقي من TMDB، وما ليس في القائمة يُضاف إليها بطلب واحد
-    { const free = FL.filter(f => f.kind === 'movie' && f.year && !log0[f.id] && f.id !== NEWW.id && f.id !== inCol.id), LW = free.at(-1), LN = free.at(-2), AF = [], cmp = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    { const one = f => FL.filter(g => g.title.toLowerCase() === f.title.toLowerCase()).length === 1;   // اسم لا يحمله غيره في القائمة (Saw 2003 وSaw 2004 يطابقهما Letterboxd بالسؤال لا هنا)
+      const free = FL.filter(f => f.kind === 'movie' && f.year && !log0[f.id] && f.id !== NEWW.id && f.id !== inCol.id && one(f)), LW = free.at(-1), LN = free.at(-2), AF = [], cmp = (a, b) => JSON.stringify(a) === JSON.stringify(b);
       await page.route(base + '/api/add-film', r => { const b = JSON.parse(r.request().postData() || '{}'); AF.push(b); const J = o => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
         if (b.password !== 'pw-lb') return r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"password"}' });
         if (b.action === 'match') return J({ items: b.items.map(it => it.name === 'Imported Film' ? { ...it, tmdb: 990001, title: 'Imported Film', y: 2026 } : { ...it, miss: 1 }) });

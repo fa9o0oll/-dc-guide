@@ -53,10 +53,11 @@ export const detailPath = (kind, id) => `/${kind}/${id}`;
 export const detailParams = kind => ({ language: 'en-US', append_to_response: kind === 'tv' ? 'external_ids,watch/providers,content_ratings,aggregate_credits,translations' : 'external_ids,watch/providers,release_dates,credits,translations' });
 
 // يحوّل رد TMDB التفصيلي إلى سجلّ الفيلم في الموقع. providers قاموس مشترك يُملأ بأسماء المنصات وشعاراتها.
-// أنمي؟ (E108: مسلسلات مكتبتك في Trakt تدخل القائمة إلا الأنمي، فمكانه «أنمياتي»): تصنيف Animation في TMDB، ولغته أو بلده من شرق آسيا
-// (اليابان، والصين وتايوان، وكوريا). والكرتون الغربي (Animation بلغة أخرى وبلد آخر) مسلسل كغيره. f: العمل بصيغة shape
-const ANIME_LANG = new Set(['ja', 'zh', 'ko']), ANIME_LAND = new Set(['JP', 'CN', 'TW', 'KR']);
-export const isAnime = f => (f?.genres || []).includes(16) && (ANIME_LANG.has(f.lang) || (f.countries || []).some(c => ANIME_LAND.has(c)));
+// أنمي؟ (E108، E109: «اي انمي يكون في بوابة الانميات اكيد، سواء فلم او مسلسل. اي نوع اخر من المسلسلات والافلام غيرها يكون في بوابة الافلام»):
+// تصنيف Animation في TMDB ولغته يابانية أو بلده اليابان (منشؤه للمسلسل، أو بلد إنتاجه). والكرتون الغربي ولو رُسم في كوريا (Avatar وKorra
+// من استوديوهات كورية) مسلسل كغيره، وكذلك الرسوم الكورية والصينية إلا ما في «أنمياتي» نفسها (inAnime: رقمه في TMDB في كتالوجها، يحسبه البناء).
+// f: العمل بصيغة shape
+export const isAnime = (f, inAnime = null) => !!f && (!!inAnime?.has(f.id) || ((f.genres || []).includes(16) && (f.lang === 'ja' || (f.oc || []).includes('JP') || (f.countries || []).includes('JP'))));
 export function shape(kind, d, providers = {}) {
   const ar = pickAr(d.translations), wp = d['watch/providers']?.results?.[COUNTRY] || null;
   const date = (kind === 'tv' ? d.first_air_date : d.release_date) || null, title = kind === 'tv' ? d.name : d.title, orig = kind === 'tv' ? d.original_name : d.original_title;
@@ -66,6 +67,7 @@ export function shape(kind, d, providers = {}) {
   const o = { id: (kind === 'tv' ? 't' : 'm') + d.id, tmdb: d.id, kind, title, orig: orig && orig !== title ? orig : undefined, titleAr: ar.title && ar.title !== title ? ar.title : undefined,
     year: date ? +date.slice(0, 4) : null, date, status: d.status || null, runtime: kind === 'tv' ? undefined : d.runtime || null,
     genres: (d.genres || []).map(g => g.id), lang: d.original_language || null, countries: (d.production_countries || []).map(c => c.iso_3166_1).slice(0, 3),
+    ...(kind === 'tv' && d.origin_country?.length ? { oc: d.origin_country.slice(0, 3) } : {}),   // منشأ المسلسل (لتمييز الأنمي، E109)
     rating: d.vote_count ? Math.round(d.vote_average * 10) / 10 : null, votes: d.vote_count || 0, poster: d.poster_path || null, backdrop: d.backdrop_path || null,
     imdb: (kind === 'tv' ? d.external_ids?.imdb_id : d.imdb_id || d.external_ids?.imdb_id) || null, cert: us || undefined,
     directors: kind === 'tv' ? (d.created_by || []).map(p => p.name).slice(0, 3) : crew.filter(p => p.job === 'Director').map(p => p.name).slice(0, 3),

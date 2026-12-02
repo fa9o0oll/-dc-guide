@@ -17,6 +17,10 @@ globalThis.fetch = async (url, opt = {}) => { const u = new URL(url);
     if (p === '/movie/949') return res(200, { id: 949, title: 'Heat', original_title: 'Heat', release_date: '1995-12-15', runtime: 170, genres: [{ id: 80 }], vote_average: 7.9, vote_count: 7000, poster_path: '/h.jpg', imdb_id: 'tt0113277', status: 'Released', original_language: 'en',
       belongs_to_collection: { id: 77, name: 'Heat Collection' }, credits: { crew: [{ job: 'Director', name: 'Michael Mann' }], cast: [{ name: 'Al Pacino' }] }, 'watch/providers': { results: { SA: { link: 'https://tmdb/watch', flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/n.jpg' }] } } }, translations: { translations: [] } });
     if (p === '/movie/1') return res(200, { id: 1, title: 'The Heat' });
+    // E109: أنمي ياباني، وكرتون أمريكي رُسم في كوريا
+    if (p === '/tv/204832') return res(200, { id: 204832, name: 'MASHLE: MAGIC AND MUSCLES', original_name: 'マッシュル-MASHLE-', original_language: 'ja', origin_country: ['JP'], production_countries: [{ iso_3166_1: 'JP' }], genres: [{ id: 16 }, { id: 10759 }], first_air_date: '2023-04-08', vote_count: 300, vote_average: 8.2, poster_path: '/m.jpg', status: 'Returning Series' });
+    if (p === '/movie/9999') return res(200, { id: 9999, title: 'Akira', original_title: 'AKIRA', original_language: 'ja', production_countries: [{ iso_3166_1: 'JP' }], genres: [{ id: 16 }, { id: 878 }], release_date: '1988-07-16', vote_count: 4000, poster_path: '/ak.jpg', status: 'Released' });
+    if (p === '/tv/246') return res(200, { id: 246, name: 'Avatar: The Last Airbender', original_language: 'en', origin_country: ['US'], production_countries: [{ iso_3166_1: 'US' }, { iso_3166_1: 'KR' }], genres: [{ id: 16 }, { id: 10759 }], first_air_date: '2005-02-21', vote_count: 4000, vote_average: 8.7, poster_path: '/a.jpg', status: 'Ended' });
     if (p === '/movie/950') return res(200, { id: 950, title: 'Heat 2', release_date: '', vote_count: 0, poster_path: '/h2.jpg', genres: [{ id: 80 }] });
     if (p === '/collection/9') return res(200, { id: 9, name: 'Velvet Collection', parts: [{ id: 700, title: 'Velvet', release_date: '2020-01-01', adult: true }, { id: 702, title: 'Velvet Two', release_date: '2022-01-01', adult: true, poster_path: '/v2.jpg' }] });
     if (p === '/collection/77') return res(200, { id: 77, name: 'Heat Collection', parts: [{ id: 950, title: 'Heat 2', release_date: '' }, { id: 949, title: 'Heat', release_date: '1995-12-15', vote_count: 5, vote_average: 7.9 }] });
@@ -84,6 +88,13 @@ check('تعطّل Wikidata يعيد خطأً واضحاً ولا يكتب شيئ
   const na = await call({ action: 'add', tmdb: 949, kind: 'movie', adult: true, ...P });
   check('وعمل عادي يُضاف والفلتر مرفوع كما يُضاف دائماً، بلا وسم', na.status === 200 && !na.body.film.adult && !JSON.parse(stored).find(e => e.tmdb === 949)?.adult && !/\+18/.test(puts.at(-1).message.replace('films: add +18 (m700)', '')), [na.status, na.body.state, puts.at(-1)?.message]); }
 check('عمل غير موجود في TMDB برسالة واضحة', (await call({ action: 'add', tmdb: 123456, password: 'open-sesame-42' })).status === 422);
+// الأنمي مكانه «أنمياتي» (E109): يُعرض للاطلاع موسوماً، ولا يُضاف هنا فيلماً كان أو مسلسلاً، والرد يحمل اسمه لتفتح «أضف أنمي» به؛ والكرتون الأمريكي يُضاف كغيره
+{ const P = { password: 'open-sesame-42' }, n0 = puts.length;
+  const pm = await call({ action: 'preview', tmdb: 204832, kind: 'tv', ...P }), am = await call({ action: 'add', tmdb: 204832, kind: 'tv', ...P }), ak = await call({ action: 'add', tmdb: 9999, kind: 'movie', ...P });
+  check('أنمي: بطاقة الاطلاع موسومة anime، والإضافة مرفوضة برسالة تدل على «أنمياتي» واسمه، ولا شيء يُكتب', pm.status === 200 && pm.body.film.anime === 1 && am.status === 422 && am.body.anime === 1 && /أنمياتي/.test(am.body.error)
+    && am.body.q === 'MASHLE: MAGIC AND MUSCLES' && ak.status === 422 && ak.body.anime === 1 && puts.length === n0 && !JSON.parse(stored).some(e => e.tmdb === 204832 || e.tmdb === 9999), [pm.body.film?.anime, am, ak.body]);
+  const av = await call({ action: 'add', tmdb: 246, kind: 'tv', ...P });
+  check('وAvatar (أمريكي رُسم في كوريا) مسلسل كغيره: يُضاف بلا وسم أنمي', av.status === 200 && av.body.state === 'added' && !av.body.film.anime && JSON.parse(stored).some(e => e.tmdb === 246 && e.kind === 'tv'), av); }
 // استيراد سجل Letterboxd (E88): مطابقة الاسم والسنة، ثم إضافة ما ليس في القائمة بإيداع واحد
 { const P = { password: 'open-sesame-42' }, n0 = puts.length;
   const m = await call({ action: 'match', items: [{ name: 'Heat', year: 1995 }, { name: 'Velvet', year: 2020 }, { name: 'Nothing Like This', year: 2001 }], ...P }), by = n => m.body.items.find(x => x.name === n);

@@ -507,13 +507,13 @@ ${g.src === 'added' ? '<section class="sec"><p class="ask">أُضيفت بزر �
 ${board(g)}${placeSec(g)}${story}${ttbHTML(g)}${seriesSec(g)}${relSec(g)}${adaptSec(g)}${platsSec(g)}${subsSec(g, pv)}${pcSec(g, pv)}${mediaSec(g)}${linksSec(g)}`; }
 // ---------- عن اللعبة. النصوص الطويلة (النبذة والقصة بلغتيهما) في ملف مستقل يُجلب مرة واحدة (ويُسبق جلبه بعد الإقلاع)، وما أُضيف للتو نصه في سجله.
 // المترجَم يُعرض بالعربية وتحته الأصل الإنجليزي لمن أراده؛ وغير المترجَم بالإنجليزية مع زر «ترجمها لي» يوصل الطلب إلى المترجم (فرع requests في المستودع).
-// لا مرور آلي للمترجم (قرار صاحب الموقع): الطلبات تنتظر حتى يقول «ترجم الجديد»، فتُترجم بدورة docs/GAMES-CARE.md
+// والترجمة تلقائية بمهمة مجدولة كل ست ساعات بدورة docs/GAMES-CARE.md (E110: «سوها بشكل اوتوماتيكي»)، والطلبات أولها
 let TXP = null; const texts = () => TXP ??= get('texts.json').then(j => j.texts || {}).catch(() => ({}));
 const askedMap = () => { try { const m = JSON.parse(store.get(ASK) || '{}'); return m && typeof m === 'object' ? m : {}; } catch { return {}; } };
 const paras = (s, f) => String(s || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(f).join('');
 const enP = x => paras(x, p => `<p dir="ltr" lang="en" class="en">${esc(p)}</p>`), arP = x => paras(x, p => `<p class="ar-t">${ar(p)}</p>`);
 // part: نبذتها مترجمة وبقيت قصتها (IGDB أضاف القصة بعد ترجمة النبذة مثلاً)، فالزر والملاحظة يقولان ما بقي بعينه
-const trBox = (id, part) => askedMap()[id] ? `<p class="tr-ok">${ic('check')}<span>وصل طلب ترجمتها وهو ينتظر. قل لـ<bdi dir="ltr">Claude</bdi> «ترجم الجديد» فتُترجم، وتظهر هنا بالعربية.</span></p>`
+const trBox = (id, part) => askedMap()[id] ? `<p class="tr-ok">${ic('check')}<span>وصل طلب ترجمتها: تُترجم قبل غيرها في الترجمة التلقائية القادمة (كل ست ساعات)، وتظهر هنا بالعربية بعد تحديث الموقع اليومي.</span></p>`
   : `<button type="button" class="btn sec" data-act="tr-ask">${ic('globe')}${part ? 'ترجم لي قصتها' : 'ترجمها لي'}</button><p class="note">${part ? 'نبذتها مترجمة، وقصتها ما زالت بالإنجليزية كما في <bdi dir="ltr">IGDB</bdi>.' : 'نبذتها بالإنجليزية كما في <bdi dir="ltr">IGDB</bdi>، ولم تُترجم بعد.'}</p>`;
 function aboutSec(g, T, pv) { const s = T.s || g.summary || '', t = T.t || g.story || '', sa = T.sa || '', ta = T.ta || ''; if (!s && !t) return '';
   const full = (sa || !s) && (ta || !t); if (full && askedMap()[g.id]) { const m = askedMap(); delete m[g.id]; store.set(ASK, JSON.stringify(m)); }

@@ -7,7 +7,7 @@
 //   TMDB_API_KEY  مفتاح TMDB        GH_TOKEN  رمز GitHub بصلاحية الكتابة على هذا المستودع        ADD_FILM_PASSWORD  كلمة السر
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { tmdb, hasKey } from '../../scripts/lib-tmdb.mjs';
-import { parseLine, search, shape, shapeCollection, detailPath, detailParams, ADULT_PAGES } from '../../scripts/lib-films.mjs';
+import { parseLine, search, shape, shapeCollection, detailPath, detailParams, ADULT_PAGES, isAnime } from '../../scripts/lib-films.mjs';
 import { worldsFor } from '../../scripts/lib-worlds.mjs';
 import { gatherEvidence, chronoOrder } from '../../scripts/lib-chrono.mjs';
 
@@ -104,7 +104,10 @@ export default async req => {
       const providers = {}, film = shape(kind, await tmdb(detailPath(kind, id), detailParams(kind)), providers);
       if (film.adult && !adult) return json(422, { error: 'هذا العمل مصنَّف للبالغين: افتح العين أعلى الصفحة ثم أضفه.' });
       const collection = film.col ? await tmdb('/collection/' + film.col, { language: 'en-US' }).then(shapeCollection).catch(() => null) : null;
-      if (b.action === 'preview') return json(200, { film, collection, providers });
+      // الأنمي مكانه «أنمياتي» (E109): يُعرض للاطلاع موسوماً (anime)، ولا يُضاف هنا: الصفحة تدلّك على «أضف أنمي» هناك
+      const anime = isAnime(film);
+      if (b.action === 'preview') return json(200, { film: anime ? { ...film, anime: 1 } : film, collection, providers });
+      if (anime) return json(422, { error: 'هذا أنمي، ومكانه «أنمياتي»: أضفه من «أضف أنمي» هناك.', anime: 1, q: film.adult ? '' : film.title });
       const at = new Date().toISOString(), state = await record({ tmdb: id, kind, title: film.title, year: film.year, at, ...(film.adult ? { adult: 1 } : {}) });
       return json(200, { state, film: { ...film, src: 'added', addedAt: at }, collection, providers });
     }

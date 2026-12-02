@@ -51,10 +51,13 @@ console.log('== البناء: المواسم والحلقات');
   check('اسم الموسم إن قال شيئاً وحده («Volume 3» لا «Limited Series» ولا «BLUE EYE SAMURAI 2» ولا «Season 4»)، وصورته', f.seasons.map(x => x.name || '-').join('|') === '-|-|Volume 3|-|-' && f.seasons[2].poster === '/s3.jpg', f.seasons.map(x => x.name));
   check('الحلقة: اسمها العربي إن لم يكن «الحلقة N»، وملخصاها، وصورتها، وتقييمها حين له أصوات', e1.nameAr === 'البداية' && !e2.nameAr && e1.overviewAr === 'ملخص عربي' && e2.overviewAr === null && e1.overviewEn === 'Summary 1' && e1.still === '/st1.jpg' && e1.rating === null && e2.rating === 7.3, [e1, e2]);
   check('sa: لكل موسم حلقاته وما عُرض منها، وأول حلقة إن لم تكن 1، والخاصة خارجها', JSON.stringify(sa) === '[[1,2,2],[2,2,2],[3,2,2,11],[4,2,1]]', sa);
-  // E108: مسلسلات مكتبتك في Trakt تدخل القائمة إلا الأنمي (مكانه «أنمياتي»)، والكرتون الغربي والدراما اليابانية مسلسلات كغيرها
-  const A = (genres, lang, countries) => isAnime({ genres, lang, countries });
-  check('الأنمي: Animation بلغة أو بلد من اليابان والصين وتايوان وكوريا، والكرتون الأمريكي والدراما اليابانية والمسلسل البريطاني ليست أنمي',
-    A([16, 10759], 'ja', ['JP']) && A([16], 'zh', ['CN']) && A([16], 'en', ['JP']) && A([16], 'ko', []) && !A([16, 35], 'en', ['US']) && !A([18], 'ja', ['JP']) && !A([18, 80], 'en', ['GB']) && !isAnime(null), 'isAnime'); }
+  // E109: الأنمي مكانه «أنمياتي» من أي مصدر، وكل ما سواه هنا: الكرتون الغربي (ولو رُسم في كوريا) والرسوم الكورية والصينية والدراما اليابانية
+  const A = (genres, lang, countries, oc) => isAnime({ genres, lang, countries, ...(oc ? { oc } : {}) });
+  check('الأنمي: Animation بلغة يابانية أو من اليابان (بلد الإنتاج أو منشأ المسلسل)، أو في كتالوج «أنمياتي» أياً كانت لغته',
+    A([16, 10759], 'ja', ['JP']) && A([16], 'en', ['JP']) && A([16], 'en', [], ['JP']) && isAnime({ id: 't7', genres: [16], lang: 'en', countries: ['US'] }, new Set(['t7'])) && isAnime({ id: 'm8', genres: [28], lang: 'en' }, new Set(['m8'])), 'isAnime+');
+  check('وليس أنمي: Avatar وKorra (أمريكي رُسم في كوريا)، ورسوم كورية وصينية، وكرتون أمريكي، ودراما يابانية، ومسلسل بريطاني',
+    !A([16, 10759], 'en', ['US', 'KR'], ['US']) && !A([16], 'ko', ['KR']) && !A([16], 'zh', ['CN'], ['CN']) && !A([16, 35], 'en', ['US']) && !A([18], 'ja', ['JP'], ['JP']) && !A([18, 80], 'en', ['GB'])
+    && !isAnime({ id: 't7', genres: [16], lang: 'en', countries: ['US'] }, new Set(['t9'])) && !isAnime(null), 'isAnime-'); }
 
 // ---------- القاعتان، وتذكرة الموسم، والخرم
 console.log('== القاعتان وتذكرة الموسم');
@@ -106,13 +109,14 @@ console.log('\n== «حلقتك التالية»');
   await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('filmsg.progress')); p.eps = { t213562: p.eps.t213562, t97173: p.eps.t97173 }; localStorage.setItem('filmsg.progress', JSON.stringify(p)); });
   await page.reload(); await page.waitForSelector('#nexteps:not([hidden])'); await page.waitForTimeout(400);
   r = await page.evaluate(() => ({ mode: document.querySelector('#nexteps').dataset.mode, h: document.querySelector('#ne-h').textContent, meta: document.querySelector('#nexteps .meta').textContent, punch: !!document.querySelector('#nexteps [data-act=punch]') }));
-  check('ولا مسلسل جارٍ: أقرب حلقة قادمة لمسلسل لحقت عليه، بلا زر خرم', r.mode === 'soon' && r.h === 'Crystal Lake' && /بعد 7 أيام/.test(r.meta) && !r.punch, r);
+  check('ولا مسلسل جارٍ: أقرب حلقة قادمة لمسلسل لحقت عليه، بلا زر خرم', r.mode === 'soon' && r.h === 'Crystal Lake' && /^(تُعرض اليوم|بعد (يوم|يومين|\d+ (أيام|يوماً|يوم)))/.test(r.meta) && !r.punch, r);   // عدد الأيام من تاريخ اليوم
   check('بلا أخطاء في الصفحة', !errs.length, errs);
   await ctx.close(); }
 
 // ---------- بطاقة المسلسل
 console.log('\n== بطاقة المسلسل وحلقاتها');
-{ const asked = [], api = r => { const u = new URL(r.request().url()); if (u.pathname === '/api/stills') { asked.push(u.search); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ st: [['/st-t225180-1-2.jpg', 1920, 1080], ['/s2a.jpg', 1920, 1080], ['/s2b.jpg', 1440, 1080]] }) }); } return r.abort(); };
+{ const asked = [], trq = [], api = r => { const u = new URL(r.request().url()); if (u.pathname === '/api/stills') { asked.push(u.search); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ st: [['/st-t225180-1-2.jpg', 1920, 1080], ['/s2a.jpg', 1920, 1080], ['/s2b.jpg', 1440, 1080]] }) }); }
+    if (u.pathname === '/api/anime-ask') { const b = JSON.parse(r.request().postData()); trq.push(b); return r.fulfill({ status: b.password === 'pw' ? 200 : 401, contentType: 'application/json', body: JSON.stringify(b.password === 'pw' ? { state: 'asked' } : { error: 'password' }) }); } return r.abort(); };
   const { page, errs, tap, P, ctx } = await open({ log: LOG, hash: '#t225180', hall: 'grid', api });
   await page.waitForSelector('#sheet[open] #tvx .eps');
   let r = await page.evaluate(() => ({ hall: document.querySelector('[data-act=view][aria-pressed=true]').dataset.v, acts: [...document.querySelectorAll('#tvacts .btn')].map(b => b.textContent.trim()), nx: document.querySelector('#tvnext h3').textContent, ep: document.querySelector('#tvnext .tn-t b').textContent,
@@ -151,6 +155,15 @@ console.log('\n== بطاقة المسلسل وحلقاتها');
   await tap('#tvacts [data-act=tv-all]'); check('«شاهدته من قبل» يسأل أولاً بعدد الحلقات', /تعلّم 22 حلقة مشاهَدة؟/.test(await page.textContent('#tvacts')));
   await tap('#tvacts [data-act=tv-all-yes]'); p = await P();
   check('وبعد «نعم»: حلقاته المعروضة كلها، وأكملته، وخرج من «التالي»', Object.keys(p.eps.t1891).length === 22 && !p.films.t1891 && await page.textContent('#tvnext h3') === 'أكملته', [Object.keys(p.eps.t1891).length, p.films.t1891]);
+  // «ترجم لي حلقاته» (E110): تحت الحلقات حين يبقى منها ملخص بالإنجليزية؛ كلمة السر مرة، والطلب برقم المسلسل في TMDB واسمه، ثم «وصل طلبك» يبقى
+  r = await page.evaluate(() => ({ note: document.querySelector('#tvx .tr-tv .note')?.textContent || '', btn: document.querySelector('#tvx .tr-tv [data-act=tv-tr]')?.textContent || '' }));
+  check('«ترجم لي حلقاته» تحت الحلقات بعدد ما بقي بالإنجليزية', /ملخصات بعض حلقاته بالإنجليزية بعد \(20 حلقة\)/.test(r.note) && r.btn === 'ترجم لي حلقاته', r);
+  await tap('#tvx .tr-tv [data-act=tv-tr]');
+  check('وبلا كلمة سر محفوظة يطلبها أولاً ولا يرسل شيئاً', !!(await page.$('#tvx .tr-tv input[type=password]')) && !trq.length, trq);
+  await page.fill('#tvx .tr-tv input[type=password]', 'pw'); await tap('#tvx .tr-tv [data-act=tv-tr]'); await page.waitForSelector('#tvx .tr-tv .tr-ok', { timeout: 3000 }).catch(() => {});
+  r = await page.evaluate(() => ({ ok: document.querySelector('#tvx .tr-tv .tr-ok')?.textContent || '', btn: !!document.querySelector('#tvx .tr-tv [data-act=tv-tr]'), m: JSON.parse(localStorage.getItem('films.ask') || '{}'), pw: localStorage.getItem('filmsg.pass') }));
+  check('والطلب: رقمه في TMDB واسمه والحلقات وحدها، ثم «وصل طلبك» مكان الزر، ويُحفظ الطلب وكلمة السر', trq.length === 1 && trq[0].tv === 1891 && trq[0].what === 'eps' && trq[0].title === 'Rome' && !('mal' in trq[0])
+    && /وصل طلبك/.test(r.ok) && /الترجمة التلقائية/.test(r.ok) && !r.btn && r.m.t1891 > 0 && r.pw === 'pw', [trq, r]);
   check('بلا أخطاء في الصفحة', !errs.length, errs);
   await ctx.close(); }
 
@@ -177,7 +190,8 @@ console.log('\n== المزامنة (Trakt حلقةً حلقة)');
   check('وأول حلقة من مسلسل في «التالي» تخرجه من قائمة المشاهدة: t1891 { s: null }', ed2.some(e => e.id === 'tv1891|1-1' && e.on === 1) && ed2.some(e => e.id === 't1891' && e.s === null), ed2);
   // ما يصل من Trakt
   const W = Date.now() + 5 * 60e3; reply = () => ({ rev: { f: 1, s: 9 }, changes: [{ id: 't225180', e: ['1-6', '1-7'], x: ['1-1'], l: null, done: false, w: W }, { id: 't86831', e: [], x: [], l: 1, done: false }] });
-  await page.evaluate(() => document.querySelector('[data-act=acct]').click()); await page.waitForSelector('#trk[open]'); await tap('#trk [data-act=trk-sync]'); await new Promise(r => setTimeout(r, 1200));
+  await page.evaluate(() => document.querySelector('[data-act=acct]').click()); await page.waitForSelector('#trk[open]'); await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('#trk [data-act=trk-sync]').click());   // في الصفحة نفسها: النافذة تُرسم ثانية كلما تغيّر حال المزامنة await new Promise(r => setTimeout(r, 1200));
   const p = await P(), r = await page.evaluate(() => ({ toast: document.querySelector('#toast').textContent, cls: document.getElementById('f-t86831').className, holes: [...document.querySelectorAll('#f-t225180 .holes i')].map(i => i.className || '-').join(' ') }));
   check('ما وصل من Trakt: حلقتان شوهدتا هناك تُخرمان، وحلقة أُزيلت هناك تُزال، وقائمة المشاهدة «التالي»، وإشعار بعدد المسلسلات', p.eps.t225180['1-6'] === 1 && p.eps.t225180['1-7'] === 1 && !p.eps.t225180['1-1'] && p.films.t86831 === 'next' && /وصل من Trakt تحديث مسلسلين/.test(r.toast) && r.cls.includes('next'), [p.eps.t225180, p.films.t86831, r]);
   const trk = await page.evaluate(() => document.querySelector('#trk-body').textContent);

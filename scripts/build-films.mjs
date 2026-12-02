@@ -34,10 +34,6 @@ const load = async (kind, id, meta) => { const fid = (kind === 'tv' ? 't' : 'm')
   return slot; };
 await Promise.all(lines.map(l => resolved[l.key] && load(resolved[l.key].kind, resolved[l.key].id, { src: 'list', ord: l.ord, ...(l.ask ? { ask: l.note } : {}), ...(resolved[l.key].how === 'guess' ? { unsure: true } : {}) })));
 await Promise.all(added.map((a, i) => load(a.kind === 'tv' ? 'tv' : 'movie', a.tmdb, { src: 'added', ord: 1e6 + i, addedAt: a.at || null, ...(a.from === 'trakt' ? { from: 'trakt' } : {}) })));
-// مسلسلات مكتبتك في Trakt (E108، يضيفها خادم الحسابات): الأنمي منها لا يدخل القائمة (مكانه «أنمياتي»)، وما سواه من مسلسلات وكرتون غربي يدخل
-report.trakt = { added: 0, anime: 0 };
-for (const a of added) { const f = a.from === 'trakt' && a.kind === 'tv' && films.get('t' + a.tmdb); if (!f || f.src !== 'added') continue;
-  if (isAnime(f)) { films.delete('t' + a.tmdb); report.trakt.anime++; } else report.trakt.added++; }
 const loadCol = async id => { if (collections[id]) return collections[id]; return collections[id] = tmdb('/collection/' + id, { language: 'en-US' }).then(shapeCollection).catch(() => null); };
 await Promise.all([...films.values()].filter(f => f.col).map(f => loadCol(f.col)));
 for (const id of Object.keys(collections)) { collections[id] = await collections[id]; if (!collections[id]) delete collections[id]; }
@@ -45,6 +41,17 @@ for (const l of lines.filter(l => l.type === 'series')) { const f = resolved[l.k
   if (!c) { report.seriesWithoutCollection.push(l.key); continue; }
   await Promise.all(c.parts.map((p, i) => load('movie', p.tmdb, { src: 'list', ord: l.ord + i + 1, via: l.key }))); }
 for (const l of lines.filter(l => l.ask)) report.ask.push({ line: l.key, note: l.note });
+
+// 2ب) الأنمي مكانه «أنمياتي» (E109: «اي انمي يكون في بوابة الانميات اكيد، سواء فلم او مسلسل»): لا يدخل القائمة فيلماً ولا مسلسلاً من أي مصدر
+// (قائمتك الأولى، وزر الإضافة، وLetterboxd، ومكتبة Trakt). وما في كتالوج «أنمياتي» (رقمه في TMDB هناك) أنمي أياً كانت لغته. وما خرج من هنا
+// وليس في قائمة «أنمياتي» يُكتب في data/generated/films/anime-out.json ليُضاف إليها برقمه في MyAnimeList (الترجمة التلقائية تتولاه، E110)
+const AC = rd(new URL('site/anime/data/catalog.json', root), { anime: [] }), inAnime = new Set(), myAnime = new Set();
+for (const a of AC.anime || []) if (a.tm?.id) { const k = (a.tm.k === 'movie' ? 'm' : 't') + a.tm.id; inAnime.add(k); if (a.ord != null) myAnime.add(k); }
+report.trakt = { added: 0, anime: 0 }; report.anime = { out: 0, notInAnime: [] };
+for (const [fid, f] of films) if (isAnime(f, inAnime)) { films.delete(fid); report.anime.out++; if (f.from === 'trakt') report.trakt.anime++;
+  if (!myAnime.has(fid)) report.anime.notInAnime.push({ id: fid, ...(f.adult ? { adult: 1 } : { title: f.title, year: f.year || null }), kind: f.kind }); }
+for (const a of added) if (a.from === 'trakt' && films.has('t' + a.tmdb)) report.trakt.added++;
+fs.writeFileSync(new URL('anime-out.json', GEN), JSON.stringify(report.anime.notInAnime, null, 1) + '\n');
 
 // 3) ترجماتنا العربية للنبذات تتقدم على ترجمة TMDB
 const tr = rd(new URL('translations.json', SRC), {});
@@ -95,6 +102,7 @@ report.counts = { lines: lines.length, films: list.filter(f => f.kind === 'movie
 fs.writeFileSync(new URL('report.json', GEN), JSON.stringify(report, null, 1) + '\n');
 console.log('FILMS counts ' + JSON.stringify(report.counts));
 console.log('FILMS trakt ' + JSON.stringify(report.trakt));   // مسلسلات مكتبتك في Trakt (E108): ما دخل القائمة، وما تُخطّي لأنه أنمي (أعداد بلا أسماء)
+console.log('FILMS anime ' + JSON.stringify({ out: report.anime.out, notInAnime: report.anime.notInAnime.map(x => x.adult ? '+18 #' + x.id : `${x.id} ${x.title}`) }));   // E109
 for (const g of report.guesses) console.log('FILMS guess ' + JSON.stringify(g));
 for (const m of report.missing) console.log('FILMS missing ' + m);
 for (const m of report.seriesWithoutCollection) console.log('FILMS series-without-collection ' + m);

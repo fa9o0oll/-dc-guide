@@ -603,7 +603,7 @@ async function sheetHTML(f, pv = null) { await Promise.race([D.worldsReady, new 
   : f.poster ? `<button type="button" class="poster" data-zoom="" data-zoom-title="${esc(f.title)}" aria-label="تكبير بوستر ${esc(f.title)}">${poster(f.poster, '170px')}</button>` : `<div class="poster">${slate(f)}</div>`}<div class="txt"><h2>${esc(f.title)}</h2>${f.orig ? `<p class="orig">${esc(f.orig)}</p>` : ''}
 <p class="facts">${[f.kind === 'tv' ? 'مسلسل' : '', f.year ? `<bdi>${f.year}</bdi>` : '', rt(f.runtime), f.seasons ? count(f.seasons, ['موسم واحد', 'موسمان', 'مواسم', 'موسماً', 'موسم']) : '', f.cert ? `<bdi dir="ltr">${esc(f.cert)}</bdi>` : '', LANGS[f.lang] ? 'اللغة ' + LANGS[f.lang] : '', aud(f) ? `<span class="rate">تقييم <bdi dir="ltr">${aud(f).name} ${aud(f).v.toFixed(1)}</bdi></span>` : '', ...critF(f)].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</p>
 <div class="tags">${f.genres.map(g => GENRES[g] ? `<span>${GENRES[g]}</span>` : '').join('')}</div></div></div>
-<div id="chslot" data-k="${keyOf(f)}">${chainHTML(f)}</div>${pv ? `<div class="sh-acts"><button class="btn pri" data-act="preview-add" data-tmdb="${f.tmdb}" data-kind="${f.kind}">${ic('plus')}أضفه إلى قائمتي</button></div>
+<div id="chslot" data-k="${keyOf(f)}">${chainHTML(f)}</div>${pv ? f.anime ? `<p class="note">هذا أنمي، ومكانه «أنمياتي»، فلا يُضاف هنا.</p><div class="sh-acts"><a class="btn pri" href="${animeAdd(f.adult ? '' : f.title)}">${ic('plus')}أضفه في «أنمياتي»</a></div>` : `<div class="sh-acts"><button class="btn pri" data-act="preview-add" data-tmdb="${f.tmdb}" data-kind="${f.kind}">${ic('plus')}أضفه إلى قائمتي</button></div>
 <section class="sec"><p class="ask">ليس في قائمتك. هذه بطاقة للاطلاع، ومعلوماتها آلية من <bdi dir="ltr">TMDB</bdi>.</p></section>`
   : isTv(f) ? `<div id="tvacts">${tvActs(f)}</div><div id="tvnext">${tvNextHTML(f, null)}</div>`
   : `<div class="sh-acts"><button class="btn sec" data-act="set" data-v="watched" aria-pressed="${s === 'watched'}">${ic('check')}شاهدته</button><button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${s === 'next'}">${ic('mark')}التالي في المشاهدة</button></div>`}
@@ -652,7 +652,26 @@ ${TX.ask?.k === k ? `<p class="ask-b" role="group" aria-label="ما قبلها">
 ${op ? `<div class="ed">${galHTML(f, cur.n, ep)}<div>${ovHTML(ep) || '<p class="note">لا ملخص لهذه الحلقة في المصدر.</p>'}<p class="note"><a href="https://www.themoviedb.org/tv/${f.tmdb}/season/${cur.n}/episode/${ep.n}" target="_blank" rel="noopener">صفحة الحلقة في <bdi dir="ltr">TMDB</bdi></a></p></div></div>` : ''}</li>`; }).join('');
   return `<section class="sec tvx"><h3>الحلقات<small>${p.aired ? `شاهدت ${p.seen} من ${p.aired} معروضة` : ''}${p.total > p.aired ? `، و${nEps(p.total - p.aired)} لم تُعرض` : ''}</small></h3>${tabs}
 <div class="ssbar"><span>${cur.n ? `الموسم ${cur.n}` : 'حلقات خاصة خارج ترقيم المواسم'}${cur.name ? `: <bdi dir="ltr">${esc(cur.name)}</bdi>` : ''} · ${nEps(cur.episodes.length)}${y ? ` · <bdi>${y}</bdi>` : ''}</span>${cur.n && airedC ? `<button type="button" class="btn sec" data-act="tv-season">${allOn ? 'ألغِ تعليم الموسم' : 'علّم الموسم كله'}</button>` : ''}</div>
-<ol class="eps">${rows}</ol></section>`; }
+<ol class="eps">${rows}</ol>${trTvHTML(f, file)}</section>`; }
+// «ترجم لي حلقاته» (E110): ملخصات الحلقات تُترجم وحدها مع الوقت (الترجمة التلقائية المجدولة)، والطلب يقدّم هذا المسلسل على غيره. يصل المترجم عبر فرع
+// requests في المستودع (/api/anime-ask بكلمة سر «أضف فيلماً»، tv)، ولا يُرسل من سجلّك شيء: رقم المسلسل واسمه (وعمل +18 برقمه وحده)
+const ASKF = 'films.ask', askedTv = () => { try { return JSON.parse(localStorage.getItem(ASKF) || '{}') || {}; } catch { return {}; } };
+function trTvHTML(f, file) { const all = file.seasons.flatMap(x => x.episodes.filter(e => e.overviewEn)), n = all.filter(e => !e.overviewAr).length, m = askedTv();
+  if (!n) { if (m[f.id]) { delete m[f.id]; try { localStorage.setItem(ASKF, JSON.stringify(m)); } catch {} } return ''; }
+  const left = n === all.length ? 'ملخصات حلقاته بالإنجليزية بعد' : n === 1 ? 'ملخص حلقة واحدة من حلقاته بالإنجليزية بعد' : `ملخصات بعض حلقاته بالإنجليزية بعد (${nEps(n)})`;
+  return `<div class="tr-tv" data-id="${f.id}"><p class="note">${left}، و${n === 1 ? 'يُترجم وحده' : 'تُترجم وحدها'} مع الوقت.</p>${m[f.id]
+    ? `<p class="tr-ok">${ic('check')}<span>وصل طلبك: تُترجم حلقاته قبل غيرها في الترجمة التلقائية القادمة، وتظهر بالعربية بعد تحديث الموقع اليومي.</span></p>`
+    : `<div class="tr-act"><button type="button" class="btn sec" data-act="tv-tr">ترجم لي حلقاته</button></div>`}</div>`; }
+async function askTv(f, box) { const act = box.querySelector('.tr-act'), pw = act.querySelector('input')?.value || pass();
+  if (!pw) { act.innerHTML = `<label class="pass-wrap">كلمة سر «أضف فيلماً» مرة في هذا المتصفح<input type="password" autocomplete="current-password"></label><button type="button" class="btn sec" data-act="tv-tr">أرسل الطلب</button>`; act.querySelector('input').focus(); return; }
+  const b = act.querySelector('[data-act=tv-tr]'), label = b.textContent; b.disabled = true; b.textContent = 'يُرسل الطلب…';
+  try { const r = await fetch('/api/anime-ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pw, tv: f.tmdb, what: 'eps', ...(f.adult ? { ad: 1 } : { title: f.title }) }) }), j = await r.json().catch(() => ({}));
+    if (r.status === 401) { try { localStorage.removeItem(PASS); } catch {} throw new Error('كلمة السر غير صحيحة.'); }
+    if (r.status === 404 || r.status === 405) throw new Error('الطلب يعمل من نسخة الموقع على Netlify فقط.');
+    if (!r.ok) throw new Error(j.error || 'تعذّر إرسال الطلب الآن. حاول بعد قليل.');
+    try { localStorage.setItem(PASS, pw); const m = askedTv(); m[f.id] = Date.now(); localStorage.setItem(ASKF, JSON.stringify(m)); } catch {}
+    drawTv(f); }
+  catch (e) { b.disabled = false; b.textContent = label; toast(e instanceof TypeError ? 'تعذّر الاتصال. تأكد من الإنترنت وحاول ثانية.' : e.message); } }
 // تحديث أجزاء بطاقة المسلسل المفتوحة في مكانها، بلا إعادة رسم البطاقة كلها (فلا يقفز موضع القراءة)
 async function drawTv(f) { const file = await getEps(f.id); if (openId !== f.id) return;
   const a = $('#tvacts'), n = $('#tvnext'), x = $('#tvx'); if (a) a.innerHTML = tvActs(f); if (n) n.innerHTML = tvNextHTML(f, file); if (x) x.innerHTML = tvxHTML(f, file); wantStills(f); }
@@ -834,7 +853,9 @@ const pass = () => { try { return localStorage.getItem(PASS) || ''; } catch { re
 async function api(body, password) { let r; try { r = await fetch('/api/add-film', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ...(isOpen() ? { adult: true } : {}), password }) }); } catch { throw new Error('تعذّر الاتصال. تأكد من الإنترنت وحاول ثانية.'); }   // adult: الفلتر مرفوع، فيعود البحث بأعمال +18 أيضاً
   if (r.status === 401) { try { localStorage.removeItem(PASS); } catch {} $('#add-pass-wrap').hidden = false; throw new Error('كلمة السر غير صحيحة.'); }
   if (r.status === 404 || r.status === 405) throw new Error('الإضافة تعمل من نسخة الموقع على Netlify فقط.');
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'حدث خطأ في الخادم. حاول بعد قليل.'); return j; }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'حدث خطأ في الخادم. حاول بعد قليل.'), { j }); return j; }
+// الأنمي مكانه «أنمياتي» (E109): رابط «أضف أنمي» هناك بالاسم نفسه
+const animeAdd = q => `../anime/#add=${encodeURIComponent(q || '')}`;
 function openAdd(q = '') { titles(); drawSug([]); $('#add-q').value = q; $('#add-msg').textContent = ''; $('#cands').innerHTML = ''; $('#add-pass-wrap').hidden = !!pass(); if (!addDlg.open) addDlg.showModal(); (pass() || !q ? $('#add-q') : $('#add-pass')).focus(); if (q && pass()) $('#add-form').requestSubmit(); }
 $('#add-form').addEventListener('submit', async e => { e.preventDefault(); const q = $('#add-q').value.trim(), pw = $('#add-pass').value || pass(), msg = $('#add-msg'); if (!q) return; sugN++; drawSug([]);
   if (!pw) { msg.textContent = 'اكتب كلمة السر أولاً.'; $('#add-pass-wrap').hidden = false; $('#add-pass').focus(); return; }
@@ -883,7 +904,9 @@ async function addFilm(tmdb, kind, btn, label) { const msg = $('#add-msg'); btn.
   try { const r = await api({ action: 'add', tmdb, kind }, pass()); adopt(r, true);
     try { const p = JSON.parse(localStorage.getItem(PEND) || '[]'); p.push(r); localStorage.setItem(PEND, JSON.stringify(p)); } catch {}
     keepPending(r.film.id); if (addDlg.open) addDlg.close(); toast(`أُضيف «${r.film.title}»`); const inPlace = sheet.open; await openFilm(r.film.id, !inPlace); if (inPlace) FS.swap({ film: r.film.id, pv: undefined }, '#' + r.film.id);   // بطاقة الاطلاع صارت بطاقته في مكانها
-  } catch (err) { if (addDlg.open) msg.textContent = err.message; else toast(err.message); btn.disabled = false; btn.innerHTML = label; } }
+  } catch (err) { btn.disabled = false; btn.innerHTML = label;
+    if (err.j?.anime) { msg.innerHTML = `${esc(err.message)} <a class="lnk" href="${animeAdd(err.j.q)}">افتح «أضف أنمي»</a>`; if (!addDlg.open) toast(err.message); return; }
+    if (addDlg.open) msg.textContent = err.message; else toast(err.message); } }
 const addPick = btn => addFilm(+btn.dataset.tmdb, btn.dataset.kind, btn, 'أضفه');
 // بطاقة اطلاع: يجلب العمل كاملاً من TMDB عبر الخادم دون إضافته. تُحفظ في الذاكرة فلا يتكرر الطلب.
 // تُفتح فوق نافذة البحث (فإغلاقها يعيدك إلى النتائج) أو مكان البطاقة المفتوحة، وزر الرجوع في الجوال يغلقها.
@@ -907,6 +930,7 @@ function adopt(r, draw) { if (!r?.film || D.pool.has(r.film.id)) return false; c
 
 // ---------- أحداث بطاقة المسلسل (E106)
 function tvAct(act, t) { const f = D.byId.get(openId); if (act === 'unshield') { t.classList.remove('shield'); t.removeAttribute('data-act'); t.removeAttribute('title'); return; } if (!f || !isTv(f)) return;
+  if (act === 'tv-tr') return askTv(f, t.closest('.tr-tv'));
   const k = t.dataset.k, keys = airedKeys(f), seasonKeys = n => keys.filter(x => x.startsWith(n + '-'));
   if (act === 'tv-all') TX.all = f.id;
   else if (act === 'tv-all-no') TX.all = null;

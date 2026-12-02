@@ -542,13 +542,13 @@ async function peekWork(id, push = true, seed = null, back = null) { if (D.by.ha
 // في سجله: تُعرض للقراءة بلا تعليم، ويبقى تقدّمه من عدّاد البطاقة
 const X = { id: 0, list: null, tv: 0, fit: '', all: false, from: 1, open: 0, ask: 0, wave: null };
 // ---------- «ترجمها لي»: طلب ترجمة نبذة عمل (about) أو حلقاته (eps). يصل المترجم عبر فرع requests في المستودع (دالة /api/anime-ask بكلمة سر «أضف لعبة»
-// أو «أضف فيلماً»)، ولا يُرسل من السجل شيء: رقم العمل واسمه ونوع الطلب. لا مرور آلي للمترجم (قرار صاحب الموقع): الطلب ينتظر حتى يقول «ترجم الجديد»
+// أو «أضف فيلماً»)، ولا يُرسل من السجل شيء: رقم العمل واسمه ونوع الطلب. والترجمة تلقائية بمهمة مجدولة كل ست ساعات (E110: «سوها بشكل اوتوماتيكي»)، والطلب يقدّم العمل على غيره
 const askedMap = () => { try { const m = JSON.parse(store.get(ASK) || '{}'); return m && typeof m === 'object' ? m : {}; } catch { return {}; } };
 const askKey = (id, what) => `${id}:${what}`, unask = (id, what) => { const m = askedMap(); if (m[askKey(id, what)]) { delete m[askKey(id, what)]; store.set(ASK, JSON.stringify(m)); } };
 const pass = () => store.get(PASS) || store.get('gamesg.pass') || store.get('filmsg.pass') || '';
 const TRW = { about: ['ترجمها لي', 'نبذته'], eps: ['ترجم لي حلقاته', 'حلقاته'] };
 const trBtn = what => `<button type="button" class="btn quiet" data-act="tr-ask">${ic('globe')}${TRW[what][0]}</button>`;
-const trBox = (id, what) => askedMap()[askKey(id, what)] ? `<p class="tr-ok">${ic('check')}<span>وصل طلب ترجمة ${TRW[what][1]} وهو ينتظر. قل لـ${ltr('Claude')} «ترجم الجديد» فتُترجم، وتظهر هنا بالعربية.</span></p>` : trBtn(what);
+const trBox = (id, what) => askedMap()[askKey(id, what)] ? `<p class="tr-ok">${ic('check')}<span>وصل طلب ترجمة ${TRW[what][1]}: يُترجم قبل غيره في الترجمة التلقائية القادمة (كل ست ساعات)، ويظهر هنا بالعربية بعد تحديث الموقع اليومي.</span></p>` : trBtn(what);
 const trHTML = (a, what) => `<div class="tr" data-id="${a.id}" data-what="${what}">${trBox(a.id, what)}</div>`;
 async function askTr(btn) { const box = btn.closest('.tr'), id = +box.dataset.id, what = box.dataset.what, pw = box.querySelector('.tr-pass')?.value || pass(), label = btn.innerHTML;
   const field = msg => { if (!box.querySelector('.tr-pass')) box.innerHTML = `<label class="pass-wrap">كلمة السر (كلمة سر «أضف لعبة» أو «أضف فيلماً»)<input class="tr-pass" type="password" autocomplete="current-password"></label>${trBtn(what)}<p class="msg" aria-live="polite"></p>`;
@@ -871,6 +871,15 @@ function applyRemote(changes) { let n = 0;
     if (!m && c.t > 1e12) o.add = Math.round(c.t);   // دخل سجلّك من حساباتك: وقت تعديله هناك (ما بدأ به المحور بلا وقت يبقى بلا وقت)
     P.a[id] = o; n++; }
   if (!n) return; save(); renderAll(true); toast(`وصل من حساباتك تحديث ${nWorks(n)}`); }
+// الأنمي مكانه هنا (E109: «اي انمي يكون في بوابة الانميات اكيد، سواء فلم او مسلسل»): قائمة أفلامي لم تعد تعرض أنمي، وما علّمته فيها منه
+// ينتقل حاله إلى سجلّك هنا: «شاهدته» مكتمل، و«التالي» «سأشاهده». والمطابقة برقم العمل في TMDB (tm) لعمل واحد في قائمتك، ولا يُغيَّر حال موجود هنا.
+// وما نُقل يُحفظ (anime.fromFilms) فلا يُنقل مرتين، وما لم يدخل قائمتك بعد يُعاد النظر فيه بعد البناء القادم. ويصل حساباتك كأي تعديل منك
+function fromFilms() { let F = {}, done = {}; try { F = JSON.parse(localStorage.getItem('filmsg.progress') || '{}').films || {}; done = JSON.parse(store.get('anime.fromFilms') || '{}') || {}; } catch {}
+  const by = new Map(); for (const a of D.all) if (a.ord != null && a.tm?.id) { const k = (a.tm.k === 'movie' ? 'm' : 't') + a.tm.id; by.set(k, by.has(k) ? null : a); }
+  let n = 0, seen = 0; for (const [k, s] of Object.entries(F)) { const a = by.get(k); if (done[k] || !a || (s !== 'watched' && s !== 'next')) continue; done[k] = 1; seen++;
+    if (P.a[a.id]?.s) continue; const o = s === 'watched' ? { s: 'completed', ...(a.eps ? { p: a.eps } : {}), add: Date.now() } : { s: 'plan', add: Date.now() };   // بلا تاريخ إكمال: قائمة أفلامي لا تحفظه
+    P.a[a.id] = o; accMark(a.id, o); n++; }
+  if (seen) store.set('anime.fromFilms', JSON.stringify(done)); if (!n) return; save(); renderAll(true); toast(`نُقل إلى «أنمياتي» حال ما علّمته من الأنمي في قائمة أفلامي (${nWorks(n)})`); }
 function drawImp() { $('#imp-body').innerHTML = impHTML(); }
 function openImport() { IMP.msg = ''; drawImp(); const d = $('#imp'); if (!d.open) { d.showModal(); history.pushState({ imp: 1, p: 1, n: depth() + 1 }, '', '#import'); } }
 async function readFile(f) { if (!f) return; IMP.msg = ''; try { IMP.mal = await readMalFile(f); if (!IMP.mal.entries.length) { IMP.mal = null; IMP.msg = 'الملف سليم لكنه بلا أعمال.'; } }
@@ -968,7 +977,8 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href="..
 speculate('a[href="../fate/"]');
 
 // ---------- الإقلاع
-function route() { const h = location.hash.slice(1), st = at(); if (st.a || st.w) { if (st.w && !st.a && D.wby.has(+st.w)) setView('worlds'); apply(st); } else if (h === 'worlds') setView('worlds'); else if (h === 'import') { history.replaceState(null, '', location.pathname); openImport(); } else if (h === 'add') { history.replaceState(null, '', location.pathname); openAdd(); } }
+function route() { const h = location.hash.slice(1), st = at(); if (st.a || st.w) { if (st.w && !st.a && D.wby.has(+st.w)) setView('worlds'); apply(st); } else if (h === 'worlds') setView('worlds'); else if (h === 'import') { history.replaceState(null, '', location.pathname); openImport(); } else if (h === 'add') { history.replaceState(null, '', location.pathname); openAdd(); }
+  else if (h.startsWith('add=')) { ADD.q = decodeURIComponent(h.slice(4)).slice(0, 80); history.replaceState(null, '', location.pathname); openAdd(); drawAddRes(); if (ADD.q) findMal(); } }   // من قائمة أفلامي (E109): ما في «أنمياتي» يظهر، ويُبحث عنه في MyAnimeList
 try {
   const [cat, epi] = await Promise.all([get('catalog.json'), get('eps/index.json').catch(() => ({}))]); D.eps = epi || {}; D.base = cat.imageBase || D.base; D.mal = cat.malImages || D.mal; D.prov = cat.providers || {}; D.genres = cat.genres || [];
   for (const a of cat.anime || []) enroll(a);   // أعمال +18 (ad) تدخل all وحده حتى يُرفع الفلتر
@@ -986,6 +996,7 @@ try {
     eps: () => Object.fromEntries(D.all.filter(a => a.eps || a.type === 'Movie').map(a => [a.id, a.type === 'Movie' ? -1 : a.eps])),
     onLinked: (svc, fail) => { openImport(); IMP.ok = !fail; IMP.msg = fail ? (fail === 'denied' ? `لم توافق على الربط في ${ltr(ACC[svc] || svc)}.` : `تعذّر ربط ${ltr(ACC[svc] || svc)}. حاول مرة أخرى.`) : `رُبط ${ltr(ACC[svc] || svc)}، والمزامنة تبدأ الآن.`; drawImp(); } });
   initSync(id => { if (id !== 'anime') return; load(); renderAll(true); if (open) { const box = $('#sheet-body .mine'); if (box) box.outerHTML = mineHTML(D.by.get(open)); drawXs(D.by.get(open)); } });
+  fromFilms();   // E109
   });
   route();
 } catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; lift(); console.error(err); }

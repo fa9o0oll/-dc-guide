@@ -3,11 +3,15 @@ process.env.GH_TOKEN = 'test-token'; process.env.ADD_FILM_PASSWORD = 'open-sesam
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 600)}`); if (!ok) fails.push(n); };
 const res = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 // مستودع في الذاكرة: فرع requests قد لا يوجد، وملف الطلبات قد لا يوجد، والكتابة قد تصطدم مرة
-const GH = { branch: false, file: null, sha: 0, puts: [], made: 0, clash: 0, deny: 0, calls: [] };
+const GH = { branch: false, file: null, sha: 0, puts: [], made: 0, clash: 0, deny: 0, calls: [] }, GF = { file: null, sha: 0, puts: [] };   // GF: ملف طلبات قائمة أفلامي (E110)
 globalThis.fetch = async (url, opt = {}) => { const u = new URL(url), m = opt.method || 'GET'; GH.calls.push(`${m} ${u.pathname}${u.search}`);
   if (u.hostname !== 'api.github.com') return res(500, {}); if (opt.headers?.Authorization !== 'Bearer test-token' || GH.deny) return res(GH.deny || 401, {});
   if (m === 'GET' && u.pathname.endsWith('/contents/data/anime/requests.json')) { if (u.searchParams.get('ref') !== 'requests') return res(400, {});
     return GH.branch && GH.file ? res(200, { sha: 's' + GH.sha, content: Buffer.from(GH.file).toString('base64') }) : res(404, {}); }
+  if (m === 'GET' && u.pathname.endsWith('/contents/data/films/requests.json')) { if (u.searchParams.get('ref') !== 'requests') return res(400, {});
+    return GH.branch && GF.file ? res(200, { sha: 'f' + GF.sha, content: Buffer.from(GF.file).toString('base64') }) : res(404, {}); }
+  if (m === 'PUT' && u.pathname.endsWith('/contents/data/films/requests.json')) { const b = JSON.parse(opt.body); if (b.branch !== 'requests' || !GH.branch) return res(400, {});
+    if ((GF.file ? 'f' + GF.sha : undefined) !== b.sha) return res(409, {}); GF.file = Buffer.from(b.content, 'base64').toString('utf8'); GF.sha++; GF.puts.push(b.message); return res(200, {}); }
   if (m === 'GET' && u.pathname.endsWith('/git/ref/heads/requests')) return GH.branch ? res(200, { object: { sha: 'r1' } }) : res(404, {});
   if (m === 'GET' && u.pathname.endsWith('/git/ref/heads/main')) return res(200, { object: { sha: 'main-sha' } });
   if (m === 'POST' && u.pathname.endsWith('/git/refs')) { const b = JSON.parse(opt.body); if (b.ref !== 'refs/heads/requests' || b.sha !== 'main-sha') return res(400, {}); GH.branch = true; GH.made++; return res(201, {}); }
@@ -39,6 +43,16 @@ r = await post({ ...ok, mal: '40748', what: 'eps', title: '  Jujutsu   Kaisen <s
 check('الاسم يُنظَّف من الرموز ويُقصّ، والرقم النصي يُقبل', r.state === 'asked' && doc().ar[2].mal === 40748 && doc().ar[2].title === 'Jujutsu Kaisen scriptalert(1)/scriptx' && !/[<>"\n]/.test(GH.puts[2]), [doc().ar[2], GH.puts[2]]);
 r = await post({ ...ok, mal: 70001, what: 'about', title: 'Midnight Sample', ad: 1 });
 check('عمل +18 (E69): يُطلب برقمه وحده، فلا يدخل اسمه الطلب ولا عنوان الإيداع', r.state === 'asked' && doc().ar[3].mal === 70001 && doc().ar[3].title === '' && GH.puts[3] === 'anime: translate #70001', [doc().ar[3], GH.puts[3]]);
+// «ترجم لي حلقاته» لمسلسل في قائمة أفلامي (E110): رقمه في TMDB (tv) في ملف القائمة على الفرع نفسه، والحلقات وحدها
+{ const fdoc = () => JSON.parse(GF.file), n = GH.puts.length;
+  r = await post({ ...ok, tv: 1399, what: 'eps', title: 'Game of Thrones' });
+  check('مسلسل من قائمة أفلامي (tv): يُكتب في data/films/requests.json بعنوان «films:»، لا في ملف «أنمياتي»', r.state === 'asked' && fdoc().ar.length === 1 && fdoc().ar[0].tv === 1399 && fdoc().ar[0].what === 'eps' && !('mal' in fdoc().ar[0])
+    && GF.puts[0] === 'films: translate episodes of Game of Thrones' && GH.puts.length === n && !doc().ar.some(x => x.mal === 1399), [r, GF.file, GF.puts]);
+  r = await post({ ...ok, tv: '1399', what: 'eps', title: 'Game of Thrones' }); check('والطلب نفسه ثانية: موجود ولا كتابة', r.state === 'exists' && GF.puts.length === 1, r);
+  r = await post({ ...ok, tv: 1399, what: 'about', title: 'Game of Thrones' }); const r0 = await post({ ...ok, tv: 0, what: 'eps' });
+  check('ولا نبذة لمسلسل من القائمة (الحلقات وحدها)، ولا رقم غير صالح', r.status === 400 && r0.status === 400 && GF.puts.length === 1, [r, r0]);
+  r = await post({ ...ok, tv: 90001, what: 'eps', title: 'Secret Title', ad: 1 });
+  check('ومسلسل +18 برقمه وحده', r.state === 'asked' && fdoc().ar[1].tv === 90001 && fdoc().ar[1].title === '' && GF.puts[1] === 'films: translate episodes of #90001', [fdoc().ar[1], GF.puts[1]]); }
 r = await post({ ...ok, mal: 5114, what: 'about', title: 'Fullmetal Alchemist: Brotherhood' });
 GH.clash = 1; r = await post({ ...ok, mal: 30, what: 'about', title: 'Shinseiki Evangelion' });
 check('اصطدام في الكتابة: تُعاد المحاولة وينجح الطلب', r.state === 'asked' && doc().ar.at(-1).mal === 30 && doc().ar.length === 6, r);
