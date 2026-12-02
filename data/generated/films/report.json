@@ -9,13 +9,13 @@
  ],
  "seriesWithoutCollection": [],
  "trakt": {
-  "added": 0,
-  "anime": 0
+  "added": 414,
+  "anime": 12
  },
  "episodes": {
-  "series": 9,
-  "episodes": 241,
-  "arabic": 121,
+  "series": 423,
+  "episodes": 22404,
+  "arabic": 9935,
   "ours": 0,
   "failed": []
  },
@@ -23,13 +23,13 @@
  "counts": {
   "lines": 494,
   "films": 1040,
-  "tv": 9,
-  "added": 435,
+  "tv": 423,
+  "added": 849,
   "collections": 211,
   "franchises": 116,
-  "withProviders": 703,
+  "withProviders": 965,
   "adult": 0,
-  "arabicOverviews": 1048,
+  "arabicOverviews": 1370,
   "ourArabic": 645,
   "noPoster": 8
  }

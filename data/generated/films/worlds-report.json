@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-02T19:49:21.200Z",
+ "generatedAt": "2026-12-02T20:18:30.267Z",
  "counts": {
-  "works": 1049,
-  "withEntry": 681,
-  "inWorld": 481,
-  "worlds": 244,
-  "chains": 87,
-  "withRelated": 385,
-  "missing": 33,
-  "uncurated": 244,
+  "works": 1463,
+  "withEntry": 906,
+  "inWorld": 578,
+  "worlds": 292,
+  "chains": 107,
+  "withRelated": 555,
+  "missing": 129,
+  "uncurated": 340,
   "curatedGaps": 1,
   "collectionGaps": 104,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
-  "chronoAuto": 60,
-  "infoEntries": 812,
-  "bytes": 363569,
-  "seconds": 419
+  "chronoAuto": 69,
+  "infoEntries": 1063,
+  "bytes": 465614,
+  "seconds": 663
  },
  "missing": [
   {
@@ -1345,6 +1345,3640 @@
       "Supergirl",
       "Clayface",
       "The People v. Gorilla Grodd"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t456",
+   "t": "The Simpsons",
+   "y": 1989,
+   "worlds": [
+    {
+     "name": "The Simpsons",
+     "kind": "franchise",
+     "size": 13,
+     "order": [
+      "The Simpsons",
+      "The Simpsons Movie",
+      "Maggie Simpson in \"The Longest Daycare\"",
+      "Maggie Simpson in \"Playdate with Destiny\"",
+      "Maggie Simpson in \"The Force Awakens from Its Nap\"",
+      "The Good, the Bart, and the Loki",
+      "The Simpsons in Plusaversary",
+      "When Billie Met Lisa",
+      "Welcome to the Club",
+      "The Simpsons Meet the Bocellis in \"Feliz Navidad\"",
+      "Maggie Simpson in \"Rogue Not Quite One\"",
+      "The Simpsons: O C'mon All Ye Faithful",
+      "The New Simpsons Movie"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1100",
+   "t": "How I Met Your Mother",
+   "y": 2005,
+   "worlds": [
+    {
+     "name": "How I Met Your Mother",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "How I Met Your Mother",
+      "How I Met Your Father"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1396",
+   "t": "Breaking Bad",
+   "y": 2008,
+   "worlds": [
+    {
+     "name": "Gilliverse",
+     "kind": "universe",
+     "size": 4,
+     "order": [
+      "Breaking Bad",
+      "Better Call Saul",
+      "El Camino: A Breaking Bad Movie",
+      "Better Call Saul Presents: Slippin' Jimmy"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1399",
+   "t": "Game of Thrones",
+   "y": 2011,
+   "worlds": [
+    {
+     "name": "World of Ice and Fire",
+     "kind": "universe",
+     "size": 3,
+     "order": [
+      "Game of Thrones",
+      "House of the Dragon",
+      "A Knight of the Seven Kingdoms"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1402",
+   "t": "The Walking Dead",
+   "y": 2010,
+   "worlds": [
+    {
+     "name": "The Walking Dead",
+     "kind": "franchise",
+     "size": 10,
+     "order": [
+      "The Walking Dead",
+      "Talking Dead",
+      "Fear the Walking Dead",
+      "The Walking Dead: Red Machete",
+      "The Walking Dead: World Beyond",
+      "Fear the Walking Dead: Dead in the Water",
+      "Tales of the Walking Dead",
+      "The Walking Dead: Dead City",
+      "The Walking Dead: Daryl Dixon",
+      "The Walking Dead: The Ones Who Live"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1403",
+   "t": "Marvel's Agents of S.H.I.E.L.D.",
+   "y": 2013,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1405",
+   "t": "Dexter",
+   "y": 2006,
+   "worlds": [
+    {
+     "name": "Dexter universe",
+     "kind": "universe",
+     "size": 4,
+     "order": [
+      "Dexter",
+      "Dexter: Early Cuts",
+      "Dexter: New Blood",
+      "Dexter: Original Sin"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1409",
+   "t": "Sons of Anarchy",
+   "y": 2008,
+   "worlds": [
+    {
+     "name": "Sons of Anarchy",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Sons of Anarchy",
+      "Mayans M.C."
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1412",
+   "t": "Arrow",
+   "y": 2012,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 11,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1418",
+   "t": "The Big Bang Theory",
+   "y": 2007,
+   "worlds": [
+    {
+     "name": "The Big Bang Theory",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "The Big Bang Theory",
+      "Young Sheldon",
+      "Georgie & Mandy's First Marriage",
+      "Stuart Fails to Save the Universe"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1436",
+   "t": "Justified",
+   "y": 2010,
+   "worlds": [
+    {
+     "name": "Justified",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Justified",
+      "Justified: City Primeval"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1622",
+   "t": "Supernatural",
+   "y": 2005,
+   "worlds": [
+    {
+     "name": "Supernatural universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Supernatural",
+      "The Winchesters"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1639",
+   "t": "Heroes",
+   "y": 2006,
+   "worlds": [
+    {
+     "name": "Heroes",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Heroes",
+      "Heroes Reborn"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1668",
+   "t": "Friends",
+   "y": 1994,
+   "worlds": [
+    {
+     "name": "Friends",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Friends",
+      "Joey"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1920",
+   "t": "Twin Peaks",
+   "y": 1990,
+   "worlds": [
+    {
+     "name": "Twin Peaks universe",
+     "kind": "universe",
+     "size": 3,
+     "order": [
+      "Twin Peaks",
+      "Twin Peaks: Fire Walk with Me",
+      "Twin Peaks (2017)"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t1940",
+   "t": "Entourage",
+   "y": 2004,
+   "worlds": [
+    {
+     "name": "Entourage",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Entourage",
+      "Entourage"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t2038",
+   "t": "Drake & Josh",
+   "y": 2004,
+   "worlds": [
+    {
+     "name": "Drake & Josh",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Drake & Josh",
+      "Drake & Josh Go Hollywood"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t2098",
+   "t": "Batman: The Animated Series",
+   "y": 1992,
+   "worlds": [
+    {
+     "name": "DC Animated Universe",
+     "kind": "universe",
+     "size": 17,
+     "order": [
+      "Batman: The Animated Series",
+      "Batman: Mask of the Phantasm",
+      "Superman: The Animated Series",
+      "The New Batman Adventures",
+      "Batman & Mr. Freeze: SubZero",
+      "Batman Beyond",
+      "Gotham Girls",
+      "Static Shock",
+      "Batman Beyond: Return of the Joker",
+      "The Zeta Project",
+      "Justice League: Secret Origins",
+      "Justice League",
+      "Chase Me",
+      "Batman: Mystery of the Batwoman",
+      "Justice League Unlimited",
+      "Batman and Harley Quinn",
+      "Justice League vs. the Fatal Five"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t4556",
+   "t": "Scrubs",
+   "y": 2001,
+   "worlds": [
+    {
+     "name": "Scrubs",
+     "kind": "franchise",
+     "size": 3,
+     "order": [
+      "Scrubs",
+      "Scrubs: Interns",
+      "Scrubs"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t4574",
+   "t": "X-Men",
+   "y": 1992,
+   "worlds": [
+    {
+     "name": "Earth-92131",
+     "kind": "universe",
+     "size": 3,
+     "order": [
+      "X-Men",
+      "Spider-Man",
+      "X-Men '97"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t33217",
+   "t": "Young Justice",
+   "y": 2010,
+   "worlds": [
+    {
+     "name": "DC Universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t33907",
+   "t": "Downton Abbey",
+   "y": 2010,
+   "worlds": [
+    {
+     "name": "Downton Abbey universe",
+     "kind": "universe",
+     "size": 3,
+     "order": [
+      "Downton Abbey",
+      "Downton Abbey",
+      "Downton Abbey: A New Era"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t34524",
+   "t": "Teen Wolf",
+   "y": 2011,
+   "worlds": [
+    {
+     "name": "Teen Wolf",
+     "kind": "franchise",
+     "size": 5,
+     "order": [
+      "Teen Wolf",
+      "Teen Wolf",
+      "Teen Wolf Too",
+      "Teen Wolf",
+      "Teen Wolf: The Movie"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t37680",
+   "t": "Suits",
+   "y": 2011,
+   "worlds": [
+    {
+     "name": "Suits",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Suits",
+      "Pearson"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t38472",
+   "t": "Marvel's Jessica Jones",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t44217",
+   "t": "Vikings",
+   "y": 2013,
+   "worlds": [
+    {
+     "name": "Vikings",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Vikings",
+      "Vikings: Valhalla"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t46296",
+   "t": "Spartacus",
+   "y": 2010,
+   "worlds": [
+    {
+     "name": "Spartacus (franchise)",
+     "kind": "franchise",
+     "size": 2,
+     "order": [
+      "Spartacus",
+      "Spartacus: House of Ashur"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t57243",
+   "t": "Doctor Who",
+   "y": 2005,
+   "worlds": [
+    {
+     "name": "Doctor Who",
+     "kind": "franchise",
+     "size": 22,
+     "order": [
+      "Doctor Who",
+      "Dr. Who and the Daleks",
+      "Daleks' Invasion Earth: 2150 A.D.",
+      "Doctor Who: Dimensions in Time",
+      "Downtime",
+      "Doctor Who",
+      "Doctor Who: The Curse of Fatal Death",
+      "Doctor Who: Scream of the Shalka",
+      "Doctor Who Confidential",
+      "Doctor Who",
+      "Torchwood",
+      "Doctor Who: The Infinite Quest",
+      "The Sarah Jane Adventures",
+      "Doctor Who: Dreamland",
+      "Doctor Who: The Night of the Doctor",
+      "An Adventure in Space and Time",
+      "Doctor Who: The Last Day",
+      "The Five(ish) Doctors Reboot",
+      "Doctor Who: The Day of the Doctor",
+      "Class",
+      "Doctor Who: Shada",
+      "Doctor Who"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t60059",
+   "t": "Better Call Saul",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Gilliverse",
+     "kind": "universe",
+     "size": 4,
+     "order": [
+      "Breaking Bad",
+      "Better Call Saul",
+      "El Camino: A Breaking Bad Movie",
+      "Better Call Saul Presents: Slippin' Jimmy"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t60622",
+   "t": "Fargo",
+   "y": 2014,
+   "worlds": [
+    {
+     "name": "Fargo universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Fargo",
+      "Fargo"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t60735",
+   "t": "The Flash",
+   "y": 2014,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 11,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t61550",
+   "t": "Marvel's Agent Carter",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t61889",
+   "t": "Marvel's Daredevil",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62126",
+   "t": "Marvel's Luke Cage",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62127",
+   "t": "Marvel's Iron Fist",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62285",
+   "t": "Marvel's The Defenders",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62286",
+   "t": "Fear the Walking Dead",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "The Walking Dead universe",
+     "kind": "universe",
+     "size": 7,
+     "order": [
+      "Talking Dead",
+      "Fear the Walking Dead",
+      "Fear the Walking Dead: Passage",
+      "The Walking Dead: Red Machete",
+      "The Althea Tapes",
+      "The Walking Dead: World Beyond",
+      "Fear the Walking Dead: Dead in the Water"
+     ]
+    },
+    {
+     "name": "The Walking Dead",
+     "kind": "franchise",
+     "size": 10,
+     "order": [
+      "The Walking Dead",
+      "Talking Dead",
+      "Fear the Walking Dead",
+      "The Walking Dead: Red Machete",
+      "The Walking Dead: World Beyond",
+      "Fear the Walking Dead: Dead in the Water",
+      "Tales of the Walking Dead",
+      "The Walking Dead: Dead City",
+      "The Walking Dead: Daryl Dixon",
+      "The Walking Dead: The Ones Who Live"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62643",
+   "t": "DC's Legends of Tomorrow",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 11,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62687",
+   "t": "Limitless",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Limitless",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Limitless",
+      "Limitless"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t62688",
+   "t": "Supergirl",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 11,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t63247",
+   "t": "Westworld",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "Westworld",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "Westworld",
+      "Futureworld",
+      "Beyond Westworld",
+      "Westworld"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t63333",
+   "t": "The Last Kingdom",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "The Last Kingdom",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "The Last Kingdom",
+      "The Last Kingdom: Seven Kings Must Die"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t63351",
+   "t": "Narcos",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Narcos",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Narcos",
+      "Narcos: Mexico"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t66190",
+   "t": "Marvel's Cloak & Dagger",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t66732",
+   "t": "Stranger Things",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "Stranger Things universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Stranger Things",
+      "Stranger Things: Tales from '85"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t67178",
+   "t": "Marvel's The Punisher",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t67466",
+   "t": "Marvel's Runaways",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t68507",
+   "t": "His Dark Materials",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "His Dark Materials universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "The Golden Compass",
+      "His Dark Materials"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t68716",
+   "t": "Marvel's Inhumans",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t69087",
+   "t": "Voice",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Vampire Detective",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Vampire Detective",
+      "Squad 38",
+      "Voice"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t69478",
+   "t": "The Handmaid's Tale",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "The Handmaid's Tale",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "The Handmaid's Tale",
+      "The Testaments"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t70047",
+   "t": "Rapunzel's Tangled Adventure",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Tangled",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Tangled",
+      "Tangled Ever After",
+      "Rapunzel's Tangled Adventure"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t71340",
+   "t": "Krypton",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Superman",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "Adventures of Superman",
+      "Superman: The Animated Series",
+      "Smallville",
+      "Krypton"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t71446",
+   "t": "Money Heist",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Money Heist",
+     "kind": "franchise",
+     "size": 5,
+     "order": [
+      "Money Heist",
+      "Money Heist: The Phenomenon",
+      "Money Heist: From Tokyo to Berlin",
+      "Money Heist: Korea - Joint Economic Area",
+      "Berlin"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t71663",
+   "t": "Black Lightning",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 11,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t71912",
+   "t": "The Witcher",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "The Witcher universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "The Hexer",
+      "The Witcher",
+      "The Witcher",
+      "The Witcher: Nightmare of the Wolf",
+      "The Witcher: Blood Origin",
+      "The Witcher: Sirens of the Deep"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t73586",
+   "t": "Yellowstone",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Yellowstone",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Yellowstone",
+      "1883",
+      "1923"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t75450",
+   "t": "Titans",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Titansverse",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Titans",
+      "Doom Patrol"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t77169",
+   "t": "Cobra Kai",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Karate Kid universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "The Karate Kid",
+      "The Karate Kid Part II",
+      "The Karate Kid Part III",
+      "The Next Karate Kid",
+      "The Karate Kid",
+      "Cobra Kai"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t79501",
+   "t": "Doom Patrol",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "Titansverse",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Titans",
+      "Doom Patrol"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t79788",
+   "t": "Watchmen",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "Watchmen universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Watchmen",
+      "Watchmen"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t80986",
+   "t": "DC's Stargirl",
+   "y": 2020,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t82856",
+   "t": "The Mandalorian",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "Star Wars",
+     "kind": "franchise",
+     "size": 50,
+     "order": [
+      "Star Wars",
+      "The Star Wars Holiday Special",
+      "The Empire Strikes Back",
+      "SP FX: The Empire Strikes Back",
+      "Return of the Jedi",
+      "The Ewok Adventure",
+      "Star Wars: Droids",
+      "Ewoks",
+      "Ewoks: The Battle for Endor",
+      "Star Wars: Episode I - The Phantom Menace",
+      "Star Wars: Episode II - Attack of the Clones",
+      "Star Wars: Clone Wars",
+      "Star Wars: Episode III - Revenge of the Sith",
+      "LEGO Star Wars: Revenge of The Brick",
+      "Family Guy Presents: Blue Harvest",
+      "Star Wars: The Clone Wars",
+      "Star Wars: The Clone Wars",
+      "LEGO Star Wars: The Quest for R2-D2",
+      "Family Guy Presents: Something, Something, Something, Dark Side",
+      "Family Guy Presents: It's a Trap!",
+      "LEGO Star Wars: The Empire Strikes Out",
+      "Star Wars Rebels: Spark of Rebellion",
+      "Star Wars Rebels",
+      "LEGO Star Wars: Droid Tales",
+      "Star Wars: The Force Awakens",
+      "LEGO Star Wars: The Resistance Rises",
+      "LEGO Star Wars: The Freemaker Adventures",
+      "Rogue One: A Star Wars Story",
+      "Star Wars: Forces of Destiny",
+      "Star Wars: The Last Jedi",
+      "Solo: A Star Wars Story",
+      "Star Wars Resistance",
+      "Star Wars Galaxy of Adventures",
+      "The Mandalorian",
+      "Star Wars: The Rise of Skywalker",
+      "Star Wars: The Bad Batch",
+      "Star Wars: Visions",
+      "The Book of Boba Fett",
+      "Obi-Wan Kenobi",
+      "Andor",
+      "Star Wars: Tales of the Jedi",
+      "Star Wars: Young Jedi Adventures",
+      "Ahsoka",
+      "Star Wars: Tales of the Empire",
+      "The Acolyte",
+      "Star Wars: Tales of the Underworld",
+      "Star Wars: Maul - Shadow Lord",
+      "The Mandalorian and Grogu",
+      "Star Wars: Starfighter",
+      "Star Wars Detours"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t83867",
+   "t": "Andor",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Star Wars",
+     "kind": "franchise",
+     "size": 50,
+     "order": [
+      "Star Wars",
+      "The Star Wars Holiday Special",
+      "The Empire Strikes Back",
+      "SP FX: The Empire Strikes Back",
+      "Return of the Jedi",
+      "The Ewok Adventure",
+      "Star Wars: Droids",
+      "Ewoks",
+      "Ewoks: The Battle for Endor",
+      "Star Wars: Episode I - The Phantom Menace",
+      "Star Wars: Episode II - Attack of the Clones",
+      "Star Wars: Clone Wars",
+      "Star Wars: Episode III - Revenge of the Sith",
+      "LEGO Star Wars: Revenge of The Brick",
+      "Family Guy Presents: Blue Harvest",
+      "Star Wars: The Clone Wars",
+      "Star Wars: The Clone Wars",
+      "LEGO Star Wars: The Quest for R2-D2",
+      "Family Guy Presents: Something, Something, Something, Dark Side",
+      "Family Guy Presents: It's a Trap!",
+      "LEGO Star Wars: The Empire Strikes Out",
+      "Star Wars Rebels: Spark of Rebellion",
+      "Star Wars Rebels",
+      "LEGO Star Wars: Droid Tales",
+      "Star Wars: The Force Awakens",
+      "LEGO Star Wars: The Resistance Rises",
+      "LEGO Star Wars: The Freemaker Adventures",
+      "Rogue One: A Star Wars Story",
+      "Star Wars: Forces of Destiny",
+      "Star Wars: The Last Jedi",
+      "Solo: A Star Wars Story",
+      "Star Wars Resistance",
+      "Star Wars Galaxy of Adventures",
+      "The Mandalorian",
+      "Star Wars: The Rise of Skywalker",
+      "Star Wars: The Bad Batch",
+      "Star Wars: Visions",
+      "The Book of Boba Fett",
+      "Obi-Wan Kenobi",
+      "Andor",
+      "Star Wars: Tales of the Jedi",
+      "Star Wars: Young Jedi Adventures",
+      "Ahsoka",
+      "Star Wars: Tales of the Empire",
+      "The Acolyte",
+      "Star Wars: Tales of the Underworld",
+      "Star Wars: Maul - Shadow Lord",
+      "The Mandalorian and Grogu",
+      "Star Wars: Starfighter",
+      "Star Wars Detours"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t84469",
+   "t": "Cowboy Bebop",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Cowboy Bebop",
+     "kind": "franchise",
+     "size": 3,
+     "order": [
+      "Cowboy Bebop",
+      "Cowboy Bebop: The Movie",
+      "Cowboy Bebop"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t84958",
+   "t": "Loki",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t85271",
+   "t": "WandaVision",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t88329",
+   "t": "Hawkeye",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t88396",
+   "t": "The Falcon and the Winter Soldier",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t88408",
+   "t": "The New Pope",
+   "y": 2020,
+   "worlds": [
+    {
+     "name": "The Young Pope",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "The Young Pope",
+      "The New Pope"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t89247",
+   "t": "Batwoman",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 11,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t91363",
+   "t": "What If...?",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t92782",
+   "t": "Ms. Marvel",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t92783",
+   "t": "She-Hulk: Attorney at Law",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t92830",
+   "t": "Obi-Wan Kenobi",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Star Wars",
+     "kind": "franchise",
+     "size": 50,
+     "order": [
+      "Star Wars",
+      "The Star Wars Holiday Special",
+      "The Empire Strikes Back",
+      "SP FX: The Empire Strikes Back",
+      "Return of the Jedi",
+      "The Ewok Adventure",
+      "Star Wars: Droids",
+      "Ewoks",
+      "Ewoks: The Battle for Endor",
+      "Star Wars: Episode I - The Phantom Menace",
+      "Star Wars: Episode II - Attack of the Clones",
+      "Star Wars: Clone Wars",
+      "Star Wars: Episode III - Revenge of the Sith",
+      "LEGO Star Wars: Revenge of The Brick",
+      "Family Guy Presents: Blue Harvest",
+      "Star Wars: The Clone Wars",
+      "Star Wars: The Clone Wars",
+      "LEGO Star Wars: The Quest for R2-D2",
+      "Family Guy Presents: Something, Something, Something, Dark Side",
+      "Family Guy Presents: It's a Trap!",
+      "LEGO Star Wars: The Empire Strikes Out",
+      "Star Wars Rebels: Spark of Rebellion",
+      "Star Wars Rebels",
+      "LEGO Star Wars: Droid Tales",
+      "Star Wars: The Force Awakens",
+      "LEGO Star Wars: The Resistance Rises",
+      "LEGO Star Wars: The Freemaker Adventures",
+      "Rogue One: A Star Wars Story",
+      "Star Wars: Forces of Destiny",
+      "Star Wars: The Last Jedi",
+      "Solo: A Star Wars Story",
+      "Star Wars Resistance",
+      "Star Wars Galaxy of Adventures",
+      "The Mandalorian",
+      "Star Wars: The Rise of Skywalker",
+      "Star Wars: The Bad Batch",
+      "Star Wars: Visions",
+      "The Book of Boba Fett",
+      "Obi-Wan Kenobi",
+      "Andor",
+      "Star Wars: Tales of the Jedi",
+      "Star Wars: Young Jedi Adventures",
+      "Ahsoka",
+      "Star Wars: Tales of the Empire",
+      "The Acolyte",
+      "Star Wars: Tales of the Underworld",
+      "Star Wars: Maul - Shadow Lord",
+      "The Mandalorian and Grogu",
+      "Star Wars: Starfighter",
+      "Star Wars Detours"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t94305",
+   "t": "The Walking Dead: World Beyond",
+   "y": 2020,
+   "worlds": [
+    {
+     "name": "The Walking Dead universe",
+     "kind": "universe",
+     "size": 7,
+     "order": [
+      "Talking Dead",
+      "Fear the Walking Dead",
+      "Fear the Walking Dead: Passage",
+      "The Walking Dead: Red Machete",
+      "The Althea Tapes",
+      "The Walking Dead: World Beyond",
+      "Fear the Walking Dead: Dead in the Water"
+     ]
+    },
+    {
+     "name": "The Walking Dead",
+     "kind": "franchise",
+     "size": 10,
+     "order": [
+      "The Walking Dead",
+      "Talking Dead",
+      "Fear the Walking Dead",
+      "The Walking Dead: Red Machete",
+      "The Walking Dead: World Beyond",
+      "Fear the Walking Dead: Dead in the Water",
+      "Tales of the Walking Dead",
+      "The Walking Dead: Dead City",
+      "The Walking Dead: Daryl Dixon",
+      "The Walking Dead: The Ones Who Live"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t94997",
+   "t": "House of the Dragon",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "World of Ice and Fire",
+     "kind": "universe",
+     "size": 3,
+     "order": [
+      "Game of Thrones",
+      "House of the Dragon",
+      "A Knight of the Seven Kingdoms"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t95057",
+   "t": "Superman & Lois",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Arrowverse",
+     "kind": "universe",
+     "size": 12,
+     "order": [
+      "Arrow",
+      "The Flash",
+      "Constantine",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Batwoman",
+      "Crisis Aftermath",
+      "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t106541",
+   "t": "The Witcher: Blood Origin",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "The Witcher universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "The Hexer",
+      "The Witcher",
+      "The Witcher",
+      "The Witcher: Nightmare of the Wolf",
+      "The Witcher: Blood Origin",
+      "The Witcher: Sirens of the Deep"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t110492",
+   "t": "Peacemaker",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "DC Universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
+     ]
+    },
+    {
+     "name": "DC Extended Universe",
+     "kind": "franchise",
+     "size": 16,
+     "order": [
+      "Man of Steel",
+      "Batman v Superman: Dawn of Justice",
+      "Suicide Squad",
+      "Wonder Woman",
+      "Justice League",
+      "Aquaman",
+      "Shazam!",
+      "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+      "Wonder Woman 1984",
+      "The Suicide Squad",
+      "Black Adam",
+      "Shazam! Fury of the Gods",
+      "Blue Beetle",
+      "Aquaman and the Lost Kingdom",
+      "Peacemaker",
+      "The Flash"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t111110",
+   "t": "ONE PIECE",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "One Piece",
+     "kind": "franchise",
+     "size": 19,
+     "order": [
+      "One Piece",
+      "One Piece: The Movie",
+      "One Piece: Clockwork Island Adventure",
+      "One Piece: Dead End Adventure",
+      "One Piece: Curse of the Sacred Sword",
+      "One Piece: Baron Omatsuri and the Secret Island",
+      "One Piece: Giant Mecha Soldier of Karakuri Castle",
+      "One Piece: Episode of Chopper Plus: Bloom in the Winter, Miracle Cherry Blossom",
+      "One Piece Film: Strong World",
+      "One Piece Mugiwara Chase",
+      "One Piece: Episode of Luffy - Hand Island Adventure",
+      "One Piece Episode of Merry: The Tale of One More Friend",
+      "One Piece Episode of Sabo: The Three Brothers' Bond - The Miraculous Reunion and the Inherited Will",
+      "One Piece: Adventure of Nebulandia",
+      "One Piece Film Red",
+      "ONE PIECE",
+      "One Piece Heroines",
+      "LEGO ONE PIECE",
+      "THE ONE PIECE"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t113988",
+   "t": "DAHMER - Monster: The Jeffrey Dahmer Story",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Monster",
+     "kind": "series",
+     "size": 4,
+     "order": [
+      "DAHMER - Monster: The Jeffrey Dahmer Story",
+      "Monsters: The Lyle and Erik Menendez Story",
+      "Monster: The Ed Gein Story",
+      "Monster: The Lizzie Borden Story"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t114471",
+   "t": "Ironheart",
+   "y": 2025,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t114472",
+   "t": "Secret Invasion",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t116135",
+   "t": "Vikings: Valhalla",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Vikings",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Vikings",
+      "Vikings: Valhalla"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t119051",
+   "t": "Wednesday",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "The Addams Family universe",
+     "kind": "universe",
+     "size": 11,
+     "order": [
+      "The Addams Family",
+      "The Addams Family",
+      "Halloween with the New Addams Family",
+      "The Addams Family",
+      "The Addams Family",
+      "Addams Family Values",
+      "The New Addams Family",
+      "Addams Family Reunion",
+      "The Addams Family",
+      "The Addams Family 2",
+      "Wednesday"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t122226",
+   "t": "Echo",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t126308",
+   "t": "Shōgun",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Shogun universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Shōgun",
+      "Shōgun"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t128113",
+   "t": "The Winchesters",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Supernatural universe",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Supernatural",
+      "The Winchesters"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t131927",
+   "t": "Dexter: New Blood",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Dexter universe",
+     "kind": "universe",
+     "size": 4,
+     "order": [
+      "Dexter",
+      "Dexter: Early Cuts",
+      "Dexter: New Blood",
+      "Dexter: Original Sin"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t133903",
+   "t": "Marvel's Hit-Monkey",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Earth-1226",
+     "kind": "universe",
+     "size": 2,
+     "order": [
+      "Marvel's M.O.D.O.K.",
+      "Marvel's Hit-Monkey"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t135934",
+   "t": "The Legend of Vox Machina",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Exandria",
+     "kind": "universe",
+     "size": 3,
+     "order": [
+      "Critical Role",
+      "The Legend of Vox Machina",
+      "The Mighty Nein"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t138501",
+   "t": "Agatha All Along",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Marvel Cinematic Universe",
+     "kind": "universe",
+     "size": 73,
+     "order": [
+      "Iron Man",
+      "The Incredible Hulk",
+      "Iron Man 2",
+      "Thor",
+      "Captain America: The First Avenger",
+      "The Avengers",
+      "Iron Man 3",
+      "Marvel's Agents of S.H.I.E.L.D.",
+      "Thor: The Dark World",
+      "Captain America: The Winter Soldier",
+      "Guardians of the Galaxy",
+      "Marvel's Agent Carter",
+      "Marvel's Daredevil",
+      "Avengers: Age of Ultron",
+      "WHIH Newsfront",
+      "Ant-Man",
+      "Marvel's Jessica Jones",
+      "Captain America: Civil War",
+      "Team Thor",
+      "Marvel's Luke Cage",
+      "Doctor Strange",
+      "Marvel's Iron Fist",
+      "Guardians of the Galaxy Vol. 2",
+      "Spider-Man: Homecoming",
+      "Marvel's The Defenders",
+      "Marvel's Inhumans",
+      "Thor: Ragnarok",
+      "Marvel's The Punisher",
+      "Marvel's Runaways",
+      "Black Panther",
+      "Team Darryl",
+      "Avengers: Infinity War",
+      "Marvel's Cloak & Dagger",
+      "Ant-Man and the Wasp",
+      "Captain Marvel",
+      "Avengers: Endgame",
+      "Spider-Man: Far From Home",
+      "Helstrom",
+      "WandaVision",
+      "The Falcon and the Winter Soldier",
+      "Loki",
+      "Black Widow",
+      "What If...?",
+      "Shang-Chi and the Legend of the Ten Rings",
+      "Eternals",
+      "Hawkeye",
+      "Spider-Man: No Way Home",
+      "Doctor Strange in the Multiverse of Madness",
+      "Ms. Marvel",
+      "Thor: Love and Thunder",
+      "She-Hulk: Attorney at Law",
+      "Werewolf by Night",
+      "Black Panther: Wakanda Forever",
+      "The Guardians of the Galaxy Holiday Special",
+      "Ant-Man and the Wasp: Quantumania",
+      "Guardians of the Galaxy Vol. 3",
+      "Secret Invasion",
+      "The Marvels",
+      "Echo",
+      "Deadpool & Wolverine",
+      "Agatha All Along",
+      "Captain America: Brave New World",
+      "Daredevil: Born Again",
+      "Thunderbolts*",
+      "Ironheart",
+      "The Fantastic 4: First Steps",
+      "Wonder Man",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars",
+      "Untitled X-Men Film",
+      "Black Panther 3"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t157744",
+   "t": "1923",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Yellowstone",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Yellowstone",
+      "1883",
+      "1923"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t202411",
+   "t": "Monarch: Legacy of Monsters",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "MonsterVerse",
+     "kind": "universe",
+     "size": 7,
+     "order": [
+      "Godzilla",
+      "Kong: Skull Island",
+      "Godzilla: King of the Monsters",
+      "Godzilla vs. Kong",
+      "Godzilla x Kong: The New Empire",
+      "Godzilla x Kong: Supernova",
+      "Monarch: Legacy of Monsters"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t219543",
+   "t": "Creature Commandos",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "DC Universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
+     ]
+    },
+    {
+     "name": "DC Universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     }
    ]
@@ -3058,6 +6692,678 @@
    "y": 2025,
    "via": "collection",
    "name": "Superman (DCU)"
+  },
+  {
+   "k": "t456",
+   "t": "The Simpsons",
+   "y": 1989,
+   "via": "world",
+   "name": "The Simpsons"
+  },
+  {
+   "k": "t1100",
+   "t": "How I Met Your Mother",
+   "y": 2005,
+   "via": "world",
+   "name": "How I Met Your Mother"
+  },
+  {
+   "k": "t1396",
+   "t": "Breaking Bad",
+   "y": 2008,
+   "via": "world",
+   "name": "Gilliverse"
+  },
+  {
+   "k": "t1399",
+   "t": "Game of Thrones",
+   "y": 2011,
+   "via": "world",
+   "name": "World of Ice and Fire"
+  },
+  {
+   "k": "t1402",
+   "t": "The Walking Dead",
+   "y": 2010,
+   "via": "world",
+   "name": "The Walking Dead"
+  },
+  {
+   "k": "t1403",
+   "t": "Marvel's Agents of S.H.I.E.L.D.",
+   "y": 2013,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t1405",
+   "t": "Dexter",
+   "y": 2006,
+   "via": "world",
+   "name": "Dexter universe"
+  },
+  {
+   "k": "t1409",
+   "t": "Sons of Anarchy",
+   "y": 2008,
+   "via": "world",
+   "name": "Sons of Anarchy"
+  },
+  {
+   "k": "t1412",
+   "t": "Arrow",
+   "y": 2012,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t1418",
+   "t": "The Big Bang Theory",
+   "y": 2007,
+   "via": "world",
+   "name": "The Big Bang Theory"
+  },
+  {
+   "k": "t1436",
+   "t": "Justified",
+   "y": 2010,
+   "via": "world",
+   "name": "Justified"
+  },
+  {
+   "k": "t1622",
+   "t": "Supernatural",
+   "y": 2005,
+   "via": "world",
+   "name": "Supernatural universe"
+  },
+  {
+   "k": "t1639",
+   "t": "Heroes",
+   "y": 2006,
+   "via": "world",
+   "name": "Heroes"
+  },
+  {
+   "k": "t1668",
+   "t": "Friends",
+   "y": 1994,
+   "via": "world",
+   "name": "Friends"
+  },
+  {
+   "k": "t1920",
+   "t": "Twin Peaks",
+   "y": 1990,
+   "via": "world",
+   "name": "Twin Peaks universe"
+  },
+  {
+   "k": "t1940",
+   "t": "Entourage",
+   "y": 2004,
+   "via": "world",
+   "name": "Entourage"
+  },
+  {
+   "k": "t2038",
+   "t": "Drake & Josh",
+   "y": 2004,
+   "via": "world",
+   "name": "Drake & Josh"
+  },
+  {
+   "k": "t2098",
+   "t": "Batman: The Animated Series",
+   "y": 1992,
+   "via": "world",
+   "name": "DC Animated Universe"
+  },
+  {
+   "k": "t4556",
+   "t": "Scrubs",
+   "y": 2001,
+   "via": "world",
+   "name": "Scrubs"
+  },
+  {
+   "k": "t4574",
+   "t": "X-Men",
+   "y": 1992,
+   "via": "world",
+   "name": "Earth-92131"
+  },
+  {
+   "k": "t33217",
+   "t": "Young Justice",
+   "y": 2010,
+   "via": "world",
+   "name": "DC Universe"
+  },
+  {
+   "k": "t33907",
+   "t": "Downton Abbey",
+   "y": 2010,
+   "via": "world",
+   "name": "Downton Abbey universe"
+  },
+  {
+   "k": "t34524",
+   "t": "Teen Wolf",
+   "y": 2011,
+   "via": "world",
+   "name": "Teen Wolf"
+  },
+  {
+   "k": "t37680",
+   "t": "Suits",
+   "y": 2011,
+   "via": "world",
+   "name": "Suits"
+  },
+  {
+   "k": "t38472",
+   "t": "Marvel's Jessica Jones",
+   "y": 2015,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t44217",
+   "t": "Vikings",
+   "y": 2013,
+   "via": "world",
+   "name": "Vikings"
+  },
+  {
+   "k": "t46296",
+   "t": "Spartacus",
+   "y": 2010,
+   "via": "world",
+   "name": "Spartacus (franchise)"
+  },
+  {
+   "k": "t57243",
+   "t": "Doctor Who",
+   "y": 2005,
+   "via": "world",
+   "name": "Doctor Who"
+  },
+  {
+   "k": "t60059",
+   "t": "Better Call Saul",
+   "y": 2015,
+   "via": "world",
+   "name": "Gilliverse"
+  },
+  {
+   "k": "t60622",
+   "t": "Fargo",
+   "y": 2014,
+   "via": "world",
+   "name": "Fargo universe"
+  },
+  {
+   "k": "t60735",
+   "t": "The Flash",
+   "y": 2014,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t61550",
+   "t": "Marvel's Agent Carter",
+   "y": 2015,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t61889",
+   "t": "Marvel's Daredevil",
+   "y": 2015,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t62126",
+   "t": "Marvel's Luke Cage",
+   "y": 2016,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t62127",
+   "t": "Marvel's Iron Fist",
+   "y": 2017,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t62285",
+   "t": "Marvel's The Defenders",
+   "y": 2017,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t62286",
+   "t": "Fear the Walking Dead",
+   "y": 2015,
+   "via": "world",
+   "name": "The Walking Dead universe"
+  },
+  {
+   "k": "t62643",
+   "t": "DC's Legends of Tomorrow",
+   "y": 2016,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t62687",
+   "t": "Limitless",
+   "y": 2015,
+   "via": "world",
+   "name": "Limitless"
+  },
+  {
+   "k": "t62688",
+   "t": "Supergirl",
+   "y": 2015,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t63247",
+   "t": "Westworld",
+   "y": 2016,
+   "via": "world",
+   "name": "Westworld"
+  },
+  {
+   "k": "t63333",
+   "t": "The Last Kingdom",
+   "y": 2015,
+   "via": "world",
+   "name": "The Last Kingdom"
+  },
+  {
+   "k": "t63351",
+   "t": "Narcos",
+   "y": 2015,
+   "via": "world",
+   "name": "Narcos"
+  },
+  {
+   "k": "t66190",
+   "t": "Marvel's Cloak & Dagger",
+   "y": 2018,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t66732",
+   "t": "Stranger Things",
+   "y": 2016,
+   "via": "world",
+   "name": "Stranger Things universe"
+  },
+  {
+   "k": "t67178",
+   "t": "Marvel's The Punisher",
+   "y": 2017,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t67466",
+   "t": "Marvel's Runaways",
+   "y": 2017,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t68507",
+   "t": "His Dark Materials",
+   "y": 2019,
+   "via": "world",
+   "name": "His Dark Materials universe"
+  },
+  {
+   "k": "t68716",
+   "t": "Marvel's Inhumans",
+   "y": 2017,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t69087",
+   "t": "Voice",
+   "y": 2017,
+   "via": "world",
+   "name": "Vampire Detective"
+  },
+  {
+   "k": "t69478",
+   "t": "The Handmaid's Tale",
+   "y": 2017,
+   "via": "world",
+   "name": "The Handmaid's Tale"
+  },
+  {
+   "k": "t70047",
+   "t": "Rapunzel's Tangled Adventure",
+   "y": 2017,
+   "via": "world",
+   "name": "Tangled"
+  },
+  {
+   "k": "t71340",
+   "t": "Krypton",
+   "y": 2018,
+   "via": "world",
+   "name": "Superman"
+  },
+  {
+   "k": "t71446",
+   "t": "Money Heist",
+   "y": 2017,
+   "via": "world",
+   "name": "Money Heist"
+  },
+  {
+   "k": "t71663",
+   "t": "Black Lightning",
+   "y": 2018,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t71912",
+   "t": "The Witcher",
+   "y": 2019,
+   "via": "world",
+   "name": "The Witcher universe"
+  },
+  {
+   "k": "t73586",
+   "t": "Yellowstone",
+   "y": 2018,
+   "via": "world",
+   "name": "Yellowstone"
+  },
+  {
+   "k": "t75450",
+   "t": "Titans",
+   "y": 2018,
+   "via": "world",
+   "name": "Titansverse"
+  },
+  {
+   "k": "t77169",
+   "t": "Cobra Kai",
+   "y": 2018,
+   "via": "world",
+   "name": "Karate Kid universe"
+  },
+  {
+   "k": "t79501",
+   "t": "Doom Patrol",
+   "y": 2019,
+   "via": "world",
+   "name": "Titansverse"
+  },
+  {
+   "k": "t79788",
+   "t": "Watchmen",
+   "y": 2019,
+   "via": "world",
+   "name": "Watchmen universe"
+  },
+  {
+   "k": "t80986",
+   "t": "DC's Stargirl",
+   "y": 2020,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t82856",
+   "t": "The Mandalorian",
+   "y": 2019,
+   "via": "world",
+   "name": "Star Wars"
+  },
+  {
+   "k": "t83867",
+   "t": "Andor",
+   "y": 2022,
+   "via": "world",
+   "name": "Star Wars"
+  },
+  {
+   "k": "t84469",
+   "t": "Cowboy Bebop",
+   "y": 2021,
+   "via": "world",
+   "name": "Cowboy Bebop"
+  },
+  {
+   "k": "t84958",
+   "t": "Loki",
+   "y": 2021,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t85271",
+   "t": "WandaVision",
+   "y": 2021,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t88329",
+   "t": "Hawkeye",
+   "y": 2021,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t88396",
+   "t": "The Falcon and the Winter Soldier",
+   "y": 2021,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t88408",
+   "t": "The New Pope",
+   "y": 2020,
+   "via": "world",
+   "name": "The Young Pope"
+  },
+  {
+   "k": "t89247",
+   "t": "Batwoman",
+   "y": 2019,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t91363",
+   "t": "What If...?",
+   "y": 2021,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t92782",
+   "t": "Ms. Marvel",
+   "y": 2022,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t92783",
+   "t": "She-Hulk: Attorney at Law",
+   "y": 2022,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t92830",
+   "t": "Obi-Wan Kenobi",
+   "y": 2022,
+   "via": "world",
+   "name": "Star Wars"
+  },
+  {
+   "k": "t94305",
+   "t": "The Walking Dead: World Beyond",
+   "y": 2020,
+   "via": "world",
+   "name": "The Walking Dead universe"
+  },
+  {
+   "k": "t94997",
+   "t": "House of the Dragon",
+   "y": 2022,
+   "via": "world",
+   "name": "World of Ice and Fire"
+  },
+  {
+   "k": "t95057",
+   "t": "Superman & Lois",
+   "y": 2021,
+   "via": "world",
+   "name": "Arrowverse"
+  },
+  {
+   "k": "t106541",
+   "t": "The Witcher: Blood Origin",
+   "y": 2022,
+   "via": "world",
+   "name": "The Witcher universe"
+  },
+  {
+   "k": "t110492",
+   "t": "Peacemaker",
+   "y": 2022,
+   "via": "world",
+   "name": "DC Universe"
+  },
+  {
+   "k": "t111110",
+   "t": "ONE PIECE",
+   "y": 2023,
+   "via": "world",
+   "name": "One Piece"
+  },
+  {
+   "k": "t113988",
+   "t": "DAHMER - Monster: The Jeffrey Dahmer Story",
+   "y": 2022,
+   "via": "world",
+   "name": "Monster"
+  },
+  {
+   "k": "t114471",
+   "t": "Ironheart",
+   "y": 2025,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t114472",
+   "t": "Secret Invasion",
+   "y": 2023,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t116135",
+   "t": "Vikings: Valhalla",
+   "y": 2022,
+   "via": "world",
+   "name": "Vikings"
+  },
+  {
+   "k": "t119051",
+   "t": "Wednesday",
+   "y": 2022,
+   "via": "world",
+   "name": "The Addams Family universe"
+  },
+  {
+   "k": "t122226",
+   "t": "Echo",
+   "y": 2024,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t126308",
+   "t": "Shōgun",
+   "y": 2024,
+   "via": "world",
+   "name": "Shogun universe"
+  },
+  {
+   "k": "t128113",
+   "t": "The Winchesters",
+   "y": 2022,
+   "via": "world",
+   "name": "Supernatural universe"
+  },
+  {
+   "k": "t131927",
+   "t": "Dexter: New Blood",
+   "y": 2021,
+   "via": "world",
+   "name": "Dexter universe"
+  },
+  {
+   "k": "t133903",
+   "t": "Marvel's Hit-Monkey",
+   "y": 2021,
+   "via": "world",
+   "name": "Earth-1226"
+  },
+  {
+   "k": "t135934",
+   "t": "The Legend of Vox Machina",
+   "y": 2022,
+   "via": "world",
+   "name": "Exandria"
+  },
+  {
+   "k": "t138501",
+   "t": "Agatha All Along",
+   "y": 2024,
+   "via": "world",
+   "name": "Marvel Cinematic Universe"
+  },
+  {
+   "k": "t157744",
+   "t": "1923",
+   "y": 2022,
+   "via": "world",
+   "name": "Yellowstone"
+  },
+  {
+   "k": "t202411",
+   "t": "Monarch: Legacy of Monsters",
+   "y": 2023,
+   "via": "world",
+   "name": "MonsterVerse"
+  },
+  {
+   "k": "t219543",
+   "t": "Creature Commandos",
+   "y": 2024,
+   "via": "world",
+   "name": "DC Universe"
   }
  ],
  "chronoAudit": {
@@ -4235,6 +8541,130 @@
     ],
     "moved": [
      "Rapunzel's Tangled Adventure ← before Tangled Ever After [wikipedia]"
+    ]
+   },
+   {
+    "group": "World of Ice and Fire",
+    "order": [
+     "House of the Dragon",
+     "A Knight of the Seven Kingdoms",
+     "Game of Thrones"
+    ],
+    "moved": [
+     "House of the Dragon ← prequel Game of Thrones [wikipedia,tmdb]",
+     "A Knight of the Seven Kingdoms ← prequel Game of Thrones [wikipedia,tmdb]"
+    ]
+   },
+   {
+    "group": "Dexter universe",
+    "order": [
+     "Dexter: Original Sin",
+     "Dexter",
+     "Dexter: Early Cuts",
+     "Dexter: New Blood"
+    ],
+    "moved": [
+     "Dexter: Original Sin ← prequel Dexter / Dexter: Early Cuts [wikipedia,tmdb]"
+    ]
+   },
+   {
+    "group": "The Big Bang Theory",
+    "order": [
+     "Young Sheldon",
+     "Georgie & Mandy's First Marriage",
+     "The Big Bang Theory",
+     "Stuart Fails to Save the Universe"
+    ],
+    "moved": [
+     "Young Sheldon ← before The Big Bang Theory [wikipedia,tmdb]",
+     "Georgie & Mandy's First Marriage ← before The Big Bang Theory [wikipedia,tmdb]"
+    ]
+   },
+   {
+    "group": "Entourage",
+    "order": [
+     "Entourage",
+     "Entourage"
+    ],
+    "moved": [
+     "Entourage ← before Entourage [wikipedia]"
+    ]
+   },
+   {
+    "group": "DC Animated Universe",
+    "order": [
+     "Batman: The Animated Series",
+     "Batman: Mask of the Phantasm",
+     "Superman: The Animated Series",
+     "The New Batman Adventures",
+     "Batman & Mr. Freeze: SubZero",
+     "Justice League",
+     "Batman Beyond",
+     "Gotham Girls",
+     "Static Shock",
+     "Batman Beyond: Return of the Joker",
+     "The Zeta Project",
+     "Justice League: Secret Origins",
+     "Chase Me",
+     "Batman: Mystery of the Batwoman",
+     "Justice League Unlimited",
+     "Batman and Harley Quinn",
+     "Justice League vs. the Fatal Five"
+    ],
+    "moved": [
+     "Justice League ← prequel Batman Beyond [wikipedia]"
+    ]
+   },
+   {
+    "group": "Downton Abbey universe",
+    "order": [
+     "Downton Abbey",
+     "Downton Abbey: A New Era",
+     "Downton Abbey"
+    ],
+    "moved": [
+     "Downton Abbey ← before Downton Abbey: A New Era [wikipedia,tmdb]",
+     "Downton Abbey: A New Era ← year Downton Abbey [wikipedia]"
+    ]
+   },
+   {
+    "group": "Money Heist",
+    "order": [
+     "Berlin",
+     "Money Heist",
+     "Money Heist: The Phenomenon",
+     "Money Heist: From Tokyo to Berlin",
+     "Money Heist: Korea - Joint Economic Area"
+    ],
+    "moved": [
+     "Berlin ← prequel Money Heist [wikipedia,tmdb]"
+    ]
+   },
+   {
+    "group": "Yellowstone",
+    "order": [
+     "1883",
+     "1923",
+     "Yellowstone"
+    ],
+    "moved": [
+     "1883 ← prequel Yellowstone [wikipedia,wikidata,title,tmdb]",
+     "1923 ← prequel Yellowstone [wikipedia,tmdb,wikidata,title]"
+    ]
+   },
+   {
+    "group": "Karate Kid universe",
+    "order": [
+     "The Karate Kid Part III",
+     "The Next Karate Kid",
+     "The Karate Kid",
+     "The Karate Kid Part II",
+     "The Karate Kid",
+     "Cobra Kai"
+    ],
+    "moved": [
+     "The Karate Kid Part III ← prequel The Karate Kid / The Karate Kid Part II / The Next Karate Kid / The Karate Kid [wikipedia]",
+     "The Next Karate Kid ← prequel The Karate Kid / The Karate Kid Part II / The Karate Kid / Cobra Kai [wikipedia]"
     ]
    },
    {
@@ -6704,7 +11134,7 @@
    "k": "m522627",
    "t": "The Gentlemen",
    "rel": [
-    "derived:The Gentlemen"
+    "derived:The Gentlemen*"
    ],
    "src": []
   },
@@ -7362,7 +11792,7 @@
    "k": "m510",
    "t": "One Flew Over the Cuckoo's Nest",
    "rel": [
-    "sibling:Ratched"
+    "sibling:Ratched*"
    ],
    "src": [
     "novel:One Flew Over the Cuckoo's Nest"
@@ -7432,8 +11862,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -8657,7 +13087,7 @@
    "k": "m211387",
    "t": "Marvel One-Shot: Agent Carter",
    "rel": [
-    "derived:Marvel's Agent Carter"
+    "derived:Marvel's Agent Carter*"
    ],
    "src": []
   },
@@ -8673,7 +13103,7 @@
    "k": "m110415",
    "t": "Snowpiercer",
    "rel": [
-    "derived:Snowpiercer"
+    "derived:Snowpiercer*"
    ],
    "src": [
     "comic:Le Transperceneige"
@@ -8968,7 +13398,7 @@
    "k": "m51876",
    "t": "Limitless",
    "rel": [
-    "derived:Limitless"
+    "derived:Limitless*"
    ],
    "src": [
     "novel:The Dark Fields"
@@ -9210,7 +13640,7 @@
    "k": "m559969",
    "t": "El Camino: A Breaking Bad Movie",
    "rel": [
-    "original:Breaking Bad"
+    "original:Breaking Bad*"
    ],
    "src": []
   },
@@ -9418,7 +13848,7 @@
    "k": "m436969",
    "t": "The Suicide Squad",
    "rel": [
-    "derived:Peacemaker"
+    "derived:Peacemaker*"
    ],
    "src": []
   },
@@ -9429,6 +13859,1531 @@
    "src": [
     "manga:Mashle"
    ]
+  },
+  {
+   "k": "t456",
+   "t": "The Simpsons",
+   "rel": [
+    "derived:The Simpsons Movie",
+    "derived:Maggie Simpson in \"Playdate with Destiny\""
+   ],
+   "src": [
+    "films:The Simpsons shorts"
+   ]
+  },
+  {
+   "k": "t1396",
+   "t": "Breaking Bad",
+   "rel": [
+    "derived:Better Call Saul*",
+    "derived:El Camino: A Breaking Bad Movie*",
+    "derived:Metástasis"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1398",
+   "t": "The Sopranos",
+   "rel": [
+    "derived:The Many Saints of Newark",
+    "derived:The Family"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1399",
+   "t": "Game of Thrones",
+   "rel": [],
+   "src": [
+    "novels:A Song of Ice and Fire"
+   ]
+  },
+  {
+   "k": "t1402",
+   "t": "The Walking Dead",
+   "rel": [
+    "derived:Fear the Walking Dead*",
+    "derived:The Walking Dead: World Beyond*",
+    "derived:The Walking Dead: The Ones Who Live",
+    "derived:Tales of the Walking Dead",
+    "derived:Fear the Walking Dead: Dead in the Water"
+   ],
+   "src": [
+    "comic:The Walking Dead"
+   ]
+  },
+  {
+   "k": "t1403",
+   "t": "Marvel's Agents of S.H.I.E.L.D.",
+   "rel": [
+    "derived:Marvel's Agents of S.H.I.E.L.D.: Slingshot"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1405",
+   "t": "Dexter",
+   "rel": [],
+   "src": [
+    "novel:Darkly Dreaming Dexter"
+   ]
+  },
+  {
+   "k": "t1407",
+   "t": "Homeland",
+   "rel": [
+    "original:Prisoners of War"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1409",
+   "t": "Sons of Anarchy",
+   "rel": [
+    "derived:Mayans M.C."
+   ],
+   "src": []
+  },
+  {
+   "k": "t1412",
+   "t": "Arrow",
+   "rel": [
+    "derived:DC's Legends of Tomorrow*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1415",
+   "t": "Elementary",
+   "rel": [
+    "sibling:Sherlock Holmes",
+    "sibling:Sherlock Holmes: A Game of Shadows",
+    "sibling:Sherlock*",
+    "sibling:Sherlock Gnomes",
+    "sibling:Young Sherlock Holmes",
+    "sibling:Sherlock Holmes",
+    "sibling:Without a Clue",
+    "sibling:Sherlock & Daughter",
+    "sibling:Sherlock Holmes and Dr. Watson: Acquaintance",
+    "sibling:Sherlock Holmes Baffled",
+    "sibling:Miss Sherlock",
+    "sibling:Sherlock Holmes in New York"
+   ],
+   "src": [
+    "novels:canon of Sherlock Holmes"
+   ]
+  },
+  {
+   "k": "t1418",
+   "t": "The Big Bang Theory",
+   "rel": [
+    "derived:Young Sheldon",
+    "derived:Georgie & Mandy's First Marriage",
+    "derived:Stuart Fails to Save the Universe"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1424",
+   "t": "Orange Is the New Black",
+   "rel": [],
+   "src": [
+    "book:Orange Is the New Black: My Year in a Women's Prison"
+   ]
+  },
+  {
+   "k": "t1425",
+   "t": "House of Cards",
+   "rel": [
+    "original:House of Cards"
+   ],
+   "src": [
+    "novel:House of Cards"
+   ]
+  },
+  {
+   "k": "t1426",
+   "t": "Luther",
+   "rel": [
+    "derived:Luther: The Fallen Sun"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1436",
+   "t": "Justified",
+   "rel": [],
+   "src": [
+    "novel:Fire in the Hole"
+   ]
+  },
+  {
+   "k": "t1622",
+   "t": "Supernatural",
+   "rel": [
+    "derived:Supernatural: The Anime Series"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1639",
+   "t": "Heroes",
+   "rel": [
+    "derived:Heroes Reborn"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1668",
+   "t": "Friends",
+   "rel": [
+    "derived:Friends: The Reunion",
+    "derived:Joey"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1920",
+   "t": "Twin Peaks",
+   "rel": [
+    "derived:Twin Peaks: Fire Walk with Me"
+   ],
+   "src": []
+  },
+  {
+   "k": "t1973",
+   "t": "24",
+   "rel": [
+    "derived:24: Legacy"
+   ],
+   "src": []
+  },
+  {
+   "k": "t2098",
+   "t": "Batman: The Animated Series",
+   "rel": [
+    "derived:Batman: Mask of the Phantasm",
+    "derived:Batman & Mr. Freeze: SubZero",
+    "derived:Batman: Mystery of the Batwoman",
+    "derived:The New Batman Adventures"
+   ],
+   "src": []
+  },
+  {
+   "k": "t2316",
+   "t": "The Office",
+   "rel": [
+    "original:The Office"
+   ],
+   "src": []
+  },
+  {
+   "k": "t16997",
+   "t": "The Pacific",
+   "rel": [],
+   "src": [
+    "novel:Helmet for My Pillow",
+    "book:With the Old Breed"
+   ]
+  },
+  {
+   "k": "t19885",
+   "t": "Sherlock",
+   "rel": [
+    "sibling:Sherlock Holmes",
+    "sibling:Sherlock Holmes: A Game of Shadows",
+    "sibling:Elementary*",
+    "sibling:Sherlock Gnomes",
+    "sibling:Young Sherlock Holmes",
+    "sibling:Sherlock Holmes",
+    "sibling:Without a Clue",
+    "sibling:Sherlock & Daughter",
+    "sibling:Sherlock Holmes and Dr. Watson: Acquaintance",
+    "sibling:Sherlock Holmes Baffled",
+    "sibling:Miss Sherlock",
+    "sibling:Sherlock Holmes in New York"
+   ],
+   "src": [
+    "novels:canon of Sherlock Holmes"
+   ]
+  },
+  {
+   "k": "t32868",
+   "t": "Nikita",
+   "rel": [
+    "original:La Femme Nikita"
+   ],
+   "src": []
+  },
+  {
+   "k": "t33907",
+   "t": "Downton Abbey",
+   "rel": [
+    "derived:Downton Abbey",
+    "derived:Downton Abbey: A New Era",
+    "derived:Downton Abbey: The Grand Finale"
+   ],
+   "src": []
+  },
+  {
+   "k": "t34307",
+   "t": "Shameless",
+   "rel": [
+    "original:Shameless"
+   ],
+   "src": []
+  },
+  {
+   "k": "t34415",
+   "t": "The Killing",
+   "rel": [
+    "original:The Killing"
+   ],
+   "src": []
+  },
+  {
+   "k": "t34524",
+   "t": "Teen Wolf",
+   "rel": [
+    "original:Teen Wolf",
+    "derived:Teen Wolf: The Movie"
+   ],
+   "src": []
+  },
+  {
+   "k": "t37680",
+   "t": "Suits",
+   "rel": [
+    "derived:Pearson",
+    "derived:Suits"
+   ],
+   "src": []
+  },
+  {
+   "k": "t40008",
+   "t": "Hannibal",
+   "rel": [
+    "sibling:Hannibal",
+    "sibling:Red Dragon",
+    "sibling:Hannibal Rising",
+    "sibling:Manhunter"
+   ],
+   "src": [
+    "novel:Hannibal Rising",
+    "novel:Hannibal",
+    "novel:Red Dragon"
+   ]
+  },
+  {
+   "k": "t44217",
+   "t": "Vikings",
+   "rel": [
+    "derived:Vikings: Valhalla*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t45016",
+   "t": "The Bridge",
+   "rel": [
+    "derived:Pagan Peak",
+    "derived:The Bridge",
+    "derived:The Tunnel"
+   ],
+   "src": []
+  },
+  {
+   "k": "t46533",
+   "t": "The Americans",
+   "rel": [
+    "derived:The Koreans"
+   ],
+   "src": []
+  },
+  {
+   "k": "t46639",
+   "t": "American Gods",
+   "rel": [],
+   "src": [
+    "novel:American Gods"
+   ]
+  },
+  {
+   "k": "t46952",
+   "t": "The Blacklist",
+   "rel": [
+    "derived:The Blacklist: Redemption"
+   ],
+   "src": []
+  },
+  {
+   "k": "t47640",
+   "t": "The Strain",
+   "rel": [],
+   "src": [
+    "novel:The Strain"
+   ]
+  },
+  {
+   "k": "t48866",
+   "t": "The 100",
+   "rel": [],
+   "src": [
+    "novels:The 100"
+   ]
+  },
+  {
+   "k": "t54155",
+   "t": "Hanna",
+   "rel": [
+    "original:Hanna"
+   ],
+   "src": []
+  },
+  {
+   "k": "t54344",
+   "t": "The Leftovers",
+   "rel": [],
+   "src": [
+    "novel:The Leftovers"
+   ]
+  },
+  {
+   "k": "t56296",
+   "t": "Orphan Black",
+   "rel": [
+    "derived:Orphan Black: Echoes"
+   ],
+   "src": []
+  },
+  {
+   "k": "t60059",
+   "t": "Better Call Saul",
+   "rel": [
+    "original:Breaking Bad*",
+    "derived:Better Call Saul Presents: Slippin' Jimmy"
+   ],
+   "src": []
+  },
+  {
+   "k": "t60622",
+   "t": "Fargo",
+   "rel": [
+    "original:Fargo"
+   ],
+   "src": []
+  },
+  {
+   "k": "t61550",
+   "t": "Marvel's Agent Carter",
+   "rel": [
+    "original:Marvel One-Shot: Agent Carter*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t61889",
+   "t": "Marvel's Daredevil",
+   "rel": [
+    "derived:Marvel's The Punisher*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t62286",
+   "t": "Fear the Walking Dead",
+   "rel": [
+    "original:The Walking Dead*",
+    "derived:Fear the Walking Dead: Dead in the Water"
+   ],
+   "src": [
+    "comic:The Walking Dead"
+   ]
+  },
+  {
+   "k": "t62643",
+   "t": "DC's Legends of Tomorrow",
+   "rel": [
+    "original:Arrow*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t62687",
+   "t": "Limitless",
+   "rel": [
+    "original:Limitless*"
+   ],
+   "src": [
+    "novel:The Dark Fields"
+   ]
+  },
+  {
+   "k": "t63247",
+   "t": "Westworld",
+   "rel": [
+    "original:Westworld"
+   ],
+   "src": []
+  },
+  {
+   "k": "t63333",
+   "t": "The Last Kingdom",
+   "rel": [],
+   "src": [
+    "novels:The Saxon Stories"
+   ]
+  },
+  {
+   "k": "t63639",
+   "t": "The Expanse",
+   "rel": [],
+   "src": [
+    "novels:The Expanse"
+   ]
+  },
+  {
+   "k": "t64230",
+   "t": "Preacher",
+   "rel": [],
+   "src": [
+    "comic:Preacher"
+   ]
+  },
+  {
+   "k": "t64464",
+   "t": "11.22.63",
+   "rel": [],
+   "src": [
+    "novel:11/22/63"
+   ]
+  },
+  {
+   "k": "t64684",
+   "t": "And Then There Were None",
+   "rel": [
+    "sibling:Sabotage",
+    "sibling:And Then There Were None",
+    "sibling:Ten Little Indians",
+    "sibling:And Then There Were None",
+    "sibling:Ten Little Indians",
+    "sibling:Ten Little Indians",
+    "sibling:Gumnaam",
+    "sibling:They Were Ten"
+   ],
+   "src": [
+    "novel:And Then There Were None"
+   ]
+  },
+  {
+   "k": "t66276",
+   "t": "The Night Of",
+   "rel": [
+    "original:Criminal Justice"
+   ],
+   "src": []
+  },
+  {
+   "k": "t66292",
+   "t": "Big Little Lies",
+   "rel": [],
+   "src": [
+    "novel:Big Little Lies"
+   ]
+  },
+  {
+   "k": "t66676",
+   "t": "Queen of the South",
+   "rel": [
+    "original:La Reina del Sur"
+   ],
+   "src": [
+    "novel:The Queen of the South"
+   ]
+  },
+  {
+   "k": "t66788",
+   "t": "13 Reasons Why",
+   "rel": [],
+   "src": [
+    "novel:Thirteen Reasons Why"
+   ]
+  },
+  {
+   "k": "t66857",
+   "t": "Shooter",
+   "rel": [
+    "sibling:Shooter"
+   ],
+   "src": [
+    "novel:Point of Impact"
+   ]
+  },
+  {
+   "k": "t67178",
+   "t": "Marvel's The Punisher",
+   "rel": [
+    "original:Marvel's Daredevil*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t67466",
+   "t": "Marvel's Runaways",
+   "rel": [],
+   "src": [
+    "comic:Runaways"
+   ]
+  },
+  {
+   "k": "t67744",
+   "t": "MINDHUNTER",
+   "rel": [],
+   "src": [
+    "book:Mindhunter: Inside the FBI's Elite Serial Crime Unit"
+   ]
+  },
+  {
+   "k": "t68421",
+   "t": "Altered Carbon",
+   "rel": [
+    "derived:Altered Carbon: Resleeved"
+   ],
+   "src": [
+    "novel:Altered Carbon"
+   ]
+  },
+  {
+   "k": "t68507",
+   "t": "His Dark Materials",
+   "rel": [],
+   "src": [
+    "novels:His Dark Materials"
+   ]
+  },
+  {
+   "k": "t69050",
+   "t": "Riverdale",
+   "rel": [
+    "derived:Katy Keene"
+   ],
+   "src": [
+    "comic:Archie"
+   ]
+  },
+  {
+   "k": "t69478",
+   "t": "The Handmaid's Tale",
+   "rel": [
+    "sibling:The Handmaid's Tale"
+   ],
+   "src": [
+    "novel:The Handmaid's Tale"
+   ]
+  },
+  {
+   "k": "t70453",
+   "t": "Sharp Objects",
+   "rel": [],
+   "src": [
+    "novel:Sharp Objects"
+   ]
+  },
+  {
+   "k": "t71446",
+   "t": "Money Heist",
+   "rel": [
+    "derived:Berlin",
+    "derived:Money Heist: Korea - Joint Economic Area"
+   ],
+   "src": []
+  },
+  {
+   "k": "t71694",
+   "t": "Snowfall",
+   "rel": [
+    "derived:The Drop: A Snowfall Saga"
+   ],
+   "src": []
+  },
+  {
+   "k": "t71712",
+   "t": "The Good Doctor",
+   "rel": [
+    "original:Good Doctor"
+   ],
+   "src": []
+  },
+  {
+   "k": "t71912",
+   "t": "The Witcher",
+   "rel": [],
+   "src": [
+    "novels:The Witcher"
+   ]
+  },
+  {
+   "k": "t71914",
+   "t": "The Wheel of Time",
+   "rel": [],
+   "src": [
+    "novels:The Wheel of Time"
+   ]
+  },
+  {
+   "k": "t71915",
+   "t": "Good Omens",
+   "rel": [],
+   "src": [
+    "novel:Good Omens"
+   ]
+  },
+  {
+   "k": "t73586",
+   "t": "Yellowstone",
+   "rel": [
+    "derived:1883",
+    "derived:1923*",
+    "derived:Dutton Ranch",
+    "derived:Marshals"
+   ],
+   "src": []
+  },
+  {
+   "k": "t74204",
+   "t": "Big Mouth",
+   "rel": [
+    "derived:Human Resources"
+   ],
+   "src": []
+  },
+  {
+   "k": "t74939",
+   "t": "Erased",
+   "rel": [
+    "sibling:ERASED",
+    "sibling:Erased"
+   ],
+   "src": [
+    "manga:Erased"
+   ]
+  },
+  {
+   "k": "t75006",
+   "t": "The Umbrella Academy",
+   "rel": [],
+   "src": [
+    "comic:The Umbrella Academy"
+   ]
+  },
+  {
+   "k": "t75450",
+   "t": "Titans",
+   "rel": [
+    "derived:Doom Patrol*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t76479",
+   "t": "The Boys",
+   "rel": [
+    "derived:Gen V*",
+    "derived:The Boys Presents: Diabolical*",
+    "derived:Vought Rising"
+   ],
+   "src": [
+    "comic:The Boys"
+   ]
+  },
+  {
+   "k": "t78154",
+   "t": "My Brilliant Friend",
+   "rel": [],
+   "src": [
+    "novel:My Brilliant Friend",
+    "novels:Neapolitan Novels"
+   ]
+  },
+  {
+   "k": "t78191",
+   "t": "You",
+   "rel": [],
+   "src": [
+    "novel:You"
+   ]
+  },
+  {
+   "k": "t79242",
+   "t": "Chilling Adventures of Sabrina",
+   "rel": [],
+   "src": [
+    "comic:Chilling Adventures of Sabrina"
+   ]
+  },
+  {
+   "k": "t79501",
+   "t": "Doom Patrol",
+   "rel": [
+    "original:Titans*"
+   ],
+   "src": [
+    "comic:Doom Patrol"
+   ]
+  },
+  {
+   "k": "t79680",
+   "t": "Snowpiercer",
+   "rel": [
+    "original:Snowpiercer*"
+   ],
+   "src": [
+    "comic:Le Transperceneige"
+   ]
+  },
+  {
+   "k": "t79788",
+   "t": "Watchmen",
+   "rel": [
+    "sibling:Watchmen: Chapter I",
+    "sibling:Watchmen: Chapter II",
+    "sibling:Watchmen: Motion Comic"
+   ],
+   "src": [
+    "comic:Watchmen"
+   ]
+  },
+  {
+   "k": "t80350",
+   "t": "New Amsterdam",
+   "rel": [],
+   "src": [
+    "book:Twelve Patients: Life and Death at Bellevue Hospital"
+   ]
+  },
+  {
+   "k": "t80986",
+   "t": "DC's Stargirl",
+   "rel": [],
+   "src": [
+    "comic:Stars and S.T.R.I.P.E."
+   ]
+  },
+  {
+   "k": "t81354",
+   "t": "Ratched",
+   "rel": [
+    "sibling:One Flew Over the Cuckoo's Nest*"
+   ],
+   "src": [
+    "novel:One Flew Over the Cuckoo's Nest"
+   ]
+  },
+  {
+   "k": "t82856",
+   "t": "The Mandalorian",
+   "rel": [
+    "derived:Zen - Grogu and Dust Bunnies"
+   ],
+   "src": []
+  },
+  {
+   "k": "t84469",
+   "t": "Cowboy Bebop",
+   "rel": [
+    "original:Cowboy Bebop",
+    "original:Cowboy Bebop: The Movie"
+   ],
+   "src": []
+  },
+  {
+   "k": "t84661",
+   "t": "The Outsider",
+   "rel": [],
+   "src": [
+    "novel:The Outsider"
+   ]
+  },
+  {
+   "k": "t84773",
+   "t": "The Lord of the Rings: The Rings of Power",
+   "rel": [
+    "sibling:The Lord of the Rings",
+    "sibling:The Lord of the Rings: Shadow of the Past"
+   ],
+   "src": [
+    "novels:The Lord of the Rings"
+   ]
+  },
+  {
+   "k": "t85271",
+   "t": "WandaVision",
+   "rel": [
+    "derived:Agatha All Along*",
+    "derived:VisionQuest"
+   ],
+   "src": []
+  },
+  {
+   "k": "t85720",
+   "t": "Shadow and Bone",
+   "rel": [],
+   "src": [
+    "novel:Shadow and Bone",
+    "novel:Six of Crows"
+   ]
+  },
+  {
+   "k": "t86423",
+   "t": "Locke & Key",
+   "rel": [
+    "sibling:Locke & Key"
+   ],
+   "src": [
+    "comic:Locke & Key"
+   ]
+  },
+  {
+   "k": "t86752",
+   "t": "Wu Assassins",
+   "rel": [
+    "derived:Fistful of Vengeance"
+   ],
+   "src": []
+  },
+  {
+   "k": "t87108",
+   "t": "Chernobyl",
+   "rel": [],
+   "src": [
+    "book:Voices from Chernobyl"
+   ]
+  },
+  {
+   "k": "t87689",
+   "t": "Warrior Nun",
+   "rel": [],
+   "src": [
+    "comic:Warrior Nun Areala"
+   ]
+  },
+  {
+   "k": "t87739",
+   "t": "The Queen's Gambit",
+   "rel": [],
+   "src": [
+    "book:The Queen's Gambit"
+   ]
+  },
+  {
+   "k": "t87784",
+   "t": "Defending Jacob",
+   "rel": [],
+   "src": [
+    "book:Defending Jacob"
+   ]
+  },
+  {
+   "k": "t88166",
+   "t": "I Know This Much Is True",
+   "rel": [],
+   "src": [
+    "novel:I Know This Much Is True"
+   ]
+  },
+  {
+   "k": "t90296",
+   "t": "Tokyo Vice",
+   "rel": [],
+   "src": [
+    "book:Tokyo Vice"
+   ]
+  },
+  {
+   "k": "t90795",
+   "t": "Most Dangerous Game",
+   "rel": [
+    "sibling:The Most Dangerous Game",
+    "sibling:Bloodlust!",
+    "sibling:Run for the Sun",
+    "sibling:The Most Dangerous Game"
+   ],
+   "src": [
+    "story:The Most Dangerous Game"
+   ]
+  },
+  {
+   "k": "t90802",
+   "t": "The Sandman",
+   "rel": [],
+   "src": [
+    "comic:The Sandman"
+   ]
+  },
+  {
+   "k": "t91363",
+   "t": "What If...?",
+   "rel": [],
+   "src": [
+    "comic:What If"
+   ]
+  },
+  {
+   "k": "t91470",
+   "t": "The King's Avatar",
+   "rel": [
+    "sibling:The King's Avatar"
+   ],
+   "src": [
+    "novels:The King's Avatar"
+   ]
+  },
+  {
+   "k": "t92782",
+   "t": "Ms. Marvel",
+   "rel": [],
+   "src": [
+    "comic:Ms. Marvel"
+   ]
+  },
+  {
+   "k": "t93405",
+   "t": "Squid Game",
+   "rel": [
+    "derived:Squid Game: The Challenge"
+   ],
+   "src": []
+  },
+  {
+   "k": "t93740",
+   "t": "Foundation",
+   "rel": [],
+   "src": [
+    "novels:Foundation series"
+   ]
+  },
+  {
+   "k": "t93811",
+   "t": "Into the Night",
+   "rel": [
+    "sibling:Yakamoz S-245"
+   ],
+   "src": [
+    "book:The Old Axolotl"
+   ]
+  },
+  {
+   "k": "t94305",
+   "t": "The Walking Dead: World Beyond",
+   "rel": [
+    "original:The Walking Dead*"
+   ],
+   "src": [
+    "comic:The Walking Dead"
+   ]
+  },
+  {
+   "k": "t94605",
+   "t": "Arcane",
+   "rel": [],
+   "src": [
+    "game:League of Legends"
+   ]
+  },
+  {
+   "k": "t94997",
+   "t": "House of the Dragon",
+   "rel": [],
+   "src": [
+    "novel:Fire & Blood"
+   ]
+  },
+  {
+   "k": "t95341",
+   "t": "Shantaram",
+   "rel": [],
+   "src": [
+    "novel:Shantaram"
+   ]
+  },
+  {
+   "k": "t95403",
+   "t": "The Peripheral",
+   "rel": [],
+   "src": [
+    "novel:The Peripheral"
+   ]
+  },
+  {
+   "k": "t95480",
+   "t": "Slow Horses",
+   "rel": [],
+   "src": [
+    "novel:Slow Horses"
+   ]
+  },
+  {
+   "k": "t95555",
+   "t": "Daisy Jones & the Six",
+   "rel": [],
+   "src": [
+    "novel:Daisy Jones & the Six"
+   ]
+  },
+  {
+   "k": "t95557",
+   "t": "INVINCIBLE",
+   "rel": [],
+   "src": [
+    "comic:Invincible"
+   ]
+  },
+  {
+   "k": "t95558",
+   "t": "The Power",
+   "rel": [],
+   "src": [
+    "novel:The Power"
+   ]
+  },
+  {
+   "k": "t96580",
+   "t": "Resident Alien",
+   "rel": [],
+   "src": [
+    "comic:Resident Alien"
+   ]
+  },
+  {
+   "k": "t97513",
+   "t": "The Boarding School: Las Cumbres",
+   "rel": [
+    "original:The Boarding School"
+   ],
+   "src": []
+  },
+  {
+   "k": "t99121",
+   "t": "Walker",
+   "rel": [
+    "original:Walker, Texas Ranger"
+   ],
+   "src": []
+  },
+  {
+   "k": "t99966",
+   "t": "All of Us Are Dead",
+   "rel": [],
+   "src": [
+    "manga:All of Us Are Dead"
+   ]
+  },
+  {
+   "k": "t103768",
+   "t": "Sweet Tooth",
+   "rel": [],
+   "src": [
+    "comic:Sweet Tooth"
+   ]
+  },
+  {
+   "k": "t106541",
+   "t": "The Witcher: Blood Origin",
+   "rel": [],
+   "src": [
+    "novels:The Witcher"
+   ]
+  },
+  {
+   "k": "t108545",
+   "t": "3 Body Problem",
+   "rel": [
+    "sibling:Three-Body",
+    "sibling:The Three-Body Problem",
+    "sibling:The Three-Body Problem in Minecraft",
+    "sibling:The Three-Body Problem"
+   ],
+   "src": [
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
+   ]
+  },
+  {
+   "k": "t108978",
+   "t": "Reacher",
+   "rel": [
+    "derived:Neagley*"
+   ],
+   "src": [
+    "novels:Jack Reacher"
+   ]
+  },
+  {
+   "k": "t110316",
+   "t": "Alice in Borderland",
+   "rel": [],
+   "src": [
+    "manga:Alice in Borderland"
+   ]
+  },
+  {
+   "k": "t110382",
+   "t": "Pachinko",
+   "rel": [],
+   "src": [
+    "novel:Pachinko"
+   ]
+  },
+  {
+   "k": "t110492",
+   "t": "Peacemaker",
+   "rel": [
+    "original:The Suicide Squad*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t111110",
+   "t": "ONE PIECE",
+   "rel": [
+    "derived:LEGO ONE PIECE",
+    "sibling:One Piece: Stampede"
+   ],
+   "src": [
+    "manga:One Piece"
+   ]
+  },
+  {
+   "k": "t113268",
+   "t": "The Uncanny Counter",
+   "rel": [],
+   "src": [
+    "manga:Amazing Rumor"
+   ]
+  },
+  {
+   "k": "t114472",
+   "t": "Secret Invasion",
+   "rel": [],
+   "src": [
+    "comic:Secret Invasion"
+   ]
+  },
+  {
+   "k": "t116135",
+   "t": "Vikings: Valhalla",
+   "rel": [
+    "original:Vikings*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t116799",
+   "t": "The Lincoln Lawyer",
+   "rel": [],
+   "src": [
+    "novel:The Brass Verdict",
+    "novel:The Fifth Witness",
+    "novel:The Gods of Guilt"
+   ]
+  },
+  {
+   "k": "t117581",
+   "t": "Ginny & Georgia",
+   "rel": [
+    "derived:Ginny & Georgia - The Afterparty"
+   ],
+   "src": []
+  },
+  {
+   "k": "t119988",
+   "t": "The Innocent",
+   "rel": [],
+   "src": [
+    "book:The Innocent"
+   ]
+  },
+  {
+   "k": "t120911",
+   "t": "The Terminal List",
+   "rel": [],
+   "src": [
+    "book:The Terminal List: A Thriller"
+   ]
+  },
+  {
+   "k": "t121659",
+   "t": "Yu Yu Hakusho",
+   "rel": [
+    "sibling:Yu Yu Hakusho"
+   ],
+   "src": [
+    "manga:Yu Yu Hakusho"
+   ]
+  },
+  {
+   "k": "t125988",
+   "t": "Silo",
+   "rel": [],
+   "src": [
+    "novel:Wool",
+    "novels:Silo"
+   ]
+  },
+  {
+   "k": "t126301",
+   "t": "Super Pumped: The Battle for Uber",
+   "rel": [],
+   "src": [
+    "book:Super Pumped"
+   ]
+  },
+  {
+   "k": "t126308",
+   "t": "Shōgun",
+   "rel": [],
+   "src": [
+    "book:Shōgun"
+   ]
+  },
+  {
+   "k": "t135934",
+   "t": "The Legend of Vox Machina",
+   "rel": [
+    "original:Critical Role"
+   ],
+   "src": [
+    "toy:Critical Role (campaign one)"
+   ]
+  },
+  {
+   "k": "t135959",
+   "t": "That '90s Show",
+   "rel": [
+    "original:That '70s Show"
+   ],
+   "src": []
+  },
+  {
+   "k": "t136735",
+   "t": "Let the Right One In",
+   "rel": [
+    "sibling:Let the Right One In",
+    "sibling:Let Me In"
+   ],
+   "src": [
+    "novel:Let the Right One In"
+   ]
+  },
+  {
+   "k": "t138501",
+   "t": "Agatha All Along",
+   "rel": [
+    "original:WandaVision*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t152483",
+   "t": "The Boys Presents: Diabolical",
+   "rel": [
+    "original:The Boys*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t155537",
+   "t": "Black Bird",
+   "rel": [],
+   "src": [
+    "book:In with the Devil: A Fallen Hero, a Serial Killer, and a Dangerous Bargain for Redemption"
+   ]
+  },
+  {
+   "k": "t156933",
+   "t": "Presumed Innocent",
+   "rel": [
+    "sibling:Presumed Innocent"
+   ],
+   "src": [
+    "book:Presumed Innocent"
+   ]
+  },
+  {
+   "k": "t156935",
+   "t": "Lost Ollie",
+   "rel": [],
+   "src": [
+    "novel:Ollie's Odyssey"
+   ]
+  },
+  {
+   "k": "t157744",
+   "t": "1923",
+   "rel": [
+    "original:Yellowstone*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t157972",
+   "t": "Great Expectations",
+   "rel": [
+    "sibling:Great Expectations",
+    "sibling:Great Expectations",
+    "sibling:Great Expectations",
+    "sibling:Great Expectations",
+    "sibling:Fitoor",
+    "sibling:Great Expectations"
+   ],
+   "src": [
+    "novel:Great Expectations"
+   ]
+  },
+  {
+   "k": "t194764",
+   "t": "The Penguin",
+   "rel": [
+    "original:The Batman"
+   ],
+   "src": []
+  },
+  {
+   "k": "t196322",
+   "t": "Dark Matter",
+   "rel": [],
+   "src": [
+    "novel:Dark Matter"
+   ]
+  },
+  {
+   "k": "t202099",
+   "t": "True Lies",
+   "rel": [
+    "original:True Lies",
+    "original:The Jackpot!"
+   ],
+   "src": []
+  },
+  {
+   "k": "t205715",
+   "t": "Gen V",
+   "rel": [
+    "original:The Boys*",
+    "sibling:Vought Rising"
+   ],
+   "src": [
+    "comic:The Boys"
+   ]
+  },
+  {
+   "k": "t207717",
+   "t": "From Scratch",
+   "rel": [],
+   "src": [
+    "book:From Scratch"
+   ]
+  },
+  {
+   "k": "t207863",
+   "t": "Mayfair Witches",
+   "rel": [
+    "sibling:Talamasca: The Secret Order"
+   ],
+   "src": [
+    "novels:Lives of the Mayfair Witches"
+   ]
+  },
+  {
+   "k": "t209332",
+   "t": "Boy Swallows Universe",
+   "rel": [],
+   "src": [
+    "novel:Boy Swallows Universe"
+   ]
+  },
+  {
+   "k": "t210235",
+   "t": "The Bastard Son & the Devil Himself",
+   "rel": [],
+   "src": [
+    "novel:Half Bad"
+   ]
+  },
+  {
+   "k": "t210239",
+   "t": "Lucky Hank",
+   "rel": [],
+   "src": [
+    "novel:Straight Man"
+   ]
+  },
+  {
+   "k": "t213241",
+   "t": "Lockwood & Co.",
+   "rel": [],
+   "src": [
+    "novels:Lockwood & Co."
+   ]
+  },
+  {
+   "k": "t215333",
+   "t": "The Snow Girl",
+   "rel": [],
+   "src": [
+    "book:La chica de nieve"
+   ]
+  },
+  {
+   "k": "t217180",
+   "t": "The Chemistry of Death",
+   "rel": [],
+   "src": [
+    "novel:The Chemistry of Death"
+   ]
+  },
+  {
+   "k": "t222766",
+   "t": "The Day of the Jackal",
+   "rel": [
+    "sibling:The Jackal",
+    "sibling:The Day of the Jackal"
+   ],
+   "src": [
+    "novel:The Day of the Jackal"
+   ]
+  },
+  {
+   "k": "t236235",
+   "t": "The Gentlemen",
+   "rel": [
+    "original:The Gentlemen*"
+   ],
+   "src": []
+  },
+  {
+   "k": "t245703",
+   "t": "Dept. Q",
+   "rel": [],
+   "src": [
+    "novels:Department Q"
+   ]
+  },
+  {
+   "k": "t255661",
+   "t": "Young Sherlock",
+   "rel": [],
+   "src": [
+    "novels:Young Sherlock Holmes"
+   ]
+  },
+  {
+   "k": "t273207",
+   "t": "Neagley",
+   "rel": [
+    "original:Reacher*"
+   ],
+   "src": []
   }
  ],
  "noItem": [
@@ -11271,6 +17226,951 @@
    "k": "m1375646",
    "t": "Colony",
    "y": 2026
+  },
+  {
+   "k": "t126",
+   "t": "Unsolved Mysteries",
+   "y": 1988
+  },
+  {
+   "k": "t1104",
+   "t": "Mad Men",
+   "y": 2007
+  },
+  {
+   "k": "t1400",
+   "t": "Seinfeld",
+   "y": 1989
+  },
+  {
+   "k": "t1401",
+   "t": "Hell on Wheels",
+   "y": 2011
+  },
+  {
+   "k": "t1408",
+   "t": "House",
+   "y": 2004
+  },
+  {
+   "k": "t1411",
+   "t": "Person of Interest",
+   "y": 2011
+  },
+  {
+   "k": "t1421",
+   "t": "Modern Family",
+   "y": 2009
+  },
+  {
+   "k": "t1438",
+   "t": "The Wire",
+   "y": 2002
+  },
+  {
+   "k": "t1621",
+   "t": "Boardwalk Empire",
+   "y": 2010
+  },
+  {
+   "k": "t1705",
+   "t": "Fringe",
+   "y": 2008
+  },
+  {
+   "k": "t2288",
+   "t": "Prison Break",
+   "y": 2005
+  },
+  {
+   "k": "t2710",
+   "t": "It's Always Sunny in Philadelphia",
+   "y": 2005
+  },
+  {
+   "k": "t2947",
+   "t": "Veep",
+   "y": 2012
+  },
+  {
+   "k": "t3322",
+   "t": "Oz",
+   "y": 1997
+  },
+  {
+   "k": "t4546",
+   "t": "Curb Your Enthusiasm",
+   "y": 2000
+  },
+  {
+   "k": "t4607",
+   "t": "Lost",
+   "y": 2004
+  },
+  {
+   "k": "t5920",
+   "t": "The Mentalist",
+   "y": 2008
+  },
+  {
+   "k": "t15621",
+   "t": "The Newsroom",
+   "y": 2012
+  },
+  {
+   "k": "t18347",
+   "t": "Community",
+   "y": 2009
+  },
+  {
+   "k": "t31078",
+   "t": "Bored to Death",
+   "y": 2009
+  },
+  {
+   "k": "t32573",
+   "t": "Strike Back",
+   "y": 2010
+  },
+  {
+   "k": "t32962",
+   "t": "Louie",
+   "y": 2010
+  },
+  {
+   "k": "t34003",
+   "t": "Whites",
+   "y": 2010
+  },
+  {
+   "k": "t39510",
+   "t": "Touch",
+   "y": 2012
+  },
+  {
+   "k": "t42009",
+   "t": "Black Mirror",
+   "y": 2011
+  },
+  {
+   "k": "t46648",
+   "t": "True Detective",
+   "y": 2014
+  },
+  {
+   "k": "t47450",
+   "t": "Into the Badlands",
+   "y": 2015
+  },
+  {
+   "k": "t47663",
+   "t": "The Ark",
+   "y": 2023
+  },
+  {
+   "k": "t47665",
+   "t": "Black Sails",
+   "y": 2014
+  },
+  {
+   "k": "t48891",
+   "t": "Brooklyn Nine-Nine",
+   "y": 2013
+  },
+  {
+   "k": "t52814",
+   "t": "Halo",
+   "y": 2022
+  },
+  {
+   "k": "t60574",
+   "t": "Peaky Blinders",
+   "y": 2013
+  },
+  {
+   "k": "t60625",
+   "t": "Rick and Morty",
+   "y": 2013
+  },
+  {
+   "k": "t61056",
+   "t": "How to Get Away with Murder",
+   "y": 2014
+  },
+  {
+   "k": "t61222",
+   "t": "BoJack Horseman",
+   "y": 2014
+  },
+  {
+   "k": "t61664",
+   "t": "Sense8",
+   "y": 2015
+  },
+  {
+   "k": "t62560",
+   "t": "Mr. Robot",
+   "y": 2015
+  },
+  {
+   "k": "t62710",
+   "t": "Blindspot",
+   "y": 2015
+  },
+  {
+   "k": "t62852",
+   "t": "Billions",
+   "y": 2016
+  },
+  {
+   "k": "t64158",
+   "t": "River",
+   "y": 2015
+  },
+  {
+   "k": "t64199",
+   "t": "Sneaky Pete",
+   "y": 2015
+  },
+  {
+   "k": "t65494",
+   "t": "The Crown",
+   "y": 2016
+  },
+  {
+   "k": "t65495",
+   "t": "Atlanta",
+   "y": 2016
+  },
+  {
+   "k": "t66573",
+   "t": "The Good Place",
+   "y": 2016
+  },
+  {
+   "k": "t67070",
+   "t": "Fleabag",
+   "y": 2016
+  },
+  {
+   "k": "t67136",
+   "t": "This Is Us",
+   "y": 2016
+  },
+  {
+   "k": "t67699",
+   "t": "Tash ma Tash",
+   "y": 1993
+  },
+  {
+   "k": "t67883",
+   "t": "Insecure",
+   "y": 2016
+  },
+  {
+   "k": "t69061",
+   "t": "The OA",
+   "y": 2016
+  },
+  {
+   "k": "t69740",
+   "t": "Ozark",
+   "y": 2017
+  },
+  {
+   "k": "t70523",
+   "t": "Dark",
+   "y": 2017
+  },
+  {
+   "k": "t70593",
+   "t": "Kingdom",
+   "y": 2019
+  },
+  {
+   "k": "t71578",
+   "t": "Atypical",
+   "y": 2017
+  },
+  {
+   "k": "t71715",
+   "t": "Good Girls",
+   "y": 2018
+  },
+  {
+   "k": "t72750",
+   "t": "Killing Eve",
+   "y": 2018
+  },
+  {
+   "k": "t72792",
+   "t": "Safe",
+   "y": 2018
+  },
+  {
+   "k": "t73107",
+   "t": "Barry",
+   "y": 2018
+  },
+  {
+   "k": "t73375",
+   "t": "Tom Clancy's Jack Ryan",
+   "y": 2018
+  },
+  {
+   "k": "t73467",
+   "t": "Godless",
+   "y": 2017
+  },
+  {
+   "k": "t73544",
+   "t": "Warrior",
+   "y": 2019
+  },
+  {
+   "k": "t74387",
+   "t": "Final Space",
+   "y": 2018
+  },
+  {
+   "k": "t74577",
+   "t": "The End of the F***ing World",
+   "y": 2017
+  },
+  {
+   "k": "t75663",
+   "t": "Deadly Class",
+   "y": 2019
+  },
+  {
+   "k": "t76331",
+   "t": "Succession",
+   "y": 2018
+  },
+  {
+   "k": "t76669",
+   "t": "Elite",
+   "y": 2018
+  },
+  {
+   "k": "t76747",
+   "t": "On My Block",
+   "y": 2018
+  },
+  {
+   "k": "t77400",
+   "t": "The Innocents",
+   "y": 2018
+  },
+  {
+   "k": "t79696",
+   "t": "Manifest",
+   "y": 2018
+  },
+  {
+   "k": "t80307",
+   "t": "Bodyguard",
+   "y": 2018
+  },
+  {
+   "k": "t80707",
+   "t": "GHOUL",
+   "y": 2018
+  },
+  {
+   "k": "t80752",
+   "t": "See",
+   "y": 2019
+  },
+  {
+   "k": "t81355",
+   "t": "When They See Us",
+   "y": 2019
+  },
+  {
+   "k": "t81356",
+   "t": "Sex Education",
+   "y": 2019
+  },
+  {
+   "k": "t81723",
+   "t": "The Gilded Age",
+   "y": 2022
+  },
+  {
+   "k": "t81983",
+   "t": "Paradise PD",
+   "y": 2018
+  },
+  {
+   "k": "t82782",
+   "t": "The Righteous Gemstones",
+   "y": 2019
+  },
+  {
+   "k": "t83605",
+   "t": "Mrs. America",
+   "y": 2020
+  },
+  {
+   "k": "t83659",
+   "t": "Guillermo del Toro's Cabinet of Curiosities",
+   "y": 2022
+  },
+  {
+   "k": "t84231",
+   "t": "Wayne",
+   "y": 2019
+  },
+  {
+   "k": "t84977",
+   "t": "Russian Doll",
+   "y": 2019
+  },
+  {
+   "k": "t85021",
+   "t": "Gangs of London",
+   "y": 2020
+  },
+  {
+   "k": "t85519",
+   "t": "The Other Two",
+   "y": 2019
+  },
+  {
+   "k": "t85552",
+   "t": "Euphoria",
+   "y": 2019
+  },
+  {
+   "k": "t85853",
+   "t": "Perry Mason",
+   "y": 2020
+  },
+  {
+   "k": "t85922",
+   "t": "Space Force",
+   "y": 2020
+  },
+  {
+   "k": "t86248",
+   "t": "Upload",
+   "y": 2020
+  },
+  {
+   "k": "t86430",
+   "t": "Your Honor",
+   "y": 2020
+  },
+  {
+   "k": "t86784",
+   "t": "The Eddy",
+   "y": 2020
+  },
+  {
+   "k": "t87104",
+   "t": "Years and Years",
+   "y": 2019
+  },
+  {
+   "k": "t87382",
+   "t": "Ramy",
+   "y": 2019
+  },
+  {
+   "k": "t87393",
+   "t": "RUN",
+   "y": 2020
+  },
+  {
+   "k": "t88052",
+   "t": "Black Summer",
+   "y": 2019
+  },
+  {
+   "k": "t88055",
+   "t": "Servant",
+   "y": 2019
+  },
+  {
+   "k": "t88589",
+   "t": "Jinn",
+   "y": 2019
+  },
+  {
+   "k": "t88728",
+   "t": "I Think You Should Leave with Tim Robinson",
+   "y": 2019
+  },
+  {
+   "k": "t89852",
+   "t": "Trinkets",
+   "y": 2019
+  },
+  {
+   "k": "t90282",
+   "t": "The Morning Show",
+   "y": 2019
+  },
+  {
+   "k": "t90669",
+   "t": "1899",
+   "y": 2022
+  },
+  {
+   "k": "t90811",
+   "t": "Avenue 5",
+   "y": 2020
+  },
+  {
+   "k": "t92053",
+   "t": "For Life",
+   "y": 2020
+  },
+  {
+   "k": "t93484",
+   "t": "Jupiter's Legacy",
+   "y": 2021
+  },
+  {
+   "k": "t93784",
+   "t": "Tales from the Loop",
+   "y": 2020
+  },
+  {
+   "k": "t93808",
+   "t": "Tribes of Europa",
+   "y": 2021
+  },
+  {
+   "k": "t93870",
+   "t": "SAS Rogue Heroes",
+   "y": 2022
+  },
+  {
+   "k": "t95170",
+   "t": "Betty",
+   "y": 2020
+  },
+  {
+   "k": "t95215",
+   "t": "Reservation Dogs",
+   "y": 2021
+  },
+  {
+   "k": "t95396",
+   "t": "Severance",
+   "y": 2022
+  },
+  {
+   "k": "t95665",
+   "t": "Inventing Anna",
+   "y": 2022
+  },
+  {
+   "k": "t95941",
+   "t": "Zoey's Extraordinary Playlist",
+   "y": 2020
+  },
+  {
+   "k": "t96213",
+   "t": "McMillion$",
+   "y": 2020
+  },
+  {
+   "k": "t96677",
+   "t": "Lupin",
+   "y": 2021
+  },
+  {
+   "k": "t97400",
+   "t": "Midnight Mass",
+   "y": 2021
+  },
+  {
+   "k": "t97546",
+   "t": "Ted Lasso",
+   "y": 2020
+  },
+  {
+   "k": "t98177",
+   "t": "Trying",
+   "y": 2020
+  },
+  {
+   "k": "t98624",
+   "t": "#FreeRayshawn",
+   "y": 2020
+  },
+  {
+   "k": "t99346",
+   "t": "The English",
+   "y": 2022
+  },
+  {
+   "k": "t99844",
+   "t": "Six Windows in the Desert",
+   "y": 2020
+  },
+  {
+   "k": "t100088",
+   "t": "The Last of Us",
+   "y": 2023
+  },
+  {
+   "k": "t100757",
+   "t": "Outer Banks",
+   "y": 2020
+  },
+  {
+   "k": "t100883",
+   "t": "Never Have I Ever",
+   "y": 2020
+  },
+  {
+   "k": "t102434",
+   "t": "The Head",
+   "y": 2020
+  },
+  {
+   "k": "t102540",
+   "t": "The Shrink Next Door",
+   "y": 2021
+  },
+  {
+   "k": "t102619",
+   "t": "I May Destroy You",
+   "y": 2020
+  },
+  {
+   "k": "t102693",
+   "t": "Marvel's 616",
+   "y": 2020
+  },
+  {
+   "k": "t105169",
+   "t": "I'm a Virgo",
+   "y": 2023
+  },
+  {
+   "k": "t105306",
+   "t": "Dirty Lines",
+   "y": 2022
+  },
+  {
+   "k": "t106379",
+   "t": "Fallout",
+   "y": 2024
+  },
+  {
+   "k": "t107485",
+   "t": "Takki",
+   "y": 2012
+  },
+  {
+   "k": "t114068",
+   "t": "The Offer",
+   "y": 2022
+  },
+  {
+   "k": "t114187",
+   "t": "Kings of Jo'Burg",
+   "y": 2020
+  },
+  {
+   "k": "t114655",
+   "t": "The Curse",
+   "y": 2023
+  },
+  {
+   "k": "t114695",
+   "t": "Marvel Studios Legends",
+   "y": 2021
+  },
+  {
+   "k": "t115004",
+   "t": "Mare of Easttown",
+   "y": 2021
+  },
+  {
+   "k": "t116761",
+   "t": "Julia",
+   "y": 2022
+  },
+  {
+   "k": "t117376",
+   "t": "Vincenzo",
+   "y": 2021
+  },
+  {
+   "k": "t117488",
+   "t": "Yellowjackets",
+   "y": 2021
+  },
+  {
+   "k": "t117910",
+   "t": "United States of Al",
+   "y": 2021
+  },
+  {
+   "k": "t118189",
+   "t": "The Serpent Queen",
+   "y": 2022
+  },
+  {
+   "k": "t121710",
+   "t": "Inside Man",
+   "y": 2022
+  },
+  {
+   "k": "t124067",
+   "t": "Winning Time: The Rise of the Lakers Dynasty",
+   "y": 2022
+  },
+  {
+   "k": "t124364",
+   "t": "FROM",
+   "y": 2022
+  },
+  {
+   "k": "t125949",
+   "t": "We Own This City",
+   "y": 2022
+  },
+  {
+   "k": "t128240",
+   "t": "Masameer County",
+   "y": 2021
+  },
+  {
+   "k": "t128306",
+   "t": "The Boss",
+   "y": 2022
+  },
+  {
+   "k": "t128486",
+   "t": "Rashash",
+   "y": 2021
+  },
+  {
+   "k": "t129552",
+   "t": "The Night Agent",
+   "y": 2023
+  },
+  {
+   "k": "t130477",
+   "t": "High Water",
+   "y": 2022
+  },
+  {
+   "k": "t130987",
+   "t": "Dead Ringers",
+   "y": 2023
+  },
+  {
+   "k": "t131046",
+   "t": "Kidnap",
+   "y": 2021
+  },
+  {
+   "k": "t131488",
+   "t": "The Empress",
+   "y": 2022
+  },
+  {
+   "k": "t133748",
+   "t": "Twisted Metal",
+   "y": 2023
+  },
+  {
+   "k": "t134865",
+   "t": "Wolf Pack",
+   "y": 2023
+  },
+  {
+   "k": "t136311",
+   "t": "Shrinking",
+   "y": 2023
+  },
+  {
+   "k": "t136315",
+   "t": "The Bear",
+   "y": 2022
+  },
+  {
+   "k": "t136745",
+   "t": "Shining Vale",
+   "y": 2022
+  },
+  {
+   "k": "t137893",
+   "t": "Griselda",
+   "y": 2024
+  },
+  {
+   "k": "t138169",
+   "t": "Extrapolations",
+   "y": 2023
+  },
+  {
+   "k": "t139396",
+   "t": "The Endless Night",
+   "y": 2023
+  },
+  {
+   "k": "t152393",
+   "t": "Jameel Jeddan",
+   "y": 2022
+  },
+  {
+   "k": "t153312",
+   "t": "Tulsa King",
+   "y": 2022
+  },
+  {
+   "k": "t154385",
+   "t": "BEEF",
+   "y": 2023
+  },
+  {
+   "k": "t155491",
+   "t": "Women at War",
+   "y": 2022
+  },
+  {
+   "k": "t156473",
+   "t": "The Calling",
+   "y": 2022
+  },
+  {
+   "k": "t156819",
+   "t": "Rabbit Hole",
+   "y": 2023
+  },
+  {
+   "k": "t156902",
+   "t": "Kaleidoscope",
+   "y": 2023
+  },
+  {
+   "k": "t157061",
+   "t": "The Devil's Hour",
+   "y": 2022
+  },
+  {
+   "k": "t196080",
+   "t": "Who is our Son?",
+   "y": 2022
+  },
+  {
+   "k": "t196749",
+   "t": "The Quest",
+   "y": 2022
+  },
+  {
+   "k": "t197434",
+   "t": "A Friend of the Family",
+   "y": 2022
+  },
+  {
+   "k": "t201877",
+   "t": "Walker Independence",
+   "y": 2022
+  },
+  {
+   "k": "t204490",
+   "t": "Criminal Record",
+   "y": 2024
+  },
+  {
+   "k": "t208397",
+   "t": "School Spirits",
+   "y": 2023
+  },
+  {
+   "k": "t209437",
+   "t": "Am I Being Unreasonable?",
+   "y": 2022
+  },
+  {
+   "k": "t209479",
+   "t": "Monsieur Spade",
+   "y": 2024
+  },
+  {
+   "k": "t210098",
+   "t": "House of Ninjas",
+   "y": 2024
+  },
+  {
+   "k": "t210232",
+   "t": "The Watcher",
+   "y": 2022
+  },
+  {
+   "k": "t211598",
+   "t": "To Sir, with Love",
+   "y": 2022
+  },
+  {
+   "k": "t214078",
+   "t": "Shahmaran",
+   "y": 2023
+  },
+  {
+   "k": "t214582",
+   "t": "The Devil's Plan",
+   "y": 2023
+  },
+  {
+   "k": "t217825",
+   "t": "The Horror of Dolores Roach",
+   "y": 2023
+  },
+  {
+   "k": "t219998",
+   "t": "37",
+   "y": 2010
+  },
+  {
+   "k": "t241259",
+   "t": "Baby Reindeer",
+   "y": 2024
+  },
+  {
+   "k": "t243360",
+   "t": "Ludwig",
+   "y": 2024
+  },
+  {
+   "k": "t244783",
+   "t": "Al-Naseem High School",
+   "y": 2024
+  },
+  {
+   "k": "t247718",
+   "t": "MobLand",
+   "y": 2025
+  },
+  {
+   "k": "t249039",
+   "t": "Black Rabbit",
+   "y": 2025
+  },
+  {
+   "k": "t249042",
+   "t": "Adolescence",
+   "y": 2025
+  },
+  {
+   "k": "t270476",
+   "t": "Widow's Bay",
+   "y": 2026
+  },
+  {
+   "k": "t285513",
+   "t": "Diary of a Spinster Man",
+   "y": 2025
   }
  ],
  "excludedGroups": [
@@ -11293,6 +18193,15 @@
    ]
   },
   {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
+   ]
+  },
+  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
@@ -11308,15 +18217,6 @@
    "size": 23,
    "types": [
     "animated film series"
-   ]
-  },
-  {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
    ]
   },
   {
@@ -11380,6 +18280,18 @@
    "to": "m231001",
    "a": "Terrifier",
    "b": "All Hallows' Eve"
+  },
+  {
+   "from": "t16997",
+   "to": "t4613",
+   "a": "The Pacific",
+   "b": "Band of Brothers"
+  },
+  {
+   "from": "t113268",
+   "to": "t99492",
+   "a": "The Uncanny Counter",
+   "b": "Search"
   }
  ]
 }
