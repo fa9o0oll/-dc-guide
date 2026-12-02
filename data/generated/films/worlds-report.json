@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-01T21:06:02.997Z",
+ "generatedAt": "2026-12-02T14:41:26.623Z",
  "counts": {
-  "works": 1047,
+  "works": 1048,
   "withEntry": 680,
-  "inWorld": 481,
-  "worlds": 245,
-  "chains": 88,
-  "withRelated": 384,
+  "inWorld": 480,
+  "worlds": 244,
+  "chains": 87,
+  "withRelated": 385,
   "missing": 33,
   "uncurated": 244,
   "curatedGaps": 1,
@@ -16,9 +16,9 @@
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 60,
-  "infoEntries": 814,
-  "bytes": 364329,
-  "seconds": 53
+  "infoEntries": 813,
+  "bytes": 364051,
+  "seconds": 29
  },
  "missing": [
   {
@@ -6585,8 +6585,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "novels:James Bond",
-    "story:Quantum of Solace"
+    "story:Quantum of Solace",
+    "novels:James Bond"
    ]
   },
   {
@@ -9421,6 +9421,14 @@
     "derived:Peacemaker"
    ],
    "src": []
+  },
+  {
+   "k": "t204832",
+   "t": "MASHLE: MAGIC AND MUSCLES",
+   "rel": [],
+   "src": [
+    "manga:Mashle"
+   ]
   }
  ],
  "noItem": [
@@ -10347,6 +10355,11 @@
   {
    "k": "m965150",
    "t": "Aftersun",
+   "y": 2022
+  },
+  {
+   "k": "m899112",
+   "t": "Violent Night",
    "y": 2022
   },
   {
