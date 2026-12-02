@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T14:42:16.370Z",
+ "at": "2026-12-02T16:22:52.743Z",
  "failed": [],
  "lists": {
   "gp.console": "All Console Games (577)",
@@ -140,7 +140,7 @@
   "Guilty Gear Xrd: Sign": "—",
   "Injustice: Gods Among Us": "—",
   "Team Sonic Racing": "—",
-  "Dragon Ball: Xenoverse 2": "—",
+  "Dragon Ball: Xenoverse 2": "ps:month:ps4+ps5",
   "Sword Art Online Re: Hollow Fragment": "—",
   "Borderlands: The Handsome Collection": "—",
   "Ultra Street Fighter IV": "—",
@@ -331,30 +331,39 @@
    "streamingSupported": false
   },
   "month": {
-   "conceptId": 201061,
-   "name": "Dead Island 2",
-   "nameEn": "Dead Island 2",
-   "conceptUrl": "https://store.playstation.com/en-sa/concept/201061",
-   "imageUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202208/1012/V6WJkRhfNIQ3ePfAmrLSfGng.png",
+   "conceptId": 10007451,
+   "name": "Amnesia: The Bunker",
+   "nameEn": "Amnesia: The Bunker",
+   "conceptUrl": "https://store.playstation.com/en-sa/concept/10007451",
+   "imageUrl": "https://image.api.playstation.com/vulcan/ap/rnd/202305/1613/9777cf3a37b8f0c06587f69d4385944e9169ec1d433e4c27.png",
    "genre": [
-    "ACTION",
+    "HORROR",
+    "HORROR",
     "ACTION"
    ],
    "ageRating": {
-    "authority": "GCAM",
-    "description": "GMEDIA 18",
-    "name": "GCAM_18",
-    "url": "https://image.api.playstation.com/grc/images/ratings/hd/gmedia/18.png",
-    "url4k": "https://image.api.playstation.com/grc/images/ratings/4k/gmedia/18.png",
-    "descriptors": [],
+    "authority": "Generic",
+    "description": "IARC 18+",
+    "name": "GENERIC_18",
+    "url": "https://image.api.playstation.com/grc/images/ratings/hd/generic/iarc_18.png",
+    "url4k": "https://image.api.playstation.com/grc/images/ratings/4k/generic/iarc_18.png",
+    "descriptors": [
+     {
+      "description": "Extreme Violence",
+      "name": "GENERIC_EXTREME_VIOLENCE"
+     },
+     {
+      "description": "Strong Language",
+      "name": "GENERIC_STRONG_LANGUAGE"
+     }
+    ],
     "interactiveElements": []
    },
    "device": [
-    "PS5",
     "PS4"
    ],
-   "releaseDate": "2023-04-20T21:00:00Z",
-   "productId": "EP4062-PPSA03099_00-DI2MAINSIEEPS500",
+   "releaseDate": "2023-06-06T07:00:00Z",
+   "productId": "EP1188-CUSA40995_00-AMNESIATHEBUNKER",
    "streamingSupported": false
   }
  }

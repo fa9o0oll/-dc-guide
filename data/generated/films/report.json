@@ -8,6 +8,13 @@
   }
  ],
  "seriesWithoutCollection": [],
+ "episodes": {
+  "series": 9,
+  "episodes": 241,
+  "arabic": 121,
+  "ours": 0,
+  "failed": []
+ },
  "franchiseProblems": [],
  "counts": {
   "lines": 494,
