@@ -1,0 +1,32 @@
+[
+ {
+  "id": "m1226863",
+  "title": "The Super Mario Galaxy Movie",
+  "year": 2026,
+  "kind": "movie"
+ },
+ {
+  "id": "m37135",
+  "title": "Tarzan",
+  "year": 1999,
+  "kind": "movie"
+ },
+ {
+  "id": "m502356",
+  "title": "The Super Mario Bros. Movie",
+  "year": 2023,
+  "kind": "movie"
+ },
+ {
+  "id": "t33880",
+  "title": "The Legend of Korra",
+  "year": 2012,
+  "kind": "tv"
+ },
+ {
+  "id": "t235930",
+  "title": "Devil May Cry",
+  "year": 2025,
+  "kind": "tv"
+ }
+]

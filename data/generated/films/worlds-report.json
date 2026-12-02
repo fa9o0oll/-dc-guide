@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-02T20:18:30.267Z",
+ "generatedAt": "2026-12-02T23:14:00.249Z",
  "counts": {
-  "works": 1463,
-  "withEntry": 906,
-  "inWorld": 578,
-  "worlds": 292,
-  "chains": 107,
-  "withRelated": 555,
-  "missing": 129,
-  "uncurated": 340,
+  "works": 1452,
+  "withEntry": 897,
+  "inWorld": 572,
+  "worlds": 288,
+  "chains": 106,
+  "withRelated": 549,
+  "missing": 130,
+  "uncurated": 335,
   "curatedGaps": 1,
-  "collectionGaps": 104,
+  "collectionGaps": 100,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
-  "chronoAuto": 69,
-  "infoEntries": 1063,
-  "bytes": 465614,
-  "seconds": 663
+  "chronoAuto": 67,
+  "infoEntries": 1051,
+  "bytes": 465100,
+  "seconds": 1074
  },
  "missing": [
   {
@@ -1345,6 +1345,25 @@
       "Supergirl",
       "Clayface",
       "The People v. Gorilla Grodd"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t246",
+   "t": "Avatar: The Last Airbender",
+   "y": 2005,
+   "worlds": [
+    {
+     "name": "World of Avatar",
+     "kind": "universe",
+     "size": 5,
+     "order": [
+      "Avatar: The Last Airbender",
+      "The Last Airbender",
+      "The Legend of Korra",
+      "Avatar: The Last Airbender",
+      "Avatar Aang: The Last Airbender"
      ]
     }
    ]
@@ -4960,12 +4979,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -4973,12 +4992,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -5882,20 +5901,6 @@
    "name": "Halloween"
   },
   {
-   "k": "m647",
-   "t": "Final Fantasy VII: Advent Children",
-   "y": 2005,
-   "via": "collection",
-   "name": "Final Fantasy VII"
-  },
-  {
-   "k": "m390734",
-   "t": "Kingsglaive: Final Fantasy XV",
-   "y": 2016,
-   "via": "collection",
-   "name": "Final Fantasy Triple"
-  },
-  {
    "k": "m547016",
    "t": "The Old Guard",
    "y": 2020,
@@ -6176,13 +6181,6 @@
    "name": "The Lego Movie"
   },
   {
-   "k": "m37135",
-   "t": "Tarzan",
-   "y": 1999,
-   "via": "collection",
-   "name": "Tarzan (Animation)"
-  },
-  {
    "k": "m137116",
    "t": "Smurfs: The Lost Village",
    "y": 2017,
@@ -6246,13 +6244,6 @@
    "name": "Minions"
   },
   {
-   "k": "m13648",
-   "t": "Resident Evil: Degeneration",
-   "y": 2008,
-   "via": "collection",
-   "name": "Resident Evil (Animated)"
-  },
-  {
    "k": "m361743",
    "t": "Top Gun: Maverick",
    "y": 2022,
@@ -6265,20 +6256,6 @@
    "y": 2021,
    "via": "world",
    "name": "101 Dalmatians universe"
-  },
-  {
-   "k": "m133121",
-   "t": "Resident Evil: Damnation",
-   "y": 2012,
-   "via": "collection",
-   "name": "Resident Evil (Animated)"
-  },
-  {
-   "k": "m400136",
-   "t": "Resident Evil: Vendetta",
-   "y": 2017,
-   "via": "collection",
-   "name": "Resident Evil (Animated)"
   },
   {
    "k": "m539681",
@@ -6692,6 +6669,13 @@
    "y": 2025,
    "via": "collection",
    "name": "Superman (DCU)"
+  },
+  {
+   "k": "t246",
+   "t": "Avatar: The Last Airbender",
+   "y": 2005,
+   "via": "world",
+   "name": "World of Avatar"
   },
   {
    "k": "t456",
@@ -8390,16 +8374,6 @@
     ]
    },
    {
-    "group": "Final Fantasy VII universe",
-    "order": [
-     "Final Fantasy VII: Last Order",
-     "Final Fantasy VII: Advent Children"
-    ],
-    "moved": [
-     "Final Fantasy VII: Last Order ← before Final Fantasy VII: Advent Children [wikipedia]"
-    ]
-   },
-   {
     "group": "The Witcher universe",
     "order": [
      "The Hexer",
@@ -8870,17 +8844,6 @@
     ],
     "moved": [
      "X-Men: First Class ← prequel X-Men [wikipedia,tmdb]"
-    ]
-   },
-   {
-    "group": "col Final Fantasy VII",
-    "order": [
-     "Final Fantasy VII: Last Order",
-     "Final Fantasy VII: Advent Children",
-     "Final Fantasy VII: On the Way to a Smile - Episode Denzel"
-    ],
-    "moved": [
-     "Final Fantasy VII: Last Order ← before Final Fantasy VII: Advent Children [wikipedia]"
     ]
    },
    {
@@ -9798,16 +9761,6 @@
    "lack": []
   },
   {
-   "k": "m647",
-   "t": "Final Fantasy VII: Advent Children",
-   "col": "Final Fantasy VII",
-   "world": "Final Fantasy VII universe",
-   "extra": [],
-   "lack": [
-    "m59300 m59300"
-   ]
-  },
-  {
    "k": "m8681",
    "t": "Taken",
    "col": "Taken",
@@ -10017,16 +9970,6 @@
    ]
   },
   {
-   "k": "m37135",
-   "t": "Tarzan",
-   "col": "Tarzan (Animation)",
-   "world": "Tarzan",
-   "extra": [
-    "t2395 The Legend of Tarzan"
-   ],
-   "lack": []
-  },
-  {
    "k": "m438148",
    "t": "Minions: The Rise of Gru",
    "col": "Minions",
@@ -10042,25 +9985,6 @@
    ]
   },
   {
-   "k": "m13648",
-   "t": "Resident Evil: Degeneration",
-   "col": "Resident Evil (Animated)",
-   "world": "Resident Evil universe",
-   "extra": [
-    "m1576 Resident Evil",
-    "m1577 Resident Evil: Apocalypse",
-    "m7737 Resident Evil: Extinction",
-    "m35791 Resident Evil: Afterlife",
-    "m71679 Resident Evil: Retribution",
-    "m173897 Resident Evil: The Final Chapter",
-    "m460458 Resident Evil: Welcome to Raccoon City"
-   ],
-   "lack": [
-    "m400136 Resident Evil: Vendetta",
-    "m1083862 Resident Evil: Death Island"
-   ]
-  },
-  {
    "k": "m361743",
    "t": "Top Gun: Maverick",
    "col": "Top Gun",
@@ -10068,25 +9992,6 @@
    "extra": [],
    "lack": [
     "m1229934 m1229934"
-   ]
-  },
-  {
-   "k": "m133121",
-   "t": "Resident Evil: Damnation",
-   "col": "Resident Evil (Animated)",
-   "world": "Resident Evil universe",
-   "extra": [
-    "m1576 Resident Evil",
-    "m1577 Resident Evil: Apocalypse",
-    "m7737 Resident Evil: Extinction",
-    "m35791 Resident Evil: Afterlife",
-    "m71679 Resident Evil: Retribution",
-    "m173897 Resident Evil: The Final Chapter",
-    "m460458 Resident Evil: Welcome to Raccoon City"
-   ],
-   "lack": [
-    "m400136 Resident Evil: Vendetta",
-    "m1083862 Resident Evil: Death Island"
    ]
   },
   {
@@ -10670,18 +10575,6 @@
    ]
   },
   {
-   "k": "m1226863",
-   "t": "The Super Mario Galaxy Movie",
-   "rel": [
-    "sibling:Super Mario Brothers: Great Mission to Rescue Princess Peach"
-   ],
-   "src": [
-    "game:Super Mario Galaxy",
-    "game:Super Mario Galaxy 2",
-    "games:Mario"
-   ]
-  },
-  {
    "k": "m2501",
    "t": "The Bourne Identity",
    "rel": [
@@ -10805,6 +10698,7 @@
    "k": "m652",
    "t": "Troy",
    "rel": [
+    "sibling:The Odyssey",
     "sibling:Helen of Troy"
    ],
    "src": [
@@ -11564,6 +11458,7 @@
    "t": "The Odyssey",
    "rel": [
     "sibling:O Brother, Where Art Thou?",
+    "sibling:The Odyssey",
     "sibling:The Return",
     "sibling:Ulysses",
     "sibling:The Return of Ringo",
@@ -12500,14 +12395,6 @@
    ]
   },
   {
-   "k": "m378064",
-   "t": "A Silent Voice: The Movie",
-   "rel": [],
-   "src": [
-    "manga:A Silent Voice"
-   ]
-  },
-  {
    "k": "m59436",
    "t": "Midnight in Paris",
    "rel": [],
@@ -13294,22 +13181,6 @@
    ]
   },
   {
-   "k": "m647",
-   "t": "Final Fantasy VII: Advent Children",
-   "rel": [],
-   "src": [
-    "game:Final Fantasy VII"
-   ]
-  },
-  {
-   "k": "m390734",
-   "t": "Kingsglaive: Final Fantasy XV",
-   "rel": [],
-   "src": [
-    "game:Final Fantasy XV"
-   ]
-  },
-  {
    "k": "m547016",
    "t": "The Old Guard",
    "rel": [],
@@ -13544,19 +13415,6 @@
    "src": []
   },
   {
-   "k": "m37135",
-   "t": "Tarzan",
-   "rel": [
-    "sibling:Greystoke: The Legend of Tarzan, Lord of the Apes",
-    "sibling:Tarzan the Ape Man",
-    "sibling:Tarzan the Ape Man",
-    "sibling:Tarzan of the Apes"
-   ],
-   "src": [
-    "novel:Tarzan of the Apes"
-   ]
-  },
-  {
    "k": "m137116",
    "t": "Smurfs: The Lost Village",
    "rel": [],
@@ -13643,16 +13501,6 @@
     "original:Breaking Bad*"
    ],
    "src": []
-  },
-  {
-   "k": "m502356",
-   "t": "The Super Mario Bros. Movie",
-   "rel": [
-    "sibling:Super Mario Brothers: Great Mission to Rescue Princess Peach"
-   ],
-   "src": [
-    "games:Mario"
-   ]
   },
   {
    "k": "m205596",
@@ -13853,12 +13701,14 @@
    "src": []
   },
   {
-   "k": "t204832",
-   "t": "MASHLE: MAGIC AND MUSCLES",
-   "rel": [],
-   "src": [
-    "manga:Mashle"
-   ]
+   "k": "t246",
+   "t": "Avatar: The Last Airbender",
+   "rel": [
+    "derived:The Last Airbender",
+    "derived:Avatar Aang: The Last Airbender",
+    "derived:Avatar: The Last Airbender"
+   ],
+   "src": []
   },
   {
    "k": "t456",
@@ -16123,11 +15973,6 @@
    "y": 2022
   },
   {
-   "k": "m475215",
-   "t": "Mirai",
-   "y": 2018
-  },
-  {
    "k": "t225180",
    "t": "BLUE EYE SAMURAI",
    "y": 2023
@@ -16323,11 +16168,6 @@
    "y": 2006
   },
   {
-   "k": "m553600",
-   "t": "Promare",
-   "y": 2019
-  },
-  {
    "k": "m96721",
    "t": "Rush",
    "y": 2013
@@ -16501,11 +16341,6 @@
    "k": "m158852",
    "t": "Tomorrowland",
    "y": 2015
-  },
-  {
-   "k": "m129",
-   "t": "Spirited Away",
-   "y": 2001
   },
   {
    "k": "m138832",
@@ -17808,6 +17643,11 @@
    "y": 2022
   },
   {
+   "k": "t99777",
+   "t": "Onyx Equinox",
+   "y": 2020
+  },
+  {
    "k": "t99844",
    "t": "Six Windows in the Desert",
    "y": 2020
@@ -18175,19 +18015,19 @@
  ],
  "excludedGroups": [
   {
-   "g": "Q65120698",
-   "name": "list of Illumination films",
+   "g": "Q26705935",
+   "name": "BBC's 100 Greatest Films of the 21st Century",
    "why": "list",
-   "size": 15,
+   "size": 102,
    "types": [
     "Wikimedia list article"
    ]
   },
   {
-   "g": "Q26705935",
-   "name": "BBC's 100 Greatest Films of the 21st Century",
+   "g": "Q65120698",
+   "name": "list of Illumination films",
    "why": "list",
-   "size": 102,
+   "size": 15,
    "types": [
     "Wikimedia list article"
    ]
@@ -18206,15 +18046,6 @@
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
    "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
-   "g": "Q104830727",
-   "name": "Studio Ghibli Feature Films",
-   "why": "catalog",
-   "size": 23,
    "types": [
     "animated film series"
    ]

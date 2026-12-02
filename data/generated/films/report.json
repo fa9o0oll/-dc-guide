@@ -9,28 +9,63 @@
  ],
  "seriesWithoutCollection": [],
  "trakt": {
-  "added": 414,
-  "anime": 12
+  "added": 416,
+  "anime": 10
+ },
+ "anime": {
+  "out": 23,
+  "notInAnime": [
+   {
+    "id": "m1226863",
+    "title": "The Super Mario Galaxy Movie",
+    "year": 2026,
+    "kind": "movie"
+   },
+   {
+    "id": "m37135",
+    "title": "Tarzan",
+    "year": 1999,
+    "kind": "movie"
+   },
+   {
+    "id": "m502356",
+    "title": "The Super Mario Bros. Movie",
+    "year": 2023,
+    "kind": "movie"
+   },
+   {
+    "id": "t33880",
+    "title": "The Legend of Korra",
+    "year": 2012,
+    "kind": "tv"
+   },
+   {
+    "id": "t235930",
+    "title": "Devil May Cry",
+    "year": 2025,
+    "kind": "tv"
+   }
+  ]
  },
  "episodes": {
-  "series": 423,
-  "episodes": 22404,
-  "arabic": 9935,
+  "series": 424,
+  "episodes": 22461,
+  "arabic": 9939,
   "ours": 0,
   "failed": []
  },
  "franchiseProblems": [],
  "counts": {
   "lines": 494,
-  "films": 1040,
-  "tv": 423,
-  "added": 849,
-  "collections": 211,
+  "films": 1028,
+  "tv": 424,
+  "added": 843,
+  "collections": 205,
   "franchises": 116,
-  "withProviders": 965,
+  "withProviders": 959,
   "adult": 0,
-  "arabicOverviews": 1370,
-  "ourArabic": 645,
+  "arabicOverviews": 1359,
+  "ourArabic": 640,
   "noPoster": 8
  }
 }
