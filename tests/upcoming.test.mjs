@@ -172,6 +172,15 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['fold-main',
     const lit = () => page.evaluate(() => [document.body.dataset.here, getComputedStyle(document.body).getPropertyValue('--lit').trim()]);
     await page.waitForTimeout(900); const l0 = await lit();
     check(`${name}: لون النقش من البوابة التي أمامك`, l0[0] === 'anime' && /255, 143, 163|#ff8fa3/i.test(l0[1]), l0);
+    // عتبة البوابات (E107): أزرار التنقل فوق الأبواب لا تحتها، كل اسم بخط بابه ولونه، والمعين تحت البوابة التي أمامك، وما يتحرك فيها transform وopacity
+    const hn = await page.evaluate(() => { const n = document.querySelector('.hall-nav'), r = n.getBoundingClientRect(), doors = document.getElementById('doors').getBoundingClientRect(), bs = [...n.querySelectorAll('button')];
+      const mk = n.querySelector('.hn-mark').getBoundingClientRect(), cur = n.querySelector('[aria-current=true]'), cr = cur?.getBoundingClientRect(), ok = new Set(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity', 'translate', 'rotate', 'scale']);
+      return { above: r.bottom <= doors.top + 1 && r.top > 0, cur: cur?.dataset.to, mark: cr ? Math.abs((mk.left + mk.width / 2) - (cr.left + cr.width / 2)) : 99, sizes: bs.map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]),
+        fonts: bs.map(b => getComputedStyle(b).fontFamily.split(',')[0].replace(/"/g, '').trim()).join(), inside: bs.every(b => { const q = b.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth; }),
+        lit: cur ? [getComputedStyle(cur.querySelector('b')).opacity, getComputedStyle(cur).getPropertyValue('--c').trim()] : null,
+        props: [...new Set(n.getAnimations({ subtree: true }).flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k))))].filter(p => !ok.has(p)), lintel: getComputedStyle(document.querySelector('.hub-top .lintel')).display }; });
+    check(`${name}: أسماء البوابات فوق الأبواب (العتبة نزلت فوق المداخل)، كلٌّ بخط بابه، وكلها في الشاشة وبحجم يُلمس`, hn.above && hn.fonts === 'Lalezar,Changa,Marhey,Kufi,Handjet' && hn.inside && hn.sizes.every(([w, h]) => w >= 60 && h >= 44) && hn.lintel === 'none', hn);
+    check(`${name}: اسم البوابة التي أمامك مشتعل بلونها، والمعين تحته، وما يتحرك فيها transform وopacity وحدهما`, hn.cur === 'anime' && hn.mark <= 2 && hn.lit?.[0] === '1' && /ff8fa3/i.test(hn.lit[1]) && !hn.props.length, hn);
     // الجارة قد يخرج أكثرها عن الشاشة الضيقة، فيُضغط على ما يظهر منها
     const tapDoor = async g => { const b = await page.locator(`.door.${g}`).boundingBox(); const x = Math.min(w - 6, Math.max(6, b.x + b.width * .5)); if (mobile) await page.touchscreen.tap(x, b.y + b.height * .5); else await page.mouse.click(x, b.y + b.height * .5); };
     await tapDoor('marvel'); await page.waitForTimeout(1100);

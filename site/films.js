@@ -36,6 +36,9 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 
 // عدّ عربي: 1 فيلم واحد، 2 فيلمان، 3 إلى 10 أفلام، 11 فأكثر فيلماً
 const count = (n, [one, two, few, many, sing]) => { const m = n % 100; return n === 1 ? one : n === 2 ? two : m >= 3 && m <= 10 ? `${n} ${few}` : m >= 11 ? `${n} ${many}` : `${n} ${sing}`; };
+// منذ متى: «قبل دقيقة» و«قبل دقيقتين» و«قبل 3 دقائق» و«قبل 15 دقيقة»، وكذلك الساعات والأيام (نافذتا Letterboxd وTrakt)
+const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'الآن' : 'قبل ' + (m < 60 ? count(m, ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة', 'دقيقة'])
+  : m < 1440 ? count(Math.round(m / 60), ['ساعة', 'ساعتين', 'ساعات', 'ساعة', 'ساعة']) : count(Math.round(m / 1440), ['يوم', 'يومين', 'أيام', 'يوماً', 'يوم'])); };
 const nFilms = n => count(n, ['فيلم واحد', 'فيلمان', 'أفلام', 'فيلماً', 'فيلم']), nParts = n => count(n, ['جزء واحد', 'جزءان', 'أجزاء', 'جزءاً', 'جزء']);
 const rt = m => !m ? '' : m < 60 ? `${m}د` : `${Math.floor(m / 60)}س${m % 60 ? ` ${m % 60}د` : ''}`;
 const today = new Date().toISOString().slice(0, 10);
@@ -73,7 +76,8 @@ const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list
 
 // ---------- المسلسلات (E106): قاعة ثانية في القائمة نفسها، وكل مسلسل «تذكرة موسم» تُخرم ثقوبها حلقةً حلقة.
 // سجل الحلقات P.eps[المسلسل] = { 'الموسم-الحلقة': 1 } (والمسلسل tرقمه في TMDB)، يزامَن بين الأجهزة (sync.js: e|المسلسل|م-ح) ومع Trakt حلقةً حلقة
-// (tvرقم|م-ح، المحور series في scripts/lib-trakt.mjs). و«التالي في المشاهدة» على المسلسل كله كما كان (P.films = next، قائمة المشاهدة في Trakt).
+// (tvرقم|م-ح، المحور series في scripts/lib-trakt.mjs). و«سأشاهده» على المسلسل كله (P.films = next كـ«التالي» في الأفلام، قائمة المشاهدة في Trakt؛
+// اسمه في هذه القاعة «سأشاهده» لا «التالي» فلا يختلط بـ«حلقتك التالية»، E108).
 // وP.lw[المسلسل]: آخر ما شاهدت منه على هذا الجهاز (لترتيب «آخر ما شاهدته»). ومن البناء f.sa: لكل موسم [رقمه، حلقاته، ما عُرض منها، أول حلقة إن لم تكن 1].
 // حاله من حلقاته: لم تبدأه (أو «التالي»)، تشاهده (بعد آخر حلقة شاهدتها حلقة معروضة)، لحقت عليه (يُعرض وما بعد آخر ما شاهدت لم يُعرض بعد)، أكملته (انتهى عرضه)
 const isTv = f => f?.kind === 'tv';
@@ -246,7 +250,7 @@ function chipsHTML() { const tv = ui.view === 'tv', L = D.films.filter(f => isTv
   const genres = {}; for (const f of L) for (const g of f.genres) genres[g] = (genres[g] || 0) + 1;
   const decades = [...new Set(L.map(f => Math.floor((f.year || 0) / 10) * 10).filter(Boolean))].sort((a, b) => b - a);
   const nSeen = L.filter(doneOf).length, n = k => L.filter(f => tvState(f) === k).length, w = tv ? n('watching') + n('caught') : 0;
-  const status = tv ? c('tst', 'todo', 'لم أكمله') + (w ? c('tst', 'watching', `أشاهده <bdi>${w}</bdi>`) : '') + (n('next') ? c('tst', 'next', 'التالي') : '') + c('tst', 'done', `أكملته${nSeen ? ` <bdi>${nSeen}</bdi>` : ''}`) + c('tst', 'all', 'الكل')
+  const status = tv ? c('tst', 'todo', 'لم أكمله') + (w ? c('tst', 'watching', `أشاهده <bdi>${w}</bdi>`) : '') + (n('next') ? c('tst', 'next', 'سأشاهده') : '') + c('tst', 'done', `أكملته${nSeen ? ` <bdi>${nSeen}</bdi>` : ''}`) + c('tst', 'all', 'الكل')
     : c('status', 'todo', 'لم أشاهده') + c('status', 'next', 'التالي') + c('status', 'watched', `شاهدته${nSeen ? ` <bdi>${nSeen}</bdi>` : ''}`) + c('status', 'all', 'الكل مع ما شاهدته') + (L.some(unreleased) ? c('status', 'soon', 'لم يصدر بعد') : '');
   const [sk, SS] = tv ? ['tsort', TSORTS] : ['sort', SORTS];
   return status
@@ -608,12 +612,12 @@ ${f.ask ? `<section class="sec"><p class="ask">${esc(f.ask)}</p></section>` : ''
 ${isTv(f) && !pv ? `<div id="tvx">${tvxHTML(f, null)}</div>` : ''}${whereSec(f)}<div id="wslot" data-k="${keyOf(f)}">${worldHTML(f)}</div>
 ${(m.directors?.length || m.cast?.length) ? `<section class="sec"><h3>الطاقم</h3><p class="people">${m.directors?.length ? `<b>${f.kind === 'tv' ? 'صنّاع المسلسل' : 'الإخراج'}:</b> <bdi dir="ltr">${m.directors.map(esc).join(', ')}</bdi><br>` : ''}${m.cast?.length ? `<b>التمثيل:</b> <bdi dir="ltr">${m.cast.map(esc).join(', ')}</bdi>` : ''}</p></section>` : ''}
 ${linksSec(f)}`; }
-// ---------- بطاقة المسلسل (E106): «التالي في المشاهدة» قبل أن تبدأه، و«شاهدته من قبل/شاهدت كل ما عُرض» بتأكيد (لما شاهدته قبل أن يكون هنا: يصل Trakt
+// ---------- بطاقة المسلسل (E106): «سأشاهده» قبل أن تبدأه، و«شاهدته من قبل/شاهدت كل ما عُرض» بتأكيد (لما شاهدته قبل أن يكون هنا: يصل Trakt
 // بتواريخ عرضها لا بتاريخ اليوم). ثم «حلقتك التالية» بصورتها واسمها وزرّها، وقسم «الحلقات»: المواسم، وكل حلقة بموعدها ومدتها وتقييمها، تُعلَّم وحدها
 // أو الموسم كله، وتنفتح فتظهر صورها كلها من TMDB (تكبر بلمسة) وملخصها ورابطها. وتعليم حلقة قبلها حلقات معروضة بلا علامة يسأل عنها في مكانه
 const TX = { id: null, s: null, open: null, ask: null, all: null };
 function tvActs(f) { const p = tvProg(f), left = p.aired - p.seen;
-  return `<div class="sh-acts tv-acts">${p.seen || p.state === 'done' ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${P.films[f.id] === 'next'}">${ic('mark')}التالي في المشاهدة</button>`}
+  return `<div class="sh-acts tv-acts">${p.seen || p.state === 'done' ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${P.films[f.id] === 'next'}">${ic('mark')}سأشاهده</button>`}
 ${left > 0 ? (TX.all === f.id ? `<p class="tv-conf" role="group" aria-label="تأكيد">تعلّم ${nEps(left)} مشاهَدة؟ <button class="btn pri" data-act="tv-all-yes">نعم، شاهدتها</button><button class="btn sec" data-act="tv-all-no">لا</button></p>`
   : `<button class="btn sec" data-act="tv-all">${ic('check')}${p.seen ? 'شاهدت كل ما عُرض' : 'شاهدته من قبل'}</button>`) : ''}</div>`; }
 const ovHTML = ep => ep?.overviewAr ? `<p class="ov">${ar(ep.overviewAr)}</p>` : ep?.overviewEn ? `<p class="ov en" dir="ltr" lang="en">${esc(ep.overviewEn)}</p><p class="note">الملخص بالإنجليزية، والترجمة قيد الإعداد.</p>` : '';
@@ -705,7 +709,6 @@ const lbPending = () => { const lb = accState().lb, known = new Set(lb?.known ||
   return o; };
 function lbxHTML() { const st = accState(), l = st.links?.letterboxd, on = !!l?.on, pend = on ? lbPending() : null, user = l?.user || '';
   const passF = st.pass || !accPass() ? `<form class="lbx-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «أضف فيلماً»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>` : '';
-  const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
   const err = on && l.err ? `<p class="msg">${l.err === 'gone' ? 'لم تعد صفحتك في Letterboxd بهذا الاسم: افصله واربطه باسمك الجديد.' : 'تعذّر الوصول إلى يومياتك في آخر قراءة، ويُعاد وحده.'}</p>` : '';
   const file = (k, n, label, open, href) => `<div class="lbx-row lbx-due"><p><b>${n ? nFilms(n) : 'لا شيء'}</b> ${label}</p>${n ? `<button class="btn pri" data-act="lbx-file" data-k="${k}">نزّل الملف</button>` : ''}<a class="btn sec" href="${href}" target="_blank" rel="noopener">${open}</a></div>`;
   return `<h2 id="lbx-h"><bdi dir="ltr">Letterboxd</bdi></h2>
@@ -730,11 +733,12 @@ function lbxFile(k) { const ids = lbPending()[k], q = v => `"${String(v ?? '').r
 // ما وصل من يومياتك في Letterboxd: يصير «شاهدته» هنا ولا يُعاد إرساله. ومن Trakt (E87) للمسلسلات (tرقم): ما اكتمل هناك «شاهدته»،
 // وقائمة المشاهدة «سأشاهده» (لا تنزل بمسلسل شاهدته)، والخروج منها يخرجه من «سأشاهده» وحدها
 // ومن دليلَي DC ومارفل (E90) أفلامهما بحالها: «سأشاهده» لا ينزل بـ«شاهدته»، ولا تنتقل منهما إزالة أكثر من ثلاثة أفلام دفعة واحدة
-function accApply(changes) { let n = 0, tv = 0; const gs = [], gone = [];
+function accApply(changes) { let n = 0, tv = 0, lw = false; const gs = [], gone = [];
   for (const c of changes) { const cur = st(c.id);
     if (/^t\d+$/.test(c.id)) { const f = D.pool.get(c.id); let n = 0;
       if (f) { const keys = new Set(f.sa?.length ? airedKeys(f) : []); n += markEps(f, (c.e || []).filter(k => /^\d+-\d+$/.test(k)), true, true).length + markEps(f, (c.x || []).filter(k => /^\d+-\d+$/.test(k)), false, true).length;
-        if (c.done && keys.size) n += markEps(f, [...keys], true, true).length; }
+        if (c.done && keys.size) n += markEps(f, [...keys], true, true).length;
+        if (c.w > ((P.lw ||= {})[c.id] || 0) && Object.keys(epsOf(c.id)).length) { P.lw[c.id] = c.w; lw = true; } }   // آخر مشاهدة منه في Trakt (E108): تُحفظ ولا يُنبَّه لها
       else if (c.done && cur !== 'watched') { P.films[c.id] = 'watched'; n++; }   // مسلسل لم يصل البناء بعد: حاله كله كما كان
       const seen = Object.keys(epsOf(c.id)).length, to = c.l === 1 && !seen && cur !== 'watched' ? 'next' : c.l === 0 && cur === 'next' ? null : P.films[c.id] || '';
       if ((to || '') !== (P.films[c.id] || '')) { if (to) P.films[c.id] = to; else delete P.films[c.id]; n++; }
@@ -744,20 +748,24 @@ function accApply(changes) { let n = 0, tv = 0; const gs = [], gone = [];
     if (c.s) P.films[c.id] = c.s; else delete P.films[c.id]; n++; }
   for (const c of [...gs, ...(gone.length <= 3 ? gone : [])]) if (c.s) P.films[c.id] = c.s; else delete P.films[c.id];
   const g = gs.length + (gone.length <= 3 ? gone.length : 0), from = [...new Set([...gs, ...gone].map(c => c.src === 'dc' ? 'دليل DC' : 'دليل مارفل'))].join(' و');
-  if (!n && !tv && !g) return; save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
+  if (!n && !tv && !g) { if (lw) { save(); if (hall === 'tv') { apply(false); drawHero(); } } return; } save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
   toast([n ? `وصل من يومياتك في Letterboxd: ${nFilms(n)}` : '', g ? `وصل من ${from}: ${nFilms(g)}` : '', tv ? `وصل من Trakt تحديث ${tv === 1 ? 'مسلسل واحد' : tv === 2 ? 'مسلسلين' : tv <= 10 ? tv + ' مسلسلات' : tv + ' مسلسلاً'}` : ''].filter(Boolean).join('، و')); }
 // ---------- Trakt للمسلسلات (E87، E106): يُربط مرة من أي بوابة (موافقة في صفحة Trakt ثم الرجوع إلى هنا)، فتتزامن حلقات مسلسلات القائمة بالاتجاهين:
 // كل حلقة تخرمها هنا تصل سجل المشاهدة هناك، وما تشاهده هناك يُخرم هنا، و«التالي في المشاهدة» قائمة المشاهدة. ومسلسلات دليلَي DC ومارفل معها
 const TK = { msg: '' };
 function trkHTML() { const st = accState(), l = st.links?.trakt || {}, msg = TK.msg ? `<p class="msg" role="status">${TK.msg}</p>` : '';
-  const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
-  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«التالي في المشاهدة» قائمة المشاهدة هناك. ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.</p>`;
+  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك. وكل مسلسل شاهدته هناك أو في قائمة مشاهدتك يُضاف إلى هذه القاعة وحده، إلا الأنمي فمكانه «أنمياتي». ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.</p>`;
   if (st.pass || !accPass()) return head + `<form class="lbx-pass trk-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «أضف فيلماً»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>${msg}`;
   if (l.dead) return head + `<p class="msg">انتهى الربط: افصله واربطه من جديد.</p><div class="acts"><button class="btn sec" data-act="trk-unlink">افصل</button></div>${msg}`;
   const err = l.on && l.err ? `<p class="msg">${l.err === 'net' ? 'تعذّر الاتصال به في آخر مزامنة، ويُعاد وحده.' : l.err === 'auth' ? 'انتهى الربط: افصله واربطه من جديد.' : 'لم يقبل آخر تحديث، ويُعاد وحده.'}</p>` : '';
-  return head + (l.on ? `<p class="lbx-on">مربوط ✓${l.at ? ` · آخر مزامنة ${ago(l.at)}` : ''}</p>${err}<div class="acts"><button class="btn sec" data-act="trk-sync"${st.busy ? ' disabled' : ''}>${st.busy ? 'يزامن…' : 'زامن الآن'}</button><button class="btn sec" data-act="trk-unlink">افصل</button></div>`
+  const imp = l.on && l.imp?.n ? `<p class="hint">أُضيف من مكتبتك هناك ${nShows(l.imp.n)} ${ago(l.imp.at)}${Date.now() - l.imp.at < 3600e3 ? '، وتظهر في القاعة بعد تحديث الموقع خلال دقائق' : ''}.</p>` : '';
+  return head + (l.on ? `<p class="lbx-on">مربوط ✓${l.at ? ` · آخر مزامنة ${ago(l.at)}` : ''}</p>${imp}${err}<div class="acts"><button class="btn sec" data-act="trk-sync"${st.busy ? ' disabled' : ''}>${st.busy ? 'يزامن…' : 'زامن الآن'}</button><button class="btn sec" data-act="trk-unlink">افصل</button></div>`
     : l.ready === false ? '<p class="hint">يُجهَّز قريباً.</p>' : `<div class="acts"><button class="btn pri" data-act="trk-link"${l.waiting ? ' disabled' : ''}>اربط حسابك في Trakt</button></div>`) + msg + (st.err ? `<p class="msg">${esc(st.err)}</p>` : ''); }
 function drawTrk() { const b = $('#trk-body'); if (b) b.innerHTML = trkHTML(); }
+// دفعة جديدة من مكتبتك في Trakt أُضيفت إلى القائمة (E108): تنبيه مرة واحدة على كل جهاز، ما دامت حديثة
+function impNote() { const m = accState().links?.trakt?.imp; if (!m?.n || Date.now() - m.at > 3600e3) return; let seen = 0; try { seen = +localStorage.getItem('films.imp') || 0; } catch {}
+  if (m.at <= seen) return; try { localStorage.setItem('films.imp', String(m.at)); } catch {}
+  toast(`أُضيف من مكتبتك في Trakt ${nShows(m.n)} إلى قاعة المسلسلات، ويظهر بعد تحديث الموقع خلال دقائق`); }
 function openTrk() { TK.msg = ''; drawTrk(); const d = $('#trk'); if (!d.open) d.showModal(); if (accPass()) accLinks().then(() => { drawTrk(); accSync(); }); }
 // الرجوع من صفحة موافقة Trakt (?linked=trakt): تُفتح نافذته بما جرى
 function trkBack(svc, fail) { if (svc !== 'trakt') return; setView('tv', true);
@@ -987,7 +995,7 @@ try {
   // الأفلام مع Letterboxd، والمسلسلات (tرقم) مع Trakt (E87): سجلّها كله أول مرة، وأرقام مسلسلاتها في TMDB
   awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   // والمسلسلات حلقةً حلقة (E106): tvرقم|م-ح { on }، وسجلها كله tvرقم { e: حلقاتها، l } بجانب حال المسلسل
-  accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, onState: () => { if ($('#lbx').open) drawLbx(); if ($('#trk').open) drawTrk(); },
+  accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, onState: () => { if ($('#lbx').open) drawLbx(); if ($('#trk').open) drawTrk(); impNote(); },
     pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null },
     full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next')));
       for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)); if (e.length) o['tv' + f.tmdb] = { e, l: P.films[f.id] === 'next' ? 1 : 0 }; } return o; },   // «التالي» وحده يكفيه tرقم

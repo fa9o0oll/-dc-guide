@@ -44,8 +44,10 @@ export async function accSync({ force = false } = {}) { if (!cx || (!anyOn() && 
       const rev = jget(REV, {})[cx.guide] || 0, body = { guide: cx.guide, edits, since: rev, build: cx.build };
       // المسلسلات (known): كل جهاز يرسل سجلّه كله مرة لكل ربط، فيُجمع ما فيه ولو لم يكن أول جهاز زامن (الخادم يجمع ولا يمحو)
       // FULLV: رفع رقم بوابة يجعل كل جهاز يرسل سجلّها كله مرة أخرى (قائمة أفلامي 2: ما عُلّم باستيراد Letterboxd قبل أن يصل الخادم، E95؛
-      // و3: حلقات مسلسلاتها، E106)
-      const FULLV = { films: 3 }, stamp = cx.known ? (FULLV[cx.guide] ? 'v' + FULLV[cx.guide] + '|' : '') + (cx.svcs || []).map(k => state.links?.[k]?.since || 0).join() : '', whole = !!stamp && jget(SENT, {})[cx.guide] !== stamp;
+      // و3: حلقات مسلسلاتها، E106؛ و4: حالها كله من Trakt، E108)
+      const FULLV = { films: 4 }, stamp = cx.known ? (FULLV[cx.guide] ? 'v' + FULLV[cx.guide] + '|' : '') + (cx.svcs || []).map(k => state.links?.[k]?.since || 0).join() : '', whole = !!stamp && jget(SENT, {})[cx.guide] !== stamp;
+      // ومعه حال المسلسلات كلها من المحور لا ما تغيّر بعد آخر مزامنة (E108): ما وصل الصفحة قبل أن تحفظ الحلقات (قائمة أفلامي قبل E106) يصلها الآن
+      if (whole && rev && typeof rev === 'object') body.since = { ...rev, s: 0 };
       let { status, j } = await call('/sync', whole ? { ...body, full: cx.full(), known: cx.known() } : body);
       if (status === 202) { await new Promise(r => setTimeout(r, 4000)); continue; }
       // أول مزامنة تبدأ من سجلّك كله، فلا تبدأ إلا من جهاز فيه سجلّ: جهاز فارغ لا يجعل الخادم يظن سجلّك فارغاً

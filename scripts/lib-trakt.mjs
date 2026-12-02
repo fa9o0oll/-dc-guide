@@ -8,6 +8,9 @@
 // - «شاهدته» على مسلسل في قائمة أفلامي يُرسل حلقاته المعروضة التي لم تُشاهد في Trakt (فلا تتكرر مشاهدة مسجّلة)، و«سأشاهده» قائمة المشاهدة،
 //   وإزالة «شاهدته» من القائمة لا تمحو سجل Trakt. وما يكتمل في Trakt يصير «شاهدته» في القائمة.
 // - المحور لا يحمل إلا مسلسلات الموقع (known: أرقامها في كل بوابة)، فلا يُسحب من Trakt ما ليس هنا.
+// - مكتبتك في Trakt (E108، lib): كل مسلسل شاهدت منه شيئاً أو في قائمة مشاهدتك، برقمه واسمه وسنته وحدها. وما ليس منها في «قائمة أفلامي»
+//   يُضاف إليها (traktImport: إيداع واحد في data/films/added.json بـfrom: 'trakt'، والبناء يتخطى الأنمي منها فمكانه «أنمياتي»)،
+//   فيصير معروفاً لها وتصلها حلقاته. ولا يُضاف مسلسل مرتين (imp: ما أُضيف مرة لا يعود ولو أزلته)، ولا دفعة قبل ثلاث ساعات من سابقتها (كل إيداع بناء ونشر).
 // - واجهة Trakt منذ يوليو 2026 (trakt-api #775 و#681): سجل المشاهدة وقائمة المشاهدة صفحات، والحلقات لا تأتي إلا مع extended=progress (100 في الصفحة).
 //   والكتابة طلب في الثانية على الأكثر.
 // - الربط (developer.trakt.tv/docs/pkce): تطبيقنا watch-guide-sync من نوع PKCE بلا رمز سري. الموافقة في auth.trakt.tv ثم الرجوع إلى
@@ -43,7 +46,7 @@ export function parseWatched(list) { const items = {};
     for (const s of it.seasons || []) for (const ep of s.episodes || []) { const sn = +s.number, en = +ep.number; if (!Number.isInteger(sn) || !Number.isInteger(en)) continue;
       const seen = ep.completed === true || (ep.completed === undefined && (+ep.plays > 0 || !!ep.last_watched_at));
       if (seen) e[`${sn}-${en}`] = Date.parse(ep.last_watched_at) || t0; else if (ep.completed === false) u.push(`${sn}-${en}`); }
-    items[id] = { e, u, n: +(show.aired_episodes ?? it.aired_episodes ?? 0) || 0 }; }
+    items[id] = { e, u, n: +(show.aired_episodes ?? it.aired_episodes ?? 0) || 0, nm: String(show.title || ''), y: +show.year || 0 }; }
   return items; }
 
 export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
@@ -57,7 +60,7 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
   async pull(tok, mark, until = 0) { const a = await call('/sync/last_activities', { tok }); if (a.status === 401) throw fail('auth', 'انتهى الربط'); if (!a.ok) throw fail('svc', 'Trakt ' + a.status);
     const m = String(a.j?.all || ''); if (m && m === mark) return { same: true };
     const w = await paged('/sync/watched/shows?extended=progress', tok, 100, until), l = await paged('/sync/watchlist/shows', tok, 250, until), items = parseWatched(w.list);
-    for (const x of l.list) { const id = +x.show?.ids?.tmdb; if (id) (items[id] ||= { e: {}, u: [], n: 0 }).l = Date.parse(x.listed_at) || 1; }
+    for (const x of l.list) { const id = +x.show?.ids?.tmdb; if (!id) continue; const it = items[id] ||= { e: {}, u: [], n: 0, nm: String(x.show.title || ''), y: +x.show.year || 0 }; it.l = Date.parse(x.listed_at) || 1; }
     return { items, complete: w.complete && l.complete, mark: w.complete && l.complete ? m : '' }; },
   // ops: [[المسار، الجسم، الوسم]]. يعيد ما تمّ [{ tag, nf }] (nf: ما لم يعرفه Trakt)، ويتوقف عند deadline
   async push(tok, ops, deadline = 0) { const done = [];
@@ -70,7 +73,7 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
 
 // ---------- المحور
 // sh: ظل Trakt، وshOk: سُحب منه سحب كامل مرة (قبله لا يُرسل شيء: سحب ناقص قد يوهم أن حلقات مشاهدة هناك ليست فيه، فتتكرر مشاهدتها)
-export const seriesBlank = () => ({ rev: 0, items: {}, sh: null, shOk: 0, pend: {}, nf: {}, pa: {}, known: {}, kb: {}, boot: {}, mark: '', err: '', at: 0 });
+export const seriesBlank = () => ({ rev: 0, items: {}, sh: null, shOk: 0, pend: {}, nf: {}, pa: {}, known: {}, kb: {}, boot: {}, mark: '', err: '', at: 0, lib: null, imp: {}, impAt: 0, impLast: null });
 // f: «م-ح» أو l. الأحدث يغلب، وما لم يُعرف لا يُزال
 export function sPut(st, id, f, v, t, src) { const it = st.items[id] ||= { e: {} }, cur = f === 'l' ? it.l : it.e[f];
   if (cur && cur[1] > t) return false; if (cur && cur[0] === v) { if (t > cur[1]) cur[1] = t; return false; }
@@ -133,13 +136,29 @@ export function sDone(st, plan, done) { const t1 = now();
     if (tag === 'wr') for (const id of plan.wr) delete st.sh.l[id]; } }
 // «أكملته»: حلقاته المعروضة كلها (بلا الخاصة) مشاهَدة
 const isDone = it => !!it?.n && Object.entries(it.e).filter(([k, v]) => v[0] && !k.startsWith('0-')).length >= it.n;
-// ما تغيّر لبوابة بعد since من غيرها: { id، e: حلقات شوهدت، x: حلقات أُزيلت، l، done }. قائمة أفلامي بمفاتيحها (tرقم)
+// ما تغيّر لبوابة بعد since من غيرها: { id، e: حلقات شوهدت، x: حلقات أُزيلت، l، done، w: آخر مشاهدة منه بوقتها (E108: ترتيب «آخر ما شاهدته») }.
+// قائمة أفلامي بمفاتيحها (tرقم)
 export function sChanges(st, g, since) { const K = new Set((st.known[g] || []).map(String)), out = [];
-  for (const [id, it] of Object.entries(st.items)) { if (!K.has(id)) continue; const e = [], x = []; let l = null, any = false;
-    for (const [k, v] of Object.entries(it.e)) if (v[3] > since && v[2] !== g) { (v[0] ? e : x).push(k); any = true; }
+  for (const [id, it] of Object.entries(st.items)) { if (!K.has(id)) continue; const e = [], x = []; let l = null, any = false, w = 0;
+    for (const [k, v] of Object.entries(it.e)) { if (v[3] > since && v[2] !== g) { (v[0] ? e : x).push(k); any = true; } if (v[0] && v[1] > 1e12 && v[1] > w) w = v[1]; }
     if (it.l && it.l[3] > since && it.l[2] !== g) { l = it.l[0]; any = true; }
-    if (any) out.push({ id: g === 'films' ? 't' + id : +id, e, x, l, done: isDone(it) }); }
+    if (any) out.push({ id: g === 'films' ? 't' + id : +id, e, x, l, done: isDone(it), ...(w ? { w } : {}) }); }
   return out; }
+
+// مكتبتك في Trakt من السحب: السحب الكامل يعيد بناءها، والناقص يضيف إليها فقط. { رقم TMDB: [الاسم، السنة] }
+export function libFrom(st, R) { const lib = R.complete ? {} : { ...(st.lib || {}) };
+  for (const [id, r] of Object.entries(R.items || {})) if (Object.keys(r.e || {}).length || r.l) lib[id] = [String(r.nm || '').slice(0, 200), +r.y || 0];
+  if (R.complete || st.lib) st.lib = lib; }
+// ما يُضاف إلى «قائمة أفلامي» الآن: مسلسلات مكتبتك التي ليست فيها ولم تُضف قبل. لا شيء قبل أول سحب كامل، ولا قبل أن تعرف القائمة مسلسلاتها
+// (known.films من صفحتها)، ولا قبل ثلاث ساعات من الدفعة السابقة
+export const IMPORT_GAP = 3 * 3600e3;
+export function importPlan(st, t = now()) { if (!st.lib || !st.shOk || !Array.isArray(st.known?.films)) return [];
+  if (st.impAt && t - st.impAt < IMPORT_GAP) return [];
+  const K = new Set(st.known.films.map(String)), imp = st.imp || {};
+  return Object.entries(st.lib).filter(([id]) => !K.has(id) && !imp[id]).slice(0, 1000).map(([id, [nm, y]]) => ({ tmdb: +id, kind: 'tv', title: nm, year: y || null, from: 'trakt' })); }
+// commit(entries): يضيفها إلى ملف القائمة ويعيد عدد ما أُضيف فعلاً (ما كان فيه لا يُعاد). يعيد { n } أو null إن لم يكن شيء
+export async function traktImport(S, commit, t = now()) { const st = await S.get('series'); if (!st) return null; const plan = importPlan(st, t); if (!plan.length) return null;
+  const n = await commit(plan); st.imp ||= {}; for (const e of plan) st.imp[e.tmdb] = 1; st.impAt = t; if (n) st.impLast = { n, at: t }; await S.set('series', st); return { n }; }
 
 // tok: { get() الرمز بعد تجديده إن لزم، kill(t) انتهى الربط }. guide: dc أو marvel أو films، أو لا شيء (المزامنة الدورية)
 export async function syncSeries(S, tok, { guide = '', edits = [], full = null, known = null, build = '', since = 0, pull = true, deadline = 0 } = {}) {
@@ -151,7 +170,8 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
     for (const e of edits) applyEdit(st, g, e); }
   const t = await tok.get(); if (!g && !t) return { rev: st.rev, changes: [] };   // المزامنة الدورية وTrakt غير مربوط: لا شيء يُكتب
   if (t?.dead) st.err = 'auth';
-  else if (t) { try { if ((pull || !st.sh) && knownAll(st).size) { const R = await TRAKT.pull(t, st.sh ? st.mark : '', deadline ? deadline - 2500 : 0); if (!R.same) { sMerge(st, R); st.mark = R.mark; } }
+  else if (t) { try { if (!st.lib) st.mark = '';   // المكتبة (E108) تحتاج سحباً كاملاً مرة، ولو لم يتغير شيء في Trakt
+      if ((pull || !st.sh) && knownAll(st).size) { const R = await TRAKT.pull(t, st.sh ? st.mark : '', deadline ? deadline - 2500 : 0); if (!R.same) { sMerge(st, R); libFrom(st, R); st.mark = R.mark; } }
       if (st.shOk) { const { ops, plan } = sOps(st); if (ops.length) { let done; try { done = await TRAKT.push(t, ops, deadline); } catch (e) { sDone(st, plan, e.done || []); throw e; } sDone(st, plan, done); } }
       st.err = ''; st.at = now(); }
     catch (e) { const dead = e.code === 'auth' && t.exp > now();   // رمز انتهى وقته وتعذّر تجديده الآن: عطل عابر لا انتهاء ربط

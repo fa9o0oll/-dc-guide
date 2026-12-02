@@ -53,6 +53,10 @@ export const detailPath = (kind, id) => `/${kind}/${id}`;
 export const detailParams = kind => ({ language: 'en-US', append_to_response: kind === 'tv' ? 'external_ids,watch/providers,content_ratings,aggregate_credits,translations' : 'external_ids,watch/providers,release_dates,credits,translations' });
 
 // يحوّل رد TMDB التفصيلي إلى سجلّ الفيلم في الموقع. providers قاموس مشترك يُملأ بأسماء المنصات وشعاراتها.
+// أنمي؟ (E108: مسلسلات مكتبتك في Trakt تدخل القائمة إلا الأنمي، فمكانه «أنمياتي»): تصنيف Animation في TMDB، ولغته أو بلده من شرق آسيا
+// (اليابان، والصين وتايوان، وكوريا). والكرتون الغربي (Animation بلغة أخرى وبلد آخر) مسلسل كغيره. f: العمل بصيغة shape
+const ANIME_LANG = new Set(['ja', 'zh', 'ko']), ANIME_LAND = new Set(['JP', 'CN', 'TW', 'KR']);
+export const isAnime = f => (f?.genres || []).includes(16) && (ANIME_LANG.has(f.lang) || (f.countries || []).some(c => ANIME_LAND.has(c)));
 export function shape(kind, d, providers = {}) {
   const ar = pickAr(d.translations), wp = d['watch/providers']?.results?.[COUNTRY] || null;
   const date = (kind === 'tv' ? d.first_air_date : d.release_date) || null, title = kind === 'tv' ? d.name : d.title, orig = kind === 'tv' ? d.original_name : d.original_title;

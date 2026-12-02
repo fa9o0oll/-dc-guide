@@ -32,7 +32,11 @@ let onHere = () => {};
 function mark() { const h = narrow.matches ? nearest() : null; if (h === cur) return; cur = h;
   for (const s of slots) doorOf(s).toggleAttribute('data-here', s === h);
   document.body.dataset.here = h ? doorOf(h).dataset.guide : '';
-  nav?.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(!!h && b.dataset.to === doorOf(h).dataset.guide))); onHere(); }
+  const bs = [...(nav?.querySelectorAll('button') || [])], g = h ? doorOf(h).dataset.guide : '';
+  bs.forEach(b => b.setAttribute('aria-current', String(b.dataset.to === g)));
+  // معين العتبة (E107) في خانة البوابة التي أمامك: دي سي أول الأزرار وأقصى اليمين (الخانة 4 من اليسار)، وألعابي آخرها وأقصى اليسار (0).
+  // ومتصفح يحرّك المعين بخط زمن التمرير نفسه (hub.css) يتجاوز هذا، ويبقى للتقليل من الحركة وما لا يعرفه
+  const i = bs.findIndex(b => b.dataset.to === g); if (i >= 0) nav.style.setProperty('--at', String(bs.length - 1 - i)); onHere(); }
 // أثناء السحب (وحتى يستقر) لا يُكتب في الصفحة شيء، فكل إطار من الحركة على كرت الشاشة وحده؛ الاستقرار من scrollend، وإلا بعد سكون قصير
 let still = 0, moving = false;
 const settle = () => { clearTimeout(still); moving = false; mark(); onHere(); };

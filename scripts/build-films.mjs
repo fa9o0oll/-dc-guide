@@ -3,7 +3,7 @@
 // التثبيت اليدوي في data/films/pins.json يتقدم على المطابقة الآلية. ما لا يتطابق بثقة يُكتب في تقرير ولا يُخمَّن بصمت.
 import fs from 'node:fs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
-import { search, shape, shapeCollection, detailPath, detailParams, COUNTRY, processFranchises, basicMovie, basicTv, tvEpisodes, seasonsAired } from './lib-films.mjs';
+import { search, shape, shapeCollection, detailPath, detailParams, COUNTRY, processFranchises, basicMovie, basicTv, tvEpisodes, seasonsAired, isAnime } from './lib-films.mjs';
 if (!hasKey()) { console.error('missing TMDB_API_KEY'); process.exit(1); }
 const root = new URL('../', import.meta.url), SRC = new URL('data/films/', root), OUT = new URL('site/films/data/', root), GEN = new URL('data/generated/films/', root);
 const rd = (u, fb) => fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : fb;
@@ -33,7 +33,11 @@ const load = async (kind, id, meta) => { const fid = (kind === 'tv' ? 't' : 'm')
   try { Object.assign(slot, shape(kind, await tmdb(detailPath(kind, id), detailParams(kind)), providers), meta); } catch (e) { films.delete(fid); report.missing.push(`${kind} ${id}: ${e.message}`); return null; }
   return slot; };
 await Promise.all(lines.map(l => resolved[l.key] && load(resolved[l.key].kind, resolved[l.key].id, { src: 'list', ord: l.ord, ...(l.ask ? { ask: l.note } : {}), ...(resolved[l.key].how === 'guess' ? { unsure: true } : {}) })));
-await Promise.all(added.map((a, i) => load(a.kind === 'tv' ? 'tv' : 'movie', a.tmdb, { src: 'added', ord: 1e6 + i, addedAt: a.at || null })));
+await Promise.all(added.map((a, i) => load(a.kind === 'tv' ? 'tv' : 'movie', a.tmdb, { src: 'added', ord: 1e6 + i, addedAt: a.at || null, ...(a.from === 'trakt' ? { from: 'trakt' } : {}) })));
+// مسلسلات مكتبتك في Trakt (E108، يضيفها خادم الحسابات): الأنمي منها لا يدخل القائمة (مكانه «أنمياتي»)، وما سواه من مسلسلات وكرتون غربي يدخل
+report.trakt = { added: 0, anime: 0 };
+for (const a of added) { const f = a.from === 'trakt' && a.kind === 'tv' && films.get('t' + a.tmdb); if (!f || f.src !== 'added') continue;
+  if (isAnime(f)) { films.delete('t' + a.tmdb); report.trakt.anime++; } else report.trakt.added++; }
 const loadCol = async id => { if (collections[id]) return collections[id]; return collections[id] = tmdb('/collection/' + id, { language: 'en-US' }).then(shapeCollection).catch(() => null); };
 await Promise.all([...films.values()].filter(f => f.col).map(f => loadCol(f.col)));
 for (const id of Object.keys(collections)) { collections[id] = await collections[id]; if (!collections[id]) delete collections[id]; }
@@ -90,6 +94,7 @@ report.counts = { lines: lines.length, films: list.filter(f => f.kind === 'movie
   adult: list.filter(f => f.adult).length, arabicOverviews: list.filter(f => f.overviewAr).length, ourArabic: list.filter(f => f.arSource === 'guide').length, noPoster: list.filter(f => !f.poster).length };
 fs.writeFileSync(new URL('report.json', GEN), JSON.stringify(report, null, 1) + '\n');
 console.log('FILMS counts ' + JSON.stringify(report.counts));
+console.log('FILMS trakt ' + JSON.stringify(report.trakt));   // مسلسلات مكتبتك في Trakt (E108): ما دخل القائمة، وما تُخطّي لأنه أنمي (أعداد بلا أسماء)
 for (const g of report.guesses) console.log('FILMS guess ' + JSON.stringify(g));
 for (const m of report.missing) console.log('FILMS missing ' + m);
 for (const m of report.seriesWithoutCollection) console.log('FILMS series-without-collection ' + m);

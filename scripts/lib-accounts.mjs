@@ -8,7 +8,8 @@
 // - ما يحتاجه الصفحة: ما تغيّر في المحور من الخدمات بعد رقم مراجعتها (rev)، فتطبّقه على سجلها وتزامنه مزامنتها المعتادة.
 import { randomBytes } from 'node:crypto';
 import { shapeSimkl } from '../site/anime-simkl.js';
-import { TRAKT, syncSeries as seriesCore } from './lib-trakt.mjs';
+import { TRAKT, syncSeries as seriesCore, traktImport } from './lib-trakt.mjs';
+import { appendAdded } from './lib-added.mjs';
 
 export const SIMKL_ID = '6c4e4c56c81ae9e92bb2470d2d296d4db7413c112d0b2671927225e8a43a738e';   // عام بنص SIMKL (انظر site/anime-simkl.js)
 // تطبيق watch-guide-sync في MyAnimeList (نوعه Other: بلا سر، فرقمه عام كرقم SIMKL)، ورابط رجوعه /api/accounts/callback/mal على موقع Netlify
@@ -130,7 +131,8 @@ export async function linksOf(S) { const st = await S.get('anime') || {}, o = {}
   o.letterboxd = { on: !!lb, user: lb?.user || '', since: lb?.at || 0, ready: true, err: fl.err?.letterboxd || '', at: fl.at?.letterboxd || 0 };
   const se = await S.get('series') || {};
   for (const k of Object.keys(SVC)) { const t = await S.get('tok/' + k), p = await S.get('pend/' + k), from = k === 'trakt' ? { err: { trakt: se.err }, at: { trakt: se.at } } : st;
-    o[k] = { on: !!t && !t.dead, dead: !!t?.dead, since: t?.at || 0, ready: SVC[k].ready(), waiting: !!p && p.until > now(), err: from.err?.[k] || '', at: from.at?.[k] || 0 }; }
+    o[k] = { on: !!t && !t.dead, dead: !!t?.dead, since: t?.at || 0, ready: SVC[k].ready(), waiting: !!p && p.until > now(), err: from.err?.[k] || '', at: from.at?.[k] || 0,
+      ...(k === 'trakt' && se.impLast ? { imp: se.impLast } : {}) }; }   // آخر دفعة من مكتبتك أُضيفت إلى قائمة أفلامي (E108): { n, at }
   return o; }
 
 // ---------- المزامنة. edits: تعديلات الصفحة [{ id, s, p, r, t }]. full: سجل الصفحة كله لأول مرة. eps: عدد حلقات كل عمل (من كتالوج الصفحة)
@@ -184,7 +186,10 @@ export async function syncAnime(S, { guide = 'anime', edits = [], full = null, e
   return { rev: st.rev, changes, needEps: g === 'site' && !!build && st.build !== build }; }
 
 // ---------- المسلسلات ↔ Trakt (E87، التفاصيل في scripts/lib-trakt.mjs): الرمز يُجدَّد هنا كغيره، وانتهاء الربط يُحفظ
-export const syncSeries = (S, o) => seriesCore(S, { get: () => token(S, 'trakt'), kill: async t => { t.dead = 1; await S.set('tok/trakt', t); } }, o);
+// وبعد المزامنة، إن بقي وقت: مسلسلات مكتبتك في Trakt التي ليست في «قائمة أفلامي» تُضاف إليها (E108). تعذّرها لا يوقف المزامنة، ويُعاد في التي بعدها
+export const syncSeries = async (S, o = {}) => { const r = await seriesCore(S, { get: () => token(S, 'trakt'), kill: async t => { t.dead = 1; await S.set('tok/trakt', t); } }, o);
+  if (!o.deadline || Date.now() < o.deadline - 2500) try { await traktImport(S, plan => appendAdded(plan, 'Trakt')); } catch {}
+  return r; };
 
 // ---------- الأفلام ↔ Letterboxd (E86). Letterboxd لا يسمح لأي موقع أن يكتب في حسابك (لا واجهة مفتوحة)، فالمزامنة نصفان:
 // - منه إلى الموقع تلقائياً: يومياتك العامة (letterboxd.com/<اسمك>/rss/) فيها كل فيلم تسجله برقمه في TMDB، فيصير هنا «شاهدته».

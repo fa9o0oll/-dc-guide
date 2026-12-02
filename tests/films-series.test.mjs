@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { tvFixture, today } from './fixtures/films-tv.mjs';
-import { tvEpisodes, seasonsAired } from '../scripts/lib-films.mjs';
+import { tvEpisodes, seasonsAired, isAnime } from '../scripts/lib-films.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const siteDir = path.resolve(new URL('../site', import.meta.url).pathname);
 const { films, eps } = tvFixture(JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'), 'utf8')));
@@ -27,7 +27,8 @@ async function open({ w = 1280, h = 900, touch = false, log = null, hall = 'tv',
   if (api) await ctx.route(/\/api\//, api);
   await ctx.addInitScript(([l, hl, ln]) => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     if (l) localStorage.setItem('filmsg.progress', l); if (hl) localStorage.setItem('films.hall', hl);
-    if (ln) { localStorage.setItem('filmsg.pass', 'pw'); localStorage.setItem('accounts.on', JSON.stringify({ links: { trakt: { on: true, since: 1, ready: true }, letterboxd: { on: false, ready: true } }, at: Date.now() })); } } catch {} },
+    if (ln) { localStorage.setItem('filmsg.pass', 'pw'); localStorage.setItem('accounts.on', JSON.stringify({ links: { trakt: { on: true, since: 1, ready: true }, letterboxd: { on: false, ready: true } }, at: Date.now() }));
+      localStorage.setItem('accounts.rev', JSON.stringify({ films: { f: 5, s: 7 } })); } } catch {} },   // جهاز زامن من قبل (رقما مراجعته)
     [log ? JSON.stringify(log) : '', hall, linked]);
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
   await page.goto(`${base}/films/${hash}`); await page.waitForSelector('.tk'); await page.waitForTimeout(600);
@@ -49,7 +50,11 @@ console.log('== البناء: المواسم والحلقات');
   check('المواسم بترتيبها والخاصة آخراً، وما لا حلقات له يسقط، ولا يُطلب موسم فارغ', f.id === 't9' && f.seasons.map(x => x.n).join() === '1,2,3,4,0' && !asked.some(a => /season\/5/.test(a)), f.seasons.map(x => x.n));
   check('اسم الموسم إن قال شيئاً وحده («Volume 3» لا «Limited Series» ولا «BLUE EYE SAMURAI 2» ولا «Season 4»)، وصورته', f.seasons.map(x => x.name || '-').join('|') === '-|-|Volume 3|-|-' && f.seasons[2].poster === '/s3.jpg', f.seasons.map(x => x.name));
   check('الحلقة: اسمها العربي إن لم يكن «الحلقة N»، وملخصاها، وصورتها، وتقييمها حين له أصوات', e1.nameAr === 'البداية' && !e2.nameAr && e1.overviewAr === 'ملخص عربي' && e2.overviewAr === null && e1.overviewEn === 'Summary 1' && e1.still === '/st1.jpg' && e1.rating === null && e2.rating === 7.3, [e1, e2]);
-  check('sa: لكل موسم حلقاته وما عُرض منها، وأول حلقة إن لم تكن 1، والخاصة خارجها', JSON.stringify(sa) === '[[1,2,2],[2,2,2],[3,2,2,11],[4,2,1]]', sa); }
+  check('sa: لكل موسم حلقاته وما عُرض منها، وأول حلقة إن لم تكن 1، والخاصة خارجها', JSON.stringify(sa) === '[[1,2,2],[2,2,2],[3,2,2,11],[4,2,1]]', sa);
+  // E108: مسلسلات مكتبتك في Trakt تدخل القائمة إلا الأنمي (مكانه «أنمياتي»)، والكرتون الغربي والدراما اليابانية مسلسلات كغيرها
+  const A = (genres, lang, countries) => isAnime({ genres, lang, countries });
+  check('الأنمي: Animation بلغة أو بلد من اليابان والصين وتايوان وكوريا، والكرتون الأمريكي والدراما اليابانية والمسلسل البريطاني ليست أنمي',
+    A([16, 10759], 'ja', ['JP']) && A([16], 'zh', ['CN']) && A([16], 'en', ['JP']) && A([16], 'ko', []) && !A([16, 35], 'en', ['US']) && !A([18], 'ja', ['JP']) && !A([18, 80], 'en', ['GB']) && !isAnime(null), 'isAnime'); }
 
 // ---------- القاعتان، وتذكرة الموسم، والخرم
 console.log('== القاعتان وتذكرة الموسم');
@@ -69,18 +74,18 @@ console.log('== القاعتان وتذكرة الموسم');
     cl: { cls: g('f-t213562').className, hl: g('f-t213562').querySelector('.hl').textContent, btn: g('f-t213562').querySelector('.seen').dataset.act },
     ldr: [...g('f-t86831').querySelectorAll('.holes i')].map(i => i.className || '-').join(' '), clark: g('f-t157008').querySelector('.tag')?.textContent,
     chips: [...document.querySelectorAll('[data-act=tst]')].map(b => b.textContent.trim()).join('|'), count: document.querySelector('#count').textContent, tally: document.querySelector('#tally').textContent }; });
-  check('«لم أكمله»: ما تشاهده أولاً (آخر ما شاهدت أولاً)، ثم ما لحقت عليه، ثم «التالي»، ثم ما لم تبدأه، وما أكملته مخفي', r.shown.slice(0, 4).join() === 'f-t225180,f-t157008,f-t213562,f-t1891' && !r.shown.includes('f-t97173') && !r.shown.includes('f-t41727') && /ما أكملته مخفي \(2\)/.test(r.count), r);
+  check('«لم أكمله»: ما تشاهده أولاً (آخر ما شاهدت أولاً)، ثم ما لحقت عليه، ثم «سأشاهده»، ثم ما لم تبدأه، وما أكملته مخفي', r.shown.slice(0, 4).join() === 'f-t225180,f-t157008,f-t213562,f-t1891' && !r.shown.includes('f-t97173') && !r.shown.includes('f-t41727') && /ما أكملته مخفي \(2\)/.test(r.count), r);
   check('تذكرة الموسم: ثقوب الموسم الجاري، المخروم أولاً ثم التالية ثم الباقية، وسطر التقدم، وزر الخرّامة باسم الحلقة', r.bes.holes === 'on on on on nx - - -' && r.bes.cls.includes('watching') && r.bes.hl === 'الموسم 1: شاهدت 4 من 8' && /شاهدت الحلقة 5 من الموسم 1: BLUE EYE SAMURAI/.test(r.bes.btn), r.bes);
   check('لحقت عليه: كل ما عُرض مخروم، والزر ساعة تفتح بطاقته، والسطر يقول القادم', r.cl.cls.includes('caught') && r.cl.btn === 'open' && /لحقت عليه، والحلقة 6 قادمة/.test(r.cl.hl), r.cl);
   check('الموسم الطويل نافذة من عشر حلقات حول التالية وطرفها نقاط، وما فات قبل آخر ما شاهدت وسمٌ على التذكرة', r.ldr === 'nx - - - - - - - - - mo' && r.clark === 'فاتتك حلقة واحدة', [r.ldr, r.clark]);
-  check('شرائح القاعة بأعدادها', r.chips === 'لم أكمله|أشاهده 3|التالي|أكملته 2|الكل', r.chips);
+  check('شرائح القاعة بأعدادها', r.chips === 'لم أكمله|أشاهده 3|سأشاهده|أكملته 2|الكل', r.chips);
   check('سطر الأعداد في قاعة المسلسلات: مسلسلاتها وما تشاهده وما أكملته', /^\d+ مسلسل\S* · أشاهد 3 · أكملت 2$/.test(r.tally), r.tally);
-  // الخرم من التذكرة: Rome في «التالي»
+  // الخرم من التذكرة: Rome في «سأشاهده»
   await tap('#f-t1891 [data-act=punch]');
   p = await P(); r = await page.evaluate(() => ({ cls: document.getElementById('f-t1891').className, pop: !!document.querySelector('#f-t1891 .holes i.on.pop'), hl: document.querySelector('#f-t1891 .hl').textContent, toast: document.querySelector('#toast').textContent }));
-  check('الخرم: الحلقة الأولى مخرومة وقرصها يسقط، وخرج من «التالي»، وإشعار بالتراجع', p.eps.t1891?.['1-1'] === 1 && !p.films.t1891 && p.lw?.t1891 > 0 && r.pop && r.cls.includes('watching') && r.hl === 'الموسم 1: شاهدت 1 من 12' && /شاهدت الحلقة 1 من الموسم 1/.test(r.toast), [p.eps.t1891, p.films.t1891, r]);
+  check('الخرم: الحلقة الأولى مخرومة وقرصها يسقط، وخرج من «سأشاهده»، وإشعار بالتراجع', p.eps.t1891?.['1-1'] === 1 && !p.films.t1891 && p.lw?.t1891 > 0 && r.pop && r.cls.includes('watching') && r.hl === 'الموسم 1: شاهدت 1 من 12' && /شاهدت الحلقة 1 من الموسم 1/.test(r.toast), [p.eps.t1891, p.films.t1891, r]);
   await tap('#toast button'); p = await P();
-  check('التراجع يعيد ما كان كله: لا حلقة، وعاد إلى «التالي»', !p.eps?.t1891 && p.films.t1891 === 'next' && (await page.getAttribute('#f-t1891', 'class')).includes('next'), [p.eps?.t1891, p.films.t1891]);
+  check('التراجع يعيد ما كان كله: لا حلقة، وعاد إلى «سأشاهده»', !p.eps?.t1891 && p.films.t1891 === 'next' && (await page.getAttribute('#f-t1891', 'class')).includes('next'), [p.eps?.t1891, p.films.t1891]);
   // تبقى القاعة بعد إعادة التحميل
   await page.reload(); await page.waitForSelector('.tk'); await page.waitForTimeout(500);
   check('القاعة تبقى بعد إعادة التحميل', await page.evaluate(() => document.querySelector('[data-act=view][aria-pressed=true]').dataset.v === 'tv' && document.querySelector('#h1w').textContent === 'مسلسلاتي'));
@@ -114,7 +119,7 @@ console.log('\n== بطاقة المسلسل وحلقاتها');
     name: document.querySelector('#tvnext .tn-n').textContent, shield: !!document.querySelector('#tvnext .tn-ov.shield'), zoom: document.querySelector('#tvnext [data-zoom]')?.dataset.zoom || '', prog: document.querySelector('#tvnext .tn-p').textContent,
     tabs: [...document.querySelectorAll('#tvx .sstabs button')].map(b => b.textContent.trim() + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join('|'), rows: [...document.querySelectorAll('#tvx .er')].map(e => e.className.replace('er', '').trim() || '-').join(' ') }));
   check('رابط مسلسل مباشر يفتح بطاقته في قاعة المسلسلات', r.hall === 'tv', r.hall);
-  check('بطاقته: بدأته فلا «التالي في المشاهدة»، و«شاهدت كل ما عُرض»، وحلقتك التالية بصورتها (تكبر) واسمها وتقدّمك، وملخصها مخفي حتى تلمسه', r.acts.join() === 'شاهدت كل ما عُرض' && r.nx === 'حلقتك التالية' && r.ep === 'الموسم 1 · الحلقة 5' && r.name === 'What the River Knows'
+  check('بطاقته: بدأته فلا «سأشاهده»، و«شاهدت كل ما عُرض»، وحلقتك التالية بصورتها (تكبر) واسمها وتقدّمك، وملخصها مخفي حتى تلمسه', r.acts.join() === 'شاهدت كل ما عُرض' && r.nx === 'حلقتك التالية' && r.ep === 'الموسم 1 · الحلقة 5' && r.name === 'What the River Knows'
     && r.shield && /\/original\/st-t225180-1-5\.jpg$/.test(r.zoom) && r.prog === 'شاهدت 4 من 8 في الموسم 1', r);
   check('الحلقات: تبويب لكل موسم بتقدّمه (والقادم «قادم»)، وصفوف الموسم: المشاهدة، ثم التالية، ثم الباقية', r.tabs === 'الموسم 14/8*|الموسم 2قادم' && r.rows === 'done done done done nx - - -', r);
   await tap('#tvnext .tn-ov'); check('لمسة تكشف الملخص', await page.evaluate(() => !document.querySelector('#tvnext .tn-ov.shield')));
@@ -142,7 +147,7 @@ console.log('\n== بطاقة المسلسل وحلقاتها');
   await page.click('#sheet [data-act=close]'); await page.waitForFunction(() => !document.querySelector('#sheet[open]')); await page.waitForTimeout(200);
   await tap('#f-t1891 [data-act=open]'); await page.waitForSelector('#sheet[open] #tvacts [data-act=tv-all]');
   r = await page.evaluate(() => [...document.querySelectorAll('#tvacts .btn')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join());
-  check('مسلسل لم تبدأه: «التالي في المشاهدة» (مضغوط إن كان فيها) و«شاهدته من قبل»، و«ابدأ من أوله» بالحلقة الأولى', r === 'التالي في المشاهدة*,شاهدته من قبل' && await page.textContent('#tvnext h3') === 'ابدأ من أوله', r);
+  check('مسلسل لم تبدأه: «سأشاهده» (مضغوط إن كان فيها) و«شاهدته من قبل»، و«ابدأ من أوله» بالحلقة الأولى', r === 'سأشاهده*,شاهدته من قبل' && await page.textContent('#tvnext h3') === 'ابدأ من أوله', r);
   await tap('#tvacts [data-act=tv-all]'); check('«شاهدته من قبل» يسأل أولاً بعدد الحلقات', /تعلّم 22 حلقة مشاهَدة؟/.test(await page.textContent('#tvacts')));
   await tap('#tvacts [data-act=tv-all-yes]'); p = await P();
   check('وبعد «نعم»: حلقاته المعروضة كلها، وأكملته، وخرج من «التالي»', Object.keys(p.eps.t1891).length === 22 && !p.films.t1891 && await page.textContent('#tvnext h3') === 'أكملته', [Object.keys(p.eps.t1891).length, p.films.t1891]);
@@ -163,6 +168,7 @@ console.log('\n== المزامنة (Trakt حلقةً حلقة)');
   const first = bodies.find(b => b.full);
   check('أول مزامنة ترسل سجل القائمة كله: حال كل مسلسل، وحلقات ما شاهدت منه شيئاً (tvرقم { e, l })، وأرقام مسلسلاتها', !!first && first.guide === 'films' && first.full.t1891 === 'next' && JSON.stringify(first.full.tv225180) === JSON.stringify({ e: ['1-1', '1-2', '1-3', '1-4'], l: 0 })
     && first.full.tv1891 === undefined && first.known.includes(225180) && first.full.tv41727?.e.length === 38, first && { full: Object.keys(first.full).slice(0, 12), t: first.full.tv225180 });
+  check('ويطلب معه حال المسلسلات كلها من المحور (رقم مراجعة المسلسلات صفر، والأفلام كما هو)، فيصل ما شوهد في Trakt قبل حفظ الحلقات (E108)', JSON.stringify(first?.since) === JSON.stringify({ f: 5, s: 0 }), first?.since);
   bodies.length = 0; await tap('#f-t225180 [data-act=punch]'); await new Promise(r => setTimeout(r, 3200));
   const ed = bodies.flatMap(b => b.edits || []);
   check('الخرم يصل الخادم حلقةً حلقة بصيغتها: tv225180|1-5 { on: 1 } بوقتها', ed.some(e => e.id === 'tv225180|1-5' && e.on === 1 && e.t > 0) && !ed.some(e => 's' in e && e.id === 'tv225180|1-5'), ed);
@@ -170,12 +176,19 @@ console.log('\n== المزامنة (Trakt حلقةً حلقة)');
   const ed2 = bodies.flatMap(b => b.edits || []);
   check('وأول حلقة من مسلسل في «التالي» تخرجه من قائمة المشاهدة: t1891 { s: null }', ed2.some(e => e.id === 'tv1891|1-1' && e.on === 1) && ed2.some(e => e.id === 't1891' && e.s === null), ed2);
   // ما يصل من Trakt
-  reply = () => ({ rev: { f: 1, s: 9 }, changes: [{ id: 't225180', e: ['1-6', '1-7'], x: ['1-1'], l: null, done: false }, { id: 't86831', e: [], x: [], l: 1, done: false }] });
+  const W = Date.now() + 5 * 60e3; reply = () => ({ rev: { f: 1, s: 9 }, changes: [{ id: 't225180', e: ['1-6', '1-7'], x: ['1-1'], l: null, done: false, w: W }, { id: 't86831', e: [], x: [], l: 1, done: false }] });
   await page.evaluate(() => document.querySelector('[data-act=acct]').click()); await page.waitForSelector('#trk[open]'); await tap('#trk [data-act=trk-sync]'); await new Promise(r => setTimeout(r, 1200));
   const p = await P(), r = await page.evaluate(() => ({ toast: document.querySelector('#toast').textContent, cls: document.getElementById('f-t86831').className, holes: [...document.querySelectorAll('#f-t225180 .holes i')].map(i => i.className || '-').join(' ') }));
   check('ما وصل من Trakt: حلقتان شوهدتا هناك تُخرمان، وحلقة أُزيلت هناك تُزال، وقائمة المشاهدة «التالي»، وإشعار بعدد المسلسلات', p.eps.t225180['1-6'] === 1 && p.eps.t225180['1-7'] === 1 && !p.eps.t225180['1-1'] && p.films.t86831 === 'next' && /وصل من Trakt تحديث مسلسلين/.test(r.toast) && r.cls.includes('next'), [p.eps.t225180, p.films.t86831, r]);
   const trk = await page.evaluate(() => document.querySelector('#trk-body').textContent);
-  check('نافذة Trakt في القاعة: مربوط، و«زامن الآن» و«افصل»، وشرحها', /مربوط ✓/.test(trk) && /زامن الآن/.test(trk) && /كل حلقة تخرمها/.test(trk), trk.slice(0, 200));
+  check('نافذة Trakt في القاعة: مربوط، و«زامن الآن» و«افصل»، وشرحها (ومعه أن مكتبتك هناك تُضاف إلى القاعة إلا الأنمي)', /مربوط ✓/.test(trk) && /زامن الآن/.test(trk) && /كل حلقة تخرمها/.test(trk) && /يُضاف إلى هذه القاعة وحده، إلا الأنمي/.test(trk), trk.slice(0, 300));
+  check('ووقت آخر مشاهدة من Trakt يصير «آخر ما شاهدته» للمسلسل (w)', p.lw?.t225180 === W, p.lw);
+  // E108: دفعة من مكتبتك في Trakt أُضيفت إلى القائمة: تنبيه مرة واحدة، وسطر في نافذة Trakt
+  const IA = Date.now() - 60e3; reply = () => ({ rev: { f: 1, s: 9 }, changes: [], links: { trakt: { on: true, since: 1, ready: true, at: Date.now(), imp: { n: 37, at: IA } }, letterboxd: { on: false, ready: true } } });
+  await tap('#trk [data-act=trk-sync]'); await new Promise(r => setTimeout(r, 1200));
+  const t2 = await page.evaluate(() => ({ toast: document.querySelector('#toast').textContent, body: document.querySelector('#trk-body').textContent }));
+  await new Promise(r => setTimeout(r, 2800)); await tap('#trk [data-act=trk-sync]'); await new Promise(r => setTimeout(r, 1200)); const again = await page.evaluate(() => document.querySelector('#toast').classList.contains('on') && /مكتبتك/.test(document.querySelector('#toast').textContent));
+  check('ودفعة أُضيفت من مكتبتك في Trakt: تنبيه بعددها مرة واحدة، وسطرها في نافذة Trakt', /أُضيف من مكتبتك في Trakt 37 مسلسلاً إلى قاعة المسلسلات/.test(t2.toast) && /أُضيف من مكتبتك هناك 37 مسلسلاً قبل دقيقة، وتظهر في القاعة/.test(t2.body) && !again, [t2, again]);
   check('بلا أخطاء في الصفحة', !errs.length, errs);
   await ctx.close(); }
 { const api = r => { const u = new URL(r.request().url()); if (u.pathname === '/api/accounts') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ links: { trakt: { on: false, ready: true }, letterboxd: { on: false, ready: true } } }) });

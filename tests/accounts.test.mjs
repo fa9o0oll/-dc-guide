@@ -1,6 +1,6 @@
 // يفحص خادم ربط الحسابات (E84): الربط، والمزامنة بالاتجاهين بين «أنمياتي» وMyAnimeList وSIMKL، بخدمتين مُحاكاتين ومخزن في الذاكرة.
 // node tests/accounts.test.mjs
-process.env.URL = 'https://watch.example'; process.env.ADD_FILM_PASSWORD = 'pw'; process.env.MAL_CLIENT_ID_SYNC = 'mal-client'; process.env.TRAKT_GAP_MS = '20';
+process.env.URL = 'https://watch.example'; process.env.ADD_FILM_PASSWORD = 'pw'; process.env.MAL_CLIENT_ID_SYNC = 'mal-client'; process.env.TRAKT_GAP_MS = '20'; process.env.GH_TOKEN = 'gh-test';
 const { memStore, simklOps, syncSeries, val } = await import('../scripts/lib-accounts.mjs');
 const { createHash } = await import('node:crypto');
 const fn = await import('../netlify/functions/accounts.mjs');
@@ -50,7 +50,7 @@ globalThis.fetch = async (u, init = {}) => { const url = new URL(u), m = init.me
     if (h.authorization !== 'Bearer tok-trakt') return res({ error: 'invalid_token' }, 401);
     if (url.pathname === '/sync/last_activities') return res({ all: 'tr-' + TR.act });
     if (url.pathname === '/sync/watched/shows') { if (url.searchParams.get('extended') !== 'progress') return res([]); TR.gets.push(+url.searchParams.get('page')); return pageOf(trProgress(), url); }
-    if (url.pathname === '/sync/watchlist/shows') return pageOf([...TR.wl].map(([id, at]) => ({ listed_at: at, type: 'show', show: { ids: { tmdb: id } } })), url);
+    if (url.pathname === '/sync/watchlist/shows') return pageOf([...TR.wl].map(([id, at]) => ({ listed_at: at, type: 'show', show: { title: 'Show ' + id, year: 2020, ids: { tmdb: id } } })), url);
     TR.posts.push([url.pathname, Date.now()]); sent.push(['tr', url.pathname, b]);
     const nf = { shows: [] }, at = x => x === 'released' ? '2000-01-01T00:00:00.000Z' : x || new Date().toISOString();
     for (const it of b.shows || []) { const id = it.ids.tmdb, sh = TR.shows.get(id); if (TR.unknown.has(id) || (!sh && !url.pathname.includes('watchlist'))) { nf.shows.push({ ids: { tmdb: id } }); continue; }
@@ -59,12 +59,17 @@ globalThis.fetch = async (u, init = {}) => { const url = new URL(u), m = init.me
       if (url.pathname === '/sync/history/remove') for (const se of it.seasons || []) for (const ep of se.episodes) sh.w.delete(`${se.number}-${ep.number}`);
       if (url.pathname === '/sync/watchlist') TR.wl.set(id, new Date().toISOString()); if (url.pathname === '/sync/watchlist/remove') TR.wl.delete(id); }
     TR.act++; return res({ added: {}, not_found: nf }, 201); }
+  // GitHub (E108): ملف إضافات قائمة أفلامي، يُقرأ ويُكتب بإيداع (والإيداع يُرفض إن تغيّر الملف بين القراءة والكتابة)
+  if (url.host === 'api.github.com' && url.pathname === '/repos/fa9o0oll/-dc-guide/contents/data/films/added.json') { if (init.headers?.Authorization !== 'Bearer gh-test') return res({ message: 'Bad credentials' }, 401);
+    if (m === 'GET') return res({ sha: 'sha' + GH.sha, content: Buffer.from(J(GH.list)).toString('base64') });
+    if (m === 'PUT') { const b = JSON.parse(body); if (b.sha !== 'sha' + GH.sha || b.branch !== 'main') return res({ message: 'conflict' }, 409);
+      GH.list = JSON.parse(Buffer.from(b.content, 'base64').toString('utf8')); GH.sha++; GH.commits.push(b.message); return res({ content: {} }, 200); } }
   throw new Error('unexpected fetch ' + u); };
-const LBX = [];
+const LBX = [], GH = { list: [{ tmdb: 27205, kind: 'movie', title: 'Inception', year: 2010, at: '2026-01-01T00:00:00.000Z' }], sha: 1, commits: [] };
 // Trakt المحاكى (E87): سجل المشاهدة بصيغة extended=progress (كل حلقة معروضة وcompleted، والحلقات الخاصة لا تعود فيه)، صفحات من اثنين ليُفحص تتبّعها
 const TR = { shows: new Map(), wl: new Map(), act: 1, refresh: 'ref-trakt-1', refs: 1, challenge: '', down: false, posts: [], gets: [], dups: [], unknown: new Set([404]) };
 const trShow = (id, aired, w = {}) => { TR.shows.set(id, { aired, w: new Map(Object.entries(w)) }); TR.act++; };
-const trProgress = () => [...TR.shows].filter(([, x]) => x.w.size).map(([id, x]) => ({ last_watched_at: [...x.w.values()].sort().at(-1), show: { title: 'Show ' + id, ids: { trakt: id + 7000, tmdb: id }, aired_episodes: x.aired.reduce((a, b) => a + b, 0) },
+const trProgress = () => [...TR.shows].filter(([, x]) => x.w.size).map(([id, x]) => ({ last_watched_at: [...x.w.values()].sort().at(-1), show: { title: 'Show ' + id, year: 2020, ids: { trakt: id + 7000, tmdb: id }, aired_episodes: x.aired.reduce((a, b) => a + b, 0) },
   seasons: x.aired.map((n, i) => ({ number: i + 1, aired: n, episodes: [...Array(n)].map((_, e) => { const w = x.w.get(`${i + 1}-${e + 1}`); return { number: e + 1, completed: !!w, last_watched_at: w || null }; }) })) }));
 const pageOf = (list, url) => { const per = Math.min(2, +url.searchParams.get('limit') || 100), page = +url.searchParams.get('page') || 1, pages = Math.max(1, Math.ceil(list.length / per));
   return new Response(J(list.slice((page - 1) * per, page * per)), { status: 200, headers: { 'content-type': 'application/json', 'x-pagination-page': String(page), 'x-pagination-page-count': String(pages) } }); };
@@ -215,7 +220,8 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
   check('ما شوهد في Trakt وليس هنا يصل الدليل (100: 1-3، و300: حلقته وقائمة المشاهدة)، ولا شيء من مسلسل ليس فيه', J(ch[100]?.e) === J(['1-3']) && J(ch[300]?.e) === J(['1-1']) && ch[300]?.l === 1 && !ch[999] && !r.j.needAll && !r.j.needKnown, r.j.changes);
   const h0 = posts('/sync/history')[0];
   check('وما شوهد هنا وليس في Trakt يُضاف إليه بتاريخ عرضه (100: 1-1)، بلا تكرار لما فيه (1-2)', J(h0?.shows?.find(x => x.ids.tmdb === 100)?.seasons) === J([{ number: 1, episodes: [{ number: 1, watched_at: 'released' }] }]) && !TR.dups.length && TR.shows.get(100).w.has('1-1'), h0);
-  check('و«سأشاهده» هنا يصير في قائمة المشاهدة هناك (200)، والكتابة طلباً بعد طلب بمهلة بينهما', TR.wl.has(200) && TR.posts.length >= 2 && TR.posts.every((x, i) => !i || x[1] - TR.posts[i - 1][1] >= 20), TR.posts);
+  // المهلة 20 ملّي ثانية في الاختبار (TRAKT_GAP_MS)، وفرق Date.now قد يقيسها 19: يكفي أنها ليست متزامنة
+  check('و«سأشاهده» هنا يصير في قائمة المشاهدة هناك (200)، والكتابة طلباً بعد طلب بمهلة بينهما', TR.wl.has(200) && TR.posts.length >= 2 && TR.posts.every((x, i) => !i || x[1] - TR.posts[i - 1][1] >= 15), TR.posts);
   check('وسجل Trakt يُقرأ صفحة صفحة حتى آخرها، بحلقاته (extended=progress)', J(TR.gets) === J([1, 2]), TR.gets);
   sent.length = 0; r = await dc({ since: r.j.rev });
   check('ومسلسل لا يعرفه Trakt (404) لا يُعاد إرساله كل مرة', !sent.some(x => x[0] === 'tr' && J(x[2]).includes('"tmdb":404')), sent);
@@ -261,7 +267,23 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
     r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev } }); const c8 = byId(r).t800;
     check('وما شوهد في Trakt يصل القائمة حلقةً حلقة (t800: 1-3 وحدها، بلا ما أرسلته)، ولم يكتمل بعد', J(c8?.e) === J(['1-3']) && !c8?.x?.length && c8?.done === false, r.j.changes);
     r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, edits: [{ id: 'tv800|1-1', on: 0, t: Date.now() }] } });
-    check('وإزالة علامة حلقة من القائمة تزيلها من سجل Trakt', !TR.shows.get(800).w.has('1-1') && TR.shows.get(800).w.has('1-2'), [...TR.shows.get(800).w.keys()]); }
+    check('وإزالة علامة حلقة من القائمة تزيلها من سجل Trakt', !TR.shows.get(800).w.has('1-1') && TR.shows.get(800).w.has('1-2'), [...TR.shows.get(800).w.keys()]);
+    check('ومع ما يتغير من مسلسل وقت آخر مشاهدة منه (w)، لترتيب «آخر ما شاهدته» (E108)', c8?.w === Date.parse('2026-12-01T10:00:00.000Z'), c8);
+    // E108: حين يُرسل السجل كله يُطلب حال المسلسلات كلها (since.s = 0): يصل ما شوهد في Trakt قبل أن تحفظ الصفحة الحلقات
+    const all = byId(await call('/sync', { body: { guide: 'films', build: 'f1', since: { f: r.j.rev.f, s: 0 }, full: {} } }));
+    check('وحال المسلسلات كلها من المحور حين يُطلب من الصفر (since.s = 0)، بلا ما أرسلته القائمة نفسها', J(all.t800?.e) === J(['1-3']) && J(all.t500?.e?.slice().sort()) === J(['1-1', '1-2', '1-3']) && all.t500?.done === true, [all.t800, all.t500]); }
+  // مكتبتك في Trakt (E108): ما شاهدته منه أو في قائمة مشاهدتك وليس في «قائمة أفلامي» يُضاف إليها بإيداع واحد في added.json (from: trakt)،
+  // وعنوانه عدده بلا أسماء، ولا يُعاد ما أُضيف، ولا دفعة قبل ثلاث ساعات من سابقتها
+  { const fk = new Set([500, 600, 700, 800]), imported = GH.list.filter(x => x.from === 'trakt'), lib = Object.keys((await S.get('series')).lib || {}).map(Number);
+    check('المكتبة: كل مسلسل شوهد منه شيء في Trakt أو في قائمة مشاهدتك (بلا ما لا يعرفه Trakt)', [100, 300, 999, 500, 501, 800].every(id => lib.includes(id)) && !lib.includes(404) && !lib.includes(200), lib);
+    check('وما ليس في القائمة منها أُضيف إليها بإيداع واحد عنوانه عدده وحده، والقائمة القديمة باقية', GH.commits.length === 1 && /^films: import \d+ from Trakt$/.test(GH.commits[0]) && GH.list[0].tmdb === 27205
+      && imported.length > 0 && imported.every(x => x.kind === 'tv' && x.from === 'trakt' && !fk.has(x.tmdb) && /^Show \d+$/.test(x.title) && x.year === 2020 && x.at) && imported.some(x => x.tmdb === 999), [GH.commits, imported]);
+    check('وحال Trakt يقول كم أُضيف ومتى', r.j.links.trakt.imp?.n === imported.length && r.j.links.trakt.imp.at > 0, r.j.links.trakt);
+    trShow(901, [2], { '1-1': '2026-12-02T10:00:00.000Z' }); r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev } });
+    check('ومسلسل جديد في Trakt قبل ثلاث ساعات من الدفعة السابقة ينتظر (كل إيداع بناء ونشر)', GH.commits.length === 1 && !GH.list.some(x => x.tmdb === 901), GH.commits);
+    const sx = await S.get('series'); sx.impAt -= 3.1 * 3600e3; await S.set('series', sx); GH.list = GH.list.filter(x => x.tmdb !== 999);   // وأزلت 999 من القائمة
+    r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev } }); const last = GH.list.filter(x => x.from === 'trakt' && !imported.some(y => y.tmdb === x.tmdb));
+    check('وبعدها يُضاف وحده بإيداع ثانٍ، ولا يعود مسلسل أُضيف مرة ثم أزلته (999)', GH.commits.length === 2 && GH.commits[1] === 'films: import 1 from Trakt' && J(last.map(x => x.tmdb)) === J([901]) && !GH.list.some(x => x.tmdb === 999), [GH.commits, last]); }
   const tk = await S.get('tok/trakt'); await S.set('tok/trakt', { ...tk, exp: Date.now() + 60e3 }); sent.length = 0; r = await dc({ since: r.j.rev }); const tk2 = await S.get('tok/trakt');
   check('الرمز يُجدَّد قبل انتهائه بلا سر، ورمز التجديد الجديد يُحفظ في الحال (لمرة واحدة)', J(sent.find(x => x[0] === 'tr-token')) === J(['tr-token', 'refresh_token', '', '', 'https://watch.example/api/accounts/callback/trakt'])
     && tk2.refresh === TR.refresh && tk2.refresh !== tk.refresh && tk2.exp > Date.now() + 86400e3 && r.status === 200, [sent.filter(x => x[0] === 'tr-token'), tk2.refresh, TR.refresh]);
