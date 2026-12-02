@@ -52,12 +52,12 @@ console.log('== البناء: المواسم والحلقات');
   check('الحلقة: اسمها العربي إن لم يكن «الحلقة N»، وملخصاها، وصورتها، وتقييمها حين له أصوات', e1.nameAr === 'البداية' && !e2.nameAr && e1.overviewAr === 'ملخص عربي' && e2.overviewAr === null && e1.overviewEn === 'Summary 1' && e1.still === '/st1.jpg' && e1.rating === null && e2.rating === 7.3, [e1, e2]);
   check('sa: لكل موسم حلقاته وما عُرض منها، وأول حلقة إن لم تكن 1، والخاصة خارجها', JSON.stringify(sa) === '[[1,2,2],[2,2,2],[3,2,2,11],[4,2,1]]', sa);
   // E109: الأنمي مكانه «أنمياتي» من أي مصدر، وكل ما سواه هنا: الكرتون الغربي (ولو رُسم في كوريا) والرسوم الكورية والصينية والدراما اليابانية
-  const A = (genres, lang, countries, oc) => isAnime({ genres, lang, countries, ...(oc ? { oc } : {}) });
-  check('الأنمي: Animation بلغة يابانية أو من اليابان (بلد الإنتاج أو منشأ المسلسل)، أو في كتالوج «أنمياتي» أياً كانت لغته',
-    A([16, 10759], 'ja', ['JP']) && A([16], 'en', ['JP']) && A([16], 'en', [], ['JP']) && isAnime({ id: 't7', genres: [16], lang: 'en', countries: ['US'] }, new Set(['t7'])) && isAnime({ id: 'm8', genres: [28], lang: 'en' }, new Set(['m8'])), 'isAnime+');
-  check('وليس أنمي: Avatar وKorra (أمريكي رُسم في كوريا)، ورسوم كورية وصينية، وكرتون أمريكي، ودراما يابانية، ومسلسل بريطاني',
-    !A([16, 10759], 'en', ['US', 'KR'], ['US']) && !A([16], 'ko', ['KR']) && !A([16], 'zh', ['CN'], ['CN']) && !A([16, 35], 'en', ['US']) && !A([18], 'ja', ['JP'], ['JP']) && !A([18, 80], 'en', ['GB'])
-    && !isAnime({ id: 't7', genres: [16], lang: 'en', countries: ['US'] }, new Set(['t9'])) && !isAnime(null), 'isAnime-'); }
+  const A = (genres, lang, countries) => isAnime({ genres, lang, countries });
+  check('الأنمي: Animation لغته الأصلية يابانية، أو في كتالوج «أنمياتي» أياً كانت لغته',
+    A([16, 10759], 'ja', ['JP']) && A([16, 878], 'ja', []) && isAnime({ id: 't7', genres: [16], lang: 'en', countries: ['US'] }, new Set(['t7'])) && isAnime({ id: 'm8', genres: [28], lang: 'en' }, new Set(['m8'])), 'isAnime+');
+  check('وليس أنمي: Super Mario Bros. وTarzan (اليابان شريك في الإنتاج)، وAvatar وKorra وDevil May Cry (أمريكي رُسم في كوريا أو اليابان)، ورسوم كورية وصينية، ودراما يابانية، ومسلسل بريطاني',
+    !A([10751, 35, 12, 14, 16], 'en', ['US', 'JP']) && !A([16, 10751, 12], 'en', ['US', 'JP']) && !A([16, 10759], 'en', ['US', 'KR', 'JP']) && !A([16], 'ko', ['KR']) && !A([16], 'zh', ['CN'])
+    && !A([16, 35], 'en', ['US']) && !A([18], 'ja', ['JP']) && !A([18, 80], 'en', ['GB']) && !isAnime({ id: 't7', genres: [16], lang: 'en', countries: ['US'] }, new Set(['t9'])) && !isAnime(null), 'isAnime-'); }
 
 // ---------- القاعتان، وتذكرة الموسم، والخرم
 console.log('== القاعتان وتذكرة الموسم');
