@@ -12,8 +12,11 @@ const root = new URL('../', import.meta.url), G = ['dc', 'marvel', 'films'];
 const trDir = g => new URL(g === 'dc' ? 'data/translations/episodes/' : `data/${g}/translations/episodes/`, root);
 const epDir = g => new URL(`site/${g}/data/episodes/`, root);
 const rd = (u, fb) => { try { return JSON.parse(fs.readFileSync(u)); } catch { return fb; } };
-// قائمة أفلامي: ما أُضيف بالزر أحدثه أولاً (غالباً ما تشاهده الآن)، ثم مسلسلات القائمة بترتيبها
+// قائمة أفلامي: ما أُضيف بالزر أحدثه أولاً (غالباً ما تشاهده الآن)، ثم مسلسلات القائمة بترتيبها.
+// ومسلسل +18 يُوسم في الناتج (adult): يُترجم كغيره بأمانة بلا تلطيف (E69)، ورقمه وحده في الإيداعات والطلبات بلا اسمه
+const adult = new Set();
 const order = g => { if (g === 'films') { const tv = (rd(new URL('site/films/data/films.json', root), { films: [] }).films || []).filter(f => f.kind === 'tv');
+    for (const f of tv) if (f.adult) adult.add(f.id);
     return [...tv.filter(f => f.src === 'added').sort((a, b) => (b.ord || 0) - (a.ord || 0)), ...tv.filter(f => f.src !== 'added')].map(f => f.id); }
   const b = rd(new URL(`site/${g}/data/base.json`, root), { placements: [] }), seen = new Set(), out = [];
   for (const p of [...b.placements].sort((a, c) => a.universe.localeCompare(c.universe) || a.position - c.position)) if (!seen.has(p.work)) { seen.add(p.work); out.push(p.work); }
@@ -32,10 +35,10 @@ export function pendingOf(g) {
 }
 const [cmd, a1, a2, a3] = process.argv.slice(2);
 if (cmd === 'pending') { let t = 0, w = 0;
-  for (const g of a1 ? [a1] : G) { const P = pendingOf(g); for (const { id, list } of P) { const words = list.reduce((n, e) => n + e.en.split(/\s+/).length, 0); t += list.length; w += words; console.log(`${g}\t${id}\t${list.length}\t${words}`); } }
+  for (const g of a1 ? [a1] : G) { const P = pendingOf(g); for (const { id, list } of P) { const words = list.reduce((n, e) => n + e.en.split(/\s+/).length, 0); t += list.length; w += words; console.log(`${g}\t${id}${adult.has(id) ? ' +18' : ''}\t${list.length}\t${words}`); } }
   console.log(JSON.stringify({ pending: t, words: w })); }
 else if (cmd === 'next') { const g = a1, n = +a2 || 30, P = pendingOf(g), start = a3 ? P.findIndex(p => p.id === a3) : 0; let left = n;
-  for (const { id, list } of P.slice(Math.max(0, start))) { if (left <= 0) break; console.log(`\n# ${id} (بقي ${list.length})`);
+  for (const { id, list } of P.slice(Math.max(0, start))) { if (left <= 0) break; console.log(`\n# ${id}${adult.has(id) ? ' +18' : ''} (بقي ${list.length})`);
     for (const e of list.slice(0, left)) { console.log(`${e.k} | ${e.name} | ${e.en}`); left--; } } }
 else if (cmd === 'add') { const g = a1, batch = rd(a2, null); if (!batch) { console.error('ملف الدفعة غير صالح'); process.exit(1); }
   fs.mkdirSync(trDir(g), { recursive: true }); let n = 0;

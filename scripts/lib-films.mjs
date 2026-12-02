@@ -125,7 +125,9 @@ export async function tvEpisodes(tmdb, id) {
       return { n: e.episode_number, name: (e.name || '').trim() || null, nameAr: an && an !== e.name && !/^الحلقة\s*\d+$/.test(an) ? an : null, date: e.air_date || null, runtime: e.runtime || null,
         still: e.still_path || null, rating: e.vote_count >= 1 ? Math.round(e.vote_average * 10) / 10 : null, votes: e.vote_count || 0,
         overviewEn: (e.overview || '').trim() || null, overviewAr: arText(a.overview) }; });
-    const name = (s.name || '').trim(), generic = !name || /^(season|specials?)\s*\d*$/i.test(name) || name === `Season ${n}`;
+    // اسم الموسم يُعرض إن قال شيئاً: لا «Season 2» ولا «Specials» ولا «Limited Series»، ولا اسم المسلسل نفسه بعده رقم («BLUE EYE SAMURAI 2»)
+    const name = (s.name || '').trim(), low = name.toLowerCase(), show = (d.name || '').trim().toLowerCase();
+    const generic = !name || /^(season|series|specials?|limited series|mini-?series)\s*\d*$/i.test(name) || [show, `${show} ${n}`, `${show} season ${n}`, `${show}: season ${n}`].includes(low);
     return episodes.length ? { n, ...(generic ? {} : { name }), ...(s.poster_path ? { poster: s.poster_path } : {}), episodes } : null; }))).filter(Boolean);
   return { id: 't' + d.id, tmdb: d.id, seasons };
 }

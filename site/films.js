@@ -31,6 +31,7 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-3.5-5 3.5z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11.5" rx="2"/><path d="M9 3.5l3 3 3-3M8 21h8"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 3.5v17M15.5 3.5v17M4.5 8h4M4.5 12h4M4.5 16h4M15.5 8h4M15.5 12h4M15.5 16h4"/></symbol><symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></symbol>
 <symbol id="i-roll" viewBox="0 0 24 24"><path d="M4 7.5h3c2 0 3.2 1.2 4.5 4.5s2.5 4.5 4.5 4.5h4M4 16.5h3c1.1 0 1.9-.4 2.7-1.3M20 7.5h-4c-1.1 0-1.9.4-2.7 1.3M17.5 5L20 7.5 17.5 10M17.5 14l2.5 2.5-2.5 2.5"/></symbol></defs></svg>`;
 
 // عدّ عربي: 1 فيلم واحد، 2 فيلمان، 3 إلى 10 أفلام، 11 فأكثر فيلماً
@@ -80,13 +81,14 @@ const epsOf = id => P.eps?.[id] || {};
 const nEps = n => count(n, ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة', 'حلقة']), nSeasons = n => count(n, ['موسم واحد', 'موسمان', 'مواسم', 'موسماً', 'موسم']);
 const nShows = n => count(n, ['مسلسل واحد', 'مسلسلان', 'مسلسلات', 'مسلسلاً', 'مسلسل']), inSeasons = n => count(n, ['موسم واحد', 'موسمين', 'مواسم', 'موسماً', 'موسم']);
 const ended = f => f.status === 'Ended' || f.status === 'Canceled';
+const airedTv = f => !!(f.date && f.date <= today) || ended(f);   // عُرض أوله (لمسلسل لم تُبنَ حلقاته بعد)
 // ما عُرض من حلقاته بترتيبها، والحلقة القادمة إن حلّ موعدها بعد آخر بناء
 function airedKeys(f) { const out = []; for (const [s, , a, b = 1] of f.sa || []) for (let i = 0; i < a; i++) out.push(`${s}-${b + i}`);
   const n = f.next; if (n && n.date <= today && !out.includes(`${n.s}-${n.e}`)) out.push(`${n.s}-${n.e}`); return out; }
 const totalEps = f => (f.sa || []).reduce((t, x) => t + x[1], 0) || f.episodes || 0;
 function tvProg(f) { const keys = airedKeys(f), e = epsOf(f.id), seen = keys.filter(k => e[k]).length, last = keys.findLastIndex(k => e[k]);
   const next = keys.slice(last + 1).find(k => !e[k]) || null, missed = last > 0 ? keys.slice(0, last).filter(k => !e[k]).length : 0;
-  const state = !seen ? (P.films[f.id] === 'next' ? 'next' : '') : next ? 'watching' : ended(f) ? 'done' : 'caught';
+  const state = !seen ? (P.films[f.id] === 'next' ? 'next' : !keys.length && P.films[f.id] === 'watched' ? 'done' : '') : next ? 'watching' : ended(f) ? 'done' : 'caught';
   const nx = next ? next.split('-').map(Number) : null, lastK = last >= 0 ? keys[last].split('-').map(Number) : null;
   return { seen, aired: keys.length, total: totalEps(f), next: nx, last: lastK, missed, state, season: nx?.[0] ?? (lastK ? (f.next && f.next.s > lastK[0] ? f.next.s : lastK[0]) : f.sa?.[0]?.[0] ?? 1) }; }
 // حال المسلسل للتصفية والعدّ: «شاهدته» في قاعة الأفلام يعني أكملته
@@ -125,7 +127,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <div class="mood" role="group" aria-labelledby="mood-l"><span class="mood-l" id="mood-l">مزاج السهرة</span>${guideBtn('mood')}<div class="gt-rail">${listBtn('mood')}<div class="mood-c" id="mood" data-drag></div></div></div><p class="mood-hint" id="mood-hint" hidden></p></section>
 <section class="tonight nexteps" id="nexteps" hidden aria-labelledby="ne-h"><div class="bd"></div><div class="ne-in" id="ne-in"></div></section>
 <nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a><label class="search">${ic('search')}<span class="sr">ابحث في القائمة</span><input id="q" type="search" placeholder="ابحث: فيلم، مخرج، سنة" autocomplete="off" enterkeyhint="search"></label>
-  <div class="tabs" role="group" aria-label="القاعة وطريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true">الأفلام</button><button data-act="view" data-v="tv" aria-pressed="false">المسلسلات</button><button data-act="view" data-v="series" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
+  <div class="tabs" role="group" aria-label="القاعة وطريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true" title="الأفلام">${ic('film')}<span class="tl">الأفلام</span></button><button data-act="view" data-v="tv" aria-pressed="false" title="المسلسلات">${ic('tv')}<span class="tl">المسلسلات</span></button><button data-act="view" data-v="series" aria-pressed="false" title="السلاسل">${ic('chain')}<span class="tl">السلاسل</span></button></div>${eyeBtn(true)}</div>
   <div class="chips" id="chips"></div></nav>
 <p class="count" id="count" aria-live="polite"></p>
 <main><div class="grid" id="grid"><p class="load">تُحمَّل القائمة…</p></div><div class="series" id="series" hidden></div></main>
@@ -188,7 +190,8 @@ function holesHTML(f, p, W = 10) { const row = (f.sa || []).find(x => x[0] === p
   for (let n = from; n <= to; n++) h += `<i class="${e[`${s}-${n}`] ? 'on' : n === nx ? 'nx' : n >= b + aired ? 'fut' : ''}" data-k="${s}-${n}"></i>`;
   return h + (to < b + tot - 1 ? '<i class="mo" aria-hidden="true"></i>' : ''); }
 function tvLine(f, p) { const row = (f.sa || []).find(x => x[0] === p.season), multi = (f.sa || []).length > 1, sn = multi ? `الموسم ${p.season}: ` : '';
-  if (p.state === 'done') return `أكملته: ${nEps(p.seen)}`;
+  if (p.state === 'done') return p.seen ? `أكملته: ${nEps(p.seen)}` : 'أكملته';
+  if (!f.sa?.length && airedTv(f)) return f.episodes ? `${nEps(f.episodes)}${f.seasons > 1 ? ` في ${inSeasons(f.seasons)}` : ''}` : '';
   if (p.state === 'caught') return f.next && f.next.date > today ? `لحقت عليه، ${f.next.e === 1 ? `والموسم ${f.next.s} قادم` : `والحلقة ${f.next.e} قادمة`}` : 'لحقت عليه، وبانتظار حلقات أخرى';
   if (p.state === 'watching' && row) { const seenS = Object.keys(epsOf(f.id)).filter(k => k.startsWith(p.season + '-')).length; return `${sn}شاهدت ${seenS} من ${row[1]}`; }
   if (!p.aired) return f.next ? `يبدأ بعد ${nDays(Math.max(0, daysTo(f.next.date)))}` : 'لم يُعرض بعد';
@@ -196,6 +199,7 @@ function tvLine(f, p) { const row = (f.sa || []).find(x => x[0] === p.season), m
 const epName = (s, e) => `الحلقة ${e} من الموسم ${s}`;
 function punchBtn(f, p) { const t = esc(f.title);
   if (p.next) return `<button class="seen punch" data-act="punch" aria-label="شاهدت ${epName(...p.next)}: ${t}">${ic('plus')}</button>`;
+  if (p.state !== 'done' && !f.sa?.length && airedTv(f)) return `<button class="seen wait" data-act="open" aria-label="افتح بطاقة ${t}">${ic('tv')}</button>`;
   return p.state === 'done' ? `<button class="seen" data-act="open" aria-label="أكملته: افتح بطاقة ${t}">${ic('check')}</button>`
     : `<button class="seen wait" data-act="open" aria-label="${p.aired ? 'لحقت عليه' : 'لم يُعرض بعد'}: افتح بطاقة ${t}">${ic('clock')}</button>`; }
 function tvCard(f) { const p = tvProg(f), c = TVCLS[p.state];
@@ -269,8 +273,11 @@ function apply(resort) { const grid = $('#grid');
   const other = ui.q && !z?.ids ? D.films.filter(f => isTv(f) !== inTv && literal(f, z.ws)).length : 0, there = other ? ` <button data-act="view" data-v="${inTv ? 'grid' : 'tv'}">${inTv ? (other === 1 ? 'وفيلم يطابقه في قاعة الأفلام' : `و${nFilms(other)} تطابقه في قاعة الأفلام`) : (other === 1 ? 'ومسلسل يطابقه في قاعة المسلسلات' : `و${nShows(other)} تطابقه في قاعة المسلسلات`)}</button>` : '';
   const doneW = inTv ? 'أكملته' : 'شاهدته', allOnly = (inTv ? ui.tst : ui.status) === 'all' && !(ui.genre || ui.decade || ui.prov || ui.series || ui.q);
   $('#count').innerHTML = ui.view === 'series' ? '' : filtered() ? `${meant}يظهر ${shown} من ${L.length}${there} <button data-act="reset">${allOnly ? `أخفِ ما ${doneW}` : 'أزل التصفية'}</button>` : hid ? `ما ${doneW} مخفي (${hid}) <button data-act="show-all">أظهر الكل</button>` : '';
-  const tvN = D.films.filter(isTv).length, mv = D.films.length - tvN, seen = D.films.filter(doneOf).length;
-  $('#tally').textContent = `${nFilms(mv)}${tvN ? ` و${nShows(tvN)}` : ''}${seen ? ` · شاهدت ${seen} · بقي ${D.films.length - seen}` : ''}`;
+  // سطر الأعداد لكل قاعة: أفلامها وما شاهدته منها، أو مسلسلاتها وما تشاهده وما أكملته (كشرائحها)
+  const tvL = D.films.filter(isTv), mv = D.films.length - tvL.length;
+  if (inTv) { const st = tvL.map(tvState), w = st.filter(s => s === 'watching' || s === 'caught').length, d = st.filter(s => s === 'done').length;
+    $('#tally').textContent = tvL.length ? `${nShows(tvL.length)}${w ? ` · أشاهد ${w}` : ''}${d ? ` · أكملت ${d}` : ''}` : 'لا مسلسلات في قائمتك بعد'; }
+  else { const seen = D.films.filter(f => !isTv(f) && doneOf(f)).length; $('#tally').textContent = `${nFilms(mv)}${seen ? ` · شاهدت ${seen} · بقي ${mv - seen}` : ''}`; }
   const wc = $(inTv ? '[data-act=tst][data-v=done]' : '[data-act=status][data-v=watched]'); if (wc) wc.innerHTML = `${doneW}${hid ? ` <bdi>${hid}</bdi>` : ''}`; }
 function renderGrid() { $('#grid').innerHTML = [...D.films].sort(cmp()).map(card).join(''); $('#chips').innerHTML = chipsHTML(); apply(false); }
 
@@ -606,12 +613,13 @@ ${linksSec(f)}`; }
 // أو الموسم كله، وتنفتح فتظهر صورها كلها من TMDB (تكبر بلمسة) وملخصها ورابطها. وتعليم حلقة قبلها حلقات معروضة بلا علامة يسأل عنها في مكانه
 const TX = { id: null, s: null, open: null, ask: null, all: null };
 function tvActs(f) { const p = tvProg(f), left = p.aired - p.seen;
-  return `<div class="sh-acts tv-acts">${p.seen ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${P.films[f.id] === 'next'}">${ic('mark')}التالي في المشاهدة</button>`}
+  return `<div class="sh-acts tv-acts">${p.seen || p.state === 'done' ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${P.films[f.id] === 'next'}">${ic('mark')}التالي في المشاهدة</button>`}
 ${left > 0 ? (TX.all === f.id ? `<p class="tv-conf" role="group" aria-label="تأكيد">تعلّم ${nEps(left)} مشاهَدة؟ <button class="btn pri" data-act="tv-all-yes">نعم، شاهدتها</button><button class="btn sec" data-act="tv-all-no">لا</button></p>`
   : `<button class="btn sec" data-act="tv-all">${ic('check')}${p.seen ? 'شاهدت كل ما عُرض' : 'شاهدته من قبل'}</button>`) : ''}</div>`; }
 const ovHTML = ep => ep?.overviewAr ? `<p class="ov">${ar(ep.overviewAr)}</p>` : ep?.overviewEn ? `<p class="ov en" dir="ltr" lang="en">${esc(ep.overviewEn)}</p><p class="note">الملخص بالإنجليزية، والترجمة قيد الإعداد.</p>` : '';
 const whenEp = ep => !ep?.date ? 'لم يُحدَّد موعدها' : ep.date > today ? `تُعرض بعد ${nDays(daysTo(ep.date))}، ${dateAr(ep.date)}` : dateAr(ep.date);
 function tvNextHTML(f, file) { const p = tvProg(f), all = (f.sa || []).filter(x => x[2] > 0).length > 1 ? `، و${p.seen} من ${p.aired} معروضة كلها` : '';
+  if (p.state === 'done' && !p.seen) return `<section class="sec tn"><h3>أكملته</h3><p>علّمته مشاهَداً كله، وحلقاته تظهر بعد تحديث الموقع القادم.</p></section>`;
   if (p.state === 'done') return `<section class="sec tn"><h3>أكملته</h3><p>شاهدت ${nEps(p.seen)}${p.missed ? `، وفاتتك ${nEps(p.missed)} قبل آخر ما شاهدت (بلا علامة في «الحلقات»)` : ''}.</p></section>`;
   if (p.state === 'caught') return `<section class="sec tn"><h3>لحقت عليه</h3><p>شاهدت كل ما عُرض منه بعد آخر حلقة علّمتها${p.missed ? `، وفاتتك ${nEps(p.missed)} قبلها` : ''}.${f.next ? ' وموعد القادم تحته.' : ''}</p></section>`;
   if (!p.aired) return '';
@@ -623,7 +631,7 @@ function tvNextHTML(f, file) { const p = tvProg(f), all = (f.sa || []).filter(x 
 <small>${[ep ? whenEp(ep) : '', ep?.runtime ? rt(ep.runtime) : '', ep?.rating ? `<span class="rate">★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi></span>` : ''].filter(Boolean).join(' · ')}</small>${ov}</div></div>
 <div class="tn-a"><button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${p.seen ? 'شاهدتها' : 'شاهدت الحلقة الأولى'}</button>${p.seen && row ? `<span class="tn-p">شاهدت ${seenS} من ${row[1]} في الموسم ${s}${all}</span>` : ''}</div></section>`; }
 // الحلقات: تبويب لكل موسم (والخاصة آخراً، لا تدخل العدّ)، والموسم المختار يبقى ما دامت البطاقة مفتوحة
-function tvxHTML(f, file) { if (!file) return `<section class="sec tvx"><h3>الحلقات</h3><p class="tvx-load" aria-busy="true">${(f.sa || []).length ? 'تُحمَّل الحلقات…' : 'حلقاته لم تُبنَ بعد، وتظهر بعد تحديث الموقع القادم.'}</p></section>`;
+function tvxHTML(f, file) { if (!file) return `<section class="sec tvx"><h3>الحلقات</h3><p class="tvx-load"${(f.sa || []).length ? ' aria-busy="true"' : ''}>${(f.sa || []).length ? 'تُحمَّل الحلقات…' : airedTv(f) ? 'حلقاته لم تُبنَ بعد، وتظهر بعد تحديث الموقع القادم.' : 'لم تُعلن حلقاته بعد.'}</p></section>`;
   const p = tvProg(f), ss = file.seasons, e0 = epsOf(f.id); if (TX.id !== f.id) Object.assign(TX, { id: f.id, s: null, open: null, ask: null, all: null });
   const cur = ss.find(x => x.n === TX.s) || ss.find(x => x.n === p.season) || ss[0]; TX.s = cur.n;
   const done = x => x.episodes.filter(e => e0[`${x.n}-${e.n}`]).length, airedOf = x => x.episodes.filter(e => e.date && e.date <= today).length;
@@ -982,7 +990,7 @@ try {
   accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, onState: () => { if ($('#lbx').open) drawLbx(); if ($('#trk').open) drawTrk(); },
     pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null },
     full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next')));
-      for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)), l = P.films[f.id] === 'next' ? 1 : 0; if (e.length || l) o['tv' + f.tmdb] = { e, l }; } return o; },
+      for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)); if (e.length) o['tv' + f.tmdb] = { e, l: P.films[f.id] === 'next' ? 1 : 0 }; } return o; },   // «التالي» وحده يكفيه tرقم
     known: () => [...D.pool.values()].filter(f => f.kind === 'tv').map(f => f.tmdb) });
   initSync(id => { if (id !== 'films') return; try { P = { films: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {} renderGrid(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); });
   });

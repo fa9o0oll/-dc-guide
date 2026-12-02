@@ -309,7 +309,7 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
       if (path === '/sync') { if (b.guide !== 'films') return J({ rev: 0, changes: [], links }); if (!LBS.boot && !b.full) return J({ needFull: true, rev: 0, changes: [], links, lb }); LBS.boot = true;
         const ch = LBS.told ? [] : [{ id: NEWW.id, s: 'watched', src: 'letterboxd' }]; LBS.told = true; KNOWN.add(NEWW.tmdb); return J({ rev: 1, changes: ch, links, lb: { ...lb, known: [...KNOWN] } }); }
       if (path === '/films/sent') { for (const id of b.ids) KNOWN.add(id); return J({ known: KNOWN.size, wl: 0 }); } return J({}); });
-    await tap('.top [data-act=lbx]'); await page.waitForSelector('#lbx[open] .lbx-pass');
+    await tap('.top [data-act=acct]'); await page.waitForSelector('#lbx[open] .lbx-pass');
     check('الأفلام: زر Letterboxd في الرأس يفتح نافذته، وبلا كلمة سر في المتصفح تُطلب أولاً', await page.locator('#lbx .lbx-pass input[type=password]').count() === 1);
     await page.fill('#lbx .lbx-pass input', 'pw-lb'); await page.press('#lbx .lbx-pass input', 'Enter'); await page.waitForSelector('#lbx .lbx-link');
     await page.fill('#lbx .lbx-link input', 'https://letterboxd.com/fa9o0oll/'); await page.press('#lbx .lbx-link input', 'Enter'); await page.waitForSelector('#lbx .lbx-on');
@@ -352,7 +352,7 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
     const booted = () => calls.some(c => c[0] === '/sync' && c[1]?.full && Object.keys(c[1].full).length);
     await asOther(1); LBS.boot = false; calls.length = 0; await page.reload(); await page.waitForSelector('.tk:not([hidden])'); await page.waitForTimeout(2500);
     check('جهاز آخر عرف حساباته قبل دقيقة: لا يسأل الخادم عند كل فتح', calls.length === 0, calls.map(c => c[0]));
-    await tap('.top [data-act=lbx]'); await page.waitForSelector('#lbx[open]');
+    await tap('.top [data-act=acct]'); await page.waitForSelector('#lbx[open]');
     check('وفتح نافذة Letterboxd فيه يسأل عن الربط ويبدأ من سجلّه', await until(booted) && calls[0][0] === '/' && /letterboxd\.com\/fa9o0oll/.test(await page.textContent('#lbx .lbx-on')), calls.map(c => c[0]));
     await page.keyboard.press('Escape'); await page.waitForSelector('#lbx', { state: 'hidden' });
     await asOther(11); LBS.boot = false; calls.length = 0; await page.reload(); await page.waitForSelector('.tk:not([hidden])');

@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { tvFixture, today } from './fixtures/films-tv.mjs';
+import { tvEpisodes, seasonsAired } from '../scripts/lib-films.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const siteDir = path.resolve(new URL('../site', import.meta.url).pathname);
 const { films, eps } = tvFixture(JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'), 'utf8')));
@@ -36,11 +37,26 @@ async function open({ w = 1280, h = 900, touch = false, log = null, hall = 'tv',
 const range = (s, a, b) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [`${s}-${a + i}`, 1]));
 const LOG = { films: { t1891: 'next', t41727: 'watched' }, eps: { t225180: range(1, 1, 4), t213562: range(1, 1, 5), t97173: range(1, 1, 6), t157008: { '1-1': 1, '1-3': 1 } }, lw: { t225180: Date.now() - 3600e3, t157008: Date.now() - 7200e3 } };
 
+// ---------- البناء (scripts/lib-films.mjs): مواسم المسلسل وحلقاته من TMDB، وما عُرض من كل موسم (sa)
+console.log('== البناء: المواسم والحلقات');
+{ const NM = { 0: 'Specials', 1: 'Limited Series', 2: 'BLUE EYE SAMURAI 2', 3: 'Volume 3', 4: 'Season 4', 5: 'Season 5' }, asked = [];
+  const tmdb = async (p, q) => { asked.push(p + ' ' + (q.language || ''));
+    if (p === '/tv/9') return { id: 9, name: 'Blue Eye Samurai', seasons: [0, 1, 2, 3, 4, 5].map(n => ({ season_number: n, episode_count: n === 5 ? 0 : 2, name: NM[n], poster_path: n === 3 ? '/s3.jpg' : null })) };
+    const n = +p.split('/').pop(), ar = q.language === 'ar';
+    return { episodes: [1, 2].map(e => ({ episode_number: n === 3 ? e + 10 : e, name: ar ? (e === 1 ? 'البداية' : 'الحلقة ' + e) : 'Ep ' + e, air_date: n === 4 && e === 2 ? '2099-01-01' : n === 0 && e === 2 ? null : `2020-0${e}-01`,
+      runtime: 40, still_path: e === 1 ? `/st${n}.jpg` : null, overview: ar ? (e === 1 ? '  ملخص عربي  ' : '') : 'Summary ' + e, vote_average: 7.25, vote_count: e - 1 })) }; };
+  const f = await tvEpisodes(tmdb, 9), sa = seasonsAired(f, today), e1 = f.seasons[0].episodes[0], e2 = f.seasons[0].episodes[1];
+  check('المواسم بترتيبها والخاصة آخراً، وما لا حلقات له يسقط، ولا يُطلب موسم فارغ', f.id === 't9' && f.seasons.map(x => x.n).join() === '1,2,3,4,0' && !asked.some(a => /season\/5/.test(a)), f.seasons.map(x => x.n));
+  check('اسم الموسم إن قال شيئاً وحده («Volume 3» لا «Limited Series» ولا «BLUE EYE SAMURAI 2» ولا «Season 4»)، وصورته', f.seasons.map(x => x.name || '-').join('|') === '-|-|Volume 3|-|-' && f.seasons[2].poster === '/s3.jpg', f.seasons.map(x => x.name));
+  check('الحلقة: اسمها العربي إن لم يكن «الحلقة N»، وملخصاها، وصورتها، وتقييمها حين له أصوات', e1.nameAr === 'البداية' && !e2.nameAr && e1.overviewAr === 'ملخص عربي' && e2.overviewAr === null && e1.overviewEn === 'Summary 1' && e1.still === '/st1.jpg' && e1.rating === null && e2.rating === 7.3, [e1, e2]);
+  check('sa: لكل موسم حلقاته وما عُرض منها، وأول حلقة إن لم تكن 1، والخاصة خارجها', JSON.stringify(sa) === '[[1,2,2],[2,2,2],[3,2,2,11],[4,2,1]]', sa); }
+
 // ---------- القاعتان، وتذكرة الموسم، والخرم
 console.log('== القاعتان وتذكرة الموسم');
 { const { page, errs, tap, P, ctx } = await open({ log: LOG, hall: 'grid' });
   let r = await page.evaluate(() => ({ h: document.querySelector('#h1w').textContent, tv: [...document.querySelectorAll('.tk.tv')].filter(e => !e.hidden).length, mv: [...document.querySelectorAll('.tk:not(.tv)')].filter(e => !e.hidden).length, tonight: !document.querySelector('#tonight').hidden, hero: document.querySelector('#nexteps').hidden }));
   check('قاعة الأفلام: أفلامها وحدها، و«اقتراح الليلة»، والعنوان «قائمة أفلامي»', r.h === 'أفلامي' && r.tv === 0 && r.mv > 100 && r.tonight && r.hero, r);
+  const t0 = await page.textContent('#tally'); check('وسطر أعدادها لأفلامها وحدها', /^\d+ فيلم/.test(t0) && !/مسلسل/.test(t0), t0);
   let p = await P(); check('سجل قديم: «شاهدته» على مسلسل صار حلقاته المعروضة كلها، وزال حال المسلسل', Object.keys(p.eps.t41727 || {}).length === 38 && !p.films.t41727, p.films);
   await page.fill('#q', 'banshee'); await page.waitForTimeout(400);
   check('البحث في قاعة الأفلام عن مسلسل يقول إنه في قاعة المسلسلات، وزرّه ينقل إليها', /مسلسل يطابقه في قاعة المسلسلات/.test(await page.textContent('#count')), await page.textContent('#count'));
@@ -52,12 +68,13 @@ console.log('== القاعتان وتذكرة الموسم');
     bes: { cls: g('f-t225180').className, holes: [...g('f-t225180').querySelectorAll('.holes i')].map(i => i.className || '-').join(' '), hl: g('f-t225180').querySelector('.hl').textContent, btn: g('f-t225180').querySelector('.seen').getAttribute('aria-label') },
     cl: { cls: g('f-t213562').className, hl: g('f-t213562').querySelector('.hl').textContent, btn: g('f-t213562').querySelector('.seen').dataset.act },
     ldr: [...g('f-t86831').querySelectorAll('.holes i')].map(i => i.className || '-').join(' '), clark: g('f-t157008').querySelector('.tag')?.textContent,
-    chips: [...document.querySelectorAll('[data-act=tst]')].map(b => b.textContent.trim()).join('|'), count: document.querySelector('#count').textContent }; });
+    chips: [...document.querySelectorAll('[data-act=tst]')].map(b => b.textContent.trim()).join('|'), count: document.querySelector('#count').textContent, tally: document.querySelector('#tally').textContent }; });
   check('«لم أكمله»: ما تشاهده أولاً (آخر ما شاهدت أولاً)، ثم ما لحقت عليه، ثم «التالي»، ثم ما لم تبدأه، وما أكملته مخفي', r.shown.slice(0, 4).join() === 'f-t225180,f-t157008,f-t213562,f-t1891' && !r.shown.includes('f-t97173') && !r.shown.includes('f-t41727') && /ما أكملته مخفي \(2\)/.test(r.count), r);
   check('تذكرة الموسم: ثقوب الموسم الجاري، المخروم أولاً ثم التالية ثم الباقية، وسطر التقدم، وزر الخرّامة باسم الحلقة', r.bes.holes === 'on on on on nx - - -' && r.bes.cls.includes('watching') && r.bes.hl === 'الموسم 1: شاهدت 4 من 8' && /شاهدت الحلقة 5 من الموسم 1: BLUE EYE SAMURAI/.test(r.bes.btn), r.bes);
   check('لحقت عليه: كل ما عُرض مخروم، والزر ساعة تفتح بطاقته، والسطر يقول القادم', r.cl.cls.includes('caught') && r.cl.btn === 'open' && /لحقت عليه، والحلقة 6 قادمة/.test(r.cl.hl), r.cl);
   check('الموسم الطويل نافذة من عشر حلقات حول التالية وطرفها نقاط، وما فات قبل آخر ما شاهدت وسمٌ على التذكرة', r.ldr === 'nx - - - - - - - - - mo' && r.clark === 'فاتتك حلقة واحدة', [r.ldr, r.clark]);
   check('شرائح القاعة بأعدادها', r.chips === 'لم أكمله|أشاهده 3|التالي|أكملته 2|الكل', r.chips);
+  check('سطر الأعداد في قاعة المسلسلات: مسلسلاتها وما تشاهده وما أكملته', /^\d+ مسلسل\S* · أشاهد 3 · أكملت 2$/.test(r.tally), r.tally);
   // الخرم من التذكرة: Rome في «التالي»
   await tap('#f-t1891 [data-act=punch]');
   p = await P(); r = await page.evaluate(() => ({ cls: document.getElementById('f-t1891').className, pop: !!document.querySelector('#f-t1891 .holes i.on.pop'), hl: document.querySelector('#f-t1891 .hl').textContent, toast: document.querySelector('#toast').textContent }));
@@ -144,8 +161,8 @@ console.log('\n== المزامنة (Trakt حلقةً حلقة)');
   const { page, errs, tap, P, ctx } = await open({ log: LOG, linked: true, api });
   await page.waitForFunction(() => true); await new Promise(r => setTimeout(r, 2400));
   const first = bodies.find(b => b.full);
-  check('أول مزامنة ترسل سجل القائمة كله: حال كل مسلسل، وحلقات كل مسلسل (tvرقم { e, l })، وأرقام مسلسلاتها', !!first && first.guide === 'films' && first.full.t1891 === 'next' && JSON.stringify(first.full.tv225180) === JSON.stringify({ e: ['1-1', '1-2', '1-3', '1-4'], l: 0 })
-    && JSON.stringify(first.full.tv1891) === JSON.stringify({ e: [], l: 1 }) && first.known.includes(225180) && first.full.tv41727?.e.length === 38, first && { full: Object.keys(first.full).slice(0, 12), t: first.full.tv225180 });
+  check('أول مزامنة ترسل سجل القائمة كله: حال كل مسلسل، وحلقات ما شاهدت منه شيئاً (tvرقم { e, l })، وأرقام مسلسلاتها', !!first && first.guide === 'films' && first.full.t1891 === 'next' && JSON.stringify(first.full.tv225180) === JSON.stringify({ e: ['1-1', '1-2', '1-3', '1-4'], l: 0 })
+    && first.full.tv1891 === undefined && first.known.includes(225180) && first.full.tv41727?.e.length === 38, first && { full: Object.keys(first.full).slice(0, 12), t: first.full.tv225180 });
   bodies.length = 0; await tap('#f-t225180 [data-act=punch]'); await new Promise(r => setTimeout(r, 3200));
   const ed = bodies.flatMap(b => b.edits || []);
   check('الخرم يصل الخادم حلقةً حلقة بصيغتها: tv225180|1-5 { on: 1 } بوقتها', ed.some(e => e.id === 'tv225180|1-5' && e.on === 1 && e.t > 0) && !ed.some(e => 's' in e && e.id === 'tv225180|1-5'), ed);
@@ -180,6 +197,13 @@ for (const [name, w, h, touch] of SIZES) {
     const holes = [...document.querySelectorAll('.tk:not([hidden]) .holes')].filter(x => x.scrollWidth > x.clientWidth + 1).length;
     return { tabsIn: tabs.left >= bar.left - 1 && tabs.right <= bar.right + 1, srch: Math.round(srch.width), small: small.length, holes }; });
   check(`${name}: بلا تمدد أفقي، والقاعات الثلاث في الشريط (والبحث عدسة في الضيق)، وأهداف اللمس 40 فأكثر، والثقوب داخل كعبها`, over <= 0 && r.tabsIn && (w > 480 || r.srch === 44) && !r.small && !r.holes, { over, ...r });
+  // الشريط اللاصق: ينضم إليه زر البوابات والعين، وفي الضيق تصير القاعات أيقونات فيتسع لها كلها
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await page.waitForFunction(() => document.querySelector('.bar').classList.contains('docked')); await page.waitForTimeout(500);
+  const dk = await page.evaluate(() => { const row = document.querySelector('.bar .row'), rr = row.getBoundingClientRect(), vis = [...row.children].filter(k => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0);
+    return { over: row.scrollWidth - row.clientWidth, out: vis.filter(k => { const b = k.getBoundingClientRect(); return b.left < rr.left - 1 || b.right > rr.right + 1; }).map(k => k.className), icons: [...document.querySelectorAll('.bar .tabs button .ic')].filter(i => getComputedStyle(i).display !== 'none').length,
+      small: [...document.querySelectorAll('.bar .tabs button')].filter(b => b.getBoundingClientRect().width < 40).length, names: [...document.querySelectorAll('.bar .tabs button')].map(b => b.textContent.trim()).join('|') }; });
+  check(`${name}: الشريط اللاصق يتسع لزر البوابات والبحث والقاعات والعين${w <= 480 ? '، والقاعات فيه أيقونات بأسمائها لقارئ الشاشة' : ''}`, dk.over <= 0 && !dk.out.length && !dk.small && dk.icons === (w <= 480 ? 3 : 0) && dk.names === 'الأفلام|المسلسلات|السلاسل', dk);
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
   await page.click('#f-t225180 [data-act=open]'); await page.waitForSelector('#sheet[open] #tvx .eps'); await page.waitForTimeout(300);
   const s = await page.evaluate(() => ({ over: document.querySelector('#sheet-body').scrollWidth - document.querySelector('#sheet-body').clientWidth, small: [...document.querySelectorAll('#tvx .ek, #tvx .eb, #tvx .sstabs button, #tvnext .btn')].map(b => b.getBoundingClientRect()).filter(b => b.width && (b.width < 40 || b.height < 40)).length }));
   check(`${name}: بطاقة المسلسل بلا تمدد أفقي وأهداف لمسها 40 فأكثر`, s.over <= 0 && !s.small, s);

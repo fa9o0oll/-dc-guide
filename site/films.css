@@ -474,6 +474,14 @@ section.sec{padding:20px clamp(14px,3vw,30px) 0}
   .bar .tabs{margin-inline-start:auto}
 }
 @media (max-width:400px){.bar .tabs button{padding:0 8px;font-size:.86rem}}
+/* أزرار القاعات بأيقوناتها: تظهر الأيقونات وحدها في الشريط اللاصق على الشاشة الضيقة، حيث ينضم إليه زر البوابات والعين وزر الأغلفة
+   فلا تتسع الأسماء الثلاثة (الاسم باقٍ لقارئ الشاشة وفي التلميح) */
+.tabs button .ic{display:none}
+@media (max-width:480px){
+  .bar.docked .tabs button{display:grid;place-items:center;width:42px;padding:0}
+  .bar.docked .tabs button .ic{display:block;width:21px;height:21px}
+  .bar.docked .tabs button .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 
 /* تذكرة الموسم: كعبها ثقوب حلقات الموسم الجاري. المخروم ثقب يُرى منه ما خلف التذكرة، والتالي حلقة برتقالية، وما لم يُعرض دائرة متقطعة */
 .tk.tv .stub{container-type:inline-size}
