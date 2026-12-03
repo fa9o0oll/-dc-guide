@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-02T23:14:00.249Z",
+ "generatedAt": "2026-12-03T02:19:22.498Z",
  "counts": {
-  "works": 1452,
-  "withEntry": 897,
-  "inWorld": 572,
-  "worlds": 288,
+  "works": 1458,
+  "withEntry": 901,
+  "inWorld": 576,
+  "worlds": 290,
   "chains": 106,
-  "withRelated": 549,
-  "missing": 130,
-  "uncurated": 335,
+  "withRelated": 552,
+  "missing": 131,
+  "uncurated": 337,
   "curatedGaps": 1,
-  "collectionGaps": 100,
+  "collectionGaps": 101,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 67,
-  "infoEntries": 1051,
-  "bytes": 465100,
-  "seconds": 1074
+  "infoEntries": 1058,
+  "bytes": 468245,
+  "seconds": 48
  },
  "missing": [
   {
@@ -1847,6 +1847,25 @@
       "Batman vs Teenage Mutant Ninja Turtles",
       "DC League of Super-Pets",
       "Creature Commandos"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t33880",
+   "t": "The Legend of Korra",
+   "y": 2012,
+   "worlds": [
+    {
+     "name": "World of Avatar",
+     "kind": "universe",
+     "size": 5,
+     "order": [
+      "Avatar: The Last Airbender",
+      "The Last Airbender",
+      "The Legend of Korra",
+      "Avatar: The Last Airbender",
+      "Avatar Aang: The Last Airbender"
      ]
     }
    ]
@@ -6181,6 +6200,13 @@
    "name": "The Lego Movie"
   },
   {
+   "k": "m37135",
+   "t": "Tarzan",
+   "y": 1999,
+   "via": "collection",
+   "name": "Tarzan (Animation)"
+  },
+  {
    "k": "m137116",
    "t": "Smurfs: The Lost Village",
    "y": 2017,
@@ -6823,6 +6849,13 @@
    "y": 2010,
    "via": "world",
    "name": "DC Universe"
+  },
+  {
+   "k": "t33880",
+   "t": "The Legend of Korra",
+   "y": 2012,
+   "via": "world",
+   "name": "World of Avatar"
   },
   {
    "k": "t33907",
@@ -9970,6 +10003,16 @@
    ]
   },
   {
+   "k": "m37135",
+   "t": "Tarzan",
+   "col": "Tarzan (Animation)",
+   "world": "Tarzan",
+   "extra": [
+    "t2395 The Legend of Tarzan"
+   ],
+   "lack": []
+  },
+  {
    "k": "m438148",
    "t": "Minions: The Rise of Gru",
    "col": "Minions",
@@ -10575,6 +10618,18 @@
    ]
   },
   {
+   "k": "m1226863",
+   "t": "The Super Mario Galaxy Movie",
+   "rel": [
+    "sibling:Super Mario Brothers: Great Mission to Rescue Princess Peach"
+   ],
+   "src": [
+    "game:Super Mario Galaxy",
+    "game:Super Mario Galaxy 2",
+    "games:Mario"
+   ]
+  },
+  {
    "k": "m2501",
    "t": "The Bourne Identity",
    "rel": [
@@ -10909,8 +10964,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "story:Quantum of Solace",
-    "novels:James Bond"
+    "novels:James Bond",
+    "story:Quantum of Solace"
    ]
   },
   {
@@ -13340,8 +13395,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -13413,6 +13468,19 @@
     "derived:Unikitty!"
    ],
    "src": []
+  },
+  {
+   "k": "m37135",
+   "t": "Tarzan",
+   "rel": [
+    "sibling:Greystoke: The Legend of Tarzan, Lord of the Apes",
+    "sibling:Tarzan the Ape Man",
+    "sibling:Tarzan the Ape Man",
+    "sibling:Tarzan of the Apes"
+   ],
+   "src": [
+    "novel:Tarzan of the Apes"
+   ]
   },
   {
    "k": "m137116",
@@ -13501,6 +13569,16 @@
     "original:Breaking Bad*"
    ],
    "src": []
+  },
+  {
+   "k": "m502356",
+   "t": "The Super Mario Bros. Movie",
+   "rel": [
+    "sibling:Super Mario Brothers: Great Mission to Rescue Princess Peach"
+   ],
+   "src": [
+    "games:Mario"
+   ]
   },
   {
    "k": "m205596",
@@ -14854,8 +14932,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
@@ -17973,6 +18051,11 @@
    "y": 2010
   },
   {
+   "k": "t235930",
+   "t": "Devil May Cry",
+   "y": 2025
+  },
+  {
    "k": "t241259",
    "t": "Baby Reindeer",
    "y": 2024
@@ -18011,18 +18094,14 @@
    "k": "t285513",
    "t": "Diary of a Spinster Man",
    "y": 2025
+  },
+  {
+   "k": "m1817330",
+   "t": "Mashle",
+   "y": 2027
   }
  ],
  "excludedGroups": [
-  {
-   "g": "Q26705935",
-   "name": "BBC's 100 Greatest Films of the 21st Century",
-   "why": "list",
-   "size": 102,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
   {
    "g": "Q65120698",
    "name": "list of Illumination films",
@@ -18033,10 +18112,10 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
+   "g": "Q26705935",
+   "name": "BBC's 100 Greatest Films of the 21st Century",
    "why": "list",
-   "size": 28,
+   "size": 102,
    "types": [
     "Wikimedia list article"
    ]
@@ -18048,6 +18127,15 @@
    "size": 66,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
    ]
   },
   {
