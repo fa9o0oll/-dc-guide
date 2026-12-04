@@ -75,9 +75,11 @@ for (const door of ['dc', 'fate']) {
   const films = J('films/data/films.json').films, un = films.filter(f => f.kind === 'movie' && soon(f)), tvNext = films.filter(f => f.kind === 'tv' && f.next?.date >= TODAY);
   const { ctx, page, errs } = await open(1280, 900, false);
   await page.goto(`${base}/films/`); await page.waitForSelector('.tk'); await page.waitForTimeout(400);
-  const bad = await page.evaluate(list => list.filter(({ id, date, poster }) => { const t = document.getElementById('f-' + id), mq = t?.querySelector('.poster .mq');
-    return !(date ? mq?.matches(`[data-until="${date}"]`) && mq.querySelectorAll('.ck .dg').length === 4 : mq?.matches('.tba') && mq.querySelector('b').textContent === 'قريباً') || (!poster && !t.querySelector('.poster .slate .sl-t')); }).map(x => x.id),
-    [...un, ...tvNext].map(f => ({ id: f.id, date: f.kind === 'tv' ? f.next.date : f.date, poster: !!f.poster })));
+  // وحلقة موعدها اليوم (أو غداً بتوقيت الصفحة) لافتتها «تُعرض اليوم» بلا خانات عدّ
+  const EDGE = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const bad = await page.evaluate(([list, edge]) => list.filter(({ id, date, poster }) => { const t = document.getElementById('f-' + id), mq = t?.querySelector('.poster .mq');
+    return !(date ? mq?.matches(`[data-until="${date}"]`) && (mq.querySelectorAll('.ck .dg').length === 4 || date <= edge && !!mq.querySelector('.ck .ck-now')) : mq?.matches('.tba') && mq.querySelector('b').textContent === 'قريباً') || (!poster && !t.querySelector('.poster .slate .sl-t')); }).map(x => x.id),
+    [[...un, ...tvNext].map(f => ({ id: f.id, date: f.kind === 'tv' ? f.next.date : f.date, poster: !!f.poster })), EDGE]);
   check(`الأفلام: كل فيلم لم يصدر (${un.length}) وكل حلقة قادمة (${tvNext.length}) بلافتة عدّ أو «قريباً»، وما لا بوستر له لوح تصوير`, !bad.length, bad);
   check('الأفلام: لا لافتة على فيلم صدر', await page.evaluate(ids => ids.every(id => !document.querySelector(`#f-${id} .mq`)), films.filter(f => f.kind === 'movie' && !soon(f)).slice(0, 80).map(f => f.id)));
   const dated = un.find(f => f.date), tba = un.find(f => !f.date);

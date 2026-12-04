@@ -132,8 +132,8 @@ genreCtx('mood', { look: 'anime', noun: 'تصنيف', nouns: 'التصنيفات
   hint: 'المس تصنيفاً أو أكثر، فيأتي الاقتراح مما يجمعها.', go: 'اعرض الاقتراح', fams: FAMS, count: nWorks, total: () => D.list.filter(tonightOk).length,
   // كل تصنيف في قائمتك مما يظهر الآن، وما لا يصلح منه الليلة يقال لماذا كما يقوله البحث (E85)
   items: () => { const ok = D.list.filter(tonightOk), n = new Map(), seen = new Set(), plan = D.list.filter(a => me(a.id)?.s === 'plan');
-    for (const a of ok) for (const g of a.g || []) n.set(g, (n.get(g) || 0) + 1);
-    for (const a of D.list) if (mine(a)) for (const g of a.g || []) seen.add(g);
+    for (const a of ok) for (const g of a.g || []) if (gshow(g)) n.set(g, (n.get(g) || 0) + 1);
+    for (const a of D.list) if (mine(a)) for (const g of a.g || []) if (gshow(g)) seen.add(g);
     return [...seen].map(g => { const c = n.get(g) || 0; return gitem(g, c, amoods.includes(g), c ? '' : moodWhy(plan.filter(a => (a.g || []).includes(g)), whyNot, nWorks), c ? gthumbs(ok, g) : []); }); },
   toggle: k => gpick('mood', k === '' ? -1 : +k),
   match: () => D.list.filter(a => tonightOk(a) && amoods.every(g => (a.g || []).includes(g))).length,
@@ -143,8 +143,8 @@ genreCtx('mood', { look: 'anime', noun: 'تصنيف', nouns: 'التصنيفات
 genreCtx('list', { look: 'anime', noun: 'تصنيف', nouns: 'التصنيفات', any: 'كل التصنيفات', title: 'دليل التصنيفات', note: 'العدد: كم عملاً يبقى في القائمة إن أضفته',
   hint: 'المس تصنيفاً أو أكثر، فتبقى في القائمة الأعمال التي تجمعها.', go: 'اعرض الأعمال', fams: FAMS, count: nWorks, total: () => (D.pool || []).length,
   items: () => { const sel = ui.genres, n = new Map(), seen = new Set(sel), pool = D.pool || [], fit = pool.filter(hasAll);
-    for (const a of pool) for (const g of a.g || []) seen.add(g);
-    for (const a of fit) for (const g of a.g || []) if (!sel.includes(g)) n.set(g, (n.get(g) || 0) + 1);
+    for (const a of pool) for (const g of a.g || []) if (gshow(g)) seen.add(g);
+    for (const a of fit) for (const g of a.g || []) if (!sel.includes(g) && gshow(g)) n.set(g, (n.get(g) || 0) + 1);
     return [...seen].map(g => { const on = sel.includes(g), c = on ? null : n.get(g) || 0;
       return gitem(g, c, on, on || c ? '' : sel.length ? 'لا يجتمع مع ما اخترت في هذه القائمة' : 'لا عمل منه في هذه القائمة', c ? gthumbs(fit, g) : []); }); },
   toggle: k => gpick('list', k === '' ? -1 : +k),
@@ -225,6 +225,8 @@ function renderSky() { $('#tally').innerHTML = tallyHTML(); $('#now').innerHTML 
 // يقال لماذا: لا عمل منه هنا، أو لا تصنيف بهذا الاسم. وتصنيف لا يحمله إلا أعمال +18 (Hentai) لا يُعرف بالبحث والعين مغلقة (adOnly)
 const GQ = { mood: null, list: null };
 const adOnly = g => { let ad = false; for (const a of D.all) if ((a.g || []).includes(g)) { if (!a.ad) return false; ad = true; } return ad; };
+// والتصنيفان الصريحان في MyAnimeList لا يظهر اسماهما والعين مغلقة ولو حملهما عمل يظهر (E112: عمل بتصنيف R+ صار من Erotica)
+const XG = new Set(['Hentai', 'Erotica']), gshow = g => isOpen() || !XG.has(D.genres[g]);
 const gfold = s => fold(s).replace(/(^| )ال(?=\S)/g, '$1');
 const gmatch = (g, q) => { const n = D.genres[g] || ''; return [GENRE[n] || '', n].some(x => gfold(x).includes(q)); };
 const gfindHTML = k => GQ[k] == null ? `<button type="button" class="gfind" data-act="gfind" data-k="${k}" aria-label="ابحث عن تصنيف">${ic('search')}</button>`
@@ -236,9 +238,9 @@ function applyGq(k) { const box = grail(k); if (!box) return; const q = gfold(GQ
   // ما بقي يبدأ من أول الشريط، وسهما التمرير يُعاد حسابهما على ما بقي (rail.js يحسبهما عند التمرير)
   if (GQ[k] != null) { box.scrollLeft = 0; box.dispatchEvent(new Event('scroll')); }
   if (!note) return; if (!q || seen) { note.hidden = true; return; }
-  const known = D.genres.map((n, g) => g).filter(g => gmatch(g, q) && (isOpen() || !adOnly(g))).map(g => `«${genreOf(D.genres[g])}»`);
+  const known = D.genres.map((n, g) => g).filter(g => gmatch(g, q) && (isOpen() || !adOnly(g) && gshow(g))).map(g => `«${genreOf(D.genres[g])}»`);
   // مزاج الاقتراح: ما في «سأشاهده» من التصنيف ولا يصلح بداية الآن يقال عدده وسببه (E85)، وفي الفرز «لا عمل منه هنا»
-  if (k === 'mood' && known.length) { const g = D.genres.findIndex((n, i) => gmatch(i, q) && (isOpen() || !adOnly(i))), works = D.list.filter(a => me(a.id)?.s === 'plan' && (a.g || []).includes(g));
+  if (k === 'mood' && known.length) { const g = D.genres.findIndex((n, i) => gmatch(i, q) && (isOpen() || !adOnly(i) && gshow(i))), works = D.list.filter(a => me(a.id)?.s === 'plan' && (a.g || []).includes(g));
     note.innerHTML = esc(moodNote(genreOf(D.genres[g]), works, whyNot, nWorks)); note.hidden = false; return; }
   note.innerHTML = known.length ? `لا عمل من ${known.slice(0, 3).join(' أو ')} هنا` : 'لا تصنيف بهذا الاسم'; note.hidden = false; }
 // اختيار تصنيف من البحث أو بلمسة أثناءه: يُطوى الحقل ويعود الشريط كله والمختار أوله
@@ -258,11 +260,11 @@ function pickTonight(fresh) { const all = D.list.filter(tonightOk); let best = 0
   const pool = all.filter(a => good(a) && a.id !== tonightId), from0 = pool.length ? pool : all.filter(good); if (!from0.length) return { a: null, best };
   const strong = from0.filter(a => (a.sc || 0) >= 7.8), from = strong.length >= 4 ? strong : from0, a = from[Math.floor(Math.random() * from.length)]; tonightId = a.id; return { a, best }; }
 function renderTonight(fresh) { const box = $('#tonight'); if (!box) return; if (!hasLog()) { box.innerHTML = ''; return; }   // وأعمال +18 فيه والعين مفتوحة وحدها (tonightOk، E78)
-  const n = new Map(); for (const a of D.list) if (tonightOk(a)) for (const g of a.g || []) n.set(g, (n.get(g) || 0) + 1); amoods = amoods.filter(g => n.has(g));
+  const n = new Map(); for (const a of D.list) if (tonightOk(a)) for (const g of a.g || []) if (gshow(g)) n.set(g, (n.get(g) || 0) + 1); amoods = amoods.filter(g => n.has(g));
   const { a, best } = pickTonight(fresh), total = D.list.filter(tonightOk).length; if (!total) { box.innerHTML = ''; return; }
   const chip = (g, name, c) => `<button type="button" data-act="amood" data-g="${g}" aria-pressed="${g < 0 ? !amoods.length : amoods.includes(g)}"${g >= 0 ? ` style="--gh:${ghue(D.genres[g])}"` : ''}>${name}<b>${num(c)}</b></button>`;
   const w = a && D.wby.get(a.w), d = w ? pos(w, a.id) : null, wn = w ? (ui.names === 'english' && w.en ? w.en : w.name) : '', meta = a ? [typeOf(a), a.y || '', a.type !== 'Movie' && a.eps ? nEps(a.eps) : '', a.sc ? `${ltr('MyAnimeList')} ${a.sc.toFixed(2)}` : ''].filter(Boolean).join(' · ') : '';
-  const gs = a ? [...(a.g || []).filter(g => amoods.includes(g)), ...(a.g || []).filter(g => !amoods.includes(g))].slice(0, 3).map(g => genreOf(D.genres[g])).join('، ') : '';
+  const gs = a ? [...(a.g || []).filter(g => amoods.includes(g)), ...(a.g || []).filter(g => !amoods.includes(g) && gshow(g))].slice(0, 3).map(g => genreOf(D.genres[g])).join('، ') : '';
   // أقرب ما وُجد حين لا عمل يجمع المزاج كله: يقال ما فيه منه وما ليس فيه بأسمائها، فلا يُظن أنه أخطأ (E76)
   const gn = g => genreOf(D.genres[g]), has = a ? amoods.filter(g => (a.g || []).includes(g)) : [], miss = amoods.filter(g => !has.includes(g));
   const hint = amoods.length >= 2 ? (best === amoods.length ? `عمل يجمع ${amoods.map(gn).join(' و')}.` : best ? `لا عمل في «سأشاهده» يجمعها كلها، فهذا أقربها: يجمع ${best} من ${amoods.length}، فيه ${has.map(gn).join(' و')} وليس فيه ${miss.map(gn).join(' ولا ')}.` : 'لا عمل في «سأشاهده» من هذه التصنيفات.') : '';
@@ -311,7 +313,7 @@ const ghue = n => { let h = 7; for (const c of String(n)) h = (h * 31 + c.charCo
 const hasAll = a => ui.genres.every(g => (a.g || []).includes(g));
 const gsay = () => { const l = ui.genres.map(g => genreOf(D.genres[g])); return !l.length ? '' : l.length === 1 ? ` من تصنيف ${l[0]}` : ` من تصنيف${l.length === 2 ? 'َي' : 'ات'} ${l.join(' و')} معاً`; };
 function renderGenres(jump) { const box = $('#gchips'); if (!box) return; const sel = ui.genres, n = new Map();
-  for (const a of D.pool || []) if (hasAll(a)) for (const g of a.g || []) if (!sel.includes(g)) n.set(g, (n.get(g) || 0) + 1);
+  for (const a of D.pool || []) if (hasAll(a)) for (const g of a.g || []) if (!sel.includes(g) && gshow(g)) n.set(g, (n.get(g) || 0) + 1);
   const gs = [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
   const x = box.scrollLeft, chip = (g, name, c) => `<button type="button" data-act="genre" data-g="${g}" aria-pressed="${g < 0 ? !sel.length : sel.includes(g)}"${g >= 0 ? ` style="--gh:${ghue(D.genres[g])}"` : ''}>${name}${c != null ? `<b>${num(c)}</b>` : ''}</button>`;
   box.innerHTML = gfindHTML('list') + chip(-1, 'كل التصنيفات') + sel.map(g => chip(g, genreOf(D.genres[g]))).join('') + gs.map(([g, c]) => chip(g, genreOf(D.genres[g]), c)).join(''); applyGq('list');
@@ -416,7 +418,7 @@ function sheetHTML(a, x) { if (x?.ar) unask(a.id, 'about'); const big = a.tp ? `
     ${airHTML(a)}${posHTML(a)}${a.pk ? pkAddHTML(a) : mineHTML(a)}${a.pending || a.pk ? liveNote(a, x) : ''}
     ${D.eps[a.id] ? `<section class="sec xs" id="xs" aria-busy="true"><h3>الحلقات</h3><p class="lbl">تُحمَّل الحلقات…</p></section>` : ''}
     ${x?.ar ? `<section class="sec"><h3>القصة</h3><p class="ov">${esc(x.ar)}</p></section>` : x?.en ? `<section class="sec"><h3>القصة</h3><span class="lbl">النبذة بالإنجليزية من ${ltr('MyAnimeList')}${a.pk ? '' : '، ولم تُترجم بعد'}.</span><p class="ov en">${esc(x.en)}</p>${a.pk ? '' : trHTML(a, 'about')}</section>` : ''}
-    ${(a.g || []).length ? `<div class="glinks" role="group" aria-label="تصنيفاته: اضغط تصنيفاً لترى أعماله في قائمتك">${a.g.map(i => `<button type="button" data-act="genre-go" data-g="${i}" style="--gh:${ghue(D.genres[i])}">${genreOf(D.genres[i])}</button>`).join('')}</div>` : ''}
+    ${(a.g || []).some(gshow) ? `<div class="glinks" role="group" aria-label="تصنيفاته: اضغط تصنيفاً لترى أعماله في قائمتك">${a.g.filter(gshow).map(i => `<button type="button" data-act="genre-go" data-g="${i}" style="--gh:${ghue(D.genres[i])}">${genreOf(D.genres[i])}</button>`).join('')}</div>` : ''}
     ${whereHTML(a)}${worldStrip(a)}${x?.live ? liveMore(a, x) : ''}
     <section class="sec"><h3>صفحاته</h3><div class="links">${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}${ic('ext')}</a>`).join('')}</div></section></div>`; }
 // السجل: كل نافذة يفتحها الموقع خطوة فيه، وحالتها تصف ما هو مفتوح عندها: a العمل، وw السلسلة التي تحته إن فُتح منها، وp أنها خطوة أضافها الموقع فإغلاق نافذتها رجوع.
@@ -586,7 +588,7 @@ function worldsSync() { D.wby.clear(); D.worlds = [];
     D.worlds.push(w); D.wby.set(w.id, w); } }
 function relist() { D.list.length = 0; D.by.clear(); for (const a of D.all) if (!hides(a)) { D.list.push(a); D.by.set(a.id, a); } D.prep = D.prepAll = null; worldsSync(); }
 function fillTypes() { const s = $('#type'), types = [...new Set(D.list.filter(a => a.ord != null).map(a => a.type).filter(Boolean))]; s.innerHTML = '<option value="">كل الأنواع</option>' + types.map(t => `<option value="${esc(t)}">${TYPE[t] || esc(t)}</option>`).join(''); s.value = types.includes(ui.type) ? ui.type : ''; ui.type = s.value; }
-function toggleEye() { setOpen(!isOpen()); relist(); drawEye(); fillTypes(); if (hasLog() && ui.list !== 'all' && !inList(ui.list).length) ui.list = inList('watching').length ? 'watching' : 'all';
+function toggleEye() { setOpen(!isOpen()); if (!isOpen()) ui.genres = ui.genres.filter(gshow); relist(); drawEye(); fillTypes(); if (hasLog() && ui.list !== 'all' && !inList(ui.list).length) ui.list = inList('watching').length ? 'watching' : 'all';
   renderAll(); toast(isOpen() ? 'رُفع الفلتر: تظهر الأعمال كلها.' : 'عاد الفلتر.'); }
 const byFrom = (a, b) => (a.from || '9999') < (b.from || '9999') ? -1 : (a.from || '9999') > (b.from || '9999') ? 1 : a.id - b.id;
 function addLocal(q) { const f = fold(q).trim(); if (!f) return [];

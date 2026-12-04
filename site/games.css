@@ -1,7 +1,8 @@
 /* ألعابي. الهوية: شاشة لعبة. ليل أزرق عميق، وخط Handjet المبني من نقاط الشاشة (مصمت للعناوين، ونقطي كلوحات الأركيد للأرقام والعدّ)،
    والقوائم الأربع كقائمة لعبة رئيسية لكل واحدة لونها: «متابعة» سماوي، «لعبة جديدة» بنفسجي، «شارة النهاية» ذهبي، «وضع المتفرج» مرجاني.
    البطاقة علبة لعبة: شريط المنصة بلون عائلتها فوق الغلاف، وملصق القائمة على الغلاف، وما ختمته يلمع بطبقة هولوغرامية. */
-@font-face{font-family:Handjet;font-weight:100 900;src:url(fonts/handjet-arabic-full-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
+/* Handjet العربي بنظام الكتابة arab مضافاً (E112، scripts/font-arab-script.py): الأصل من Fontsource يضع وصل حروفه تحت DFLT وحده، فلا تتصل على iPhone وSafari */
+@font-face{font-family:Handjet;font-weight:100 900;src:url(fonts/handjet-arabic-full-arab.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
 @font-face{font-family:Handjet;font-weight:100 900;src:url(fonts/handjet-latin-full-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2010-2027,U+2190-21FF}
 @font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
 @font-face{font-family:Plex;font-weight:600;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
