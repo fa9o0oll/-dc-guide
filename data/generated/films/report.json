@@ -18,20 +18,23 @@
  },
  "episodes": {
   "series": 426,
-  "episodes": 22576,
-  "arabic": 10407,
-  "ours": 400,
+  "episodes": 22590,
+  "arabic": 13654,
+  "ours": 3911,
   "failed": []
  },
- "franchiseProblems": [],
+ "franchiseProblems": [
+  "thanksgiving: فيلم 1211876 غير موجود",
+  "thanksgiving: أقل من عملين بعد الحل"
+ ],
  "counts": {
   "lines": 494,
   "films": 1032,
   "tv": 426,
   "added": 848,
-  "collections": 207,
-  "franchises": 116,
-  "withProviders": 961,
+  "collections": 206,
+  "franchises": 115,
+  "withProviders": 960,
   "adult": 0,
   "arabicOverviews": 1364,
   "ourArabic": 641,

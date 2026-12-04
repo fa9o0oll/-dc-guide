@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T02:19:22.498Z",
+ "generatedAt": "2026-12-04T04:26:47.859Z",
  "counts": {
   "works": 1458,
   "withEntry": 901,
@@ -16,9 +16,9 @@
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 67,
-  "infoEntries": 1058,
-  "bytes": 468245,
-  "seconds": 48
+  "infoEntries": 1059,
+  "bytes": 468198,
+  "seconds": 218
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     }
    ]
@@ -10964,8 +10964,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "novels:James Bond",
-    "story:Quantum of Solace"
+    "story:Quantum of Solace",
+    "novels:James Bond"
    ]
   },
   {
@@ -12360,6 +12360,7 @@
    "k": "m570670",
    "t": "The Invisible Man",
    "rel": [
+    "sibling:Hollow Man",
     "sibling:The Invisible Man",
     "sibling:Bud Abbott and Lou Costello Meet the Invisible Man",
     "sibling:The Invisible Woman"
@@ -13395,8 +13396,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
