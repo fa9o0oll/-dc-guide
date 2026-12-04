@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T16:55:32.420Z",
+ "generatedAt": "2026-12-04T23:55:42.443Z",
  "counts": {
   "works": 1458,
   "withEntry": 901,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 67,
   "infoEntries": 1059,
-  "bytes": 468473,
-  "seconds": 35
+  "bytes": 467985,
+  "seconds": 353
  },
  "missing": [
   {
@@ -18122,21 +18122,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
