@@ -709,7 +709,7 @@ img.in{opacity:1}
 .tmdb-logo{display:inline-block;vertical-align:middle;margin-inline-end:4px;line-height:0}.tmdb-logo img{height:11px;width:auto;display:block}
 .guide .trk-list{margin:6px 0 4px;padding-inline-start:18px;line-height:1.9}
 /* آراء النقاد بجانب تقييم الجمهور (E93): Rotten Tomatoes بنسبته وMetacritic من 100 */
-.rates .crit{display:grid;justify-items:start;gap:1px;text-decoration:none;color:var(--ink);line-height:1.2;padding-inline-start:10px;border-inline-start:1px solid var(--hair)}
+.rates .crit{display:grid;justify-items:start;align-content:center;gap:1px;min-height:40px;min-width:40px;text-decoration:none;color:var(--ink);line-height:1.2;padding-inline-start:10px;border-inline-start:1px solid var(--hair)}   /* هدف لمس 40px وإن قصر سطراه (E114: صارت للنقاد أرقام) */
 .rates .crit b{font-family:var(--display);font-size:1.05rem}
 .rates .crit small{font-size:.72rem;color:var(--dim)}
 .rates a.crit:hover b,.rates a.crit:focus-visible b{text-decoration:underline}

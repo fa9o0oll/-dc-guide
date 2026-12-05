@@ -125,7 +125,7 @@ const themeVars = id => { const t = THEMES[id]; return `--bg:${t.bg};--c1:${t.c1
 const imdbOf = w => { const x = w.imdb && D.rate?.[w.imdb]; return x && x[0] != null && x[1] >= 20 ? { v: x[0], votes: x[1], name: 'IMDb', href: `https://www.imdb.com/title/${w.imdb}/` } : null; };
 const rating = (w, p) => { const m = G.malScore && p?.mal ? D.mal[p.mal] : null;
   return m?.score != null ? { v: m.score, votes: m.votes, name: 'MAL', href: `https://myanimelist.net/anime/${p.mal}` } : imdbOf(w) || (w.tmdbRating != null ? { v: w.tmdbRating, votes: w.tmdbVotes || 0, name: 'TMDB', href: tmdbUrl(w) } : null); };
-// آراء النقاد (E93): Rotten Tomatoes بنسبته وMetacritic من 100 (عبر OMDb)، وما لا رقم له لا يُكتب. mini: سطر صغير في البطاقة
+// آراء النقاد (E93، E114): Rotten Tomatoes بنسبته وMetacritic من 100 (عبر OMDb، وما لم يعده من Wikidata)، وما لا رقم له لا يُكتب. mini: سطر صغير في البطاقة
 const critics = (w, mini) => { const x = w.imdb && D.rate?.[w.imdb]; if (!x || (x[2] == null && x[3] == null)) return '';
   const one = (v, unit, name, href) => { const t = `<b>${v}${unit}</b><small>نقاد ${ltr(name)}</small>`; return href ? `<a class="crit" href="${href}" target="_blank" rel="noopener" aria-label="${name}: ${v}${unit}">${t}</a>` : `<span class="crit">${t}</span>`; };
   const rt = x[2] != null ? one(x[2], '%', 'Rotten Tomatoes', w.rt && `https://www.rottentomatoes.com/${w.rt}`) : '', mc = x[3] != null ? one(x[3], '', 'Metacritic', w.mc && `https://www.metacritic.com/${w.mc}`) : '';

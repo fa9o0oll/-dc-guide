@@ -60,7 +60,7 @@
 
 ## التقييمات
 
-- `scripts/build-ratings.mjs` (E93) في كل بناء: تقييم IMDb من ملفها الرسمي اليومي بلا مفتاح، والنقاد (Rotten Tomatoes وMetacritic) عبر OMDb بـ`OMDB_API_KEY` في أسرار GitHub (950 طلباً في اليوم على الأكثر، وما وصل في `data/generated/ratings/omdb.json`)، ويكتب `site/<البوابة>/data/ratings.json` لـDC ومارفل وFate وقائمة أفلامي: `{ رقم IMDb: [تقييمها, أصواتها, RT, MC] }`. تقريره `data/generated/ratings/report.json` (أعداد بلا أسماء).
+- `scripts/build-ratings.mjs` (E93) في كل بناء: تقييم IMDb من ملفها الرسمي اليومي بلا مفتاح، والنقاد (Rotten Tomatoes وMetacritic) عبر OMDb بـ`OMDB_API_KEY` في أسرار GitHub (950 طلباً في اليوم على الأكثر، وما وصل في `data/generated/ratings/omdb.json`)، وما لم يعده OMDb من Wikidata (E114: لم يعد OMDb يعيد Rotten Tomatoes لأكثر الأعمال؛ P444 بمصدره P447 وتاريخه P585، المفضّل رتبةً ثم الأحدث، كله في كل بناء بدفعات من 300، في `wikidata.json` بجانبه)، ويكتب `site/<البوابة>/data/ratings.json` لـDC ومارفل وFate وقائمة أفلامي: `{ رقم IMDb: [تقييمها, أصواتها, RT, MC] }`. تقريره `data/generated/ratings/report.json` (أعداد بلا أسماء).
 
 ## دي سي
 

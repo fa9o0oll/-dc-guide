@@ -4,12 +4,17 @@
 // - النقاد: Rotten Tomatoes بلا واجهة مفتوحة، فيمرّان عبر OMDb بمفتاح OMDB_API_KEY (أسرار GitHub). المفتاح المجاني ألف طلب في اليوم،
 //   فيُوزَّع: ما لم يُسأل عنه أولاً، ثم الأقدم سؤالاً (الحديث كل ثلاثة أيام، وغيره كل ثلاثة أسابيع)، ولا يتجاوز اليوم 950 طلباً مهما تكرر البناء.
 //   والجواب يُحفظ في data/generated/ratings/omdb.json فلا يُسأل عنه كل مرة.
+// - وما لم يعده OMDb يُكمَّل من Wikidata (E114): OMDb لم يعد يعيد Rotten Tomatoes لأكثر الأعمال (5 من أول 500 في 5 ديسمبر 2026)،
+//   وWikidata (مفتوح بلا مفتاح، CC0) يحفظ «تقييم» العمل (P444) بمصدره (P447: Rotten Tomatoes أو Metacritic) وتاريخه (P585) ورتبته:
+//   نسبة Tomatometer «93%» وMetascore «76/100»، ويُختار المفضَّل رتبةً ثم الأحدث تاريخاً. يُسأل عنه كله في كل بناء بدفعات من 300 رقم،
+//   ويُحفظ في data/generated/ratings/wikidata.json، وما تعذّر من دفعة يبقى كما كان. وOMDb يتقدّم حين يعيد رقماً (أحدث).
 // يكتب لكل بوابة site/<البوابة>/data/ratings.json: { at, r: { رقم IMDb: [تقييم IMDb, أصواته, Rotten Tomatoes %, Metacritic] } }،
 // وما تعذّر جلبه يبقى كما كان (لا يُمحى رقم لأن مصدره لم يُجب هذه المرة). والتقرير أعداد وأرقام بلا أسماء (data/generated/ratings/report.json).
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { Readable } from 'node:stream';
 import readline from 'node:readline';
+import { sparql } from './lib-worlds.mjs';
 
 const root = new URL('../', import.meta.url), GEN = new URL('data/generated/ratings/', root);
 const rd = (u, fb) => { try { return fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : fb; } catch { return fb; } };
@@ -61,6 +66,33 @@ export async function omdbFill(ids, cache, { key, recent = new Set(), fetcher = 
   return rep;
 }
 
+// Wikidata: الصفوف { imdb, src, score, date, rank } إلى { رقم IMDb: { rt, rtd, mc, mcd } } (القيمة وتاريخها)
+export const WD_SRC = { Q105584: 'rt', Q150248: 'mc' };
+export function wdPick(rows) {
+  const best = {};
+  for (const x of rows || []) { const k = WD_SRC[x.src], s = String(x.score || '').trim(); if (!k || !isId(x.imdb)) continue;
+    const m = k === 'rt' ? /^(\d{1,3})\s*%$/.exec(s) : /^(\d{1,3})\s*\/\s*100$/.exec(s); if (!m || +m[1] > 100) continue;
+    const r = /PreferredRank$/.test(x.rank || '') ? 1 : 0, d = String(x.date || '').slice(0, 10), cur = (best[x.imdb] ||= {})[k];
+    if (!cur || r > cur.r || (r === cur.r && d > cur.d)) best[x.imdb][k] = { v: +m[1], d, r }; }
+  return Object.fromEntries(Object.entries(best).map(([id, o]) => [id, { rt: o.rt?.v ?? null, rtd: o.rt?.d || '', mc: o.mc?.v ?? null, mcd: o.mc?.d || '' }]));
+}
+export const wdQuery = ids => `SELECT ?imdb ?src ?score ?date ?rank WHERE { VALUES ?imdb { ${ids.map(x => `"${x}"`).join(' ')} } VALUES ?src { wd:Q105584 wd:Q150248 }
+  ?item wdt:P345 ?imdb ; p:P444 ?st . ?st ps:P444 ?score ; pq:P447 ?src ; wikibase:rank ?rank . FILTER(?rank != wikibase:DeprecatedRank) OPTIONAL { ?st pq:P585 ?date } }`;
+// يحدّث المخبأ دفعةً دفعة: دفعة أجابت تحلّ محل ما كان لأرقامها، ودفعة تعذّرت يبقى ما كان لها
+export async function wdFill(ids, cache, { sparqlImpl = q => sparql(q, { tries: 2, timeout: 60000 }), size = 300 } = {}) {   // محاولتان: لا يطول البناء إن تعطّل
+  const rep = { batches: 0, failed: 0 };
+  for (let i = 0; i < ids.length; i += size) { const part = ids.slice(i, i + size); rep.batches++;
+    let got; try { got = wdPick(await sparqlImpl(wdQuery(part))); } catch { rep.failed++; continue; }
+    for (const id of part) if (got[id]) cache.items[id] = got[id]; else delete cache.items[id]; }
+  cache.at = new Date().toISOString(); rep.rt = Object.values(cache.items).filter(x => x.rt != null).length; rep.mc = Object.values(cache.items).filter(x => x.mc != null).length;
+  return rep;
+}
+// صف البوابة: IMDb من ملفها، والنقاد من OMDb ثم Wikidata؛ وما لم يعده مصدر هذه المرة يبقى كما كان
+export function row(id, { im, omdb, wd, old = [] }) {
+  const i = im ? im[id] : old.length ? [old[0], old[1]] : null, c = omdb?.[id], w = wd?.[id], keep = !c && !w;
+  return [i?.[0] ?? null, i?.[1] ?? null, c?.rt ?? w?.rt ?? (keep ? old[2] ?? null : null), c?.mc ?? w?.mc ?? (keep ? old[3] ?? null : null)];
+}
+
 // ---------- التشغيل
 if (import.meta.url === `file://${process.argv[1]}`) {
   const G = guideIds(), all = new Set(Object.values(G).flat()), rep = { at: new Date().toISOString(), ids: all.size, imdb: { ok: false, found: 0 }, omdb: { key: !!process.env.OMDB_API_KEY } };
@@ -75,11 +107,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     rep.omdb = { key: true, ...await omdbFill([...all], cache, { key: process.env.OMDB_API_KEY, recent }) }; wr(new URL('omdb.json', GEN), cache);
   }
   rep.omdb.cached = Object.keys(cache.items).length; rep.guides = {};
-  for (const [g, ids] of Object.entries(G)) { const r = {};
-    for (const id of ids) { const old = prev[g][id] || [], i = im ? im[id] : old.length ? [old[0], old[1]] : null, c = cache.items[id];
-      const row = [i?.[0] ?? null, i?.[1] ?? null, c ? c.rt : old[2] ?? null, c ? c.mc : old[3] ?? null]; if (row.some(x => x != null)) r[id] = row; }
+  const wd = rd(new URL('wikidata.json', GEN), { at: '', items: {} });
+  try { rep.wikidata = await wdFill([...all], wd); wr(new URL('wikidata.json', GEN), wd); } catch (e) { rep.wikidata = { error: String(e.message || e).slice(0, 120) }; }
+  for (const [g, ids] of Object.entries(G)) { const r = {}; let rtW = 0, mcW = 0;
+    for (const id of ids) { const x = row(id, { im, omdb: cache.items, wd: wd.items, old: prev[g][id] || [] }); if (x.some(v => v != null)) r[id] = x;
+      if (x[2] != null && cache.items[id]?.rt == null && wd.items[id]?.rt != null) rtW++; if (x[3] != null && cache.items[id]?.mc == null && wd.items[id]?.mc != null) mcW++; }
     wr(new URL(`site/${g}/data/ratings.json`, root), { at: rep.at, r });
-    rep.guides[g] = { ids: ids.length, imdb: Object.values(r).filter(x => x[0] != null).length, rt: Object.values(r).filter(x => x[2] != null).length, mc: Object.values(r).filter(x => x[3] != null).length }; }
+    rep.guides[g] = { ids: ids.length, imdb: Object.values(r).filter(x => x[0] != null).length, rt: Object.values(r).filter(x => x[2] != null).length, mc: Object.values(r).filter(x => x[3] != null).length, rtW, mcW }; }
   wr(new URL('report.json', GEN), rep);
-  console.log('ratings:', JSON.stringify({ ids: rep.ids, imdb: rep.imdb, omdb: rep.omdb, guides: rep.guides }));
+  console.log('ratings:', JSON.stringify({ ids: rep.ids, imdb: rep.imdb, omdb: rep.omdb, wikidata: rep.wikidata, guides: rep.guides }));
 }
