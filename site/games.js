@@ -5,7 +5,8 @@
 // و«حساباتي» يسحب ما لعبته من Steam وPlayStation وXbox ويسألك عن كل لعبة. البيانات تُبنى في scripts/build-games.mjs من IGDB وWikidata.
 // سجلك في المتصفح بالمفتاح gamesg.progress: { games: { رقم اللعبة: { s: القائمة, on: المنصة, at: التاريخ, h: الساعات } }, dups: { مفتاح مجموعة مكررة أسكتَّ تنبيهها: 1 } }
 // ويُزامَن بين أجهزتك.
-import { initSync, touch as syncTouch } from './sync.js?v=__BUILD__';
+import { initSync, touch as syncTouch, stamps } from './sync.js?v=__BUILD__';
+import { compass, land } from './compass.js?v=__BUILD__'; // «التالي لك» (E115)
 import { clock, spoken } from './count.js?v=__BUILD__';
 import { miniDoor, portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
@@ -94,7 +95,7 @@ load();
 const save = () => { P.at = Date.now(); store.set(KEY, JSON.stringify(P)); syncTouch('games'); };
 const rec = id => P.games[id] || {};
 const lst = id => rec(id).s || 'new';
-function setRec(id, patch) { const cur = { ...rec(id), ...patch }; for (const k of Object.keys(cur)) if (cur[k] === '' || cur[k] == null || Number.isNaN(cur[k])) delete cur[k];
+function setRec(id, patch) { touched(id); const cur = { ...rec(id), ...patch }; for (const k of Object.keys(cur)) if (cur[k] === '' || cur[k] == null || Number.isNaN(cur[k])) delete cur[k];
   if (Object.keys(cur).length) P.games[id] = cur; else delete P.games[id]; save(); }
 const ui = { list: 'all', q: '', plat: '', genre: '', sort: 'list', view: 'grid', ov: 'release', sub: false };
 // pool: كل ما عُرف من الألعاب. games وbyId: ما يظهر منها الآن: ألعاب +18 تدخلهما حين يُرفع الفلتر وحده (hides)، وrelist تعيد بناءهما عند التبديل
@@ -143,7 +144,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 <section class="soon shut" id="soon" hidden aria-label="قادم في سلاسلك"><h2><button type="button" class="soon-b" id="soon-b" data-act="soon" aria-expanded="false" aria-controls="soon-reel"></button></h2><div class="reel" id="soon-reel" hidden></div></section>
 <nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a>
   <label class="search">${ic('search')}<span class="sr">ابحث في ألعابي</span><input id="q" type="search" placeholder="ابحث: لعبة، مطوّر، سلسلة، سنة" autocomplete="off" enterkeyhint="search"></label>
-  <div class="tabs" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true">الألعاب</button><button data-act="view" data-v="series" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
+  <div class="tabs" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true">الألعاب</button><button data-act="view" data-v="series" aria-pressed="false">السلاسل</button></div><button class="cp-bar" id="cp" data-act="cp" hidden></button>${eyeBtn(true)}</div>
   <div class="chips" id="chips"></div></nav>
 <div class="dupw at-list" id="dupbar" hidden></div>
 <p class="count" id="count" aria-live="polite"></p>
@@ -227,7 +228,7 @@ function chipsHTML() { const sel = (k, label, opts) => `<select class="pick${ui[
   return subf + sel('plat', 'المنصة', plats) + sel('genre', 'النوع', Object.entries(genres).sort((a, b) => b[1] - a[1]).map(([x]) => op(x, x)).join(''))
     + `<select class="pick on" data-k="sort" aria-label="الترتيب">${Object.entries(SORTS).map(([k, [t]]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`; }
 const filtered = () => ui.plat || ui.genre || ui.q || ui.sub;
-function apply(resort) { const grid = $('#grid'); dupTidy();
+function apply(resort) { const grid = $('#grid'); dupTidy(); cpSoon();   // البوصلة (E115)
   if (resort) { const frag = document.createDocumentFragment(); for (const g of [...D.games].sort(SORTS[ui.sort][1])) { const el = document.getElementById('g-' + g.id); if (el) frag.append(el); } grid.append(frag); }
   let shown = 0; for (const g of D.games) { const el = document.getElementById('g-' + g.id); if (!el) continue; const ok = match(g); el.hidden = !ok; if (ok) shown++; }
   let empty = $('.empty', grid); if (!shown && !empty) grid.insertAdjacentHTML('beforeend', `<p class="empty">${emptyText()}</p>`); else if (empty) { if (shown) empty.remove(); else empty.innerHTML = emptyText(); }
@@ -369,11 +370,59 @@ function groups() { const ids = new Set(); for (const g of D.games) for (const s
 function seriesHTML() { const q = ui.q && fold(ui.q), gs = groups().filter(s => !q || fold(s.name).includes(q) || s.members.some(m => fold(m.title).includes(q)));
   if (!gs.length) return `<p class="empty">${D.games.length ? 'لا سلسلة تطابق البحث، أو لا سلاسل لألعابك بعد.' : 'أضف ألعاباً لترى سلاسلها هنا.'}</p>`;
   return gs.map(s => { const mine = s.members.filter(m => D.byId.has(m.id)), done = mine.filter(m => lst(m.id) === 'done').length;
-    return `<section class="fr"><header><h3 dir="ltr">${esc(s.name)}</h3><span>${nGames(s.members.length)}${s.size > s.members.length ? ' رئيسية' : ''} · ${mine.length} في قائمتك${done ? ` · ختمت ${done}` : ''}${s.story ? ' · لها ترتيب قصة رسمي' : ''}</span></header>
+    return `<section class="fr" data-k="${s.id}"><header><h3 dir="ltr">${esc(s.name)}</h3><span>${nGames(s.members.length)}${s.size > s.members.length ? ' رئيسية' : ''} · ${mine.length} في قائمتك${done ? ` · ختمت ${done}` : ''}${s.story ? ' · لها ترتيب قصة رسمي' : ''}</span></header>
 <div class="reel">${s.members.map((m, i) => { const g = D.byId.get(m.id); return `<button class="part${g ? ' s-' + lst(m.id) : ' out'}" data-act="${g ? 'open' : 'peek'}" data-id="${m.id}" data-q="${esc(m.title)}${m.year ? ' ' + m.year : ''}"${marks(m.id, m.adult)}>
 <span class="p${veiled(m) && m.cover ? ' x18' : ''}">${coverImg(m.cover, '118px', true, veiled(m)) || cart(m)}<span class="n">${i + 1}</span>${g ? badge(g) : ''}${chip(m)}</span><b dir="ltr">${esc(m.title)}</b><small>${[TYPES[m.type], yearOrWhen(m), g ? '' : 'خارج قائمتك'].filter(Boolean).map(esc).join(' · ')}</small></button>`; }).join('')}</div></section>`; }).join(''); }
 function setView(v) { ui.view = v; $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); $('#grid').hidden = v !== 'grid'; $('#series').hidden = v !== 'series'; $('#chips').hidden = v !== 'grid';
   if (v === 'series') $('#series').innerHTML = seriesHTML(); apply(false); }
+
+// ---------- «التالي لك» (E115): البوصلة بجانب «الألعاب/السلاسل» (site/compass.js): أول ما لم تلعبه بترتيب القصة الرسمي في السلسلة التي
+// أمامك في «السلاسل» (وبترتيب الصدور حيث لا ترتيب قصة لها)، وإلا (أعلاها، أو في الألعاب) فسلسلتك الحالية: آخر سلسلة حرّكت فيها لعبة (هذا
+// الجهاز يحفظها، وطوابع المزامنة تأتي بما حرّكته على غيره) ما دام فيها ما يليك؛ والضغط من «الألعاب» ينقلك إلى «السلاسل» عندها.
+// ختمتها أو شاهدت قصتها: انتهت. تلعبها الآن: هي التالية. وما لم يصدر بعد لا يكون التالي حتى ينتهي ما صدر. ومن السلسلة ما في قائمتك وحده
+const GHOW = { watching: 'تلعبها الآن', next: 'التالية لك', gap: 'فاتتك', start: 'ابدأ بها', soon: 'أكملت ما صدر', done: 'ختمت السلسلة' }, GHERE = 'games.here';
+let cpT = 0, grIn = '';
+const cpSoon = () => { cancelAnimationFrame(cpT); cpT = requestAnimationFrame(cpGames); };
+const seriesOf = id => (D.byId.get(id)?.series || []).find(s => D.series[s]) || D.byId.get(id)?.series?.[0];
+function touched(id) { const k = seriesOf(+id || id); if (k) store.set(GHERE, JSON.stringify({ k: String(k), t: Date.now() })); }
+function grNext(s) { const ord = s.story?.order?.length ? s.story.order.map(id => s.members.find(m => m.id === id)).filter(Boolean) : s.members;
+  // ما في قائمتك من السلسلة وحده: فيها نسخ «لعبة العام» وألعاب جوال لم تقصدها
+  const steps = ord.filter(m => D.byId.has(m.id) && (isOpen() || !m.adult)).map(m => { const g = D.byId.get(m.id), l = g ? lst(m.id) : ''; return { m, i: s.members.indexOf(m), soon: !!m.status && m.status !== 'released', done: l === 'done' || l === 'seen', now: l === 'play' }; });
+  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length };
+  const now = rel.find(x => x.now); if (now) return { ...base, x: now, how: 'watching', started: true };
+  const started = done > 0, i = rel.findIndex(x => !x.done);
+  if (i >= 0) return { ...base, x: rel[i], started, how: !started ? 'start' : rel.slice(i + 1).some(x => x.done) ? 'gap' : 'next' };
+  const soon = steps.find(x => x.soon); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' }; }
+function journeyG(gs) { const by = new Map(gs.map(s => [String(s.id), s])), when = new Map(), up = (k, t) => { if (k && t > (when.get(k) || 0)) when.set(k, t); };
+  for (const [k, v] of Object.entries(stamps('games'))) { const m = /^[gd]\|(\d+)$/.exec(k); if (m && v?.[0]) up(m[1], +v[1] || 0); }
+  let here = null; try { here = JSON.parse(store.get(GHERE) || 'null'); } catch {}
+  const live = s => { if (!s) return false; const n = grNext(s); return n.started && ['watching', 'next', 'gap'].includes(n.how); };
+  const recent = [...when].sort((a, b) => b[1] - a[1]).slice(0, 60);
+  if (here?.k && by.has(here.k) && !(recent[0]?.[1] > here.t) && live(by.get(here.k))) return by.get(here.k);
+  for (const [id] of recent) { const s = by.get(String(seriesOf(+id))); if (live(s)) return s; }
+  return gs.find(s => grNext(s).how === 'watching') || gs.find(live) || null; }
+const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom });
+const grTop = () => scrollY < ($('#series').offsetTop || 0) + innerHeight * .2;
+function cpGames() { if (!D.games.length) return CP.set(null);
+  const gs = groups(), series = ui.view === 'series', s = (series && !grTop() && gs.find(x => String(x.id) === grIn)) || journeyG(gs); if (!s) return CP.set(null);
+  const n = grNext(s), t = n.x ? n.x.m.title : s.name, sec = () => $(`#series section.fr[data-k="${s.id}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[n.x.i] || null : null;
+  CP.set({ how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: GHOW[n.how], title: t, s, n, sec, el, dir: el ? '' : 'fwd',
+    label: n.how === 'done' ? `ختمت كل ما صدر من ${s.name}` : n.how === 'soon' ? `أكملت ما صدر من ${s.name}. القادمة: ${t}` : `${GHOW[n.how]} في ${s.name}: ${t}` });
+  if (series) markGr(gs); }
+// العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى التي تشير إليها البوصلة ولو لم تبدأها
+function markGr(gs) { const a = CP.cur; for (const e of $$('#series [data-nx]')) delete e.dataset.nx; const by = new Map(gs.map(s => [String(s.id), s]));
+  for (const sec of $$('#series section.fr[data-k]')) { const s = by.get(sec.dataset.k); if (!s) continue; const n = s === a?.s ? a.n : grNext(s);
+    if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && s !== a?.s)) continue;
+    const el = sec.querySelectorAll('.reel > .part')[n.x.i], p = el && $('.p', el); if (!el) continue; el.dataset.nx = n.how; if (p) p.dataset.nx = GHOW[n.how]; } }
+async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.label); return; }
+  CP.spin(); if (ui.view !== 'series') { ui.dup = null; setView('series'); await new Promise(r => requestAnimationFrame(r)); }
+  const sec = $(`#series section.fr[data-k="${a.s.id}"]`), el = sec?.querySelectorAll('.reel > .part')[a.n.x.i]; if (!el) return;
+  grIn = String(a.s.id); await land(el, { sec, reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
+  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); cpGames(); }
+{ let io = null;
+  new MutationObserver(() => { io?.disconnect(); io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { grIn = e.target.dataset.k; cpSoon(); } }, { rootMargin: '-35% 0px -55% 0px' });
+    $$('#series section.fr[data-k]').forEach(x => io.observe(x)); cpSoon(); }).observe($('#series'), { childList: true });
+  let top = null; addEventListener('scroll', () => { if (ui.view !== 'series') return; const v = grTop(); if (v !== top) { top = v; cpSoon(); } }, { passive: true }); }
 
 // ---------- بطاقة اللعبة
 const sheet = $('#sheet'), addDlg = $('#add'), accDlg = $('#acc'), ibDlg = $('#inbox');
@@ -822,6 +871,7 @@ document.addEventListener('click', e => { if (!qm.hidden && !e.target.closest('#
   else if (act === 'close-add') addDlg.close();
   else if (act === 'close-acc') accDlg.close();
   else if (act === 'view') { ui.dup = null; setView(t.dataset.v); }
+  else if (act === 'cp') cpGo();   // «التالي لك» (E115)
   else if (act === 'meant') { $('#q').value = t.dataset.q; ui.q = t.dataset.q; apply(false); $('#q').focus(); }
   else if (act === 'meant-add') { $('#add-q').value = t.dataset.q; $('#add-form').requestSubmit(); }
   else if (act === 'soon') soonFlip();

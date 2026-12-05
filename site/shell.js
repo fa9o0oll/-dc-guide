@@ -41,6 +41,7 @@ export const shell = (G, H = G.home || { href: '../', label: 'البوابات',
 </div>
 <div class="dock" id="dock">
   <button class="dock-index" data-act="jump">الفهرس</button>
+  <button class="dock-next" id="cp" data-act="next" hidden></button>
   <div class="unibar" id="unibar" aria-label="${G.barLabel}"></div>
   <div class="dock-here" id="dockHere" hidden><span>${G.order?.here || ''}</span></div>
 </div>

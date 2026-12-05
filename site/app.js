@@ -3,7 +3,8 @@ import { GUIDES } from './guides.js?v=__BUILD__';
 import { shell } from './shell.js?v=__BUILD__';
 import { ar } from './bidi.js?v=__BUILD__';
 import { clock, spoken } from './count.js?v=__BUILD__';
-import { initSync, touch as syncTouch, syncLabel } from './sync.js?v=__BUILD__';
+import { initSync, touch as syncTouch, syncLabel, stamps } from './sync.js?v=__BUILD__';
+import { compass, land } from './compass.js?v=__BUILD__'; // «التالي لك» (E115)
 import { accInit, accMark, accSync, accLink, accUnlink, accLinks, accState, accSetPass, accPass } from './accounts.js?v=__BUILD__'; // Trakt للمسلسلات (E87)
 import { cardStack } from './stack.js?v=__BUILD__'; // البطاقة المفتوحة من بطاقة خطوة فوقها، والرجوع إلى التي قبلها (E89)
 import { portalBack } from './portal.js?v=__BUILD__';
@@ -207,6 +208,7 @@ function stats() {
   const watched = new Set(Object.entries(store.works).filter(([, s]) => s === 'watched').map(([k]) => k.split('#')[0])).size;
   const eps = Object.values(store.eps).reduce((a, o) => a + Object.keys(o).length, 0);
   $('#statsLine').textContent = `شاهدت ${watched} من ${cnt(released, 'work', true)}، وسجّلت ${cnt(eps, 'ep', true)}`;
+  nx();
 }
 function syncShield() { const b = $('#shieldBtn'); b.innerHTML = ic('shield') + `<span>${store.shield ? 'درع الحرق: مفعّل' : 'درع الحرق: متوقف'}</span>`; b.classList.toggle('off', !store.shield); b.setAttribute('aria-pressed', store.shield); }
 
@@ -433,6 +435,7 @@ function setScene(id) {
   $('meta[name=theme-color]').content = t.bg;
   if (ui.uni === 'all' && ui.view !== 'arrow') { const bar = $('#unibar'); $$('button', bar).forEach(b => b.classList.toggle('near', b.dataset.uni === id));
     const b = $('.near', bar); if (b) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+  nx();   // البوصلة تتبع العالم الذي أمامك (E115)
 }
 function watchTheme() {
   io?.disconnect(); $$('#unibar .near').forEach(b => b.classList.remove('near'));
@@ -447,6 +450,91 @@ function goTo(view, uni, targetId) {
   const t = targetId && document.getElementById(targetId);
   if (t) { t.scrollIntoView({ block: 'center', behavior: 'instant' }); flash(t); }
   else scrollTo(0, 0);
+}
+
+// ---------- «التالي لك» (E115): البوصلة بجانب «الفهرس» (site/compass.js)، وعلامة على أول ما لم تشاهده في كل عالم بدأته
+// العالم: ما اخترته من الشريط، وإلا فالعالم المتسلسل الذي أمامك، وإلا (أعلى الصفحة، أو في مجموعة بلا تسلسل) فرحلتك الحالية: العالم الذي
+// علّمت فيه آخر شيء، على هذا الجهاز أو على غيره بطوابع المزامنة. وفي ترتيب المشاهدة: خطوته، أو المسار المفتوح.
+// التالي: ما تشاهده الآن، وإلا فأول ما لم تشاهده ولم تتجاوزه مما عُرض بترتيبه، بلا الاختياري ولا النسخ البديلة («6-بديل»)، فإن انتهى
+// الأساسي فأول اختياري، فإن انتهى ما عُرض فأول قادم. و«فاتك» حين شاهدت ما بعده في القصة نفسها.
+const NX = { watching: 'تشاهده الآن', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', extra: 'التالي (اختياري)', first: 'لم تشاهده بعد', soon: 'أكملت ما عُرض', done: 'أكملت هذا العالم' };
+const optional = p => /اختياري/.test(p.label || ''), minor = p => optional(p) || /بديل/.test(p.label || '');
+const unseen = p => !['watched', 'skip'].includes(statusOf(p));
+// steps: [{ p, opt, minor }] بترتيب القصة. serial: للقصة تسلسل (فيكون «ابدأ هنا» و«فاتك»)، وإلا فهي مجموعة بترتيب صدورها
+function nextOf(steps, serial = true) {
+  const rel = steps.filter(x => !isSoon(D.works.get(x.p.work))), done = rel.filter(x => statusOf(x.p) === 'watched').length, base = { done, total: rel.length };
+  const now = rel.find(x => statusOf(x.p) === 'watching'); if (now) return { ...base, x: now, how: 'watching', started: true };
+  const started = done > 0 || rel.some(x => statusOf(x.p) === 'skip'), main = rel.filter(x => !x.minor), i = main.findIndex(x => unseen(x.p));
+  if (i >= 0) return { ...base, x: main[i], started, how: !serial ? 'first' : !started ? 'start' : main.slice(i + 1).some(x => statusOf(x.p) === 'watched') ? 'gap' : 'next' };
+  const ex = rel.find(x => x.opt && unseen(x.p)); if (ex) return { ...base, x: ex, started, how: 'extra' };
+  const soon = steps.find(x => isSoon(D.works.get(x.p.work))); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
+}
+const nextIn = uid => nextOf(D.placements.filter(p => p.universe === uid).sort((a, b) => a.position - b.position).map(p => ({ p, opt: optional(p), minor: minor(p) })), !!uniOf(uid)?.serial);
+// رحلتك الحالية: آخر عالم متسلسل علّمت فيه شيئاً (هذا الجهاز يحفظه، وطوابع المزامنة تأتي بما علّمته على غيره)، ما دام فيه ما يليك
+const HERE = KEY + '.here';
+let SER = null;
+const serialOf = id => { if (!SER) { SER = new Map(); for (const u of D.universes) if (u.serial) for (const p of D.placements) if (p.universe === u.id) { const a = SER.get(p.work) || []; if (!a.includes(u.id)) SER.set(p.work, [...a, u.id]); } } return SER.get(id) || []; };
+function touched(k) { const us = serialOf(String(k).split('#')[0]); if (!us.length) return; try { localStorage.setItem(HERE, JSON.stringify({ u: us.includes(sceneUni) ? sceneUni : us[0], t: Date.now() })); } catch {} }
+function journey() {
+  let best = '', bt = 0; try { const h = JSON.parse(localStorage.getItem(HERE) || 'null'); if (h?.u && uniOf(h.u)?.serial) { best = h.u; bt = +h.t || 0; } } catch {}
+  for (const [k, v] of Object.entries(stamps(G.id))) { const t = +v?.[1] || 0; if (!v?.[0] || t <= bt) continue; const m = /^[we]\|([^|#]+)/.exec(k), us = m ? serialOf(m[1]) : []; if (!us.length) continue; best = us.includes(best) ? best : us[0]; bt = t; }
+  const live = id => { const n = nextIn(id); return n.started && n.x && n.how !== 'soon'; };
+  return best && live(best) ? best : D.universes.find(u => u.serial && live(u.id))?.id || '';
+}
+let aimU = '';
+const atTop = () => scrollY < ($('#main')?.offsetTop || 0) + innerHeight * .35;
+const capOf = (how, whole) => how === 'done' ? `أكملت ${whole}` : NX[how];
+function aim() {
+  if (ui.view === 'arrow') return G.order?.kind === 'paths' ? aimPath() : aimSteps();
+  const su = uniOf(sceneUni), uid = ui.uni !== 'all' ? ui.uni : (!atTop() && su?.serial ? sceneUni : '') || journey() || sceneUni || D.universes[0]?.id, u = uniOf(uid);
+  aimU = uid; if (!u) return null;
+  const n = nextIn(uid), p = n.x?.p, pre = ui.view === 'timeline' ? 't' : 'c', title = p ? titleOf(p) : u.name;
+  return { how: n.how, k1: THEMES[uid]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا العالم'), title, n,
+    label: n.how === 'done' ? `أكملت كل ما عُرض من ${u.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${u.name}. القادم: ${title}` : `${NX[n.how]} في ${u.name}: ${title}`,
+    el: p ? () => document.getElementById(domId(pre, p)) : null, sec: () => document.getElementById('u-' + uid) };
+}
+function aimSteps() { const a = D.arrow, k1 = THEMES.arrow?.c1, sec = () => $('#main section.uni'), name = G.order.here; if (!a) return null;
+  let hit = null; for (const s of a.steps) { const i = s.kind === 'crossover' ? s.parts.findIndex(q => !epDone(q.work, q.season, q.episode)) : s.blocks.findIndex(b => rangeDone(b) < b.count); if (i >= 0) { hit = { s, i }; break; } }
+  const done = avDone(), p = a.totalEpisodes ? done / a.totalEpisodes : 0;
+  if (!hit) return { how: 'done', k1, p, cap: 'أكملت الترتيب', title: name, label: `أكملت ${name}`, el: null, sec };
+  const x = hit.s.kind === 'crossover' ? hit.s.parts[hit.i] : hit.s.blocks[hit.i];
+  const later = a.steps.slice(a.steps.indexOf(hit.s) + 1).some(s => (s.blocks || []).some(b => rangeDone(b)) || (s.parts || []).some(q => epDone(q.work, q.season, q.episode)));
+  const how = !done ? 'start' : later ? 'gap' : 'next', title = `الخطوة ${hit.s.n}: ${x.show}`;
+  return { how, k1, p, cap: NX[how], title, label: `${NX[how]} في ${name}: ${title}`, el: () => $$('.row', document.getElementById(hit.s.id))[hit.i], sec };
+}
+function aimPath() { const o = D.order; if (!o?.paths?.length) return null; const cur = o.paths.find(x => x.id === ui.path) || o.paths[0];
+  const at = st => D.placements.find(p => p.work === st.work && (p.season ?? null) === (st.season ?? null));
+  const steps = cur.steps.map((st, i) => ({ p: at(st), i, opt: !!st.optional, minor: !!st.optional })).filter(x => x.p), n = nextOf(steps), p = n.x?.p;
+  const title = p ? `الخطوة ${n.x.i + 1}: ${titleOf(p)}` : cur.name;
+  return { how: n.how, k1: THEMES[steps[0]?.p.universe]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا المسار'), title, n,
+    label: n.how === 'done' ? `أكملت كل ما عُرض من مسار «${cur.name}»` : `${n.how === 'soon' ? 'أكملت ما عُرض. القادم' : NX[n.how]} في مسار «${cur.name}»: ${title}`,
+    el: p ? () => document.getElementById(domId('t', p)) : null, sec: () => $('#main section.uni') };
+}
+// العلامة: على العمل نفسه (حدّه ومعيّنه في الخط الزمني) وكلمتها بجانب ترتيبه
+const tag = (el, how, lab) => { el.dataset.nx = how; const l = $(lab, el); if (l) l.dataset.nx = NX[how]; };
+function markNext(a) {
+  for (const e of $$('#main [data-nx]')) delete e.dataset.nx;
+  if (!a) return;
+  if (ui.view === 'arrow') { const el = a.how !== 'done' && a.how !== 'soon' && a.el?.(); if (el) tag(el, a.how, G.order?.kind === 'paths' ? '.n' : '.what'); return; }
+  const pre = ui.view === 'timeline' ? 't' : 'c';
+  for (const sec of $$('#main section.uni[data-uni]')) { const uid = sec.dataset.uni, u = uniOf(uid); if (!u || (!u.serial && uid !== aimU)) continue;
+    const n = uid === aimU ? a.n : nextIn(uid); if (!n?.x || n.how === 'soon' || (!n.started && uid !== aimU)) continue;
+    const el = document.getElementById(domId(pre, n.x.p)); if (el) tag(el, n.how, pre === 't' ? '.n' : '.ord'); }
+}
+const CP = compass($('#cp'), { inset: () => $('#stick').getBoundingClientRect().bottom });
+function nx() { if (!D.universes.length) return; const a = aim(); markNext(a); CP.set(a); }
+{ let top = null; addEventListener('scroll', () => { if (!D.universes.length || ui.view === 'arrow' || ui.uni !== 'all') return; const t = atTop(); if (t !== top) { top = t; nx(); } }, { passive: true }); }
+async function goNext() {
+  if (ui.sheet) closeSheet();
+  const a = CP.cur; if (!a) return;
+  if (!a.el) { toast(a.label); return; }
+  CP.spin();
+  let el = a.el();
+  // ما أخفته التصفية أو البحث يعود بإزالتهما (كما يفعل «البطاقة» و«الخط الزمني» في الفهرس)
+  if (!el && ui.view !== 'arrow') { $('#q').value = ''; $('#fType').value = ''; $('#fStatus').value = ''; render(); el = a.el(); }
+  if (!el) return;
+  await land(el, { sec: a.sec?.(), reduce: reduce.matches, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
+  flash(el); el.classList.add('nx-land'); setTimeout(() => el.classList.remove('nx-land'), 1300);
 }
 
 // ---------- البطاقة المنبثقة. الحركة كلها transform/opacity على طبقتها الخاصة: لا لقطة للصفحة ولا إعادة رسم لما خلفها.
@@ -826,25 +914,26 @@ document.addEventListener('click', ev => {
     case 'close': closeSheet(); break;
     case 'sback': S.back(); break;   // البطاقة السابقة (E89)
     case 'shield': if (ui.sheet) closeSheet(); store.shield = !store.shield; save(); syncShield(); render(true); toast(store.shield ? 'درع الحرق مفعّل' : 'درع الحرق متوقف'); break;
-    case 'status': { const k = b.closest('[data-k]').dataset.k, was = store.works[k]; if (store.works[k] === d.s) delete store.works[k]; else store.works[k] = d.s; save(); listMark(k, was); filmMark(k, was);
+    case 'status': { const k = b.closest('[data-k]').dataset.k, was = store.works[k]; if (store.works[k] === d.s) delete store.works[k]; else store.works[k] = d.s; touched(k); save(); listMark(k, was); filmMark(k, was);
       if (store.works[k] === 'watched') offerEps(k); else if (ask.fn) { ask.fn = null; $('#toast').hidden = true; }
       if ($('#fStatus').value) { render(true); break; } // مع تصفية الحالة قد يخرج العمل من القائمة نفسها
       syncStatus(k); stats(); refreshProgress(); refreshPick(); break; }
     case 'goto': { const force = d.force; if (ui.sheet) closeSheet(); if (force) ui.uni = d.uni; setTimeout(() => goTo(d.to === 't' ? 'timeline' : 'cards', d.uni, d.target), force ? 60 : 0); break; }
-    case 'ep': { const on = !epDone(id, season, +d.ep), row = b.closest('.ep'), ov = $('.ov.blur', row); setEp(id, season, +d.ep, on); save();
+    case 'ep': { const on = !epDone(id, season, +d.ep), row = b.closest('.ep'), ov = $('.ov.blur', row); setEp(id, season, +d.ep, on); touched(id); save();
       row.classList.remove('swept'); row.classList.toggle('done', on); b.innerHTML = tick(on, 'شاهدتها', 'علّمها كمشاهَدة'); b.setAttribute('aria-pressed', on); if (on && ov) unblur(ov);
       seasonBtn(id, season); stats(); syncEps(id); ui.dirty = true;
       if (on) prevAsk(id, season, +d.ep, row); else prevClose(); break; }
     case 'pvyes': prevYes(d.scope); break;
     case 'pvno': prevNo(); break;
-    case 'seasonall': { const s = D.episodes.get(id).seasons.find(x => x.n === season), on = !s.episodes.every(e => epDone(id, season, e.n)); s.episodes.filter(e => e.date && e.date <= TODAY).forEach(e => setEp(id, season, e.n, on)); save(); showSeason(id, season); stats(); syncEps(id); ui.dirty = true; break; }
+    case 'seasonall': { const s = D.episodes.get(id).seasons.find(x => x.n === season), on = !s.episodes.every(e => epDone(id, season, e.n)); s.episodes.filter(e => e.date && e.date <= TODAY).forEach(e => setEp(id, season, e.n, on)); touched(id); save(); showSeason(id, season); stats(); syncEps(id); ui.dirty = true; break; }
     case 'askyes': { const fn = ask.fn; ask.fn = null; $('#toast').hidden = true; fn?.(); break; }
     case 'askno': ask.fn = null; $('#toast').hidden = true; break;
     case 'reveal': unblur(b); break;
-    case 'avpart': setEp(id, season, +d.ep, !epDone(id, season, +d.ep)); save(); avRefresh(b.closest('.step')); stats(); break;
-    case 'avblock': { let all = true; for (let e = +d.from; e <= +d.to; e++) all &&= epDone(id, season, e); for (let e = +d.from; e <= +d.to; e++) setEp(id, season, e, !all); save(); avRefresh(b.closest('.step')); stats(); break; }
+    case 'avpart': setEp(id, season, +d.ep, !epDone(id, season, +d.ep)); touched(id); save(); avRefresh(b.closest('.step')); stats(); break;
+    case 'avblock': { let all = true; for (let e = +d.from; e <= +d.to; e++) all &&= epDone(id, season, e); for (let e = +d.from; e <= +d.to; e++) setEp(id, season, e, !all); touched(id); save(); avRefresh(b.closest('.step')); stats(); break; }
     case 'avgo': { if (ui.sheet) closeSheet(); ui.view = 'arrow'; render(); const t = document.getElementById(d.step); if (t) { t.scrollIntoView({ block: 'start', behavior: 'instant' }); flash(t); } break; }
     case 'jump': openJump(); break;
+    case 'next': goNext(); break;   // «التالي لك» (E115)
     case 'backup': openBackup(); break;
     case 'bkcopy': navigator.clipboard?.writeText($('#bk').value).then(() => toast('تم النسخ'), () => { $('#bk').select(); toast('حدّد النص وانسخه يدوياً'); }); break;
     case 'bkimport': importCode(); break;
@@ -857,7 +946,7 @@ document.addEventListener('click', ev => {
     case 'tonight': if (ui.sheet) closeSheet(); setTimeout(SG ? pickGo : tonight, 60); break;
     case 'pick-next': refreshPick(1); break;
     case 'pick-mood': sgMood(d.g); break;
-    case 'pick-start': { const k = d.k, was = store.works[k]; store.works[k] = 'watching'; save(); listMark(k, was); filmMark(k, was); syncStatus(k); stats(); refreshProgress(); refreshPick(); toast('بدأته: صار في «أشاهده»'); break; }
+    case 'pick-start': { const k = d.k, was = store.works[k]; store.works[k] = 'watching'; touched(k); save(); listMark(k, was); filmMark(k, was); syncStatus(k); stats(); refreshProgress(); refreshPick(); toast('بدأته: صار في «أشاهده»'); break; }
   }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) S.back(); });

@@ -487,10 +487,13 @@ button.aart{padding:0}
   .bar.docked .search:not(:focus-within){flex:0 0 44px;position:relative;justify-content:center;padding:0;color:var(--dim)}
   .bar.docked .search:not(:focus-within) input{position:absolute;inset:0;width:100%;min-height:0;opacity:0;cursor:pointer}
   .bar.docked .search:not(:focus-within):has(input:not(:placeholder-shown))::after{content:"";position:absolute;top:7px;inset-inline-end:7px;width:7px;height:7px;border-radius:50%;background:var(--cel);pointer-events:none}
-  .bar.docked .row:has(.search:focus-within)>:is(.views,.r18w){display:none}
+  .bar.docked .row:has(.search:focus-within)>:is(.views,.r18w,.cp){display:none}
 }
 /* وفي أضيق الشاشات (شاشة الفولد الخارجية مكبَّرة): زر البوابات يُخلي مكانه للعين وزر الأغلفة ما دام الفلتر مرفوعاً */
-@media (max-width:359.98px){.bar.docked .row:has(.r18-eye:not([hidden]))>.gate{display:none}}
+@media (max-width:359.98px){.bar.docked .row:has(.r18-eye:not([hidden]),.cp:not([hidden]))>.gate{display:none}}
+/* والبوصلة كذلك (E115): وحدها تحت 360، ومع العين وزر الأغلفة معاً تحت 420؛ وتحت 360 والفلتر مرفوع لا يتسع لها الشريط اللاصق فتبقى في أعلى الصفحة */
+@media (max-width:419.98px){.bar.docked .row:has(.r18-eye:not([hidden])):has(.cp:not([hidden]))>.gate{display:none}}
+@media (max-width:359.98px){.bar.docked .row:has(.r18-eye:not([hidden]))>.cp{display:none}}
 @media (max-width:340px){.dates{grid-template-columns:minmax(0,1fr)}.rail .cel{width:138px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.sky-art b{display:none}.pdoor i,.sky-art i{animation:none!important}}
 
@@ -514,3 +517,8 @@ button.aart{padding:0}
 /* قائمة التصنيفات ودليلها (E97): زر القائمة خرزة زجاجية كعدسة البحث بجانبه، والدليل بلون الزهر كزر «افتح بطاقته» */
 :root{--gt-a:var(--rose);--gt-on:#2a0b16;--gt-lb-bg:color-mix(in srgb,var(--bg2) 85%,transparent);--gt-lb-line:var(--line);--gt-lb-ink:var(--dim)}
 @media (max-width:560px){.tn-mood>span small{display:block;margin:2px 0 0}}
+/* «التالي لك» (E115): البوصلة في شريط أنمياتي بجانب «الأعمال/السلاسل» (site/compass.js): إلى العالم الذي تشاهده الآن */
+.bar .cp{min-height:44px;padding:0 8px 0 4px;border-radius:12px;color:var(--ink)}
+.bar .cp .cp-t b{max-width:12em}
+.bar .cp:focus-visible{outline:2px solid var(--k1);outline-offset:2px}
+@media (max-width:900px){.bar .cp .cp-t{display:none}.bar .cp{padding:0 4px}}

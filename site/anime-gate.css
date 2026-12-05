@@ -188,3 +188,11 @@
 /* البطاقة فوق البوابة تلبس ألوان عالمها */
 #sheet.themed{--cel:var(--wc1);--bg2:color-mix(in srgb,var(--wbg) 86%,#1d2148);--card:color-mix(in srgb,var(--wbg) 62%,#2b3166)}
 @media (prefers-reduced-motion:reduce){#wsheet.gw.in .scroll,.gw-sky .motif::before,.gw-sky .motif::after,.gw-glow,.gw-sea path,.gn.here::before{animation:none!important}}
+/* «التالي لك» (E115): بوصلة البوابة في أعلاها بجانب زر الإغلاق (حيث لا يمتد الخط الزمني)، تتجه إلى «أنت هنا» في الخط الزمني وأنت تمرّر، والضغط يوصلك إليه فيومض */
+#wsheet .cp-gate{position:absolute;z-index:6;inset-block-start:12px;inset-inline-end:64px;min-height:44px;padding:3px 16px 3px 4px;border-radius:999px;color:#fff;background:color-mix(in srgb,var(--bg) 62%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c1) 40%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#wsheet .cp-gate .cp-t b{max-width:16em}
+#wsheet .cp-gate:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+@media (max-width:600px){#wsheet .cp-gate .cp-t{display:none}#wsheet .cp-gate{padding:3px}}
+.gn.cp-hit .gn-b{animation:gn-hit 1.6s cubic-bezier(.2,.8,.2,1)}
+@keyframes gn-hit{0%{box-shadow:0 0 0 1px var(--c1)}25%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c1) 70%,transparent)}100%{box-shadow:0 0 0 1px var(--c1)}}
+@media (prefers-reduced-motion:reduce){.gn.cp-hit .gn-b{animation:none}}

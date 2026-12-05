@@ -6,22 +6,15 @@
 //   • العالم بالأرقام: أنواع أعماله، ونهر سنوات صدورها، وأعلاها تقييماً، واستوديوهاته، ومعدل تقييمك له
 // تُحمَّل هذه الوحدة وملف تنسيقها حين تُفتح أول بوابة فقط، فلا تثقل «أنمياتي». ونافذتها هي نافذة السلسلة نفسها (#wsheet) بسجلها ورجوعها.
 import { themeOf, themeVars } from './anime-theme.js?v=__BUILD__';
+import { nextOf as next0, released, WNAME } from './anime-pos.js?v=__BUILD__';
 let X;   // ما تمرره anime.js: البيانات والسجل وأدوات الكتابة
 export const init = ctx => { X = ctx; };
 const KIND = { m: 'القصة الرئيسية', s: 'جانبي', f: 'متفرّع', a: 'نسخة أخرى', t: 'عالم بديل', r: 'ملخص', R: 'ملخص' };
-const NAME = { 5081: 'Monogatari', 4975: 'Science Adventure' };   // أسماء أعرف من اسم أقدم أعمالها
-export const worldName = w => NAME[w.id] || (X.ui.names === 'english' && w.en ? w.en : w.name);
+export const worldName = w => WNAME[w.id] || (X.ui.names === 'english' && w.en ? w.en : w.name);
 const year = a => a?.y || +String(a?.from || '').slice(0, 4) || 0;
-const released = a => a && a.st !== 'soon' && !a.pending;
 
-// ما تكمله في هذا العالم: ما تشاهده الآن، وإلا فأول ما لم تكمله من القصة الرئيسية ثم من غيرها (مما عُرض)، وإلا فبدايته لمن لم يبدأ.
-// gap: أول ما لم تكمله من القصة الرئيسية وقد أكملت ما بعده فيها (شاهدت بترتيب الصدور مثلاً، أو تخطيت جزءاً): «فاتك» لا «التالي»
-export function nextOf(w) { const { D, me } = X, order = (w.story || w.ids).filter(id => D.by.has(id)), M = X.model(w);
-  const watching = order.find(id => me(id)?.s === 'watching'); if (watching) return { id: watching, how: 'watching' };
-  const done = id => me(id)?.s === 'completed', started = order.some(done), open = id => !done(id) && me(id)?.s !== 'dropped' && released(D.by.get(id));
-  const mainIds = M.lines[0].ids, m1 = mainIds.find(open), pick = m1 || order.find(open); if (!pick) return started ? { id: 0, how: 'done' } : null;
-  const gap = !!m1 && mainIds.slice(mainIds.indexOf(m1) + 1).some(done);
-  return { id: pick, how: !started ? 'start' : gap ? 'gap' : 'next' }; }
+// ما تكمله في هذا العالم (site/anime-pos.js، وتشير إليه «البوصلة» أيضاً، E115)
+export const nextOf = w => next0(w, X.D.by, X.me);
 const HOW = { watching: 'كمّل من حيث وقفت', next: 'التالي لك في هذا العالم', gap: 'فاتك من القصة الرئيسية', start: 'ابدأ من هنا' };
 
 // ---------- الواجهة

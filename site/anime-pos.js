@@ -38,6 +38,19 @@ export const lineName = (ids, by, world = '') => { const xs = ids.map(id => by.g
 
 // ---------- نموذج السلسلة: ترتيبها وخطوطها وما يُعرَّف به كل عمل ومواسمه. يُحسب مرة لكل سلسلة
 const cache = new WeakMap();
+// أسماء عوالم أعرف من اسم أقدم أعمالها (بوابة العالم والبوصلة)
+export const WNAME = { 5081: 'Monogatari', 4975: 'Science Adventure' };
+// ما عُرض من الأعمال (لا القادم ولا ما ينتظر بياناته)
+export const released = a => a && a.st !== 'soon' && !a.pending;
+// ما تكمله في عالم: ما تشاهده الآن، وإلا فأول ما لم تكمله من القصة الرئيسية ثم من غيرها (مما عُرض)، وإلا فبدايته لمن لم يبدأ.
+// gap: أول ما لم تكمله من القصة الرئيسية وقد أكملت ما بعده فيها (شاهدت بترتيب الصدور مثلاً، أو تخطيت جزءاً): «فاتك» لا «التالي».
+// تستعمله بوابة العالم (site/anime-gate.js) و«البوصلة» في أعلى أنمياتي (E115)، فمكانه هنا مع النموذج لا في وحدة البوابة المؤجلة
+export function nextOf(w, by, me) { const order = (w.story || w.ids).filter(id => by.has(id)), M = model(w, by);
+  const watching = order.find(id => me(id)?.s === 'watching'); if (watching) return { id: watching, how: 'watching' };
+  const done = id => me(id)?.s === 'completed', started = order.some(done), open = id => !done(id) && me(id)?.s !== 'dropped' && released(by.get(id));
+  const mainIds = M.lines[0]?.ids || [], m1 = mainIds.find(open), pick = m1 || order.find(open); if (!pick) return started ? { id: 0, how: 'done' } : null;
+  const gap = !!m1 && mainIds.slice(mainIds.indexOf(m1) + 1).some(done);
+  return { id: pick, how: !started ? 'start' : gap ? 'gap' : 'next' }; }
 export function model(w, by) { let M = cache.get(w); if (M) return M;
   const order = w.story || w.ids, lk = w.lk || 'm', li = w.li || order.map(() => 0), ri = w.ri || order.map(() => -1);
   const lines = [...lk].map((k, i) => ({ k, i, ids: [] })); order.forEach((id, j) => { if (by.has(id)) (lines[li[j]] || lines[0]).ids.push(id); });

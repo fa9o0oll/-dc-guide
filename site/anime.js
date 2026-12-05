@@ -8,12 +8,13 @@
 // البيانات العامة (الأسماء والصور والعلاقات وأماكن العرض) تُبنى في scripts/build-anime.mjs من MyAnimeList وTMDB.
 // «ورقة التوقيت» في بطاقة العمل: حلقاته واحدة واحدة (data/eps/<رقم العمل>.json، يبنيها scripts/build-anime-episodes.mjs)، تبدأ من الحلقة التالية،
 // وخانة كل حلقة تُعلَّم منها فيتحدّث التقدّم نفسه: الخانة التي تضغطها تصير آخر ما شاهدته.
-import { initSync, touch as syncTouch } from './sync.js?v=__BUILD__';
+import { initSync, touch as syncTouch, stamps } from './sync.js?v=__BUILD__';
+import { compass, land } from './compass.js?v=__BUILD__'; // «التالي لك» (E115)
 import { miniDoor, portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
 import { clock, spoken } from './count.js?v=__BUILD__';
 import { readMalFile } from './anime-mal.js?v=__BUILD__';
-import { describe, noun, model } from './anime-pos.js?v=__BUILD__';
+import { describe, noun, model, nextOf, WNAME } from './anime-pos.js?v=__BUILD__';
 import { themeOf } from './anime-theme.js?v=__BUILD__';
 import { GENRE, ABOUT, FAMS, famOf } from './anime-genres.js?v=__BUILD__';
 import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة التصنيفات ودليلها بجانب شريطيها (E97)
@@ -163,7 +164,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
     <g fill="currentColor"><path d="M297 14h6v70h-6zM282 22h36v3h-36zM286 34h28v3h-28zM597 18h6v62h-6zM584 26h32v3h-32zM897 12h6v72h-6zM880 20h40v3h-40zM886 32h28v3h-28z"/></g></svg></section>
 <nav class="bar" aria-label="البحث والقوائم"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a>
   <label class="search">${ic('search')}<span class="sr">ابحث في أنمياتي</span><input id="q" type="search" placeholder="ابحث: أنمي، استوديو، سنة" autocomplete="off" enterkeyhint="search"></label>
-  <div class="views" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="list" aria-pressed="true">الأعمال</button><button data-act="view" data-v="worlds" aria-pressed="false">السلاسل</button></div>${eyeBtn(true)}</div>
+  <div class="views" role="group" aria-label="طريقة العرض"><button data-act="view" data-v="list" aria-pressed="true">الأعمال</button><button data-act="view" data-v="worlds" aria-pressed="false">السلاسل</button></div><button class="cp-bar" id="cp" data-act="cp" hidden></button>${eyeBtn(true)}</div>
   <div class="lists" id="lists" role="group" aria-label="قوائمي"></div>
   <div class="tools" id="tools"><select id="sort" aria-label="الترتيب"><option value="mal">ترتيب قائمتي</option><option value="added">آخر ما تمت إضافته</option><option value="score">تقييمي، الأعلى أولاً</option><option value="pub">تقييم MyAnimeList</option><option value="new">الأحدث صدوراً</option><option value="old">الأقدم صدوراً</option><option value="prog">الأقرب إلى الإكمال</option></select>
     <select id="type" aria-label="النوع"><option value="">كل الأنواع</option></select>
@@ -175,7 +176,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <p><button class="syncb" data-sync-open><span data-sync-label></span></button></p></footer>
 <dialog id="addd" aria-labelledby="add-h"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><div class="scroll" id="add-body"></div></dialog>
 <dialog id="sheet" aria-label="بطاقة العمل"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><button class="close sback" data-act="back" aria-label="رجوع إلى البطاقة السابقة" hidden>${ic('back')}</button><div class="scroll" id="sheet-body"></div></dialog>
-<dialog id="wsheet" aria-label="السلسلة"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><div class="scroll" id="wsheet-body"></div></dialog>
+<dialog id="wsheet" aria-label="السلسلة"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><button class="cp-gate" id="gcp" data-act="gcp" hidden></button><div class="scroll" id="wsheet-body"></div></dialog>
 <dialog id="imp" aria-labelledby="imp-h"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><div class="scroll" id="imp-body"></div></dialog>
 <div class="toast" id="toast" role="status"></div>`);
 portalBack('anime');
@@ -278,7 +279,7 @@ function renderTonight(fresh) { const box = $('#tonight'); if (!box) return; if 
 // ---------- القوائم والشبكة
 function renderLists() { const n = l => inList(l).length, log = hasLog();
   $('#lists').innerHTML = (log ? LISTS.map(([k, name]) => `<button data-act="list" data-l="${k}" aria-pressed="${ui.list === k}">${name} <b>${num(n(k))}</b></button>`).join('') : '')
-    + `<button data-act="list" data-l="all" aria-pressed="${ui.list === 'all' || !log}">الكل <b>${num(D.list.filter(mine).length)}</b></button>`; }
+    + `<button data-act="list" data-l="all" aria-pressed="${ui.list === 'all' || !log}">الكل <b>${num(D.list.filter(mine).length)}</b></button>`; cpMain(); }
 // الأسماء العربية (E70): أعمال «أنمياتي» تُعرف بأسمائها العربية في TMDB (an، يكتبها البناء)، فيُبحث بها وحدها ولا تُعرض أسماءً لها. تُقارن بلا «ال»
 // التعريف وبلا فرق همزة وتاء وألف مقصورة، فمن كتب «العمالقة» وجد ما اسمه العربي «هجوم عمالقة». arHit: الاسم العربي الذي طابق ما كُتب
 const isArQ = s => /[\u0621-\u064a]/.test(s || '');
@@ -326,7 +327,7 @@ function renderAll(keepShown) { renderSky(); renderLists(); if (ui.view === 'wor
 
 // ---------- تعديل السجل. كل تعديل يُحفظ ويُزامَن فوراً، ومعه «تراجع»
 // وكل تعديل وتراجع عنه يصل حساباتك المربوطة عبر الخادم (accounts.js، E84)
-function commit(id, before, say) { const m = P.a[id]; if (m) { if (!m.p) delete m.p; if (!m.r) delete m.r; if (!m.b) delete m.b; if (!m.e) delete m.e; if (!m.s) delete P.a[id]; else if (!before && !m.add) m.add = Date.now(); }
+function commit(id, before, say) { const m = P.a[id]; touched(id); if (m) { if (!m.p) delete m.p; if (!m.r) delete m.r; if (!m.b) delete m.b; if (!m.e) delete m.e; if (!m.s) delete P.a[id]; else if (!before && !m.add) m.add = Date.now(); }
   save(); accMark(id, P.a[id]); const moved = (before?.s || '') !== (P.a[id]?.s || ''); redraw(id, moved);
   if (say) toast(say, () => { const cur = P.a[id] ? { ...P.a[id] } : null; if (before) P.a[id] = before; else delete P.a[id]; save(); accMark(id, P.a[id]); redraw(id, true); }); }
 // ما تغيّر مكانه (دخل قائمة أو خرج منها) يُعاد رسم الصفحة له، وما تغيّر تقدّمه فقط يُحدَّث سِله في مكانه
@@ -810,7 +811,7 @@ const span = min => { const h = Math.round(min / 60); return h >= 48 ? `${nDays(
 let GM = null;
 const gateMod = () => GM ? Promise.resolve(GM) : Promise.all([import(`./anime-gate.js?v=${BUILD}`), new Promise(ok => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `../anime-gate.css?v=${BUILD}` }); l.onload = l.onerror = ok; document.head.append(l); })])
   .then(([m]) => { m.init({ D, ui, me, esc, ltr, num, nEps, nWorks, count, span, typeOf, ic, LNAME, poster, thumb, hid, marks, title, texts, art: wArt, isFate, calm, pos, air: airTag, model: w => model(w, D.by) }); return GM = m; });
-async function openWorld(wid, push = true, from = null) { const w = D.wby.get(wid); if (!w) return; wopen = wid; const d = $('#wsheet'), fresh = !d.open, g = await gateMod(); if (wopen !== wid) return;
+async function openWorld(wid, push = true, from = null, then = null) { const w = D.wby.get(wid); if (!w) return; wopen = wid; const d = $('#wsheet'), fresh = !d.open, g = await gateMod(); if (wopen !== wid) return;
   if (fresh) g.resetView();
   const show = () => { if (wopen !== wid) return; d.className = 'gw'; d.style.cssText = g.themeStyle(w); d.querySelector('.gw-sky')?.remove(); d.insertAdjacentHTML('afterbegin', g.skyHTML(w));
     const body = $('#wsheet-body'); body.innerHTML = g.gateHTML(w); body.scrollTop = 0;
@@ -818,10 +819,42 @@ async function openWorld(wid, push = true, from = null) { const w = D.wby.get(wi
     else if (push) history.replaceState(history.state?.p ? { ...history.state, a: 0, w: wid } : null, '', `#w${wid}`);
     // «عن هذا العالم» و«الحكاية» من نصوص العمل الذي يحمل العالم اسمه (يحدده البناء)، وإن غاب فأول عمل رئيسي فيه
     const all = w.ids.map(id => D.by.get(id)).filter(Boolean), head = D.by.get(w.head) || all.find(a => a.type === 'TV' || (a.eps || 1) > 3 || (a.type === 'Movie' && (a.dur || 0) >= 45)) || all[0];
-    if (head) texts(head.id).then(x => { const box = $('#gw-about'); if (wopen === wid && box) box.innerHTML = g.aboutHTML(w, x, head); }); };
+    if (head) texts(head.id).then(x => { const box = $('#gw-about'); if (wopen === wid && box) box.innerHTML = g.aboutHTML(w, x, head); });
+    cpGate(); then?.(); };
   if (fresh && from && !calm) g.portal(from, w, show); else show(); }
 // ما يتغير في سجلك يتغير في البوابة المفتوحة: الواجهة (التقدم و«كمّل») والخط الزمني
-function redrawGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet').open) return; const h = $('#wsheet-body .gw-hero'), tl = $('#wsheet-body .gw-tl'); if (h) h.outerHTML = GM.heroHTML(w); if (tl) tl.innerHTML = GM.lineHTML(w); }
+function redrawGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet').open) return; const h = $('#wsheet-body .gw-hero'), tl = $('#wsheet-body .gw-tl'); if (h) h.outerHTML = GM.heroHTML(w); if (tl) tl.innerHTML = GM.lineHTML(w); cpGate(); }
+
+// ---------- «التالي لك» (E115): بوصلتان (site/compass.js). في أعلى أنمياتي: العالم الذي تشاهده الآن، أي آخر عالم حرّكت فيه شيئاً (هذا
+// الجهاز يحفظه، وطوابع المزامنة تأتي بما علّمته على غيره، وإلا فأحدث تاريخ بدء أو إنهاء فيه) ما دام فيه ما تكمله، فتُفتح بوابته وتنزل
+// إلى ما يليك في خطه الزمني بترتيب الأحداث. وفي البوابة: إلى «أنت هنا» في خطها، وإبرتها تتجه إليه وأنت تمرّر فيها
+const CPHOW = { watching: 'كمّل من حيث وقفت', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', done: 'أكملت ما عُرض' }, AHERE = 'anime.here';
+const touched = id => { const w = D.by.get(id)?.w; if (w) store.set(AHERE, JSON.stringify({ w, t: Date.now() })); };
+const wname = w => WNAME[w.id] || (ui.names === 'english' && w.en ? w.en : w.name), wnow = w => { const all = w.ids.filter(id => D.by.has(id)); return { all, done: all.filter(id => me(id)?.s === 'completed').length }; };
+const dateT = d => d ? Date.parse(String(d).length === 4 ? d + '-01-01' : String(d).length === 7 ? d + '-01' : d) || 0 : 0;
+function curWorld() { const last = new Map(), up = (w, t) => { if (w && t > (last.get(w) || 0)) last.set(w, t); };
+  for (const [k, v] of Object.entries(stamps('anime'))) { const m = /^[apz]\|(\d+)$/.exec(k); if (m && v?.[0]) up(D.by.get(+m[1])?.w, +v[1] || 0); }
+  try { const h = JSON.parse(store.get(AHERE) || 'null'); up(h?.w, +h?.t || 0); } catch {}
+  let best = null, bt = -1;
+  for (const w of D.worlds) { const nx = nextOf(w, D.by, me); if (!nx || !['watching', 'next', 'gap'].includes(nx.how)) continue;
+    const t = Math.max(last.get(w.id) || 0, ...w.ids.map(id => Math.max(dateT(me(id)?.b), dateT(me(id)?.e)))) + (nx.how === 'watching' ? 1 : 0);
+    if (t > bt) { best = w; bt = t; } }
+  return best; }
+const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom });
+function cpMain() { if (!D.worlds?.length) return CP.set(null); const w = curWorld(); if (!w) return CP.set(null);
+  const nx = nextOf(w, D.by, me), a = D.by.get(nx.id), { all, done } = wnow(w), t = title(a);
+  CP.set({ how: nx.how, k1: themeOf(w, D.by, D.genres).c1, p: all.length ? done / all.length : 0, cap: CPHOW[nx.how], title: t, label: wname(w) === t ? `${CPHOW[nx.how]}: ${t}` : `${CPHOW[nx.how]} في ${wname(w)}: ${t}`, el: null, dir: 'fwd', wid: w.id }); }
+const GCP = compass($('#gcp'), { scroller: $('#wsheet-body'), inset: () => 64 });
+function cpGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet').open) return GCP.set(null); const nx = nextOf(w, D.by, me); if (!nx) return GCP.set(null);
+  const { all, done } = wnow(w), p = all.length ? done / all.length : 0;
+  if (nx.how === 'done') return GCP.set({ how: 'done', k1: 'var(--c1)', p: 1, cap: CPHOW.done, title: '', label: 'أكملت كل ما عُرض من هذا العالم', el: null });
+  const t = title(D.by.get(nx.id));
+  GCP.set({ how: nx.how, k1: 'var(--c1)', p, cap: CPHOW[nx.how], title: t, label: `${CPHOW[nx.how]}: ${t}`, el: () => $('#wsheet-body .gn.here'), sec: () => $('#gw-line') }); }
+// إلى «أنت هنا»: وإن أخفاه دليل الخطوط (خط واحد ظاهر) عادت الخطوط كلها
+async function gateGo() { const a = GCP.cur; if (!a?.el || !GM) return; let el = a.el();
+  if (!el) { const w = D.wby.get(wopen), sec = $('#gw-line'); GM.setView('line', -1); if (w && sec) sec.outerHTML = GM.timelineHTML(w); el = a.el(); }
+  if (!el) return; GCP.spin(); await land(el, { scroller: $('#wsheet-body'), reduce: calm, bg: getComputedStyle($('#wsheet')).getPropertyValue('--bg').trim() });
+  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1800); }
 
 // ---------- «قائمتي وحساباتي»: الاستيراد من ملف MyAnimeList، والربط بـSIMKL، ونسخة احتياطية
 const IMP = { mal: null, msg: '', ok: false, acc: null };
@@ -923,7 +956,9 @@ document.addEventListener('click', async e => { const t = e.target.closest('[dat
     case 'genre-go': showGenre(+d.g); break;
     case 'world': if ($('#sheet').open && $('#wsheet').open && wopen === +d.w) shutCards($('#sheet')); else { stash(); openWorld(+d.w, true, t.closest('.wc') || t); } break;   // سلسلته هي المفتوحة تحته: إغلاق البطاقة يكشفها
     case 'gw-order': case 'gw-line': { const w = D.wby.get(wopen), sec = $('#gw-line'); if (!w || !GM || !sec) break; if (d.act === 'gw-order') GM.setView('order', d.o); else GM.setView('line', +d.l);
-      const y = $('#wsheet-body').scrollTop; sec.outerHTML = GM.timelineHTML(w); $('#wsheet-body').scrollTop = y; break; }
+      const y = $('#wsheet-body').scrollTop; sec.outerHTML = GM.timelineHTML(w); $('#wsheet-body').scrollTop = y; cpGate(); break; }
+    case 'cp': { const a = CP.cur; if (!a?.wid) break; CP.spin(); openWorld(a.wid, true, t, () => setTimeout(gateGo, calm ? 0 : 650)); break; }   // «التالي لك» (E115)
+    case 'gcp': gateGo(); break;
     case 'close': shutCards(t.closest('dialog')); break;
     case 'back': history.back(); break;   // البطاقة السابقة (E77)
     case 'import': openImport(); break;

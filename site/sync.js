@@ -48,6 +48,9 @@ const valid = p => /^([fwgndhaprbzi]\|[^|]+|k\|\d{1,9}(-\d{1,9}){1,15}|e\|[^|]+\
 const enc = p => p.replace(/[.#$\[\]\/%]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 const dec = k => k.replace(/%([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
+// طوابع الخادم لعلامات بوابة كما اتفق عليها هذا الجهاز مع القاعدة: { العلامة: [قيمتها، طابعها] }، ومنها يُعرف آخر ما علّمته على أي جهاز (E115)
+let stR = null, stJ = {};   // تُقرأ مرة لكل تغيّر في نصها: البوصلة تسأل عنها كثيراً
+export const stamps = id => { const r = ls.get(META); if (r !== stR) { stR = r; try { stJ = JSON.parse(r) || {}; } catch { stJ = {}; } } return stJ.g?.[id] || {}; };
 let fb = null, app = null, auth = null, sdk = null, state = 'off', problem = '', online = true, who = '', popFailed = false;
 const last = {}, sent = {}, handlers = new Set();
 

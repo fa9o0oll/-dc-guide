@@ -84,7 +84,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   // نافذة فيلم
   check('دليل DC بلا «اقتراح الليلة»: يُشاهد بترتيب أحداثه (E62)', await page.locator('#pick').count() === 0);
   await tap('#c-nolan-the-dark-knight-2008 [data-act=open]'); await page.waitForSelector('#sheet:not([hidden])');
-  check('نافذة الفيلم: نبذة عربية وروابط دقيقة', await page.locator('#sheet .ov').count() === 1 && (await page.getAttribute('#sheet .rates a[href*="imdb.com/title/tt0468569"]', 'href')) !== null && await page.locator('#sheet .rates a[href*="rottentomatoes.com/m/"]').count() === 1);
+  check('نافذة الفيلم: نبذة عربية وروابط دقيقة', await page.locator('#sheet .ov').count() === 1 && (await page.getAttribute('#sheet .rates a[href*="imdb.com/title/tt0468569"]', 'href')) !== null && (await page.$$eval('#sheet .rates a[href*="rottentomatoes.com/m/"]', as => new Set(as.map(a => a.href)).size)) === 1);   // رابط Rotten Tomatoes ورقم نقاده (E114) إلى الصفحة نفسها
   check('نافذة الفيلم: أين تشاهده في السعودية بصفوف الإتاحة', await page.evaluate(() => { const w = document.querySelector('#sheet .where'); if (!w) return false;
     const rows = [...w.querySelectorAll('.wrow')].map(r => r.querySelector('b').textContent + ':' + [...r.querySelectorAll('a')].map(a => a.textContent).join('+'));
     return w.querySelector('h4').textContent === 'أين تشاهده في السعودية' && rows.join(' | ') === 'باشتراك:Netflix+OSN+ | إيجار:Apple TV | شراء:Apple TV+Google Play Movies' && [...w.querySelectorAll('a')].every(a => a.href === 'https://www.themoviedb.org/movie/155/watch?locale=SA' && a.target === '_blank' && a.querySelector('img')) && /JustWatch/.test(w.querySelector('.lbl').textContent); }));
