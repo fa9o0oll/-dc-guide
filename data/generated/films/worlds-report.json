@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T11:39:05.546Z",
+ "generatedAt": "2026-12-05T12:05:16.468Z",
  "counts": {
   "works": 1458,
   "withEntry": 901,
@@ -18,7 +18,7 @@
   "chronoAuto": 67,
   "infoEntries": 1059,
   "bytes": 468479,
-  "seconds": 434
+  "seconds": 523
  },
  "missing": [
   {
@@ -13396,8 +13396,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -18122,21 +18122,21 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
    "size": 66,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
    ]
   },
   {
