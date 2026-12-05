@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T21:42:24.810Z",
+ "generatedAt": "2026-12-05T22:47:18.179Z",
  "counts": {
   "works": 1458,
   "withEntry": 901,
@@ -18,7 +18,7 @@
   "chronoAuto": 67,
   "infoEntries": 1059,
   "bytes": 468489,
-  "seconds": 40
+  "seconds": 106
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -11812,8 +11812,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -13396,8 +13396,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -18122,21 +18122,21 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
    "size": 66,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
    ]
   },
   {
