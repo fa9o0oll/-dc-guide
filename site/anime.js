@@ -830,6 +830,7 @@ function redrawGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet
 // إلى ما يليك في خطه الزمني بترتيب الأحداث. وفي البوابة: إلى «أنت هنا» في خطها، وإبرتها تتجه إليه وأنت تمرّر فيها
 const CPHOW = { watching: 'كمّل من حيث وقفت', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', done: 'أكملت ما عُرض' }, AHERE = 'anime.here';
 const touched = id => { const w = D.by.get(id)?.w; if (w) store.set(AHERE, JSON.stringify({ w, t: Date.now() })); };
+const missSay = nx => { const m = nx.miss || []; return m.length ? `. وفاتك ${nx.how === 'gap' ? 'أيضاً' : 'قبله'} ${title(D.by.get(m[0]))}${m.length > 1 ? ` و${nWorks(m.length - 1)} غيره` : ''}` : ''; };
 const wname = w => WNAME[w.id] || (ui.names === 'english' && w.en ? w.en : w.name), wnow = w => { const all = w.ids.filter(id => D.by.has(id)); return { all, done: all.filter(id => me(id)?.s === 'completed').length }; };
 const dateT = d => d ? Date.parse(String(d).length === 4 ? d + '-01-01' : String(d).length === 7 ? d + '-01' : d) || 0 : 0;
 function curWorld() { const last = new Map(), up = (w, t) => { if (w && t > (last.get(w) || 0)) last.set(w, t); };
@@ -843,13 +844,13 @@ function curWorld() { const last = new Map(), up = (w, t) => { if (w && t > (las
 const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom });
 function cpMain() { if (!D.worlds?.length) return CP.set(null); const w = curWorld(); if (!w) return CP.set(null);
   const nx = nextOf(w, D.by, me), a = D.by.get(nx.id), { all, done } = wnow(w), t = title(a);
-  CP.set({ how: nx.how, k1: themeOf(w, D.by, D.genres).c1, p: all.length ? done / all.length : 0, cap: CPHOW[nx.how], title: t, label: wname(w) === t ? `${CPHOW[nx.how]}: ${t}` : `${CPHOW[nx.how]} في ${wname(w)}: ${t}`, el: null, dir: 'fwd', wid: w.id }); }
+  CP.set({ how: nx.how, k1: themeOf(w, D.by, D.genres).c1, p: all.length ? done / all.length : 0, cap: CPHOW[nx.how], title: t, label: (wname(w) === t ? `${CPHOW[nx.how]}: ${t}` : `${CPHOW[nx.how]} في ${wname(w)}: ${t}`) + missSay(nx), el: null, dir: 'fwd', wid: w.id }); }
 const GCP = compass($('#gcp'), { scroller: $('#wsheet-body'), inset: () => 64 });
 function cpGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet').open) return GCP.set(null); const nx = nextOf(w, D.by, me); if (!nx) return GCP.set(null);
   const { all, done } = wnow(w), p = all.length ? done / all.length : 0;
   if (nx.how === 'done') return GCP.set({ how: 'done', k1: 'var(--c1)', p: 1, cap: CPHOW.done, title: '', label: 'أكملت كل ما عُرض من هذا العالم', el: null });
   const t = title(D.by.get(nx.id));
-  GCP.set({ how: nx.how, k1: 'var(--c1)', p, cap: CPHOW[nx.how], title: t, label: `${CPHOW[nx.how]}: ${t}`, el: () => $('#wsheet-body .gn.here'), sec: () => $('#gw-line') }); }
+  GCP.set({ how: nx.how, k1: 'var(--c1)', p, cap: CPHOW[nx.how], title: t, label: `${CPHOW[nx.how]}: ${t}${missSay(nx)}`, el: () => $('#wsheet-body .gn.here'), sec: () => $('#gw-line') }); }
 // إلى «أنت هنا»: وإن أخفاه دليل الخطوط (خط واحد ظاهر) عادت الخطوط كلها
 async function gateGo() { const a = GCP.cur; if (!a?.el || !GM) return; let el = a.el();
   if (!el) { const w = D.wby.get(wopen), sec = $('#gw-line'); GM.setView('line', -1); if (w && sec) sec.outerHTML = GM.timelineHTML(w); el = a.el(); }

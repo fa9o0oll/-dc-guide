@@ -455,20 +455,26 @@ function goTo(view, uni, targetId) {
 // ---------- «التالي لك» (E115): البوصلة بجانب «الفهرس» (site/compass.js)، وعلامة على أول ما لم تشاهده في كل عالم بدأته
 // العالم: ما اخترته من الشريط، وإلا فالعالم المتسلسل الذي أمامك، وإلا (أعلى الصفحة، أو في مجموعة بلا تسلسل) فرحلتك الحالية: العالم الذي
 // علّمت فيه آخر شيء، على هذا الجهاز أو على غيره بطوابع المزامنة. وفي ترتيب المشاهدة: خطوته، أو المسار المفتوح.
-// التالي: ما تشاهده الآن، وإلا فأول ما لم تشاهده ولم تتجاوزه مما عُرض بترتيبه، بلا الاختياري ولا النسخ البديلة («6-بديل»)، فإن انتهى
-// الأساسي فأول اختياري، فإن انتهى ما عُرض فأول قادم. و«فاتك» حين شاهدت ما بعده في القصة نفسها.
+// التالي من حيث وقفت: ما تشاهده الآن، وإلا أول ما لم تشاهده (ولم تتجاوزه) بعد آخر ما شاهدته في القصة، لا أول ما لم تشاهده مطلقاً: في عالم
+// دي سي الممتد شاهدت Suicide Squad و«6-بديل» ولم تشاهد Wonder Woman 1984 قبلهما ولا نسخة زاك سنايدر، فالتالي نسخة زاك سنايدر وWW84 «فاتك».
+// والنسخ البديلة والاختياري لا تحدد موضعك ولا تكون التالي قبل الأساسي. فإن لم يبق بعد موضعك شيء فأول ما فاتك، ثم الاختياري، ثم أول قادم
 const NX = { watching: 'تشاهده الآن', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', extra: 'التالي (اختياري)', first: 'لم تشاهده بعد', soon: 'أكملت ما عُرض', done: 'أكملت هذا العالم' };
 const optional = p => /اختياري/.test(p.label || ''), minor = p => optional(p) || /بديل/.test(p.label || '');
 const unseen = p => !['watched', 'skip'].includes(statusOf(p));
-// steps: [{ p, opt, minor }] بترتيب القصة. serial: للقصة تسلسل (فيكون «ابدأ هنا» و«فاتك»)، وإلا فهي مجموعة بترتيب صدورها
+// steps: [{ p, opt, minor }] بترتيب القصة. serial: للقصة تسلسل (فيكون «ابدأ هنا» و«فاتك»)، وإلا فهي مجموعة بترتيب صدورها. miss: ما فاتك قبل موضعك
 function nextOf(steps, serial = true) {
-  const rel = steps.filter(x => !isSoon(D.works.get(x.p.work))), done = rel.filter(x => statusOf(x.p) === 'watched').length, base = { done, total: rel.length };
-  const now = rel.find(x => statusOf(x.p) === 'watching'); if (now) return { ...base, x: now, how: 'watching', started: true };
-  const started = done > 0 || rel.some(x => statusOf(x.p) === 'skip'), main = rel.filter(x => !x.minor), i = main.findIndex(x => unseen(x.p));
-  if (i >= 0) return { ...base, x: main[i], started, how: !serial ? 'first' : !started ? 'start' : main.slice(i + 1).some(x => statusOf(x.p) === 'watched') ? 'gap' : 'next' };
+  const rel = steps.filter(x => !isSoon(D.works.get(x.p.work))), done = rel.filter(x => statusOf(x.p) === 'watched').length, main = rel.filter(x => !x.minor);
+  const last = serial ? main.findLastIndex(x => !unseen(x.p)) : -1, miss = last > 0 ? main.slice(0, last).filter(x => unseen(x.p) && statusOf(x.p) !== 'watching') : [];
+  const base = { done, total: rel.length, miss }, started = done > 0 || rel.some(x => ['skip', 'watching'].includes(statusOf(x.p)));
+  const now = rel.find(x => statusOf(x.p) === 'watching'); if (now) return { ...base, x: now, how: 'watching', started };
+  const ahead = main.slice(last + 1).find(x => unseen(x.p));
+  if (ahead) return { ...base, x: ahead, started, how: !serial ? 'first' : !started ? 'start' : 'next' };
+  if (miss.length) return { ...base, x: miss[0], miss: miss.slice(1), started, how: 'gap' };
   const ex = rel.find(x => x.opt && unseen(x.p)); if (ex) return { ...base, x: ex, started, how: 'extra' };
   const soon = steps.find(x => isSoon(D.works.get(x.p.work))); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
 }
+// «وفاتك قبله» (أو «أيضاً» حين يكون التالي نفسه مما فاتك): أوله باسمه وعدد ما بعده
+const missSay = (miss, name, also) => miss.length ? `. وفاتك ${also ? 'أيضاً' : 'قبله'} ${name(miss[0])}${miss.length > 1 ? ` و${cnt(miss.length - 1, 'work')} غيره` : ''}` : '';
 const nextIn = uid => nextOf(D.placements.filter(p => p.universe === uid).sort((a, b) => a.position - b.position).map(p => ({ p, opt: optional(p), minor: minor(p) })), !!uniOf(uid)?.serial);
 // رحلتك الحالية: آخر عالم متسلسل علّمت فيه شيئاً (هذا الجهاز يحفظه، وطوابع المزامنة تأتي بما علّمته على غيره)، ما دام فيه ما يليك
 const HERE = KEY + '.here';
@@ -490,24 +496,25 @@ function aim() {
   aimU = uid; if (!u) return null;
   const n = nextIn(uid), p = n.x?.p, pre = ui.view === 'timeline' ? 't' : 'c', title = p ? titleOf(p) : u.name;
   return { how: n.how, k1: THEMES[uid]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا العالم'), title, n,
-    label: n.how === 'done' ? `أكملت كل ما عُرض من ${u.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${u.name}. القادم: ${title}` : `${NX[n.how]} في ${u.name}: ${title}`,
+    label: n.how === 'done' ? `أكملت كل ما عُرض من ${u.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${u.name}. القادم: ${title}` : `${NX[n.how]} في ${u.name}: ${title}${missSay(n.miss, x => titleOf(x.p), n.how === 'gap')}`,
     el: p ? () => document.getElementById(domId(pre, p)) : null, sec: () => document.getElementById('u-' + uid) };
 }
 function aimSteps() { const a = D.arrow, k1 = THEMES.arrow?.c1, sec = () => $('#main section.uni'), name = G.order.here; if (!a) return null;
-  let hit = null; for (const s of a.steps) { const i = s.kind === 'crossover' ? s.parts.findIndex(q => !epDone(q.work, q.season, q.episode)) : s.blocks.findIndex(b => rangeDone(b) < b.count); if (i >= 0) { hit = { s, i }; break; } }
-  const done = avDone(), p = a.totalEpisodes ? done / a.totalEpisodes : 0;
+  // كل سطر بترتيبه (كتلة حلقات أو جزء من تقاطع) وما شاهدت منه. موضعك آخر سطر شاهدت منه شيئاً: إن لم تكمله فهو ما تشاهده الآن، وإلا فما بعده
+  const rows = a.steps.flatMap(s => s.kind === 'crossover' ? s.parts.map((q, i) => ({ s, i, n: epDone(q.work, q.season, q.episode) ? 1 : 0, of: 1, show: q.show })) : s.blocks.map((b, i) => ({ s, i, n: rangeDone(b), of: b.count, show: b.show })));
+  const last = rows.findLastIndex(r => r.n > 0), cur = last >= 0 && rows[last].n < rows[last].of ? rows[last] : null, miss = last > 0 ? rows.slice(0, last).filter(r => r.n < r.of) : [];
+  const ahead = cur || rows.slice(last + 1).find(r => r.n < r.of), hit = ahead || miss[0], done = avDone(), p = a.totalEpisodes ? done / a.totalEpisodes : 0;
   if (!hit) return { how: 'done', k1, p, cap: 'أكملت الترتيب', title: name, label: `أكملت ${name}`, el: null, sec };
-  const x = hit.s.kind === 'crossover' ? hit.s.parts[hit.i] : hit.s.blocks[hit.i];
-  const later = a.steps.slice(a.steps.indexOf(hit.s) + 1).some(s => (s.blocks || []).some(b => rangeDone(b)) || (s.parts || []).some(q => epDone(q.work, q.season, q.episode)));
-  const how = !done ? 'start' : later ? 'gap' : 'next', title = `الخطوة ${hit.s.n}: ${x.show}`;
-  return { how, k1, p, cap: NX[how], title, label: `${NX[how]} في ${name}: ${title}`, el: () => $$('.row', document.getElementById(hit.s.id))[hit.i], sec };
+  const how = !done ? 'start' : cur ? 'watching' : ahead ? 'next' : 'gap', title = `الخطوة ${hit.s.n}: ${hit.show}`, rest = ahead ? miss : miss.slice(1);
+  const row = r => $$('.row', document.getElementById(r.s.id))[r.i];
+  return { how, k1, p, cap: NX[how], title, rows: { hit, miss: rest, row }, label: `${NX[how]} في ${name}: ${title}${missSay(rest, r => `الخطوة ${r.s.n}`, !ahead)}`, el: () => row(hit), sec };
 }
 function aimPath() { const o = D.order; if (!o?.paths?.length) return null; const cur = o.paths.find(x => x.id === ui.path) || o.paths[0];
   const at = st => D.placements.find(p => p.work === st.work && (p.season ?? null) === (st.season ?? null));
   const steps = cur.steps.map((st, i) => ({ p: at(st), i, opt: !!st.optional, minor: !!st.optional })).filter(x => x.p), n = nextOf(steps), p = n.x?.p;
   const title = p ? `الخطوة ${n.x.i + 1}: ${titleOf(p)}` : cur.name;
   return { how: n.how, k1: THEMES[steps[0]?.p.universe]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا المسار'), title, n,
-    label: n.how === 'done' ? `أكملت كل ما عُرض من مسار «${cur.name}»` : `${n.how === 'soon' ? 'أكملت ما عُرض. القادم' : NX[n.how]} في مسار «${cur.name}»: ${title}`,
+    label: n.how === 'done' ? `أكملت كل ما عُرض من مسار «${cur.name}»` : `${n.how === 'soon' ? 'أكملت ما عُرض. القادم' : NX[n.how]} في مسار «${cur.name}»: ${title}${missSay(n.miss, x => `الخطوة ${x.i + 1}`, n.how === 'gap')}`,
     el: p ? () => document.getElementById(domId('t', p)) : null, sec: () => $('#main section.uni') };
 }
 // العلامة: على العمل نفسه (حدّه ومعيّنه في الخط الزمني) وكلمتها بجانب ترتيبه
@@ -515,11 +522,15 @@ const tag = (el, how, lab) => { el.dataset.nx = how; const l = $(lab, el); if (l
 function markNext(a) {
   for (const e of $$('#main [data-nx]')) delete e.dataset.nx;
   if (!a) return;
-  if (ui.view === 'arrow') { const el = a.how !== 'done' && a.how !== 'soon' && a.el?.(); if (el) tag(el, a.how, G.order?.kind === 'paths' ? '.n' : '.what'); return; }
-  const pre = ui.view === 'timeline' ? 't' : 'c';
+  if (ui.view === 'arrow') { if (a.how === 'done' || a.how === 'soon') return;
+    if (a.rows) { const { hit, miss, row } = a.rows; for (const r of miss) { const el = row(r); if (el) tag(el, 'gap', '.what'); } const el = row(hit); if (el) tag(el, a.how, '.what'); return; }
+    const pre = '.n'; for (const x of a.n?.miss || []) { const el = document.getElementById(domId('t', x.p)); if (el) tag(el, 'gap', pre); }
+    const el = a.el?.(); if (el) tag(el, a.how, pre); return; }
+  const pre = ui.view === 'timeline' ? 't' : 'c', lab = pre === 't' ? '.n' : '.ord';
   for (const sec of $$('#main section.uni[data-uni]')) { const uid = sec.dataset.uni, u = uniOf(uid); if (!u || (!u.serial && uid !== aimU)) continue;
     const n = uid === aimU ? a.n : nextIn(uid); if (!n?.x || n.how === 'soon' || (!n.started && uid !== aimU)) continue;
-    const el = document.getElementById(domId(pre, n.x.p)); if (el) tag(el, n.how, pre === 't' ? '.n' : '.ord'); }
+    for (const x of n.miss) { const el = document.getElementById(domId(pre, x.p)); if (el) tag(el, 'gap', lab); }
+    const el = document.getElementById(domId(pre, n.x.p)); if (el) tag(el, n.how, lab); }
 }
 const CP = compass($('#cp'), { inset: () => $('#stick').getBoundingClientRect().bottom });
 function nx() { if (!D.universes.length) return; const a = aim(); markNext(a); CP.set(a); }

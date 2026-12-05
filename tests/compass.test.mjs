@@ -16,14 +16,18 @@ const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="100%" height="100%" fill="#345"/></svg>';
 
 // ---------- المنطق المشترك في أنمياتي (anime-pos.js) بلا متصفح
-{ console.log('\n== أنمياتي: ما يليك في عالم');
+{ console.log('\n== أنمياتي: ما يليك في عالم، من حيث وقفت');
   const by = new Map([[1, { id: 1, t: 'Saga' }], [2, { id: 2, t: 'Saga 2' }], [3, { id: 3, t: 'Saga 3' }], [4, { id: 4, t: 'Saga 4', st: 'soon' }]]), w = { id: 1, ids: [1, 2, 3, 4], story: [1, 2, 3, 4] }, log = {}, me = id => log[id];
-  check('لم تبدأ: ابدأ من أوله', JSON.stringify(nextOf(w, by, me)) === JSON.stringify({ id: 1, how: 'start' }), nextOf(w, by, me));
-  log[1] = { s: 'completed' }; check('بعد الأول: التالي', nextOf(w, by, me)?.id === 2 && nextOf(w, by, me).how === 'next');
-  log[3] = { s: 'completed' }; check('أكملت ما بعده: «فاتك»', nextOf(w, by, me)?.how === 'gap', nextOf(w, by, me));
-  log[3] = { s: 'watching' }; check('ما تشاهده يسبق', nextOf(w, by, me)?.id === 3 && nextOf(w, by, me).how === 'watching');
-  log[2] = log[3] = { s: 'completed' }; check('القادم لا يكون التالي: أكملت ما عُرض', nextOf(w, by, me)?.how === 'done', nextOf(w, by, me));
-  check('model من الوحدة نفسها', model(w, by).lines[0].ids.length === 4); }
+  const nx = () => nextOf(w, by, me), is = (r, id, how, miss = []) => r?.id === id && r.how === how && JSON.stringify(r.miss) === JSON.stringify(miss);
+  check('لم تبدأ: ابدأ من أوله', is(nx(), 1, 'start'), nx());
+  log[1] = { s: 'completed' }; check('بعد الأول: التالي', is(nx(), 2, 'next'), nx());
+  log[3] = { s: 'completed' }; check('أكملت ما بعده ولا شيء بعده مما عُرض: «فاتك» هو التالي', is(nx(), 2, 'gap'), nx());
+  log[3] = { s: 'watching' }; check('ما تشاهده يسبق', is(nx(), 3, 'watching'), nx());
+  log[2] = log[3] = { s: 'completed' }; check('القادم لا يكون التالي: أكملت ما عُرض', nx()?.how === 'done', nx());
+  check('model من الوحدة نفسها', model(w, by).lines[0].ids.length === 4);
+  // من حيث وقفت لا من أول ما فاتك (E115): أكملت الأول والثالث، فالتالي الرابع والثاني «فاتك»
+  const by2 = new Map([1, 2, 3, 4, 5].map(i => [i, { id: i, t: 'Arc ' + i }])), w2 = { id: 9, ids: [1, 2, 3, 4, 5], story: [1, 2, 3, 4, 5] }, l2 = { 1: { s: 'completed' }, 3: { s: 'completed' } };
+  const r2 = nextOf(w2, by2, id => l2[id]); check('أكملت 1 و3: التالي 4، و2 «فاتك»', is(r2, 4, 'next', [2]), r2); }
 
 const browser = await chromium.launch();
 async function open(url, { seed = {}, w = 1366, h = 860, touch = false } = {}) {
@@ -43,15 +47,16 @@ const marks = page => page.evaluate(() => [...document.querySelectorAll('#main [
 
 // ---------- دليل DC
 { console.log('\n== دليل DC: عالم دي سي الممتد');
-  const W = ['wonder-woman-2017', 'wonder-woman-1984-2020', 'man-of-steel-2013', 'batman-v-superman-dawn-of-justice-2016', 'suicide-squad-2016', 'justice-league-2017'];
+  // كما في صورة صاحب الموقع: Wonder Woman 1984 لم يُشاهد، وما بعده حتى Suicide Squad شوهد، و«6-بديل» شوهد ونسخة زاك سنايدر لا
+  const W = ['wonder-woman-2017', 'man-of-steel-2013', 'batman-v-superman-dawn-of-justice-2016', 'suicide-squad-2016', 'justice-league-2017'];
   const dc = JSON.parse(fs.readFileSync(path.join(siteDir, 'dc/data/base.json'))), has = id => dc.placements.some(p => p.universe === 'dceu' && p.work === id);
-  check('الأعمال المفحوصة في بيانات الدليل', [...W, 'zack-snyder-s-justice-league-2021', 'aquaman-2018'].every(has));
+  check('الأعمال المفحوصة في بيانات الدليل', [...W, 'wonder-woman-1984-2020', 'zack-snyder-s-justice-league-2021', 'aquaman-2018'].every(has));
   const { ctx, page, errs } = await open('/dc/', { seed: { 'dcg.progress': { v: 1, works: Object.fromEntries(W.map(k => [k, 'watched'])), eps: {}, shield: true }, 'dcg.progress.here': { u: 'dceu', t: Date.now() } } });
   await page.waitForSelector('.card'); await page.waitForTimeout(700);
   let s = await cp(page);
-  check('أعلى الصفحة: تشير إلى رحلتك الحالية، النسخة المعتمدة لا البديلة التي شاهدتها', !s.hidden && s.how === 'next' && /عالم دي سي الممتد: Zack Snyder's Justice League/.test(s.label) && s.dir === 'down', s);
+  check('أعلى الصفحة: رحلتك الحالية، من حيث وقفت: النسخة المعتمدة لا البديلة التي شاهدتها، ولا ما فاتك قبلها', !s.hidden && s.how === 'next' && /عالم دي سي الممتد: Zack Snyder's Justice League\. وفاتك قبله Wonder Woman 1984$/.test(s.label) && s.dir === 'down', s);
   check('البوصلة بحجم لمسة (44 فأكثر)', s.w >= 44 && s.h >= 44, s);
-  check('العلامة على بطاقتها وحدها في هذا العالم', (await marks(page)).includes('c-dceu-zack-snyder-s-justice-league-2021:next'), await marks(page));
+  { const m = (await marks(page)).filter(x => x.startsWith('c-dceu-')); check('العلامة «التالي لك» على بطاقتها، و«فاتك» على Wonder Woman 1984 وحدها في هذا العالم', m.sort().join() === 'c-dceu-wonder-woman-1984-2020:gap,c-dceu-zack-snyder-s-justice-league-2021:next', m); }
   await page.click('#cp'); await page.waitForTimeout(1500);
   check('الضغط يوصل إليها في البطاقات', await onScreen(page, '#c-dceu-zack-snyder-s-justice-league-2021'));
   s = await cp(page); check('وصلت: الإبرة تستقر', s.dir === 'here', s);
@@ -60,9 +65,10 @@ const marks = page => page.evaluate(() => [...document.querySelectorAll('#main [
   check('معيّنها في الخط الزمني ينبض', await page.evaluate(() => getComputedStyle(document.querySelector('#t-dceu-zack-snyder-s-justice-league-2021'), '::before').animationName === 'nx-beat'));
   // شاهدتها: البديلة لا تكون التالية (شوهدت أو لم تُشاهد)، والتالي Aquaman
   await page.click('#t-dceu-zack-snyder-s-justice-league-2021 [data-act=status]'); await page.waitForTimeout(400);
-  s = await cp(page); check('بعد «شاهدته»: تنتقل إلى ما بعدها متخطية النسخة البديلة', /Aquaman/.test(s.label), s);
+  s = await cp(page); check('بعد «شاهدته»: تنتقل إلى ما بعدها متخطية النسخة البديلة', s.how === 'next' && /: Aquaman\. وفاتك قبله Wonder Woman 1984$/.test(s.label), s);
   await page.evaluate(() => { const k = 'dcg.progress', p = JSON.parse(localStorage.getItem(k)); delete p.works['justice-league-2017']; p.works['shazam-2019'] = 'watched'; localStorage.setItem(k, JSON.stringify(p)); }); await page.reload(); await page.waitForSelector('.card'); await page.waitForTimeout(600);
-  s = await cp(page); check('شاهدت ما بعده: «فاتك»، والبديلة غير المشاهدة لا تُقترح', s.how === 'gap' && /Aquaman/.test(s.label), s);
+  s = await cp(page); check('شاهدت ما بعده: التالي من حيث وقفت، وما تخطيته «فاتك»، والبديلة غير المشاهدة لا تُقترح', s.how === 'next' && !/: Justice League$/.test(s.label) && /وفاتك قبله Wonder Woman 1984 وعمل واحد غيره$/.test(s.label)
+    && (await marks(page)).includes('c-dceu-aquaman-2018:gap'), [s, await marks(page)]);
   await page.evaluate(() => { const k = 'dcg.progress', p = JSON.parse(localStorage.getItem(k)); p.works['the-flash-2023'] = 'watching'; localStorage.setItem(k, JSON.stringify(p)); }); await page.reload(); await page.waitForSelector('.card'); await page.waitForTimeout(600);
   s = await cp(page); check('«أشاهده» يسبق كل شيء', s.how === 'watching' && /The Flash/.test(s.label), s);
   // عالم آخر تنزل إليه: البوصلة تتبعه، و«ابدأ هنا» على أوله
@@ -103,13 +109,17 @@ for (const [g, key] of [['marvel', 'marvelg.progress'], ['fate', 'fateg.progress
 
 // ---------- أنمياتي
 { console.log('\n== أنمياتي: الشريط وبوابة العالم');
-  const cat = JSON.parse(fs.readFileSync(path.join(siteDir, 'anime/data/catalog.json'))), w = cat.worlds.find(x => x.id === 5081) || cat.worlds.find(x => (x.story || []).length >= 6);
-  const order = w.story || w.ids, a = Object.fromEntries(order.slice(0, 3).map(id => [id, { s: 'completed', p: 1 }]));
+  const cat = JSON.parse(fs.readFileSync(path.join(siteDir, 'anime/data/catalog.json'))), by = new Map(cat.anime.map(x => [x.id, x]));
+  const w = cat.worlds.find(x => model(x, by).lines[0].ids.length >= 4 && x.id === 5081) || cat.worlds.find(x => model(x, by).lines[0].ids.length >= 4);
+  // من القصة الرئيسية: أكملت الأول والثالث وتخطيت الثاني، فالتالي الرابع والثاني «فاتك»
+  const M0 = model(w, by).lines[0].ids, a = { [M0[0]]: { s: 'completed', p: 1 }, [M0[2]]: { s: 'completed', p: 1 } };
   const { ctx, page, errs } = await open('/anime/', { seed: { 'animeg.progress': { v: 1, a }, 'anime.here': { w: w.id, t: Date.now() } } });
   await page.waitForSelector('.cel', { timeout: 20000 }); await page.waitForTimeout(600);
-  let s = await cp(page); check('الشريط: العالم الذي تشاهده الآن، والإبرة إلى الأمام', !s.hidden && s.how === 'next' && s.dir === 'fwd' && s.label.startsWith('التالي لك في '), s);
+  let s = await cp(page); check('الشريط: العالم الذي تشاهده الآن، والإبرة إلى الأمام، وما فاتك يُذكر', !s.hidden && s.how === 'next' && s.dir === 'fwd' && s.label.startsWith('التالي لك في ') && s.label.includes('. وفاتك قبله '), s);
   await page.click('#cp'); await page.waitForFunction(() => document.querySelector('#wsheet')?.open && document.querySelector('#gcp')?.dataset.dir === 'here', null, { timeout: 9000 }).catch(() => {});
   check('الضغط يفتح بوابته وينزل إلى «أنت هنا» في خطها', await page.evaluate(() => { const e = document.querySelector('#wsheet-body .gn.here'), r = e?.getBoundingClientRect(); return !!e && r.top >= 0 && r.bottom <= innerHeight; }));
+  check('«أنت هنا» على الرابع، و«فاتك» على الثاني في الخط وتحت زر الواجهة', await page.evaluate(([n, m]) => document.querySelector('#wsheet-body .gn.here .gn-b')?.dataset.id === String(n) && document.querySelector('#wsheet-body .gn.miss .gn-b')?.dataset.id === String(m)
+    && document.querySelector('#wsheet-body .gn.miss .gn-here')?.textContent === 'فاتك' && document.querySelector('#wsheet-body .gw-miss')?.dataset.id === String(m), [M0.slice(3).find(id => by.get(id) && by.get(id).st !== 'soon' && !by.get(id).pending), M0[1]]));
   await page.evaluate(() => document.querySelector('#wsheet-body').scrollTo(0, 0)); await page.waitForTimeout(400);
   s = await cp(page, '#gcp'); check('بوصلة البوابة: أعلاها تشير إلى الأسفل', s.dir === 'down' && !s.hidden, s);
   await page.click('[data-act=gw-line][data-l="0"]').catch(() => {}); await page.waitForTimeout(300);

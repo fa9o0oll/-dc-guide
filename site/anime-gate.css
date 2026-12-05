@@ -196,3 +196,8 @@
 .gn.cp-hit .gn-b{animation:gn-hit 1.6s cubic-bezier(.2,.8,.2,1)}
 @keyframes gn-hit{0%{box-shadow:0 0 0 1px var(--c1)}25%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c1) 70%,transparent)}100%{box-shadow:0 0 0 1px var(--c1)}}
 @media (prefers-reduced-motion:reduce){.gn.cp-hit .gn-b{animation:none}}
+/* ما فاتك قبل موضعك (E115): تحت زر «التالي» سطر يفتحه، وعلى محطته «فاتك» بإطار لا بتعبئة */
+.gw-miss{display:block;margin-top:8px;padding:6px 2px;min-height:40px;border:0;background:none;color:inherit;font-size:.86rem;opacity:.85;text-align:start;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--c1) 60%,transparent);text-underline-offset:4px}
+.gw-miss bdi{font-weight:600}
+.gn-here.gn-miss{background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--c1);box-shadow:inset 0 0 0 1.5px var(--c1)}
+

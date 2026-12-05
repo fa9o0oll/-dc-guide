@@ -388,10 +388,12 @@ function touched(id) { const k = seriesOf(+id || id); if (k) store.set(GHERE, JS
 function grNext(s) { const ord = s.story?.order?.length ? s.story.order.map(id => s.members.find(m => m.id === id)).filter(Boolean) : s.members;
   // ما في قائمتك من السلسلة وحده: فيها نسخ «لعبة العام» وألعاب جوال لم تقصدها
   const steps = ord.filter(m => D.byId.has(m.id) && (isOpen() || !m.adult)).map(m => { const g = D.byId.get(m.id), l = g ? lst(m.id) : ''; return { m, i: s.members.indexOf(m), soon: !!m.status && m.status !== 'released', done: l === 'done' || l === 'seen', now: l === 'play' }; });
-  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length };
+  // من حيث وقفت: أول ما لم تلعبه بعد آخر ما ختمته بترتيبها، وما قبله ولم تلعبه «فاتتك» (miss)
+  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, last = rel.findLastIndex(x => x.done), miss = last > 0 ? rel.slice(0, last).filter(x => !x.done && !x.now) : [], base = { done, total: rel.length, miss };
   const now = rel.find(x => x.now); if (now) return { ...base, x: now, how: 'watching', started: true };
-  const started = done > 0, i = rel.findIndex(x => !x.done);
-  if (i >= 0) return { ...base, x: rel[i], started, how: !started ? 'start' : rel.slice(i + 1).some(x => x.done) ? 'gap' : 'next' };
+  const started = done > 0, ahead = rel.slice(last + 1).find(x => !x.done);
+  if (ahead) return { ...base, x: ahead, started, how: started ? 'next' : 'start' };
+  if (miss.length) return { ...base, x: miss[0], miss: miss.slice(1), started, how: 'gap' };
   const soon = steps.find(x => x.soon); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' }; }
 function journeyG(gs) { const by = new Map(gs.map(s => [String(s.id), s])), when = new Map(), up = (k, t) => { if (k && t > (when.get(k) || 0)) when.set(k, t); };
   for (const [k, v] of Object.entries(stamps('games'))) { const m = /^[gd]\|(\d+)$/.exec(k); if (m && v?.[0]) up(m[1], +v[1] || 0); }
@@ -407,13 +409,14 @@ function cpGames() { if (!D.games.length) return CP.set(null);
   const gs = groups(), series = ui.view === 'series', s = (series && !grTop() && gs.find(x => String(x.id) === grIn)) || journeyG(gs); if (!s) return CP.set(null);
   const n = grNext(s), t = n.x ? n.x.m.title : s.name, sec = () => $(`#series section.fr[data-k="${s.id}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[n.x.i] || null : null;
   CP.set({ how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: GHOW[n.how], title: t, s, n, sec, el, dir: el ? '' : 'fwd',
-    label: n.how === 'done' ? `ختمت كل ما صدر من ${s.name}` : n.how === 'soon' ? `أكملت ما صدر من ${s.name}. القادمة: ${t}` : `${GHOW[n.how]} في ${s.name}: ${t}` });
+    label: n.how === 'done' ? `ختمت كل ما صدر من ${s.name}` : n.how === 'soon' ? `أكملت ما صدر من ${s.name}. القادمة: ${t}` : `${GHOW[n.how]} في ${s.name}: ${t}${n.miss.length ? `. وفاتتك ${n.how === 'gap' ? 'أيضاً' : 'قبلها'} ${n.miss[0].m.title}${n.miss.length > 1 ? ` و${nGames(n.miss.length - 1)} غيرها` : ''}` : ''}` });
   if (series) markGr(gs); }
 // العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى التي تشير إليها البوصلة ولو لم تبدأها
 function markGr(gs) { const a = CP.cur; for (const e of $$('#series [data-nx]')) delete e.dataset.nx; const by = new Map(gs.map(s => [String(s.id), s]));
   for (const sec of $$('#series section.fr[data-k]')) { const s = by.get(sec.dataset.k); if (!s) continue; const n = s === a?.s ? a.n : grNext(s);
     if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && s !== a?.s)) continue;
-    const el = sec.querySelectorAll('.reel > .part')[n.x.i], p = el && $('.p', el); if (!el) continue; el.dataset.nx = n.how; if (p) p.dataset.nx = GHOW[n.how]; } }
+    const parts = sec.querySelectorAll('.reel > .part'), tag = (x, how) => { const el = parts[x.i], p = el && $('.p', el); if (!el) return; el.dataset.nx = how; if (p) p.dataset.nx = GHOW[how]; };
+    for (const x of n.miss) tag(x, 'gap'); tag(n.x, n.how); } }
 async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.label); return; }
   CP.spin(); if (ui.view !== 'series') { ui.dup = null; setView('series'); await new Promise(r => requestAnimationFrame(r)); }
   const sec = $(`#series section.fr[data-k="${a.s.id}"]`), el = sec?.querySelectorAll('.reel > .part')[a.n.x.i]; if (!el) return;

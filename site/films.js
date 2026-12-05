@@ -462,10 +462,13 @@ const doneF = f => isTv(f) ? ['done', 'caught'].includes(tvState(f)) : st(f.id) 
 function frNext(g) {
   // في ترتيب مراجَع: كل خطواته بتوصياتها؛ وفي العوالم والمجموعات الآلية: ما في قائمتك منها وحده (فيها ما لم تقصده من أفلام قصيرة ووثائقيات)
   const steps = g.order.map((s, i) => { const f = listedOf(s), o = infoOf(s); return { s, i, f, o, soon: s.rec === 'soon' || (o.date ? o.date > today : !o.year), done: !!f && doneF(f), now: !!f && isTv(f) && tvState(f) === 'watching', skip: s.rec === 'skip', opt: s.rec === 'optional' }; }).filter(x => g.curated || x.f);
-  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length };
+  // من حيث وقفت: أول ما لم تشاهده بعد آخر ما شاهدته بترتيبها، وما قبله ولم تشاهده «فاتك» (miss)
+  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, main = rel.filter(x => !x.skip && !x.opt);
+  const last = main.findLastIndex(x => x.done), miss = last > 0 ? main.slice(0, last).filter(x => !x.done && !x.now) : [], base = { done, total: rel.length, miss };
   const now = rel.find(x => x.now); if (now) return { ...base, x: now, how: 'watching', started: true };
-  const started = done > 0, main = rel.filter(x => !x.skip && !x.opt), i = main.findIndex(x => !x.done);
-  if (i >= 0) return { ...base, x: main[i], started, how: !started ? 'start' : main.slice(i + 1).some(x => x.done) ? 'gap' : 'next' };
+  const started = done > 0, ahead = main.slice(last + 1).find(x => !x.done);
+  if (ahead) return { ...base, x: ahead, started, how: started ? 'next' : 'start' };
+  if (miss.length) return { ...base, x: miss[0], miss: miss.slice(1), started, how: 'gap' };
   const ex = rel.find(x => x.opt && !x.done); if (ex) return { ...base, x: ex, started, how: 'extra' };
   const soon = steps.find(x => x.soon); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
 }
@@ -488,14 +491,15 @@ function cpFilms() { if (!D.films.length) return CP.set(null);
   const n = frNext(g), t = n.x ? infoOf(n.x.s).title || '' : g.name, i = n.x?.i;
   const sec = () => $(`#series section.fr[data-k="${CSS.escape(g.key)}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[i] || null : null;
   CP.set({ how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: FHOW[n.how], title: t, g, n, sec, el, dir: el ? '' : 'fwd',
-    label: n.how === 'done' ? `أكملت كل ما عُرض من ${g.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${g.name}. القادم: ${t}` : `${FHOW[n.how]} في ${g.name}: ${t}` });
+    label: n.how === 'done' ? `أكملت كل ما عُرض من ${g.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${g.name}. القادم: ${t}` : `${FHOW[n.how]} في ${g.name}: ${t}${n.miss.length ? `. وفاتك ${n.how === 'gap' ? 'أيضاً' : 'قبله'} ${infoOf(n.miss[0].s).title || ''}${n.miss.length > 1 ? ` و${nWorks(n.miss.length - 1)} غيره` : ''}` : ''}` });
   if (series) markFr(); }
 // العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى السلسلة التي تشير إليها البوصلة ولو لم تبدأها
 function markFr() { const a = CP.cur; for (const e of $$('#series [data-nx]')) delete e.dataset.nx;
   const by = new Map(grs().map(g => [g.key, g]));
   for (const sec of $$('#series section.fr[data-k]')) { const g = by.get(sec.dataset.k); if (!g) continue; const n = g === a?.g ? a.n : frNext(g);
     if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && g !== a?.g)) continue;
-    const el = sec.querySelectorAll('.reel > .part')[n.x.i], p = el && $('.p', el); if (!el) continue; el.dataset.nx = n.how; if (p) p.dataset.nx = FHOW[n.how]; } }
+    const parts = sec.querySelectorAll('.reel > .part'), tag = (x, how) => { const el = parts[x.i], p = el && $('.p', el); if (!el) return; el.dataset.nx = how; if (p) p.dataset.nx = FHOW[how]; };
+    for (const x of n.miss) tag(x, 'gap'); tag(n.x, n.how); } }
 async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.label); return; }
   CP.spin(); if (ui.view !== 'series') { setView('series'); await new Promise(r => requestAnimationFrame(r)); }
   const sec = $(`#series section.fr[data-k="${CSS.escape(a.g.key)}"]`), el = sec?.querySelectorAll('.reel > .part')[a.n.x.i]; if (!el) return;
