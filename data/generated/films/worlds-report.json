@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T20:53:14.538Z",
+ "generatedAt": "2026-12-05T21:42:24.810Z",
  "counts": {
   "works": 1458,
   "withEntry": 901,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 67,
   "infoEntries": 1059,
-  "bytes": 468479,
-  "seconds": 216
+  "bytes": 468489,
+  "seconds": 40
  },
  "missing": [
   {
@@ -11812,8 +11812,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -14933,8 +14933,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
@@ -18122,21 +18122,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
