@@ -160,6 +160,13 @@ await B.page.evaluate(() => document.querySelector('[data-act=view][data-v=tv]')
 check('حلقة مسلسل خُرمت في قائمة أفلامي على الجوال وصلت القاعدة علامةً وحدها', tree[R + '/films']?.['e|t1891|1-1']?.v === 1);
 await A.page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('filmsg.progress')).eps?.t1891?.['1-1'] === 1; } catch { return false; } }, null, { timeout: 5000 }).catch(() => {});
 check('ووصلت سجل الكمبيوتر وتذكرته', (await A.local('filmsg.progress'))?.eps?.t1891?.['1-1'] === 1);
+// التجاوز في السلاسل (E115): ما تتجاوزه البوصلة من سلسلة علامة وحدها s|المفتاح، فلا تختلف البوصلة بين جهازين
+{ const o28 = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/franchises.json'))).items['28'].order, k1 = 'm' + o28[0].m, k2 = 'm' + o28.find((x, i) => i > 0 && x.rec === 'watch').m;
+  await B.page.evaluate(k => { const p = JSON.parse(localStorage.getItem('filmsg.progress') || '{"films":{}}'); (p.films ||= {})[k] = 'watched'; localStorage.setItem('filmsg.progress', JSON.stringify(p)); localStorage.setItem('films.here', JSON.stringify({ k: '28', t: Date.now() })); }, k1);
+  await B.open('/films/'); await B.page.waitForSelector('#cp:not([hidden])'); await B.tap('#cp'); await B.page.waitForSelector('#toast.act button'); await B.page.waitForTimeout(900); await B.tap('#toast button'); await new Promise(r => setTimeout(r, 600));
+  check('خطوة تجاوزتها البوصلة على الجوال وصلت القاعدة علامةً وحدها', tree[R + '/films']?.['s|' + k2]?.v === 1, Object.keys(tree[R + '/films'] || {}).filter(k => k[0] === 's'));
+  await A.page.waitForFunction(k => { try { return JSON.parse(localStorage.getItem('filmsg.progress')).skip?.[k] === 1; } catch { return false; } }, k2, { timeout: 5000 }).catch(() => {});
+  check('ووصلت سجل الكمبيوتر', (await A.local('filmsg.progress'))?.skip?.[k2] === 1); }
 
 console.log('\n== الألعاب: إسكات تنبيه المكرر وحالة اللعبة يصلان الجهاز الآخر');
 // قائمة فيها لعبتان بالاسم نفسه (Minecraft وسجل آخر لها): «لا» على جهاز يُسكت التنبيه على الجهازين (علامة k في القاعدة)

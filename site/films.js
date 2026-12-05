@@ -153,7 +153,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 portalBack('films');
 
 // الإشعار يُنقل إلى النافذة المفتوحة (الطبقة العليا) فيُرى زرّ تراجعه ويُلمس فوقها، كما في «أنمياتي»
-const toast = (t, undo) => { const el = $('#toast'), host = $$('dialog[open]').pop() || document.body; if (el.parentNode !== host) host.append(el); el.textContent = t; if (undo) { const b = Object.assign(document.createElement('button'), { textContent: 'تراجع', onclick: () => { el.classList.remove('on', 'act'); el.textContent = ''; undo(); } }); el.append(b); }
+const toast = (t, undo, say = 'تراجع') => { const el = $('#toast'), host = $$('dialog[open]').pop() || document.body; if (el.parentNode !== host) host.append(el); el.textContent = t; if (undo) { const b = Object.assign(document.createElement('button'), { textContent: say, onclick: () => { el.classList.remove('on', 'act'); el.textContent = ''; undo(); } }); el.append(b); }
   el.classList.toggle('act', !!undo); el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => { el.classList.remove('on', 'act'); setTimeout(() => { if (!el.classList.contains('on')) el.textContent = ''; }, 300); }, undo ? 5000 : 2600); };
 const get = (f) => fetch(`data/${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 
@@ -433,7 +433,7 @@ function groups() { const out = new Map(Object.entries(D.fr).map(([key, fr]) => 
 function seriesHTML() { GR = null; const gs = grs().filter(g => !ui.q || g.name.toLowerCase().includes(ui.q) || g.order.some(s => (infoOf(s).title || '').toLowerCase().includes(ui.q)));
   if (!gs.length) return '<p class="empty">لا سلسلة تطابق البحث.</p>';
   return gs.map(g => { const mine = g.order.map(listedOf).filter(Boolean), seen = mine.filter(f => st(f.id) === 'watched').length;
-    return `<section class="fr" data-k="${esc(g.key)}"><header><h3 dir="ltr">${esc(g.name)}</h3><span>${nWorks(g.order.length)}${seen ? ` · شاهدت ${seen}` : ''}${mine.length < g.order.length ? ` · ${mine.length} في قائمتك` : ''}${g.curated ? ` · بتوصيات الدليل${g.view ? '، بترتيب الأحداث' : ''}` : g.auto ? ` · ${WKIND[g.kind]}، مرتّب آلياً${g.chrono ? ' حسب الأحداث' : ''}` : g.chrono ? ' · مرتّب آلياً حسب الأحداث' : ''}</span></header>${g.note ? `<p class="fr-note">${ar(g.note)}</p>` : ''}<div class="reel">${
+    return `<section class="fr" data-k="${esc(g.key)}"><header><h3 dir="ltr">${esc(g.name)}</h3><span>${nWorks(g.order.length)}${seen ? ` · شاهدت ${seen}` : ''}${mine.length < g.order.length ? ` · ${mine.length} في قائمتك` : ''}${g.curated ? ` · بتوصيات الدليل${g.view ? '، بترتيب الأحداث' : ''}` : g.auto ? ` · ${WKIND[g.kind]}، مرتّب آلياً${g.chrono ? ' حسب الأحداث' : ''}` : g.chrono ? ' · مرتّب آلياً حسب الأحداث' : ''}</span><button class="fr-back" data-act="unpass" data-k="${esc(g.key)}" hidden></button></header>${g.note ? `<p class="fr-note">${ar(g.note)}</p>` : ''}<div class="reel">${
       g.order.map((s, i) => { const f = listedOf(s), o = infoOf(s), k = kindOf(s), v = veilStep(s) && !!o.poster; return `<button class="part${f ? '' : ' out'}${f && st(f.id) === 'watched' ? ' watched' : ''}${s.rec ? ' r-' + s.rec : ''}" data-act="${f ? 'open' : 'add-part'}" data-id="${f ? f.id : ''}"${f ? '' : outRef(s)} data-q="${esc(o.title || '')}${o.year ? ' ' + o.year : ''}"${marks(keyOfStep(s) || '', adultStep(s))}>
 <span class="p${v ? ' x18' : ''}"${o.poster && !v ? ` data-zoom-pinch data-zoom-title="${esc(o.title || '')}"` : ''}>${poster(o.poster, '118px', v) || slate(o)}<span class="n">${i + 1}</span>${s.rec && s.rec !== 'watch' ? `<span class="rc ${s.rec}">${REC[s.rec]}</span>` : ''}</span><b>${esc(o.title || '')}</b><small>${[k, whenOf(o), f ? '' : 'خارج قائمتك'].filter(Boolean).join(' · ')}</small></button>`; }).join('')}</div></section>`; }).join(''); }
 // القاعات (E106): الأفلام والمسلسلات في شبكة واحدة تصفّيها القاعة، والسلاسل عرض آخر. والقاعة تُحفظ في هذا المتصفح، فتعود إليها.
@@ -453,23 +453,23 @@ function setView(v, quiet) { const was = ui.view; ui.view = v; try { localStorag
 
 // ---------- «التالي لك» (E115): البوصلة بجانب القاعات (site/compass.js): أول ما لم تشاهده بترتيب السلسلة التي أمامك في «السلاسل»، وإلا
 // (أعلاها، أو في الأفلام والمسلسلات) فسلسلتك الحالية: آخر سلسلة علّمت فيها شيئاً (هذا الجهاز يحفظها، وطوابع المزامنة تأتي بما علّمته
-// على غيره) ما دام فيها ما يليك؛ والضغط من القاعتين ينقلك إلى «السلاسل» عندها. التالي: ما تشاهده من مسلسل فيها، وإلا فأول ما لم
-// تشاهده مما عُرض بترتيبها، بلا ما توصي السلسلة بتجاوزه ولا الاختياري، فإن انتهى فأول اختياري، فإن انتهى ما عُرض فأول قادم
+// على غيره) ما دام فيها ما يليك؛ والضغط من القاعتين ينقلك إلى «السلاسل» عندها. التالي بالترتيب الصارم: أول ما لم تشاهده ولم تتجاوزه
+// مما عُرض بترتيبها، ولو شاهدت ما بعده («فاتك»)، بلا ما توصي السلسلة بتجاوزه ولا الاختياري، فإن انتهى فأول اختياري، ثم أول قادم.
+// والتجاوز: حين توصلك البوصلة يعرض الإشعار «تجاوزه»، فيُحفظ (P.skip بمفتاح الخطوة m<رقم> أو t<رقم>، ويُزامَن بالعلامة s|المفتاح)
+// وتنتقل إلى ما بعده، وعلى ملصقه «تجاوزته»، وزر في رأس سلسلته يعيد ما تجاوزته منها
 const FHOW = { watching: 'تشاهده الآن', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', extra: 'التالي (اختياري)', soon: 'أكملت ما عُرض', done: 'أكملت السلسلة' }, FHERE = 'films.here';
 let GR = null, GRk = '', frIn = '';
 const grs = () => { const k = `${D.films.length}|${isOpen()}|${Object.keys(D.worlds).length}`; if (!GR || k !== GRk) { GR = groups(); GRk = k; } return GR; };
 const doneF = f => isTv(f) ? ['done', 'caught'].includes(tvState(f)) : st(f.id) === 'watched';
+const passed = s => !!P.skip?.[keyOfStep(s)];
+function setPass(steps, on) { for (const s of steps) { const k = keyOfStep(s); if (!k) continue; if (on) (P.skip ||= {})[k] = 1; else if (P.skip) delete P.skip[k]; } if (P.skip && !Object.keys(P.skip).length) delete P.skip; save(); }
 function frNext(g) {
   // في ترتيب مراجَع: كل خطواته بتوصياتها؛ وفي العوالم والمجموعات الآلية: ما في قائمتك منها وحده (فيها ما لم تقصده من أفلام قصيرة ووثائقيات)
-  const steps = g.order.map((s, i) => { const f = listedOf(s), o = infoOf(s); return { s, i, f, o, soon: s.rec === 'soon' || (o.date ? o.date > today : !o.year), done: !!f && doneF(f), now: !!f && isTv(f) && tvState(f) === 'watching', skip: s.rec === 'skip', opt: s.rec === 'optional' }; }).filter(x => g.curated || x.f);
-  // من حيث وقفت: أول ما لم تشاهده بعد آخر ما شاهدته بترتيبها، وما قبله ولم تشاهده «فاتك» (miss)
-  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, main = rel.filter(x => !x.skip && !x.opt);
-  const last = main.findLastIndex(x => x.done), miss = last > 0 ? main.slice(0, last).filter(x => !x.done && !x.now) : [], base = { done, total: rel.length, miss };
-  const now = rel.find(x => x.now); if (now) return { ...base, x: now, how: 'watching', started: true };
-  const started = done > 0, ahead = main.slice(last + 1).find(x => !x.done);
-  if (ahead) return { ...base, x: ahead, started, how: started ? 'next' : 'start' };
-  if (miss.length) return { ...base, x: miss[0], miss: miss.slice(1), started, how: 'gap' };
-  const ex = rel.find(x => x.opt && !x.done); if (ex) return { ...base, x: ex, started, how: 'extra' };
+  const steps = g.order.map((s, i) => { const f = listedOf(s), o = infoOf(s); return { s, i, f, o, soon: s.rec === 'soon' || (o.date ? o.date > today : !o.year), done: !!f && doneF(f), now: !!f && isTv(f) && tvState(f) === 'watching', skip: s.rec === 'skip', opt: s.rec === 'optional', pass: passed(s) }; }).filter(x => g.curated || x.f);
+  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length }, open = x => !x.done && !x.pass;
+  const started = done > 0 || rel.some(x => x.now || x.pass), main = rel.filter(x => !x.skip && !x.opt), i = main.findIndex(open);
+  if (i >= 0) { const x = main[i]; return { ...base, x, started, how: x.now ? 'watching' : !started ? 'start' : main.slice(i + 1).some(y => y.done || y.now) ? 'gap' : 'next' }; }
+  const ex = rel.find(x => x.opt && open(x)); if (ex) return { ...base, x: ex, started, how: 'extra' };
   const soon = steps.find(x => x.soon); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
 }
 const groupKeyOf = id => { const f = D.byId.get(id); return f ? D.frOf.get(f.id) || groupOf(f)?.key || '' : ''; };
@@ -491,20 +491,27 @@ function cpFilms() { if (!D.films.length) return CP.set(null);
   const n = frNext(g), t = n.x ? infoOf(n.x.s).title || '' : g.name, i = n.x?.i;
   const sec = () => $(`#series section.fr[data-k="${CSS.escape(g.key)}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[i] || null : null;
   CP.set({ how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: FHOW[n.how], title: t, g, n, sec, el, dir: el ? '' : 'fwd',
-    label: n.how === 'done' ? `أكملت كل ما عُرض من ${g.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${g.name}. القادم: ${t}` : `${FHOW[n.how]} في ${g.name}: ${t}${n.miss.length ? `. وفاتك ${n.how === 'gap' ? 'أيضاً' : 'قبله'} ${infoOf(n.miss[0].s).title || ''}${n.miss.length > 1 ? ` و${nWorks(n.miss.length - 1)} غيره` : ''}` : ''}` });
+    label: n.how === 'done' ? `أكملت كل ما عُرض من ${g.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${g.name}. القادم: ${t}` : `${FHOW[n.how]} في ${g.name}: ${t}` });
   if (series) markFr(); }
-// العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى السلسلة التي تشير إليها البوصلة ولو لم تبدأها
-function markFr() { const a = CP.cur; for (const e of $$('#series [data-nx]')) delete e.dataset.nx;
+// العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى السلسلة التي تشير إليها البوصلة ولو لم تبدأها؛ و«تجاوزته» على ما تجاوزته، وزر إعادته في رأسها
+function markFr() { const a = CP.cur; for (const e of $$('#series :is([data-nx],[data-ps])')) { delete e.dataset.nx; delete e.dataset.ps; }
   const by = new Map(grs().map(g => [g.key, g]));
-  for (const sec of $$('#series section.fr[data-k]')) { const g = by.get(sec.dataset.k); if (!g) continue; const n = g === a?.g ? a.n : frNext(g);
-    if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && g !== a?.g)) continue;
-    const parts = sec.querySelectorAll('.reel > .part'), tag = (x, how) => { const el = parts[x.i], p = el && $('.p', el); if (!el) return; el.dataset.nx = how; if (p) p.dataset.nx = FHOW[how]; };
-    for (const x of n.miss) tag(x, 'gap'); tag(n.x, n.how); } }
+  for (const sec of $$('#series section.fr[data-k]')) { const g = by.get(sec.dataset.k); if (!g) continue; const parts = sec.querySelectorAll('.reel > .part'), back = $('.fr-back', sec);
+    const ps = P.skip ? g.order.map((s, i) => passed(s) ? i : -1).filter(i => i >= 0) : [];
+    for (const i of ps) { const el = parts[i], p = el && $('.p', el); if (el) el.dataset.ps = 1; if (p) p.dataset.ps = 'تجاوزته'; }
+    if (back) { back.hidden = !ps.length; back.textContent = ps.length === 1 ? 'تجاوزت عملاً واحداً · أرجِعه' : `تجاوزت ${nWorks(ps.length)} · أرجِعها`; }
+    const n = g === a?.g ? a.n : frNext(g); if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && g !== a?.g)) continue;
+    const el = parts[n.x.i], p = el && $('.p', el); if (!el) continue; el.dataset.nx = n.how; if (p) p.dataset.nx = FHOW[n.how]; } }
+const hereF = g => { try { localStorage.setItem(FHERE, JSON.stringify({ k: g.key, t: Date.now() })); } catch {} };
 async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.label); return; }
   CP.spin(); if (ui.view !== 'series') { setView('series'); await new Promise(r => requestAnimationFrame(r)); }
   const sec = $(`#series section.fr[data-k="${CSS.escape(a.g.key)}"]`), el = sec?.querySelectorAll('.reel > .part')[a.n.x.i]; if (!el) return;
   frIn = a.g.key; await land(el, { sec, reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
-  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); cpFilms(); }
+  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); cpFilms();
+  // وصلت: وما لا تريده تتجاوزه من الإشعار فتنتقل البوصلة إلى ما بعده
+  if (a.n.how !== 'soon') { const g = a.g, st = a.n.x.s, t = `\u2068${a.title}\u2069`; toast(`${FHOW[a.n.how]}: ${t}`, () => { setPass([st], true); hereF(g); frIn = g.key; cpFilms(); toast(`تجاوزت ${t}`, () => { setPass([st], false); cpFilms(); }); }, 'تجاوزه'); } }
+function unpass(key) { const g = grs().find(x => x.key === key); if (!g) return; const back = g.order.filter(passed); if (!back.length) return; setPass(back, false); hereF(g); cpFilms();
+  toast(back.length === 1 ? 'عاد إلى ترتيب السلسلة' : `عادت ${nWorks(back.length)} إلى ترتيب السلسلة`, () => { setPass(back, true); cpFilms(); }); }
 // السلسلة التي أمامك، وكل رسم لـ«السلاسل» وكل حفظ يحدّثان البوصلة
 let cpT = 0; const cpSoon = () => { cancelAnimationFrame(cpT); cpT = requestAnimationFrame(cpFilms); };
 { let io = null; const soon = cpSoon;
@@ -1041,6 +1048,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'reset') { Object.assign(ui, { q: '', status: 'todo', tst: 'todo', genre: '', decade: '', prov: '', series: false }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); }
   else if (act === 'view') setView(t.dataset.v);
   else if (act === 'cp') cpGo();   // «التالي لك» (E115)
+  else if (act === 'unpass') unpass(t.dataset.k);
   else if (act === 'reroll') reroll(false);
   else if (act === 'to-order') $('#wslot')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   else if (act === 'mood') setMood(t.dataset.g);

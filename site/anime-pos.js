@@ -42,19 +42,16 @@ const cache = new WeakMap();
 export const WNAME = { 5081: 'Monogatari', 4975: 'Science Adventure' };
 // ما عُرض من الأعمال (لا القادم ولا ما ينتظر بياناته)
 export const released = a => a && a.st !== 'soon' && !a.pending;
-// ما تكمله في عالم، من حيث وقفت: ما تشاهده الآن، وإلا فأول ما لم تكمله من القصة الرئيسية بعد آخر ما أكملته منها (مما عُرض)، ثم من غيرها،
-// وإلا فبدايته لمن لم يبدأ. miss: ما لم تكمله من القصة الرئيسية قبل موضعك (شاهدت بترتيب الصدور مثلاً، أو تخطيت جزءاً): يُذكر «فاتك» ولا
-// يُرجعك إليه (E115: «ينزلني الى العمل اللي لسه ماشفته» ومثاله في دليل DC ما بعد آخر ما شاهده لا أول ما لم يشاهده)، إلا ألا يبقى بعده شيء
-// فيكون هو التالي بـ«فاتك» (gap). تستعمله بوابة العالم (site/anime-gate.js) و«البوصلة» في أعلى أنمياتي، فمكانه هنا لا في وحدة البوابة المؤجلة
+// ما تكمله في عالم: ما تشاهده الآن (ولو في خط آخر: نسخة أخرى من القصة مثلاً)، وإلا فأول ما لم تكمله من القصة الرئيسية بترتيبها ثم من غيرها
+// (مما عُرض)، وإلا فبدايته لمن لم يبدأ. gap: أول ما لم تكمله من القصة الرئيسية وقد أكملت ما بعده فيها (شاهدت بترتيب الصدور مثلاً، أو تخطيت
+// جزءاً): «فاتك» لا «التالي»، وإليه تذهب البوصلة فلا يفوتك شيء، وما لا تريده تنقله إلى «تركته» فتنتقل إلى ما بعده (E115).
+// تستعمله بوابة العالم (site/anime-gate.js) و«البوصلة» في أعلى أنمياتي، فمكانه هنا مع النموذج لا في وحدة البوابة المؤجلة
 export function nextOf(w, by, me) { const order = (w.story || w.ids).filter(id => by.has(id)), M = model(w, by);
-  const done = id => me(id)?.s === 'completed', open = id => !done(id) && me(id)?.s !== 'dropped' && released(by.get(id));
-  const mainIds = M.lines[0]?.ids || [], last = mainIds.findLastIndex(done), miss = last > 0 ? mainIds.slice(0, last).filter(id => open(id) && me(id)?.s !== 'watching') : [];
-  const watching = order.find(id => me(id)?.s === 'watching'); if (watching) return { id: watching, how: 'watching', miss };
-  const started = order.some(done), ahead = mainIds.slice(last + 1).find(open);
-  if (ahead) return { id: ahead, how: started ? 'next' : 'start', miss };
-  if (miss.length) return { id: miss[0], how: 'gap', miss: miss.slice(1) };
-  const other = order.find(open); if (other) return { id: other, how: started ? 'next' : 'start', miss: [] };
-  return started ? { id: 0, how: 'done', miss: [] } : null; }
+  const watching = order.find(id => me(id)?.s === 'watching'); if (watching) return { id: watching, how: 'watching' };
+  const done = id => me(id)?.s === 'completed', started = order.some(done), open = id => !done(id) && me(id)?.s !== 'dropped' && released(by.get(id));
+  const mainIds = M.lines[0]?.ids || [], m1 = mainIds.find(open), pick = m1 || order.find(open); if (!pick) return started ? { id: 0, how: 'done' } : null;
+  const gap = !!m1 && mainIds.slice(mainIds.indexOf(m1) + 1).some(done);
+  return { id: pick, how: !started ? 'start' : gap ? 'gap' : 'next' }; }
 export function model(w, by) { let M = cache.get(w); if (M) return M;
   const order = w.story || w.ids, lk = w.lk || 'm', li = w.li || order.map(() => 0), ri = w.ri || order.map(() => -1);
   const lines = [...lk].map((k, i) => ({ k, i, ids: [] })); order.forEach((id, j) => { if (by.has(id)) (lines[li[j]] || lines[0]).ids.push(id); });

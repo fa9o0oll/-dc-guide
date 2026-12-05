@@ -25,8 +25,6 @@ export function heroHTML(w) { const { D, me, esc, ltr, num, nEps, nWorks, ic } =
   const nx = nextOf(w), na = nx?.id ? D.by.get(nx.id) : null, d = na ? X.pos(w, na.id) : null;
   const cta = !nx ? '' : nx.how === 'done' ? `<p class="gw-done">${ic('check')}<span>أكملت كل ما عُرض من هذا العالم.</span></p>`
     : `<button class="gw-go" data-act="open" data-id="${na.id}"><small>${HOW[nx.how]}</small><b>${d ? d.badge : ''}</b><span dir="ltr">${esc(X.title(na))}</span>${ic('play')}</button>`;
-  // وما فاتك من القصة الرئيسية قبل موضعك: يُذكر تحت الزر ويُفتح منه، ولا يرجعك إليه (E115)
-  const m0 = nx?.miss?.length ? D.by.get(nx.miss[0]) : null, miss = m0 ? `<button class="gw-miss" data-act="open" data-id="${m0.id}">${nx.how === 'gap' ? 'وفاتك أيضاً' : 'وفاتك قبله'}: <bdi dir="ltr">${esc(X.title(m0))}</bdi>${nx.miss.length > 1 ? ` و${nWorks(nx.miss.length - 1)} غيره` : ''}</button>` : '';
   const R = 34, C = 2 * Math.PI * R, M = X.model(w), stack = M.lines[0].ids.map(id => D.by.get(id)).filter(a => X.poster(a) && !X.hid(a)).slice(0, 3);   // ولا غلاف لعمل +18 لم يُكشف
   return `<header class="gw-hero">${stack.length ? `<div class="gw-stack" aria-hidden="true">${stack.map((a, i) => `<img alt="" decoding="async" src="${esc(X.poster(a, true))}" style="--i:${i - (stack.length - 1) / 2}">`).join('')}</div>` : ''}
     <h1 class="gw-name" dir="auto">${esc(worldName(w))}</h1>${w.en && worldName(w) !== w.en ? `<p class="gw-en" dir="ltr">${esc(w.en)}</p>` : ''}
@@ -34,18 +32,17 @@ export function heroHTML(w) { const { D, me, esc, ltr, num, nEps, nWorks, ic } =
     <dl class="gw-stats"><div><dt>الأعمال</dt><dd>${num(all.length)}</dd></div>${eps ? `<div><dt>الحلقات</dt><dd>${num(eps)}</dd></div>` : ''}${min ? `<div><dt>مدته كلها</dt><dd>${X.span(min)}</dd></div>` : ''}</dl>
     <div class="gw-me"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="trk"/><circle cx="40" cy="40" r="${R}" class="val" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"/></svg>
       <p>${mine ? `<b>أكملت ${num(done)} من ${nWorks(all.length)}</b><span>${seen ? `شاهدت منه ${nEps(seen)}` : 'لم تبدأ حلقاته بعد'}</span>` : `<b>ليس في قائمتك منه شيء</b><span>ما تضيفه منه يظهر هنا</span>`}</p></div>
-    ${cta}${miss}</header>`; }
+    ${cta}</header>`; }
 
 // ---------- الخط الزمني
 let view = { order: 'story', line: -1 };
 function nodeHTML(w, id, here, rel) { const { D, me, esc, ic, LNAME } = X, a = D.by.get(id), M = X.model(w), L = M.lines[M.lineOf.get(id)], m = me(id), d = X.pos(w, id);
   const meta = [X.typeOf(a), year(a) || '', a.type !== 'Movie' && a.eps ? X.nEps(a.eps) : '', released(a) || a.st === 'soon' ? '' : 'لم يُعرض بعد'].filter(Boolean).join(' · ');   // موعد ما لم يُعرض: سطره تحته (X.air)
-  const miss = here === 'miss'; if (miss) here = '';
-  return `<li class="gn${L.i ? ' side' : ''}${m?.s === 'completed' ? ' done' : ''}${here ? ' here' : ''}${miss ? ' miss' : ''}" data-k="${L.k}" data-l="${L.i}"${a.ac ? ` style="--ac:#${a.ac}"` : ''}>
+  return `<li class="gn${L.i ? ' side' : ''}${m?.s === 'completed' ? ' done' : ''}${here ? ' here' : ''}" data-k="${L.k}" data-l="${L.i}"${a.ac ? ` style="--ac:#${a.ac}"` : ''}>
     <button class="gn-b" data-act="open" data-id="${id}"${X.marks(id, a.ad)}>${X.thumb(a)}
       <span class="gn-t">${d ? `<b class="gn-k">${d.badge}${d.hint ? `<span> · ${d.hint}</span>` : ''}</b>` : ''}<span class="gn-n" dir="ltr">${esc(X.title(a))}</span><small>${meta}</small>${X.air(a)}
         ${rel ? `<small class="gn-w">${ic('warp')}${rel}</small>` : ''}</span>
-      ${m ? `<span class="chip" data-l="${m.s}">${LNAME[m.s]}${m.r ? ` · ${m.r}` : ''}</span>` : ''}${here ? `<em class="gn-here">${here === 'gap' ? 'فاتك' : here === 'start' ? 'ابدأ هنا' : 'أنت هنا'}</em>` : miss ? '<em class="gn-here gn-miss">فاتك</em>' : ''}</button></li>`; }
+      ${m ? `<span class="chip" data-l="${m.s}">${LNAME[m.s]}${m.r ? ` · ${m.r}` : ''}</span>` : ''}${here ? `<em class="gn-here">${here === 'gap' ? 'فاتك' : here === 'start' ? 'ابدأ هنا' : 'أنت هنا'}</em>` : ''}</button></li>`; }
 export function lineHTML(w) { const { D } = X, M = X.model(w), nx = nextOf(w), story = view.order === 'story' && !!w.story;
   const ids = (story ? w.story : w.ids).filter(id => D.by.has(id) && (view.line < 0 || M.lineOf.get(id) === view.line));
   // في ترتيب الأحداث: سنة صدوره بجانب ما صدر بعد ما يليه. وفي ترتيب الصدور: «أحداثه قبل…» على ما صدر بعد عملٍ تسبق أحداثُه أحداثَه
@@ -56,7 +53,7 @@ export function lineHTML(w) { const { D } = X, M = X.model(w), nx = nextOf(w), s
     const after = ids.slice(0, i).filter(x => at.get(x) > at.get(id)).sort((x, y) => at.get(x) - at.get(y))[0]; return after ? `أحداثه قبل ${X.esc(X.title(D.by.get(after)))}` : ''; };
   let lastY = 0;
   return ids.map(id => { const y = year(D.by.get(id)), mark = !story && y && y !== lastY ? `<li class="gy" aria-hidden="true"><span>${y}</span></li>` : ''; if (!story) lastY = y || lastY;
-    return mark + nodeHTML(w, id, nx?.id === id ? nx.how : nx?.miss?.includes(id) ? 'miss' : '', rel(id)); }).join(''); }
+    return mark + nodeHTML(w, id, nx?.id === id && nx.how, rel(id)); }).join(''); }
 function legendHTML(w) { const M = X.model(w); if (M.lines.length < 2) return '';
   const chip = (i, name, n, k) => `<button type="button" data-act="gw-line" data-l="${i}" data-k="${k}" aria-pressed="${view.line === i}">${name}<b>${X.num(n)}</b></button>`;
   return `<div class="gw-legend" role="group" aria-label="خطوط العالم" data-drag>${chip(-1, 'كل الخطوط', M.order.filter(id => X.D.by.has(id)).length, 'all')}${M.lines.map(L =>

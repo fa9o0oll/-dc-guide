@@ -637,8 +637,7 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     await page.keyboard.press('Escape'); await shut('#sheet'); const s4 = await st();
     check('عنوان عمل كُتب باليد والصفحة مفتوحة يفتحه، وعنوان آخر يبدّله، وEsc يغلقه', s.a === 'Hunter x Hunter (2011)' && s.h === '#a11061' && !s4.a && s4.h === '' && s4.path === '/anime/', [s, s4]);
     await page.goto('about:blank'); await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel'); }
-  // ---------- ما أكملت ما بعده من القصة الرئيسية ولم تكمله، ولا شيء بعد آخر ما أكملته منها: «فاتك» لا «التالي» (شاهدت بترتيب آخر أو تخطيت جزءاً).
-  // وإن بقي بعده شيء فهو التالي من حيث وقفت، و«فاتك» سطر تحت الزر وعلى محطته (E115؛ يفحصه tests/compass.test.mjs)
+  // ---------- ما أكملت ما بعده من القصة الرئيسية ولم تكمله «فاتك» لا «التالي» (شاهدت بترتيب آخر أو تخطيت جزءاً)
   const setLog = async o => { await page.evaluate(o => { const k = 'animeg.progress', j = JSON.parse(localStorage.getItem(k)); Object.assign(j.a, o); localStorage.setItem(k, JSON.stringify(j)); localStorage.removeItem('anime.mood'); }, o); await page.goto('about:blank'); };
   await setLog({ 11061: { s: 'completed', p: 148 }, 136: { s: 'plan' }, 137: { s: 'completed', p: 8 }, 13271: { s: 'plan' }, 22297: { s: 'plan' } });
   await page.goto(base + '/anime/#w136'); await page.waitForSelector('#wsheet[open] .gn');

@@ -406,7 +406,15 @@ textarea{width:100%;min-height:120px;background:rgba(0,0,0,.4);color:#9ff0c0;bor
 .dock-here span{margin-inline-end:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock-here button{flex:none;min-height:38px}
 /* «التالي لك» (E115): البوصلة بجانب «الفهرس» (site/compass.js)، وعلامة أول ما لم تشاهده في كل عالم بدأته: حدّه، ومعيّنه في الخط
-   الزمني ينبض ثلاث مرات ثم يهدأ، وكلمتها بجانب ترتيبه. «فاتك» بإطار لا بتعبئة */
+   الزمني ينبض ثلاث مرات ثم يهدأ، وكلمتها بجانب ترتيبه. «فاتك» بإطار لا بتعبئة. وزر «تجاوز» في الخط الزمني على ما تشير إليه وعلى ما
+   تجاوزته وحدهما، وما تجاوزته خافت بمعيّن متقطع */
+.node .skipb{display:none}
+.node:is([data-nx],.skip) .skipb{display:inline-flex}
+.skipb .ic{color:var(--dim)}
+.node .go .skipb[aria-pressed=true]{background:var(--skip);color:#0b0b0b;border-color:transparent}
+.skipb[aria-pressed=true] .ic{color:inherit}
+.node.skip .node-main{opacity:.5}
+.node.skip::before{border-style:dashed;border-color:var(--dim)}
 .dock .cp{border-inline-end:1px solid var(--hair);padding-inline:12px 16px;min-height:50px;color:var(--ink)}
 .dock .cp:focus-visible{outline:2px solid var(--k1);outline-offset:-4px}
 @media (max-width:760px){.dock .cp .cp-t{display:none}.dock .cp{padding-inline:9px}}

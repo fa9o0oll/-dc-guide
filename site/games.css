@@ -723,4 +723,11 @@ section.sec{padding:22px clamp(14px,3vw,30px) 0}
 .reel .part.cp-hit .p{animation:cp-hit 1.5s cubic-bezier(.2,.8,.2,1)}
 @keyframes cp-hit{0%{transform:none}22%{transform:translateY(-6px) scale(1.04)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.reel .part.cp-hit .p{animation:none}}
+/* ما تجاوزته من السلسلة (E115): ملصقه خافت وعليه كلمته، وزر في رأس السلسلة يعيده إلى ترتيبها */
+.reel .part[data-ps] .p>*{opacity:.35}
+.reel .part[data-ps]>:is(b,small){opacity:.6}
+.reel .part .p[data-ps]::after{content:attr(data-ps);position:absolute;top:0;inset-inline-end:0;z-index:2;padding:1px 8px;border-end-start-radius:8px;background:rgba(7,8,24,.9);color:var(--dim);font-size:.72rem;font-weight:700;line-height:1.6}
+.fr-back{min-height:40px;padding:0 4px;color:var(--dim);font-size:.84rem;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.fr-back[hidden]{display:none}
+.fr-back:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 
