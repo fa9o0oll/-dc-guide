@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T04:12:03.363Z",
+ "generatedAt": "2026-12-06T12:11:51.786Z",
  "counts": {
   "works": 1458,
   "withEntry": 901,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 67,
   "infoEntries": 1059,
-  "bytes": 468489,
-  "seconds": 40
+  "bytes": 468213,
+  "seconds": 769
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -14933,8 +14933,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {

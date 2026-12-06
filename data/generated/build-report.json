@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T04:03:36.463Z",
+ "generatedAt": "2026-12-06T11:52:21.723Z",
  "total": 318,
  "enriched": 318,
  "pending": 0,
@@ -7,7 +7,7 @@
  "withPoster": 311,
  "withBackdrop": 312,
  "withImdbId": 313,
- "withRtLink": 211,
+ "withRtLink": 0,
  "withArabicOverview": 173,
  "withArabicTitle": 97,
  "withProviders": 92,
@@ -16,5 +16,7 @@
  "series": 115,
  "episodes": 4326,
  "arabicEpisodeOverviews": 425,
- "problems": []
+ "problems": [
+  "روابط التقييم من ويكي‌داتا: Wikidata 502"
+ ]
 }
