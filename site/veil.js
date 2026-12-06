@@ -5,9 +5,9 @@
 // - speculate(): يطلب من المتصفح تجهيز البوابة في الخلفية حين تلمس بابها (Chrome؛ ولا أثر له في غيره)، فتُفتح فوراً.
 //   الصفحة المجهَّزة لا تبدأ المزامنة ولا ربط الحسابات حتى تُفتح فعلاً (awake).
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-// عدد عناصر الحركة في كل مشهد (البرق والمطر، نقاط الطباعة وهالة السحر وموجته وشرره، النجوم والهلال والشهاب…)،
-// وقطع الكشف المرسومة سلفاً (نصفا دي سي، وشظايا مارفل)، وهي نفسها في ستار كل بوابة (veilHTML)
-export const FX = { dc: 2, marvel: 4, anime: 7, films: 8, games: 7, fate: 9 }, PC = { dc: 2, marvel: 5 };
+// عدد عناصر الحركة في كل مشهد (البرق والمطر، نقاط الطباعة وهالة السحر وموجته وشرره، النجوم والهلال والشهاب، ضوء القمر وظل الغصن والثلج…)،
+// وقطع الكشف المرسومة سلفاً (نصفا دي سي، وشظايا مارفل، ودفّتا باب «دراماتي»)، وهي نفسها في ستار كل بوابة (veilHTML)
+export const FX = { dc: 2, marvel: 4, anime: 7, films: 8, games: 7, fate: 9, drama: 9 }, PC = { dc: 2, marvel: 5, drama: 2 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inner = (t, s) => `<div class="v-in"><strong class="v-t" data-t="${esc(t)}">${esc(t)}</strong><bdi class="v-s" dir="ltr">${esc(s)}</bdi><span class="v-p"><i></i></span></div>`;
 export const veilHTML = (w, t, s) => `<div class="v-sc"><i class="v-sky">${'<i class="v-pc"></i>'.repeat(PC[w] || 0)}</i><i class="v-fx">${'<i></i>'.repeat(FX[w] || 0)}</i>${inner(t, s)}</div>`;

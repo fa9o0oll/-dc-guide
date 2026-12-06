@@ -20,7 +20,7 @@ const digest = x => createHash('sha256').update(String(x)).digest(), same = (a, 
 const password = () => process.env.ADD_GAME_PASSWORD || process.env.ADD_FILM_PASSWORD;
 const site = req => (process.env.URL || new URL(req.url).origin).replace(/\/$/, '');
 // الرجوع بعد الموافقة: MyAnimeList إلى «أنمياتي»، وTrakt إلى البوابة التي بدأت الربط (دليل DC أو مارفل، أو قائمة أفلامي لمسلسلاتها، E106)
-const back = (req, q, k = 'mal', from = '') => new Response(null, { status: 302, headers: { location: `${site(req)}/${k === 'mal' ? 'anime' : ['dc', 'marvel', 'films'].includes(from) ? from : 'dc'}/?${q}`, 'cache-control': 'no-store' } });
+const back = (req, q, k = 'mal', from = '') => new Response(null, { status: 302, headers: { location: `${site(req)}/${k === 'mal' ? 'anime' : ['dc', 'marvel', 'films', 'drama'].includes(from) ? from : 'dc'}/?${q}`, 'cache-control': 'no-store' } });
 let testStore = null; export const _useStore = s => { testStore = s; };
 
 export default async req => {

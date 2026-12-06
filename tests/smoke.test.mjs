@@ -32,7 +32,8 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
     check(`${label}: بلا تمدد أفقي`, o.sw <= o.iw, `${o.sw}/${o.iw}`); if (mobile) check(`${label}: أهداف اللمس 40px فأكثر`, o.small.length === 0, o.small.join(' ')); };
   // الواجهة الرئيسية
   await page.goto(base + '/'); await page.waitForSelector('.door');
-  check('الواجهة: خمسة أبواب بروابطها', await page.locator('a.door').count() === 5 && await page.getAttribute('.door.dc', 'href') === 'dc/' && await page.getAttribute('.door.marvel', 'href') === 'marvel/' && (await page.getAttribute('.door.anime', 'href')) === 'anime/' && (await page.getAttribute('.door.films', 'href')) === 'films/' && (await page.getAttribute('.door.games', 'href')) === 'games/');
+  check('الواجهة: ستة أبواب بروابطها («دراماتي» بين «قائمة أفلامي» و«ألعابي»، E116)', await page.locator('a.door').count() === 6 && await page.getAttribute('.door.dc', 'href') === 'dc/' && await page.getAttribute('.door.marvel', 'href') === 'marvel/' && (await page.getAttribute('.door.anime', 'href')) === 'anime/' && (await page.getAttribute('.door.films', 'href')) === 'films/' && (await page.getAttribute('.door.drama', 'href')) === 'drama/' && (await page.getAttribute('.door.games', 'href')) === 'games/'
+    && (await page.evaluate(() => [...document.querySelectorAll('.door')].map(d => d.dataset.guide).join())) === 'dc,marvel,anime,films,drama,games');
   await page.waitForFunction(() => /\d/.test(document.querySelector('.door.dc [data-stat]').textContent)); check('الواجهة: عدد أعمال كل دليل ظاهر', new RegExp(String(JSON.parse(fs.readFileSync(path.join(siteDir, 'dc/data/base.json'))).works.length)).test(await page.textContent('.door.dc [data-stat]')));
   await page.waitForFunction(() => /\d/.test(document.querySelector('.door.marvel [data-stat]').textContent)); check('الواجهة: عدد أعمال مارفل ظاهر', (await page.textContent('.door.marvel [data-stat]')).includes(JSON.parse(fs.readFileSync(new URL('../data/marvel/works.json', import.meta.url))).length + ' عملاً'));
   await page.waitForFunction(() => /\d/.test(document.querySelector('.door.anime [data-stat]').textContent)); check('الواجهة: عدد أعمال «أنمياتي» ظاهر', /\d{3,} (عمل|أعمال|عملاً)/.test(await page.textContent('.door.anime [data-stat]')), await page.textContent('.door.anime [data-stat]'));
@@ -115,7 +116,7 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
     await fits('مارفل ترتيب المشاهدة');
     await tap('.views [data-view=timeline]'); await page.waitForSelector('.tl .node'); await fits('مارفل الخط الزمني'); }
   // قائمة الأفلام
-  let previewCalls = 0, worldsCalls = 0; const FL = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'))).films.filter(f => !f.adult), inCol = FL.find(f => f.col && f.kind === 'movie' && f.prov);
+  let previewCalls = 0, worldsCalls = 0; const FL = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'))).films.filter(f => !f.adult && !(f.kind === 'tv' && f.lang === 'ko')), inCol = FL.find(f => f.col && f.kind === 'movie' && f.prov);   // والمسلسلات الكورية في «دراماتي» (E116)
   // خريطة عوالم للاختبار: فيلم من القائمة بلا ترتيب مراجَع ولا مجموعة TMDB، في عالم صغير (مع أنمي خارج القائمة) وسلسلة أوسع طويلة، وله أصل ورواية ورابط في دليل DC
   const FR = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/franchises.json'))), cur = new Set(Object.values(FR.items || {}).flatMap(g => g.order.map(x => x.m ? 'm' + x.m : x.t ? 't' + x.t : null)));
   const solo = FL.find(f => f.kind === 'movie' && !f.col && !cur.has(f.id) && f.poster), big = Array.from({ length: 20 }, (_, i) => 'm' + (888000 + i)); big.splice(10, 0, solo.id);

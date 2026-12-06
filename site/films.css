@@ -75,7 +75,8 @@ bdi[dir=ltr],.ltr{direction:ltr;unicode-bidi:isolate}
 .pick{appearance:none;-webkit-appearance:none;padding-inline:14px 30px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c9bda6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") left 12px center/10px no-repeat;max-width:46vw;text-overflow:ellipsis}
 .pick.on{border-color:var(--acc);color:var(--acc2)}
 .count{padding:12px var(--pad) 0;color:var(--mute);font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.count button{color:var(--acc2);text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 8px}
+.count button,.count a{color:var(--acc2);text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 8px}
+.count a{display:inline-flex;align-items:center}
 
 /* الشبكة والتذكرة */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(142px,44%),1fr));gap:18px 12px;padding:14px var(--pad) 40px}
@@ -104,6 +105,8 @@ bdi[dir=ltr],.ltr{direction:ltr;unicode-bidi:isolate}
 .tk.watched .stamp{opacity:1;scale:1}
 .tk.stamping .stamp{transition:opacity .2s ease,scale .3s cubic-bezier(.3,1.6,.5,1)}
 .tk.next .poster::after{content:"التالي";position:absolute;bottom:0;inset-inline:0;padding:3px 0;text-align:center;background:var(--acc);color:var(--on-acc);font-weight:600;font-size:.8rem}
+/* والمسلسل في «سأشاهده» اسمه كذلك على ملصقه (E108: لا «التالي» فيختلط بـ«حلقتك التالية»؛ ظهر في «دراماتي»، E116) */
+.tk.tv.next .poster::after{content:"سأشاهده"}
 @media (hover:hover){.tk .poster:not(.pz-t):hover img{transform:scale(1.05)}.tk .seen:hover{border-color:var(--ok);color:var(--ok)}.tk.watched .seen:hover{color:#06231a}}
 .empty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--dim)}
 

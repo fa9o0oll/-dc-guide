@@ -6,6 +6,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const works = (n) => { const m = n % 100; return n === 1 ? 'عمل واحد' : n === 2 ? 'عملين' : `${n} ${n === 0 || (m >= 3 && m <= 10) ? 'أعمال' : m >= 11 ? 'عملاً' : 'عمل'}`; };
 const films = (n) => { const m = n % 100; return n === 1 ? 'فيلم واحد' : n === 2 ? 'فيلمين' : `${n} ${m >= 3 && m <= 10 ? 'أفلام' : m >= 11 ? 'فيلماً' : 'فيلم'}`; };
 const games = (n) => { const m = n % 100; return n === 1 ? 'لعبة واحدة' : n === 2 ? 'لعبتين' : `${n} ${m >= 3 && m <= 10 ? 'ألعاب' : 'لعبة'}`; };
+const shows = (n) => { const m = n % 100; return n === 1 ? 'مسلسل واحد' : n === 2 ? 'مسلسلين' : `${n} ${m >= 3 && m <= 10 ? 'مسلسلات' : m >= 11 ? 'مسلسلاً' : 'مسلسل'}`; };
+// «دراماتي» (E116) على قائمة الأفلام نفسها وسجلها (data-src): المسلسل الكوري فيها، وما سواه في «قائمة أفلامي»، وكل باب يعدّ أعماله وحدها (door.ids)
+const kdrama = w => w.kind === 'tv' && w.lang === 'ko';
 const progress = door => { try { return JSON.parse(localStorage.getItem(door.dataset.key) || '{}'); } catch { return {}; } };
 // قائمة أفلامي (E106): المسلسل يُعدّ فيما شاهدته حين تكمله كما تعدّه صفحته (doneOf في films.js): انتهى عرضه وآخر حلقة عُرضت منه مخرومة
 // (sa من البناء: لكل موسم [رقمه، حلقاته، ما عُرض منها، أول حلقة إن لم تكن 1]، وحلقاته في سجلها eps)
@@ -14,7 +17,7 @@ const tvDone = (door, pr) => (door.tv || []).filter(w => { const a = (w.sa || []
 // العدّاد: ما شاهدته من كل دليل، وفي ألعابي ما ختمته
 // أعمال +18 (يخفيها فلتر العين في بوابتها، site/adult.js) لا تدخل عدّاد الباب: لا في المجموع ولا في ما شوهد منها (door.x18: أرقامها في كتالوج البوابة)
 const stat = door => { if (!door.dataset.total) return; const pr = progress(door), isGames = door.dataset.guide === 'games', isAnime = door.dataset.guide === 'anime', x = door.x18 || new Set(), n = (o, ok) => Object.entries(o || {}).filter(([k, v]) => !x.has(String(k)) && ok(v)).length;
-  const seen = isGames ? n(pr.games, v => v?.s === 'done') : isAnime ? n(pr.a, v => v?.s === 'completed') : n(pr.works || pr.films, v => v === 'watched') + tvDone(door, pr);
+  const seen = isGames ? n(pr.games, v => v?.s === 'done') : isAnime ? n(pr.a, v => v?.s === 'completed') : n(pr.works || Object.fromEntries(Object.entries(pr.films || {}).filter(([k]) => !door.ids || door.ids.has(k))), v => v === 'watched') + tvDone(door, pr);
   door.querySelector('[data-stat]').textContent = seen ? `${isGames ? 'ختمت' : isAnime ? 'أكملت' : 'شاهدت'} ${seen} من ${door.dataset.total}` : door.dataset.total; };
 
 // ---------- القاعة على الشاشات الأضيق من 1024: تُمرَّر أفقياً، والبوابة في الوسط تواجهك وجاراها مائلان (الميل في hub.css)
@@ -22,7 +25,9 @@ const hall = document.getElementById('doors'), nav = document.querySelector('.ha
 const slots = [...hall.querySelectorAll('.slot')], doorOf = s => s.querySelector('.door');
 const mid = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
 const off = s => mid(s) - mid(hall);   // بعد البوابة عن وسط القاعة (الخانة نفسها لا تميل، فقياسها صادق)
-const go = (s, smooth = true) => hall.scrollBy({ left: off(s), behavior: smooth && !calm ? 'smooth' : 'instant' });
+// وما في الوسط فعلاً لا يُمرَّر: تمرير بكسور البكسل والقاعة على نقطة التثبيت يقفزها إلى الباب المجاور في اتجاهه (scroll-snap)،
+// فكانت لمسة الباب الذي في الوسط تُركّزه فتنقل القاعة إلى جاره قبل أن تُفتح (ظهر مع الباب السادس، E116)
+const go = (s, smooth = true) => { const d = off(s); if (Math.abs(d) >= 2) hall.scrollBy({ left: d, behavior: smooth && !calm ? 'smooth' : 'instant' }); };
 // أي بوابة في الوسط؟ من موضع التمرير ومراكز الخانات المحفوظة، ولا تُلمس الصفحة إلا حين تستقر القاعة وقد تبدلت البوابة
 // التي في الوسط (فتبدأ حركتها وتسكن حركة جارتها ويتبدل ضوء العنوان)
 let centers = [], cur;
@@ -89,14 +94,14 @@ document.addEventListener('click', e => { const a = e.target.closest('a.door'); 
 addEventListener('pageshow', () => document.body.classList.remove('leaving'));
 
 // ---------- البيانات: المزامنة تبدأ قبل تحميل الصور، وكل تغيير يصل من جهاز آخر يحدّث عدّاد بابه
-initSync(id => { const door = document.querySelector(`.door[data-guide="${id}"]`); if (door) stat(door); });
+initSync(id => { for (const door of document.querySelectorAll(`.door[data-guide="${id}"], .door[data-src="${id}"]`)) stat(door); });
 await Promise.all([...document.querySelectorAll('.door[data-key]')].map(async door => {
   try {
     // الصورة: على الشاشات العريضة لكل بوابة غلاف طولي بلا كتابة خاص بها (data-art-desk: مسار في TMDB بدقته الأصلية، أو بمقاس مسمّى
     // مثل w1280/… إن كان الأصل أكبر مما تحتاجه البوابة بكثير، أو رابط كامل)،
     // فالبوابة هناك طويلة والشاشات كبيرة (4K بتكبير 175٪). وحين يحمل تُعلَّم البوابة (data-poster) فتأخذ هيئة الغلاف الكاملة؛
     // وإن تعذّر رجعت إلى صورتها العادية بهيئتها. وعلى الأضيق: خلفية العمل بالدقة التي تحتاجها البوابة، وألعابي لوحتها من IGDB
-    const cat = await (await fetch(`${door.dataset.guide}/data/${door.dataset.file || 'catalog.json'}?v=${BUILD}`)).json(), big = innerWidth * devicePixelRatio > 1000;
+    const cat = await (await fetch(`${door.dataset.src || door.dataset.guide}/data/${door.dataset.file || 'catalog.json'}?v=${BUILD}`)).json(), big = innerWidth * devicePixelRatio > 1000;
     const tmdbSize = !narrow.matches && door.offsetHeight * devicePixelRatio * 1.2 > 720 ? 'original' : big ? 'w1280' : 'w780';
     const own = door.dataset.artDesk; let desk = !narrow.matches && own ? (/^https:\/\//.test(own) ? own : (cat.imageBase || 'https://image.tmdb.org/t/p/') + (own[0] === '/' ? 'original' + own : own)) : null;
     let usual = null;
@@ -111,10 +116,11 @@ await Promise.all([...document.querySelectorAll('.door[data-key]')].map(async do
       if (wide) usual = cat.imageBase + tmdbSize + wide;
       door.dataset.total = works(mine.length);
     } else {
-      const items = (cat.works || cat.films).filter(w => !w.adult), art = items.find(w => w.id === door.dataset.art) || items.find(w => w.backdrop);
-      if (cat.films) door.tv = items.filter(w => w.kind === 'tv' && w.sa);
-      if (art?.backdrop) usual = cat.imageBase + tmdbSize + art.backdrop;
-      door.dataset.total = cat.works ? works(items.length) : films(items.length);
+      const drama = door.dataset.guide === 'drama', items = (cat.works || cat.films).filter(w => !w.adult && (!cat.films || kdrama(w) === drama)), art = items.find(w => w.id === door.dataset.art) || items.find(w => w.backdrop);
+      if (cat.films) { door.tv = items.filter(w => w.kind === 'tv' && w.sa); door.ids = new Set(items.map(w => w.id)); }
+      // data-art-wide: خلفية مسمّاة للأضيق بدل خلفية العمل (خلفية Kingdom المعتادة نار برتقالية، وهذه غابته الزرقاء)
+      if (door.dataset.artWide) usual = (cat.imageBase || 'https://image.tmdb.org/t/p/') + tmdbSize + door.dataset.artWide; else if (art?.backdrop) usual = cat.imageBase + tmdbSize + art.backdrop;
+      door.dataset.total = cat.works ? works(items.length) : drama ? shows(items.length) : films(items.length);
     }
     if (desk || usual) {
       const img = new Image(); let poster = !!desk; img.decoding = 'async'; img.alt = '';

@@ -142,14 +142,16 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['fold-main',
   // على الشاشات العريضة كل بوابة بغلافها الطولي بحضوره كاملاً؛ وعلى الأضيق صورتها العادية
   await page.waitForTimeout(900);
   const art = await page.evaluate(() => [...document.querySelectorAll('.door')].map(x => { const i = x.querySelector('.art img'); return { g: x.dataset.guide, poster: x.hasAttribute('data-poster'), src: i?.src || '', op: i ? getComputedStyle(i).opacity : '', filter: i ? getComputedStyle(i).filter : '' }; }));
-  if (w >= 1024) check(`${name}: كل بوابة بغلافها الطولي بدقته الأصلية (دي سي وFate وأفلامي من TMDB، وألعابي لوحة Tekken 8 بدقة 4K)، والثلاث بحضورها كاملاً بلا تعتيم ولا مرشحات`,
-    art.every(a => a.poster) && /original\/mhOo2k/.test(art[0].src) && /original\/zhYu1P/.test(art[1].src) && /\/t\/p\/original\//.test(art[2].src) && /original\/xWRahw/.test(art[3].src) && /store-images\.s-microsoft\.com\/.*w=2880/.test(art[4].src)
+  if (w >= 1024) check(`${name}: كل بوابة بغلافها الطولي بدقته الأصلية (دي سي وFate وأفلامي و«دراماتي» من TMDB، وألعابي لوحة Tekken 8 بدقة 4K)، والثلاث بحضورها كاملاً بلا تعتيم ولا مرشحات`,
+    art.every(a => a.poster) && /original\/mhOo2k/.test(art[0].src) && /original\/zhYu1P/.test(art[1].src) && /\/t\/p\/original\//.test(art[2].src) && /original\/xWRahw/.test(art[3].src) && /original\/lRPLNk/.test(art[4].src) && /store-images\.s-microsoft\.com\/.*w=2880/.test(art[5].src)
     && art.slice(1).every(a => a.op === '1' && a.filter === 'none'), art);
-  else check(`${name}: على الأضيق كل بوابة بصورتها العادية، لا غلاف الشاشات العريضة`, art.every(a => !a.poster) && /images\.igdb\.com\/.*ar5zhb/.test(art[4].src) && !/pgsHTHQ|xWRahw|mhOo2k|zhYu1P|s-microsoft/.test(art.map(a => a.src).join()), art);
+  else check(`${name}: على الأضيق كل بوابة بصورتها العادية، لا غلاف الشاشات العريضة («دراماتي» خلفيتها المسمّاة: غابة Kingdom الزرقاء)`, art.every(a => !a.poster) && /images\.igdb\.com\/.*ar5zhb/.test(art[5].src) && /i9ozkk/.test(art[4].src) && !/pgsHTHQ|xWRahw|mhOo2k|zhYu1P|lRPLNk|s-microsoft/.test(art.map(a => a.src).join()), art);
   // الجاران مائلان قليلاً في القوس فيُسقَط موضع أسطرهما بفارق بكسلات قليلة
-  if (w >= 1024) check(`${name}: البوابات الخمس ظاهرة في قوس يواجهك (الوسطى تواجهك والطرفان أكثر ميلاً من جاريهما)، وأسطرها مصطفة (العنوان، اسمه الإنجليزي، الوصف، العدد)`, d.flat.length === 5 && [0, 1, 2, 3].every(i => Math.max(...d.rows.map(r => r[i])) - Math.min(...d.rows.map(r => r[i])) <= 4) && (a => a[0] < a[1] && a[1] < 0 && Math.abs(a[2]) < .5 && 0 < a[3] && a[3] < a[4])(d.flat.map(rotY)) && !d.nav.length, { ...d, angles: d.flat.map(rotY) });
+  // ست بوابات (E116): لا وسطى، فالقوس متناظر: كل بوابة وقرينتها في الطرف الآخر بالميل نفسه، والأقرب إلى الوسط أقلها ميلاً
+  if (w >= 1024) check(`${name}: البوابات الست ظاهرة في قوس متناظر يواجهك (الطرفان أكثر ميلاً من جاريهما)، وأسطرها مصطفة (العنوان، اسمه الإنجليزي، الوصف، العدد)`, d.flat.length === 6 && [0, 1, 2, 3].every(i => Math.max(...d.rows.map(r => r[i])) - Math.min(...d.rows.map(r => r[i])) <= 4)
+    && (a => a[0] < a[1] && a[1] < a[2] && a[2] < 0 && 0 < a[3] && a[3] < a[4] && a[4] < a[5] && [0, 1, 2].every(i => Math.abs(a[i] + a[5 - i]) < .5))(d.flat.map(rotY)) && !d.nav.length, { ...d, angles: d.flat.map(rotY) });
   else {
-    check(`${name}: القاعة تبدأ بالبوابة الوسطى كبيرة تواجهك وجاراها مائلان على الجانبين`, d.here.join() === 'anime' && Math.abs(d.off[2]) <= 2 && d.off[0] > d.off[1] && d.off[1] > 0 && d.off[3] < 0 && d.off[4] < d.off[3] && facing(d.flat[2]) && !facing(d.flat[1]) && !facing(d.flat[3]) && d.nav.join() === 'false,false,true,false,false', d);
+    check(`${name}: القاعة تبدأ بالبوابة الوسطى كبيرة تواجهك وجاراها مائلان على الجانبين`, d.here.join() === 'anime' && Math.abs(d.off[2]) <= 2 && d.off[0] > d.off[1] && d.off[1] > 0 && d.off[3] < 0 && d.off[4] < d.off[3] && d.off[5] < d.off[4] && facing(d.flat[2]) && !facing(d.flat[1]) && !facing(d.flat[3]) && d.nav.join() === 'false,false,true,false,false,false', d);
     // ما يتحرك في القاعة: transform وopacity فقط (يحرّكه كرت الشاشة دون إعادة رسم)، بلا تمويه، وحركة الجارين ساكنة حتى يصلا الوسط
     const fx = await page.evaluate(() => { const ok = new Set(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity', 'translate', 'rotate', 'scale']);
       const anims = document.getAnimations().filter(a => a.effect?.target?.closest?.('.doors'));
@@ -181,7 +183,7 @@ for (const [name, w, h, mobile] of [['desktop', 1440, 900, false], ['fold-main',
         fonts: bs.map(b => getComputedStyle(b).fontFamily.split(',')[0].replace(/"/g, '').trim()).join(), inside: bs.every(b => { const q = b.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth; }),
         lit: cur ? [getComputedStyle(cur.querySelector('b')).opacity, getComputedStyle(cur).getPropertyValue('--c').trim()] : null,
         props: [...new Set(n.getAnimations({ subtree: true }).flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k))))].filter(p => !ok.has(p)), lintel: getComputedStyle(document.querySelector('.hub-top .lintel')).display }; });
-    check(`${name}: أسماء البوابات فوق الأبواب (العتبة نزلت فوق المداخل)، كلٌّ بخط بابه، وكلها في الشاشة وبحجم يُلمس`, hn.above && hn.fonts === 'Lalezar,Changa,Marhey,Kufi,Handjet' && hn.inside && hn.sizes.every(([w, h]) => w >= 60 && h >= 44) && hn.lintel === 'none', hn);
+    check(`${name}: أسماء البوابات فوق الأبواب (العتبة نزلت فوق المداخل)، كلٌّ بخط بابه، وكلها في الشاشة وبحجم يُلمس`, hn.above && hn.fonts === 'Lalezar,Changa,Marhey,Kufi,Dramati,Handjet' && hn.inside && hn.sizes.every(([w, h]) => w >= 52 && h >= 44) && hn.lintel === 'none', hn);   // ستة أسماء (E116): أعرض من مساحة لمس الإصبع (44) وإن ضاق كلٌّ عن 60
     check(`${name}: اسم البوابة التي أمامك مشتعل بلونها، والمعين تحته، وما يتحرك فيها transform وopacity وحدهما`, hn.cur === 'anime' && hn.mark <= 2 && hn.lit?.[0] === '1' && /ff8fa3/i.test(hn.lit[1]) && !hn.props.length, hn);
     // الجارة قد يخرج أكثرها عن الشاشة الضيقة، فيُضغط على ما يظهر منها
     const tapDoor = async g => { const b = await page.locator(`.door.${g}`).boundingBox(); const x = Math.min(w - 6, Math.max(6, b.x + b.width * .5)); if (mobile) await page.touchscreen.tap(x, b.y + b.height * .5); else await page.mouse.click(x, b.y + b.height * .5); };
@@ -294,7 +296,7 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
 for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440, 900, false]]) {
   console.log(`== mini portals ${name}`);
   const { ctx, page, errs } = await open(w, h, mobile), look = {};
-  for (const g of ['dc', 'anime', 'films', 'games']) {
+  for (const g of ['dc', 'anime', 'films', 'drama', 'games']) {
     await page.goto(`${base}/${g}/`); await page.waitForSelector('.top .home .pdoor'); await page.waitForTimeout(500);
     const m = await page.evaluate(() => { const ok = new Set(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity', 'translate', 'rotate', 'scale']);
       const d = document.querySelector('.top .home .pdoor'), a = d.getAnimations({ subtree: true }), r = document.querySelector('.top .home').getBoundingClientRect(), cs = getComputedStyle(d);
@@ -309,7 +311,7 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
     const back = await page.evaluate(() => ({ path: location.pathname, last: localStorage.getItem('hub.last'), here: document.querySelector('.door[data-here]')?.dataset.guide }));
     check(`${name} ${g}: الضغط يوسّع البوابة الصغيرة حتى تملأ الشاشة ثم يعيدك إلى القاعة${mobile ? '، وبوابة هذا العالم في وسطها' : ''}`, grow && back.path === '/' && back.last === g && (!mobile || back.here === g), { grow, back });
   }
-  check(`${name}: لكل عالم بوابته الصغيرة بهويته (إطار ولون مختلفان)`, new Set(Object.values(look)).size === 4, look);
+  check(`${name}: لكل عالم بوابته الصغيرة بهويته (إطار ولون مختلفان)`, new Set(Object.values(look)).size === 5, look);
   // دليل Fate يسكن داخل «أنمياتي»: زر رجوعه يعيد إليها (على السلاسل) لا إلى القاعة
   await page.goto(`${base}/fate/`); await page.waitForSelector('.top .home .pdoor');
   const fh = await page.evaluate(() => [document.querySelector('.top .home').getAttribute('href'), document.querySelector('.top .home').textContent.trim(), document.querySelector('.gate').getAttribute('href'), document.querySelector('.top .logo').getAttribute('aria-label')]);
@@ -323,9 +325,9 @@ for (const [name, w, h, mobile] of [['cover', 369, 905, true], ['desktop', 1440,
 { console.log('== entrance veils (E100)');
   const { ctx, page, errs } = await open(369, 905, true);
   await page.addInitScript(() => { const g = location.pathname.split('/')[1];
-    try { if (['dc', 'marvel', 'anime', 'films', 'games', 'fate'].includes(g) && !sessionStorage.getItem('vt.' + g)) { sessionStorage.setItem('vt.' + g, 1); sessionStorage.setItem('portal', JSON.stringify({ g, t: Date.now() })); } } catch {} });
+    try { if (['dc', 'marvel', 'anime', 'films', 'drama', 'games', 'fate'].includes(g) && !sessionStorage.getItem('vt.' + g)) { sessionStorage.setItem('vt.' + g, 1); sessionStorage.setItem('portal', JSON.stringify({ g, t: Date.now() })); } } catch {} });
   const DATA = /\/data\/(catalog|base|films|games)\.json/;
-  for (const g of ['dc', 'marvel', 'anime', 'films', 'games', 'fate']) {
+  for (const g of ['dc', 'marvel', 'anime', 'films', 'drama', 'games', 'fate']) {
     let release; const gate = new Promise(r => { release = r; }); await page.route(DATA, async r => { await gate; r.continue(); });
     await page.goto(`${base}/${g}/`); await page.waitForTimeout(700);
     const m = await page.evaluate(async () => { const v = document.getElementById('veil'), { veilHTML } = await import('/veil.js?v=__BUILD__'), t = document.createElement('div');

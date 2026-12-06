@@ -14,7 +14,13 @@ import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول م
 import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاج السهرة» (E97)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من سلسلته» والعدد الترتيبي
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
+import { parseMdl, splitMdl, seasonOf } from './mdl.js?v=__BUILD__'; // قائمة MyDramaList المنسوخة («دراماتي»، E116)
 const BUILD = '__BUILD__', KEY = 'filmsg.progress', PEND = 'filmsg.pending', PASS = 'filmsg.pass', IMG = 'https://image.tmdb.org/t/p/';
+// «دراماتي» (E116): الصفحة نفسها بوابةً ثانية (drama/index.html)، للمسلسلات الكورية. القائمة والسجل والمزامنة وTrakt واحدة (عمل واحد في TMDB)،
+// والقسمة في العرض وحده: المسلسل الذي لغته الأصلية الكورية (برامج الواقع الكورية معه) في «دراماتي»، وكل ما سواه، والأفلام الكورية، في «قائمة أفلامي».
+// ويُعرف العمل في الصفحتين كلتيهما (D.byId)، فبطاقته وسلسلته وروابطه تعمل من أي منهما، والقاعات تعرض أعمال بوابتها (D.films)
+const DRAMA = document.documentElement.dataset.guide === 'drama', PORTAL = DRAMA ? 'drama' : 'films';
+const kdrama = f => f?.kind === 'tv' && f.lang === 'ko', mine = f => DRAMA === kdrama(f), DATA = DRAMA ? '../films/data/' : 'data/';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,7 +79,7 @@ try { P = { films: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } cat
 const save = () => { try { P.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(P)); } catch {} syncTouch('films'); dispatchEvent(new Event('films:saved')); };
 const st = id => P.films[id] || '';
 // ov: ترتيب عرض السلسلة في البطاقة (الأحداث أولاً، ويمكن التبديل إلى الصدور)
-const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list', view: 'grid', series: false, ov: 'chrono', tst: 'todo', tsort: 'recent', tvKey: '' };
+const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list', view: DRAMA ? 'tv' : 'grid', series: false, ov: 'chrono', tst: 'todo', tsort: 'recent', tvKey: '' };
 
 // ---------- المسلسلات (E106): قاعة ثانية في القائمة نفسها، وكل مسلسل «تذكرة موسم» تُخرم ثقوبها حلقةً حلقة.
 // سجل الحلقات P.eps[المسلسل] = { 'الموسم-الحلقة': 1 } (والمسلسل tرقمه في TMDB)، يزامَن بين الأجهزة (sync.js: e|المسلسل|م-ح) ومع Trakt حلقةً حلقة
@@ -125,14 +131,14 @@ genreCtx('mood', { look: 'films', noun: 'نوع', nouns: 'الأنواع', any: 
   show: () => { const t = $('#tonight'); if (t && !t.hidden) t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 
 document.body.insertAdjacentHTML('beforeend', `${SPRITE}
-<header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a><h1>قائمة <span class="flip" aria-hidden="true"><b>أفلامي</b><b>مسلسلاتي</b></span><span class="sr" id="h1w">أفلامي</span></h1>
-  ${eyeBtn()}<button class="btn sec lbx-b" data-act="acct" aria-label="حسابي في Letterboxd"><bdi dir="ltr">Letterboxd</bdi></button><button class="btn pri add" data-act="add">${ic('plus')}<span class="add-t">أضف فيلماً</span><span class="sr add-t">أضف فيلماً</span></button><p class="tally" id="tally"></p></header>
+<header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a>${DRAMA ? '<h1 class="dr-h1"><span class="dr-name">دراماتي</span></h1>' : '<h1>قائمة <span class="flip" aria-hidden="true"><b>أفلامي</b><b>مسلسلاتي</b></span><span class="sr" id="h1w">أفلامي</span></h1>'}
+  ${eyeBtn()}${DRAMA ? '<button class="btn sec mdl-b" data-act="mdl" aria-label="قائمتي في MyDramaList، والمزامنة مع Trakt"><bdi dir="ltr"><span class="mdl-l">MyDramaList</span><span class="mdl-s" aria-hidden="true">MDL</span></bdi></button>' : '<button class="btn sec lbx-b" data-act="acct" aria-label="حسابي في Letterboxd"><bdi dir="ltr">Letterboxd</bdi></button>'}<button class="btn pri add" data-act="add">${ic('plus')}<span class="add-t">${DRAMA ? 'أضف دراما' : 'أضف فيلماً'}</span><span class="sr add-t">${DRAMA ? 'أضف دراما' : 'أضف فيلماً'}</span></button><p class="tally" id="tally"></p></header>
 <section class="tonight" id="tonight" hidden><div class="bd"></div><p class="lbl">اقتراح الليلة</p><h2 dir="ltr"></h2><p class="meta"></p>
   <div class="acts"><button class="btn pri" data-act="open-tonight">افتح بطاقته</button><button class="btn sec" data-act="reroll">${ic('roll')}اقتراح آخر</button></div>
   <div class="mood" role="group" aria-labelledby="mood-l"><span class="mood-l" id="mood-l">مزاج السهرة</span>${guideBtn('mood')}<div class="gt-rail">${listBtn('mood')}<div class="mood-c" id="mood" data-drag></div></div></div><p class="mood-hint" id="mood-hint" hidden></p></section>
 <section class="tonight nexteps" id="nexteps" hidden aria-labelledby="ne-h"><div class="bd"></div><div class="ne-in" id="ne-in"></div></section>
-<nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a><label class="search">${ic('search')}<span class="sr">ابحث في القائمة</span><input id="q" type="search" placeholder="ابحث: فيلم، مخرج، سنة" autocomplete="off" enterkeyhint="search"></label>
-  <div class="tabs" role="group" aria-label="القاعة وطريقة العرض"><button data-act="view" data-v="grid" aria-pressed="true" title="الأفلام">${ic('film')}<span class="tl">الأفلام</span></button><button data-act="view" data-v="tv" aria-pressed="false" title="المسلسلات">${ic('tv')}<span class="tl">المسلسلات</span></button><button data-act="view" data-v="series" aria-pressed="false" title="السلاسل">${ic('chain')}<span class="tl">السلاسل</span></button></div><button class="cp-bar" id="cp" data-act="cp" hidden></button>${eyeBtn(true)}</div>
+<nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a><label class="search">${ic('search')}<span class="sr">ابحث في القائمة</span><input id="q" type="search" placeholder="${DRAMA ? 'ابحث: اسم الدراما أو سنتها' : 'ابحث: فيلم، مخرج، سنة'}" autocomplete="off" enterkeyhint="search"></label>
+  <div class="tabs" role="group" aria-label="القاعة وطريقة العرض">${DRAMA ? '' : `<button data-act="view" data-v="grid" aria-pressed="true" title="الأفلام">${ic('film')}<span class="tl">الأفلام</span></button>`}<button data-act="view" data-v="tv" aria-pressed="${DRAMA}" title="${DRAMA ? 'الدرامات' : 'المسلسلات'}">${ic('tv')}<span class="tl">${DRAMA ? 'الدرامات' : 'المسلسلات'}</span></button><button data-act="view" data-v="series" aria-pressed="false" title="السلاسل">${ic('chain')}<span class="tl">السلاسل</span></button></div><button class="cp-bar" id="cp" data-act="cp" hidden></button>${eyeBtn(true)}</div>
   <div class="chips" id="chips"></div></nav>
 <p class="count" id="count" aria-live="polite"></p>
 <main><div class="grid" id="grid"><p class="load">تُحمَّل القائمة…</p></div><div class="series" id="series" hidden></div></main>
@@ -140,25 +146,27 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <p><button class="syncb" data-sync-open><span data-sync-label></span></button></p></footer>
 <dialog id="sheet" aria-label="بطاقة الفيلم"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><button class="close sback" data-act="sback" aria-label="رجوع إلى البطاقة السابقة" hidden>${ic('back')}</button><div class="scroll" id="sheet-body"></div></dialog>
 <dialog id="add" aria-labelledby="add-h"><button class="close" data-act="close-add" aria-label="إغلاق">${ic('x')}</button>
-  <form id="add-form"><h2 id="add-h">أضف فيلماً</h2>
-  <label for="add-q">اسم الفيلم أو المسلسل، بالعربي أو بالإنجليزي (والسنة إن أردت)</label>
-  <div class="sugbox"><input id="add-q" dir="auto" placeholder="جون ويك، Heat 1995…" autocomplete="off" autocapitalize="off" spellcheck="false" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="add-sug">
+  <form id="add-form"><h2 id="add-h">${DRAMA ? 'أضف دراما' : 'أضف فيلماً'}</h2>
+  <label for="add-q">${DRAMA ? 'اسم الدراما بالإنجليزي أو بالعربي أو بالكوري (والسنة إن أردت)' : 'اسم الفيلم أو المسلسل، بالعربي أو بالإنجليزي (والسنة إن أردت)'}</label>
+  <div class="sugbox"><input id="add-q" dir="auto" placeholder="${DRAMA ? 'Kingdom، Vincenzo 2021، 오징어 게임…' : 'جون ويك، Heat 1995…'}" autocomplete="off" autocapitalize="off" spellcheck="false" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="add-sug">
   <ul class="sug" id="add-sug" role="listbox" aria-label="اقتراحات" hidden></ul></div>
   <label id="add-pass-wrap">كلمة السر (تُطلب مرة واحدة على هذا الجهاز)<input id="add-pass" type="password" autocomplete="current-password"></label>
   <button class="btn pri" type="submit">ابحث عنه</button><p class="msg" id="add-msg" aria-live="polite"></p><div class="cands" id="cands"></div>
-  <p class="hint">الفيلم يظهر هنا فوراً، ويصل إلى بقية أجهزتك خلال دقائق. سلسلته وعالمه وأعماله المرتبطة تُجلب آلياً من <bdi dir="ltr">TMDB</bdi> و<bdi dir="ltr">Wikidata</bdi>.</p></form></dialog>
+  <p class="hint">${DRAMA ? 'تظهر هنا فوراً، وتصل إلى بقية أجهزتك خلال دقائق. مواسمها وحلقاتها تُجلب آلياً من <bdi dir="ltr">TMDB</bdi>. والأفلام الكورية مكانها «قائمة أفلامي».' : 'الفيلم يظهر هنا فوراً، ويصل إلى بقية أجهزتك خلال دقائق. سلسلته وعالمه وأعماله المرتبطة تُجلب آلياً من <bdi dir="ltr">TMDB</bdi> و<bdi dir="ltr">Wikidata</bdi>.'}</p></form></dialog>
 <dialog id="lbx" aria-labelledby="lbx-h"><button class="close" data-act="close-lbx" aria-label="إغلاق">${ic('x')}</button><div class="lbx-in" id="lbx-body"></div></dialog>
-<dialog id="trk" aria-labelledby="trk-h"><button class="close" data-act="close-trk" aria-label="إغلاق">${ic('x')}</button><div class="lbx-in" id="trk-body"></div></dialog>
+<dialog id="trk" aria-labelledby="trk-h"><button class="close" data-act="close-trk" aria-label="إغلاق">${ic('x')}</button><div class="lbx-in" id="trk-body"></div></dialog>${DRAMA ? `
+<dialog id="mdl" aria-labelledby="mdl-h"><button class="close" data-act="close-mdl" aria-label="إغلاق">${ic('x')}</button><div class="lbx-in" id="mdl-body"></div></dialog>` : ''}
 <div class="toast" id="toast" role="status"></div>`);
-portalBack('films');
+portalBack(PORTAL);
 
 // الإشعار يُنقل إلى النافذة المفتوحة (الطبقة العليا) فيُرى زرّ تراجعه ويُلمس فوقها، كما في «أنمياتي»
 const toast = (t, undo, say = 'تراجع') => { const el = $('#toast'), host = $$('dialog[open]').pop() || document.body; if (el.parentNode !== host) host.append(el); el.textContent = t; if (undo) { const b = Object.assign(document.createElement('button'), { textContent: say, onclick: () => { el.classList.remove('on', 'act'); el.textContent = ''; undo(); } }); el.append(b); }
   el.classList.toggle('act', !!undo); el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => { el.classList.remove('on', 'act'); setTimeout(() => { if (!el.classList.contains('on')) el.textContent = ''; }, 300); }, undo ? 5000 : 2600); };
-const get = (f) => fetch(`data/${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const get = (f) => fetch(`${DATA}${f}?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 
-// pool: كل ما عُرف من الأعمال. films وbyId وbyTmdb: ما يظهر منها الآن: أعمال +18 تدخلها حين يُرفع الفلتر وحده (hides)، وrelist تعيد بناءها عند التبديل. known: لتنظيف المحفوظ محلياً
-const admit = f => { if (hides(f) || D.byId.has(f.id)) return; D.films.push(f); D.byId.set(f.id, f); if (f.kind === 'movie') D.byTmdb.set(f.tmdb, f); };
+// pool: كل ما عُرف من الأعمال. byId وbyTmdb: ما يظهر منها الآن (أعمال +18 تدخلها حين يُرفع الفلتر وحده، hides)، وfilms: ما يظهر منها في قاعات هذه البوابة (mine).
+// relist تعيد بناءها عند التبديل. known: لتنظيف المحفوظ محلياً
+const admit = f => { if (hides(f) || D.byId.has(f.id)) return; D.byId.set(f.id, f); if (f.kind === 'movie') D.byTmdb.set(f.tmdb, f); if (mine(f)) D.films.push(f); };
 function register(f, heavy) { D.known.add(f.id); if (heavy) (D.more ||= {})[f.id] = heavy; if (D.pool.has(f.id)) return; D.pool.set(f.id, f); admit(f); }
 function relist() { D.films.length = 0; D.byId.clear(); D.byTmdb.clear(); for (const f of D.pool.values()) admit(f); stale(); }
 // العين (site/adult.js) ترفع الفلتر أو تعيده في مكانها، بلا إعادة تحميل: الشبكة والسلاسل والأعداد تُرسم من جديد
@@ -271,13 +279,16 @@ function apply(resort) { const grid = $('#grid'); cpSoon();   // البوصلة 
   if (resort) { const sorted = [...D.films].sort(cmp()), frag = document.createDocumentFragment(); for (const f of sorted) { const el = document.getElementById('f-' + f.id); if (el) frag.append(el); } grid.append(frag); }
   let shown = 0; for (const f of D.films) { const el = document.getElementById('f-' + f.id); if (!el) continue; const ok = match(f); el.hidden = !ok; if (ok) shown++; }
   const inTv = ui.view === 'tv', L = D.films.filter(f => isTv(f) === inTv), hid = L.filter(doneOf).length;
-  const none = inTv && !L.length ? 'لا مسلسل في قائمتك بعد. أضفه بزر «أضف مسلسلاً»، فيصير هنا تذكرة موسم تُخرم حلقةً حلقة.' : 'لا شيء يطابق هذه التصفية. جرّب إزالة أحد الشروط.';
-  const empty = $('.empty', grid); if (shown) empty?.remove(); else if (empty) empty.textContent = none; else grid.insertAdjacentHTML('beforeend', `<p class="empty">${none}</p>`);
+  const none = inTv && !L.length ? (DRAMA ? 'لا دراما في قائمتك بعد. أضفها بزر «أضف دراما»، أو استورد قائمتك كلها من <button data-act="mdl"><bdi dir="ltr">MyDramaList</bdi></button>، فتصير كل دراما هنا تذكرة موسم تُخرم حلقةً حلقة.'
+    : 'لا مسلسل في قائمتك بعد. أضفه بزر «أضف مسلسلاً»، فيصير هنا تذكرة موسم تُخرم حلقةً حلقة.') : 'لا شيء يطابق هذه التصفية. جرّب إزالة أحد الشروط.';
+  const empty = $('.empty', grid); if (shown) empty?.remove(); else if (empty) empty.innerHTML = none; else grid.insertAdjacentHTML('beforeend', `<p class="empty">${none}</p>`);
   const z = ui.q && fuzzyFor(ui.q), meant = z?.ids && z.meant ? `هل تقصد <button data-act="meant" data-q="${esc(z.meant.title)}"><bdi>${esc(z.meant.title)}</bdi></button>؟ ` : '';
   // ما يطابق البحث في القاعة الأخرى يقال، وزرّه ينقل إليها
   const other = ui.q && !z?.ids ? D.films.filter(f => isTv(f) !== inTv && literal(f, z.ws)).length : 0, there = other ? ` <button data-act="view" data-v="${inTv ? 'grid' : 'tv'}">${inTv ? (other === 1 ? 'وفيلم يطابقه في قاعة الأفلام' : `و${nFilms(other)} تطابقه في قاعة الأفلام`) : (other === 1 ? 'ومسلسل يطابقه في قاعة المسلسلات' : `و${nShows(other)} تطابقه في قاعة المسلسلات`)}</button>` : '';
+  // وما يطابقه في البوابة الأخرى (E116): الدراما الكورية في «دراماتي»، والأفلام والمسلسلات الأخرى في «قائمة أفلامي»
+  const away = ui.q && !z?.ids ? [...D.byId.values()].filter(f => !mine(f) && literal(f, z.ws)).length : 0, far2 = away ? ` <a href="${OTHER.href}">${away === 1 ? `وعمل يطابقه في «${OTHER.name}»` : `و${nWorks(away)} تطابقه في «${OTHER.name}»`}</a>` : '';
   const doneW = inTv ? 'أكملته' : 'شاهدته', allOnly = (inTv ? ui.tst : ui.status) === 'all' && !(ui.genre || ui.decade || ui.prov || ui.series || ui.q);
-  $('#count').innerHTML = ui.view === 'series' ? '' : filtered() ? `${meant}يظهر ${shown} من ${L.length}${there} <button data-act="reset">${allOnly ? `أخفِ ما ${doneW}` : 'أزل التصفية'}</button>` : hid ? `ما ${doneW} مخفي (${hid}) <button data-act="show-all">أظهر الكل</button>` : '';
+  $('#count').innerHTML = ui.view === 'series' ? '' : filtered() ? `${meant}يظهر ${shown} من ${L.length}${there}${far2} <button data-act="reset">${allOnly ? `أخفِ ما ${doneW}` : 'أزل التصفية'}</button>` : hid ? `ما ${doneW} مخفي (${hid}) <button data-act="show-all">أظهر الكل</button>` : '';
   // سطر الأعداد لكل قاعة: أفلامها وما شاهدته منها، أو مسلسلاتها وما تشاهده وما أكملته (كشرائحها)
   const tvL = D.films.filter(isTv), mv = D.films.length - tvL.length;
   if (inTv) { const st = tvL.map(tvState), w = st.filter(s => s === 'watching' || s === 'caught').length, d = st.filter(s => s === 'done').length;
@@ -367,7 +378,7 @@ async function drawHero(swap) { const box = $('#nexteps'), seq = ++heroSeq; if (
   const paint = (file, first) => { if (seq !== heroSeq) return; const ep = epOf(file, s, e), t = epTitle(ep);
     const meta = mode === 'soon' ? [f.next.date <= today ? 'تُعرض اليوم' : `بعد ${nDays(daysTo(f.next.date))}`, dateAr(f.next.date)] : mode === 'start' ? [p.total ? nEps(p.total) : '', f.sa?.length > 1 ? `في ${inSeasons(f.sa.length)}` : '', f.year] : [ep?.date ? dateAr(ep.date) : '', ep?.runtime ? rt(ep.runtime) : '', ep?.rating ? `<span class="rate">★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi></span>` : ''];
     const acts = mode === 'soon' ? `<button class="btn pri" data-act="open" data-id="${f.id}">افتح بطاقته</button>`
-      : `<button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${mode === 'start' ? 'شاهدت الحلقة الأولى' : 'شاهدتها'}</button><button class="btn sec" data-act="open" data-id="${f.id}">افتح بطاقته</button>${mode === 'start' ? `<button class="btn sec" data-act="hero-other">${ic('roll')}مسلسل آخر</button>` : ''}`;
+      : `<button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${mode === 'start' ? 'شاهدت الحلقة الأولى' : 'شاهدتها'}</button><button class="btn sec" data-act="open" data-id="${f.id}">افتح بطاقته</button>${mode === 'start' ? `<button class="btn sec" data-act="hero-other">${ic('roll')}${DRAMA ? 'دراما أخرى' : 'مسلسل آخر'}</button>` : ''}`;
     const rail = w.length > 1 ? `<div class="ne-rail" role="group" aria-label="${mode === 'soon' ? 'مسلسلات لحقت عليها' : 'مسلسلاتك الجارية'}" data-drag>${w.map(x => `<button type="button" class="ne-s" data-act="hero" data-id="${x.id}" aria-pressed="${x.id === f.id}"${marks(x.id, x.adult)}><span class="ne-p">${x.poster && !hid(x) ? `<img alt="" loading="lazy" decoding="async" src="${IMG}w154${x.poster}">` : ''}</span><b dir="ltr">${esc(x.title)}</b><small>${progShort(x)}</small></button>`).join('')}</div>` : '';
     $('#ne-in').innerHTML = `<p class="lbl">${mode === 'next' ? 'حلقتك التالية' : mode === 'soon' ? 'لحقت على مسلسلاتك، والقادم منها' : 'ابدأ الليلة'}</p><h2 id="ne-h" dir="ltr">${esc(f.title)}</h2>
 <p class="ne-ep"><b>${mode === 'start' && !p.seen ? 'من أوله: ' : ''}الموسم ${s} · الحلقة ${e}</b>${t ? `<span class="ne-t">${t}</span>` : ''}</p><p class="meta">${meta.filter(Boolean).join(' · ')}</p>
@@ -427,9 +438,13 @@ const kindOf = s => { if (s.x) return XKIND[s.x] || ''; const o = infoOf(s), w =
   if (s.t) return anim ? (ja ? 'أنمي' : 'مسلسل رسوم') : 'مسلسل';
   if (run && run <= 40) return 'فيلم قصير';
   return anim ? (ja ? 'فيلم أنمي' : 'فيلم رسوم') : ''; };
+// سلاسل كل بوابة (E116) ما فيه عمل منها: في «دراماتي» ما فيه مسلسل كوري، وفي «قائمة أفلامي» ما فيه غيره (والمختلطة في الاثنتين)
+const krStep = s => !!s.t && (listedOf(s) || poolOf(s) || infoOf(s))?.lang === 'ko', ofHere = g => g.order.some(s => krStep(s) === DRAMA);
 function groups() { const out = new Map(Object.entries(D.fr).map(([key, fr]) => [key, vis({ key, curated: true, ...fr })]));
   for (const f of D.films) { if (D.frOf.has(f.id)) continue; const g = groupOf(f); if (g && !out.has(g.key)) out.set(g.key, g); }
-  return [...out.values()].filter(g => g.order.length >= 2).sort((a, b) => a.name.localeCompare(b.name, 'en')); }
+  return [...out.values()].filter(g => g.order.length >= 2 && ofHere(g)).sort((a, b) => a.name.localeCompare(b.name, 'en')); }
+// «السلاسل» في «دراماتي» تظهر حين يكون فيها سلسلة، ومعها شريط القاعتين (قاعة واحدة لا تحتاجه)
+function tabsD() { if (!DRAMA) return; const has = grs().length > 0; $('.tabs').hidden = !has; if (!has && ui.view === 'series') setView('tv', true); }
 function seriesHTML() { GR = null; const gs = grs().filter(g => !ui.q || g.name.toLowerCase().includes(ui.q) || g.order.some(s => (infoOf(s).title || '').toLowerCase().includes(ui.q)));
   if (!gs.length) return '<p class="empty">لا سلسلة تطابق البحث.</p>';
   return gs.map(g => { const mine = g.order.map(listedOf).filter(Boolean), seen = mine.filter(f => st(f.id) === 'watched').length;
@@ -438,15 +453,21 @@ function seriesHTML() { GR = null; const gs = grs().filter(g => !ui.q || g.name.
 <span class="p${v ? ' x18' : ''}"${o.poster && !v ? ` data-zoom-pinch data-zoom-title="${esc(o.title || '')}"` : ''}>${poster(o.poster, '118px', v) || slate(o)}<span class="n">${i + 1}</span>${s.rec && s.rec !== 'watch' ? `<span class="rc ${s.rec}">${REC[s.rec]}</span>` : ''}</span><b>${esc(o.title || '')}</b><small>${[k, whenOf(o), f ? '' : 'خارج قائمتك'].filter(Boolean).join(' · ')}</small></button>`; }).join('')}</div></section>`; }).join(''); }
 // القاعات (E106): الأفلام والمسلسلات في شبكة واحدة تصفّيها القاعة، والسلاسل عرض آخر. والقاعة تُحفظ في هذا المتصفح، فتعود إليها.
 // وفي قاعة المسلسلات: العنوان «قائمة مسلسلاتي» (تنقلب كلمته كلوحة مواعيد)، و«حلقتك التالية» مكان «اقتراح الليلة»، وزر الإضافة «أضف مسلسلاً»، وحسابها Trakt
-let hall = 'grid';
-function setView(v, quiet) { const was = ui.view; ui.view = v; try { localStorage.setItem('films.hall', v); } catch {}
+// أول دخول إلى قاعة المسلسلات بعد «دراماتي» على كل جهاز (E116): المسلسلات الكورية انتقلت إلى بوابتها
+function dramaNote() { if (![...D.pool.values()].some(kdrama)) return; try { if (localStorage.getItem('films.drama')) return; localStorage.setItem('films.drama', '1'); } catch { return; }
+  toast('المسلسلات الكورية انتقلت إلى بوابتها «دراماتي»', () => { location.href = OTHER.href; }, 'افتحها'); }
+// وفي «دراماتي» (E116) قاعة واحدة للدرامات بلا قاعة أفلام، و«السلاسل» إن كان فيها سلسلة، والعنوان والإضافة والحساب (Trakt) ثابتة
+let hall = DRAMA ? 'tv' : 'grid';
+const HALL = DRAMA ? 'drama.hall' : 'films.hall';
+function setView(v, quiet) { if (DRAMA && v === 'grid') v = 'tv'; const was = ui.view; ui.view = v; try { localStorage.setItem(HALL, v); } catch {}
   $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); $('#grid').hidden = v === 'series'; $('#series').hidden = v !== 'series'; $('#chips').hidden = v === 'series';
   if (v !== 'series') hall = v; const tv = hall === 'tv'; document.body.classList.toggle('tvhall', tv);
-  const fl = $('.top .flip'), word = tv ? 'مسلسلاتي' : 'أفلامي'; $('#h1w').textContent = word; document.title = `قائمة ${word}`;
-  if (fl.classList.contains('on') !== tv) { fl.classList.toggle('on', tv); if (!quiet && !calm) { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); } }
-  $$('.add-t').forEach(x => { x.textContent = tv ? 'أضف مسلسلاً' : 'أضف فيلماً'; });
-  const ab = $('.lbx-b'); ab.innerHTML = `<bdi dir="ltr">${tv ? 'Trakt' : 'Letterboxd'}</bdi>`; ab.setAttribute('aria-label', `حسابي في ${tv ? 'Trakt' : 'Letterboxd'}`);
+  if (!DRAMA) { const fl = $('.top .flip'), word = tv ? 'مسلسلاتي' : 'أفلامي'; $('#h1w').textContent = word; document.title = `قائمة ${word}`;
+    if (fl.classList.contains('on') !== tv) { fl.classList.toggle('on', tv); if (!quiet && !calm) { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); } }
+    $$('.add-t').forEach(x => { x.textContent = tv ? 'أضف مسلسلاً' : 'أضف فيلماً'; });
+    const ab = $('.lbx-b'); ab.innerHTML = `<bdi dir="ltr">${tv ? 'Trakt' : 'Letterboxd'}</bdi>`; ab.setAttribute('aria-label', `حسابي في ${tv ? 'Trakt' : 'Letterboxd'}`); }
   $('#tonight').hidden = tv || !tonightId; drawHero();
+  if (!DRAMA && v === 'tv' && !quiet) dramaNote();
   if (v === 'series') { $('#series').innerHTML = seriesHTML(); return; }
   if (was !== v) { Object.assign(ui, { genre: '', decade: '', prov: '', series: false }); $('#chips').innerHTML = chipsHTML(); }
   apply(was !== v); }
@@ -457,7 +478,7 @@ function setView(v, quiet) { const was = ui.view; ui.view = v; try { localStorag
 // مما عُرض بترتيبها، ولو شاهدت ما بعده («فاتك»)، بلا ما توصي السلسلة بتجاوزه ولا الاختياري، فإن انتهى فأول اختياري، ثم أول قادم.
 // والتجاوز: حين توصلك البوصلة يعرض الإشعار «تجاوزه»، فيُحفظ (P.skip بمفتاح الخطوة m<رقم> أو t<رقم>، ويُزامَن بالعلامة s|المفتاح)
 // وتنتقل إلى ما بعده، وعلى ملصقه «تجاوزته»، وزر في رأس سلسلته يعيد ما تجاوزته منها
-const FHOW = { watching: 'تشاهده الآن', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', extra: 'التالي (اختياري)', soon: 'أكملت ما عُرض', done: 'أكملت السلسلة' }, FHERE = 'films.here';
+const FHOW = { watching: 'تشاهده الآن', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', extra: 'التالي (اختياري)', soon: 'أكملت ما عُرض', done: 'أكملت السلسلة' }, FHERE = DRAMA ? 'drama.here' : 'films.here';
 let GR = null, GRk = '', frIn = '';
 const grs = () => { const k = `${D.films.length}|${isOpen()}|${Object.keys(D.worlds).length}`; if (!GR || k !== GRk) { GR = groups(); GRk = k; } return GR; };
 const doneF = f => isTv(f) ? ['done', 'caught'].includes(tvState(f)) : st(f.id) === 'watched';
@@ -512,8 +533,37 @@ async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.
   if (a.n.how !== 'soon') { const g = a.g, st = a.n.x.s, t = `\u2068${a.title}\u2069`; toast(`${FHOW[a.n.how]}: ${t}`, () => { setPass([st], true); hereF(g); frIn = g.key; cpFilms(); toast(`تجاوزت ${t}`, () => { setPass([st], false); cpFilms(); }); }, 'تجاوزه'); } }
 function unpass(key) { const g = grs().find(x => x.key === key); if (!g) return; const back = g.order.filter(passed); if (!back.length) return; setPass(back, false); hereF(g); cpFilms();
   toast(back.length === 1 ? 'عاد إلى ترتيب السلسلة' : `عادت ${nWorks(back.length)} إلى ترتيب السلسلة`, () => { setPass(back, true); cpFilms(); }); }
+// ---------- «التالي لك» في «دراماتي» (E116): على حلقات الدراما التي تشاهدها، بالترتيب الصارم نفسه (E115): أول حلقة معروضة لم تشاهدها قبل آخر ما شاهدت
+// («فاتتك»)، وإلا التي بعده («حلقتك التالية»). والدراما: آخر ما علّمت فيه حلقة (هذا الجهاز، وطوابع المزامنة لما علّمته على غيره) ما بقي فيها ما يليك،
+// وإلا أول ما في «سأشاهده» عُرض منه شيء («ابدأ هنا»). والضغط يوصلك إلى تذكرتها، والإشعار يعرض «شاهدتها» فتُخرم الحلقة وتمضي البوصلة إلى ما بعدها
+const DHOW = { gap: 'فاتتك', next: 'حلقتك التالية', start: 'ابدأ هنا' };
+function dNext(f) { const keys = airedKeys(f), e = epsOf(f.id), last = keys.findLastIndex(k => e[k]), gap = last > 0 ? keys.slice(0, last).find(k => !e[k]) : null;
+  const k = gap || keys.slice(last + 1).find(k => !e[k]) || null, seen = keys.filter(x => e[x]).length;
+  return { how: !k ? '' : gap ? 'gap' : seen ? 'next' : 'start', k, ep: k ? k.split('-').map(Number) : null, seen, aired: keys.length }; }
+function journeyD() { const by = new Map(D.films.map(f => [f.id, f])), when = new Map(), up = (id, t) => { if (by.has(id) && t > (when.get(id) || 0)) when.set(id, t); };
+  for (const [k, v] of Object.entries(stamps('films'))) { const m = /^e\|([^|]+)/.exec(k); if (m && v?.[0]) up(m[1], +v[1] || 0); }
+  for (const [id, t] of Object.entries(P.lw || {})) up(id, +t || 0);
+  const live = f => ['gap', 'next'].includes(dNext(f).how);
+  return [...when].sort((a, b) => b[1] - a[1]).map(([id]) => by.get(id)).find(live) || D.films.filter(f => !f.adult || isOpen()).find(live)
+    || D.films.filter(f => P.films[f.id] === 'next').sort(SORTS.list[1]).find(f => dNext(f).how === 'start') || null; }
+function cpDrama() { const f = journeyD(); if (!f) { CP.set(null); return markD(); }
+  const n = dNext(f), [s, e] = n.ep, inTv = ui.view === 'tv', el = () => { const x = document.getElementById('f-' + f.id); return x && !x.hidden ? x : null; };
+  CP.set({ how: n.how, k1: 'var(--acc)', p: n.aired ? n.seen / n.aired : 0, cap: DHOW[n.how], title: f.title, f, n, el: inTv ? el : null, sec: inTv ? el : null, dir: 'fwd',
+    label: `${DHOW[n.how]} في ${f.title}: ${epName(s, e)}` }); markD(); }
+// العلامة على تذكرة الدراما التي تشير إليها البوصلة، وعلى ثقب حلقتها إن كان في نافذة الثقوب
+function markD() { for (const x of $$('#grid [data-nx]')) delete x.dataset.nx; for (const x of $$('#grid .holes .nxk')) x.classList.remove('nxk');
+  const a = CP.cur, el = a && document.getElementById('f-' + a.f.id); if (!el) return; el.dataset.nx = a.how; const p = $('.poster', el); if (p) p.dataset.nx = a.cap;
+  el.querySelector(`.holes i[data-k="${a.n.k}"]`)?.classList.add('nxk'); }
+async function cpGoD() { const a = CP.cur; if (!a) return; CP.spin(); const f = a.f, [s, e] = a.n.ep, k = a.n.k;
+  if (ui.view !== 'tv') { setView('tv'); await new Promise(r => requestAnimationFrame(r)); }
+  let el = document.getElementById('f-' + f.id); if (!el) return;
+  if (el.hidden) { Object.assign(ui, { q: '', tst: 'todo', genre: '', decade: '', prov: '' }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); el = document.getElementById('f-' + f.id); if (!el || el.hidden) return; }
+  await land(el, { reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
+  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700);
+  // وصلت: والإشعار يخرم الحلقة إن شاهدتها، فتمضي البوصلة إلى ما بعدها
+  toast(`${a.cap}: \u2068${f.title}\u2069، ${epName(s, e)}`, () => { if (markEps(f, [k], true).length) toast(`شاهدت ${epName(s, e)}`, () => markEps(f, [k], false)); }, 'شاهدتها'); }
 // السلسلة التي أمامك، وكل رسم لـ«السلاسل» وكل حفظ يحدّثان البوصلة
-let cpT = 0; const cpSoon = () => { cancelAnimationFrame(cpT); cpT = requestAnimationFrame(cpFilms); };
+let cpT = 0; const cpSoon = () => { cancelAnimationFrame(cpT); cpT = requestAnimationFrame(DRAMA ? cpDrama : cpFilms); };
 { let io = null; const soon = cpSoon;
   new MutationObserver(() => { io?.disconnect(); io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { frIn = e.target.dataset.k; soon(); } }, { rootMargin: '-35% 0px -55% 0px' });
     $$('#series section.fr[data-k]').forEach(x => io.observe(x)); soon(); }).observe($('#series'), { childList: true });
@@ -672,7 +722,7 @@ async function sheetHTML(f, pv = null) { await Promise.race([D.worldsReady, new 
   : f.poster ? `<button type="button" class="poster" data-zoom="" data-zoom-title="${esc(f.title)}" aria-label="تكبير بوستر ${esc(f.title)}">${poster(f.poster, '170px')}</button>` : `<div class="poster">${slate(f)}</div>`}<div class="txt"><h2>${esc(f.title)}</h2>${f.orig ? `<p class="orig">${esc(f.orig)}</p>` : ''}
 <p class="facts">${[f.kind === 'tv' ? 'مسلسل' : '', f.year ? `<bdi>${f.year}</bdi>` : '', rt(f.runtime), f.seasons ? count(f.seasons, ['موسم واحد', 'موسمان', 'مواسم', 'موسماً', 'موسم']) : '', f.cert ? `<bdi dir="ltr">${esc(f.cert)}</bdi>` : '', LANGS[f.lang] ? 'اللغة ' + LANGS[f.lang] : '', aud(f) ? `<span class="rate">تقييم <bdi dir="ltr">${aud(f).name} ${aud(f).v.toFixed(1)}</bdi></span>` : '', ...critF(f)].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</p>
 <div class="tags">${f.genres.map(g => GENRES[g] ? `<span>${GENRES[g]}</span>` : '').join('')}</div></div></div>
-<div id="chslot" data-k="${keyOf(f)}">${chainHTML(f)}</div>${pv ? f.anime ? `<p class="note">هذا أنمي، ومكانه «أنمياتي»، فلا يُضاف هنا.</p><div class="sh-acts"><a class="btn pri" href="${animeAdd(f.adult ? '' : f.title)}">${ic('plus')}أضفه في «أنمياتي»</a></div>` : `<div class="sh-acts"><button class="btn pri" data-act="preview-add" data-tmdb="${f.tmdb}" data-kind="${f.kind}">${ic('plus')}أضفه إلى قائمتي</button></div>
+<div id="chslot" data-k="${keyOf(f)}">${chainHTML(f)}</div>${pv ? f.anime ? `<p class="note">هذا أنمي، ومكانه «أنمياتي»، فلا يُضاف هنا.</p><div class="sh-acts"><a class="btn pri" href="${animeAdd(f.adult ? '' : f.title)}">${ic('plus')}أضفه في «أنمياتي»</a></div>` : `<div class="sh-acts"><button class="btn pri" data-act="preview-add" data-tmdb="${f.tmdb}" data-kind="${f.kind}">${ic('plus')}${mine(f) ? 'أضفه إلى قائمتي' : `أضفه إلى «${OTHER.name}»`}</button></div>
 <section class="sec"><p class="ask">ليس في قائمتك. هذه بطاقة للاطلاع، ومعلوماتها آلية من <bdi dir="ltr">TMDB</bdi>.</p></section>`
   : isTv(f) ? `<div id="tvacts">${tvActs(f)}</div><div id="tvnext">${tvNextHTML(f, null)}</div>`
   : `<div class="sh-acts"><button class="btn sec" data-act="set" data-v="watched" aria-pressed="${s === 'watched'}">${ic('check')}شاهدته</button><button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${s === 'next'}">${ic('mark')}التالي في المشاهدة</button></div>`}
@@ -775,7 +825,7 @@ const FS = cardStack({ key: 'film', body: $('#sheet-body'), btn: $('#sheet .sbac
   title: () => $('#sheet-body h2')?.textContent.trim() || '',
   show: async (s, y) => { if (s.film === 'preview') await openPreview(s.pv.tmdb, s.pv.kind, null, false); else if (D.byId.has(s.film)) await openFilm(s.film, false); else return closeFilm(true); $('#sheet-body').scrollTop = y; } });
 // الرجوع (زر المتصفح وإيماءة الجوال) يعيد البطاقة التي قبلها، وEsc مثله خطوةً خطوة، و× والنقر خارج البطاقة يغلقانها كلها
-addEventListener('popstate', () => { const id = location.hash.slice(1); if (id && !history.state?.film && D.byId.has(id)) return openFilm(id, false); FS.pop(); });
+addEventListener('popstate', () => { const id = location.hash.slice(1); if (id && !history.state?.film && D.byId.has(id)) { if (!mine(D.byId.get(id))) { location.href = OTHER.href + '#' + id; return; } return openFilm(id, false); } FS.pop(); });   // ورابط عمل مكانه البوابة الأخرى إليها (E116)
 sheet.addEventListener('cancel', e => { e.preventDefault(); FS.back(); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeFilm(); });
 addDlg.addEventListener('click', e => { if (e.target === addDlg) addDlg.close(); });
@@ -842,8 +892,9 @@ function accApply(changes) { let n = 0, tv = 0, lw = false; const gs = [], gone 
 // كل حلقة تخرمها هنا تصل سجل المشاهدة هناك، وما تشاهده هناك يُخرم هنا، و«التالي في المشاهدة» قائمة المشاهدة. ومسلسلات دليلَي DC ومارفل معها
 const TK = { msg: '' };
 function trkHTML() { const st = accState(), l = st.links?.trakt || {}, msg = TK.msg ? `<p class="msg" role="status">${TK.msg}</p>` : '';
-  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك. وكل مسلسل شاهدته هناك أو في قائمة مشاهدتك يُضاف إلى هذه القاعة وحده، إلا الأنمي فمكانه «أنمياتي». ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.</p>`;
-  if (st.pass || !accPass()) return head + `<form class="lbx-pass trk-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «أضف فيلماً»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>${msg}`;
+  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">${DRAMA ? 'كل حلقة تخرمها في تذكرة دراما هنا تصل سجل مشاهدتك في <bdi dir="ltr">Trakt</bdi>، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك. وكل مسلسل كوري شاهدته هناك أو في قائمة مشاهدتك يُضاف إلى هنا وحده، وما سواه إلى «قائمة أفلامي». والربط واحد للبوابتين: ما ربطته في إحداهما مربوط في الأخرى.'
+    : 'كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك. وكل مسلسل شاهدته هناك أو في قائمة مشاهدتك يُضاف إلى هذه القاعة وحده، إلا الأنمي فمكانه «أنمياتي» والكوري فمكانه «دراماتي». ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.'}</p>`;
+  if (st.pass || !accPass()) return head + `<form class="lbx-pass trk-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «${DRAMA ? 'أضف دراما' : 'أضف فيلماً'}»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>${msg}`;
   if (l.dead) return head + `<p class="msg">انتهى الربط: افصله واربطه من جديد.</p><div class="acts"><button class="btn sec" data-act="trk-unlink">افصل</button></div>${msg}`;
   const err = l.on && l.err ? `<p class="msg">${l.err === 'net' ? 'تعذّر الاتصال به في آخر مزامنة، ويُعاد وحده.' : l.err === 'auth' ? 'انتهى الربط: افصله واربطه من جديد.' : 'لم يقبل آخر تحديث، ويُعاد وحده.'}</p>` : '';
   const imp = l.on && l.imp?.n ? `<p class="hint">أُضيف من مكتبتك هناك ${nShows(l.imp.n)} ${ago(l.imp.at)}${Date.now() - l.imp.at < 3600e3 ? '، وتظهر في القاعة بعد تحديث الموقع خلال دقائق' : ''}.</p>` : '';
@@ -853,7 +904,7 @@ function drawTrk() { const b = $('#trk-body'); if (b) b.innerHTML = trkHTML(); }
 // دفعة جديدة من مكتبتك في Trakt أُضيفت إلى القائمة (E108): تنبيه مرة واحدة على كل جهاز، ما دامت حديثة
 function impNote() { const m = accState().links?.trakt?.imp; if (!m?.n || Date.now() - m.at > 3600e3) return; let seen = 0; try { seen = +localStorage.getItem('films.imp') || 0; } catch {}
   if (m.at <= seen) return; try { localStorage.setItem('films.imp', String(m.at)); } catch {}
-  toast(`أُضيف من مكتبتك في Trakt ${nShows(m.n)} إلى قاعة المسلسلات، ويظهر بعد تحديث الموقع خلال دقائق`); }
+  toast(DRAMA ? `أُضيف من مكتبتك في Trakt ${nShows(m.n)}، وتظهر بعد تحديث الموقع خلال دقائق: الكورية منها هنا، وما سواها في «قائمة أفلامي»` : `أُضيف من مكتبتك في Trakt ${nShows(m.n)} إلى قاعة المسلسلات، ويظهر بعد تحديث الموقع خلال دقائق`); }
 function openTrk() { TK.msg = ''; drawTrk(); const d = $('#trk'); if (!d.open) d.showModal(); if (accPass()) accLinks().then(() => { drawTrk(); accSync(); }); }
 // الرجوع من صفحة موافقة Trakt (?linked=trakt): تُفتح نافذته بما جرى
 function trkBack(svc, fail) { if (svc !== 'trakt') return; setView('tv', true);
@@ -917,6 +968,84 @@ document.addEventListener('submit', async e => { const f = e.target;
   if (f.matches?.('.lbx-link')) { e.preventDefault(); const v = f.querySelector('input').value, b = f.querySelector('button'); b.disabled = true; LB.msg = '';
     try { await accLink('letterboxd', { user: v }); LB.msg = 'رُبط Letterboxd، وتُقرأ يومياتك الآن.'; } catch (err) { LB.msg = esc(err.message); } drawLbx(); } });
 
+// ---------- قائمة MyDramaList (E116): لا تصدير لها ولا واجهة مفتوحة، فتُنسخ صفحتها وتُلصق هنا مرة (site/mdl.js يقرؤها). والكوري مما ليس فيلماً
+// يُطابق بمسلسله في القائمة أولاً (الاسم والسنة، ولاحقة الموسم: «Kingdom 2» الموسم الثاني من Kingdom)، ثم في TMDB بموسمه (/api/add-film: mdl)،
+// وما ليس في القائمة يُضاف بإيداع واحد (import) ويظهر هنا فوراً بمواسمه (ويصل بقية الأجهزة مع البناء). وحلقاته تُعلَّم: «Completed» حلقات موسمه كلها،
+// و«Watching» و«On-hold» و«Dropped» ما شاهدته (12/16: أول 12 حلقة من موسمه، ويمضي إلى الموسم التالي إن جمع MyDramaList المواسم في عمل)،
+// و«Plan to Watch» «سأشاهده». ولا يُزال شيء علّمته هنا، وكل ما يتغيّر يصل Trakt وبقية الأجهزة كأي تعليم. وما لم يُعرف بثقة يُختار من «أضف دراما»
+// فتُعلَّم حلقاته حين تضيفه أو تختاره (MD.fix)
+const MD = { items: null, busy: '', msg: '', miss: [], fix: null };
+const MST = { watching: 'أشاهده', completed: 'أكملته', plan: 'سأشاهده', hold: 'متوقف', dropped: 'تركته', no: 'غير مهتم' };
+const nDramas = n => count(n, ['دراما واحدة', 'درامتان', 'درامات', 'دراما', 'دراما']);
+function mdlHTML() { const head = `<h2 id="mdl-h">قائمتي في <bdi dir="ltr">MyDramaList</bdi></h2>`;
+  if (MD.busy) return head + `<p class="lbx-imp" role="status">${esc(MD.busy)}</p>`;
+  const msg = MD.msg ? `<p class="msg" role="status">${MD.msg}</p>` : '';
+  const miss = MD.miss.length ? `<div class="md-miss"><p>لم أتعرّف بثقة على ${nDramas(MD.miss.length)}. المس اسمها فتختار مسلسلها من «أضف دراما»، وتُعلَّم حلقاتها كما في قائمتك هناك:</p><div class="md-chips">${MD.miss.map((x, i) => `<button class="chip" data-act="mdl-find" data-i="${i}"><bdi dir="ltr">${esc(x.title)}</bdi>${x.year ? ` <small>${x.year}</small>` : ''}</button>`).join('')}</div></div>` : '';
+  if (MD.items) { const sp = splitMdl(MD.items), by = k => sp.kr.filter(x => x.status === k).length;
+    const st = ['watching', 'completed', 'plan', 'hold', 'dropped'].map(k => by(k) ? `${MST[k]} <bdi>${by(k)}</bdi>` : '').filter(Boolean).join(' · ');
+    const left = [sp.films.length ? `${count(sp.films.length, ['فيلماً واحداً', 'فيلمين', 'أفلام', 'فيلماً', 'فيلم'])} (مكانها «قائمة أفلامي»)` : '', sp.other.length ? `${sp.other.length} من بلدان أخرى` : '', sp.no.length ? `${sp.no.length} في «Not Interested»` : ''].filter(Boolean);
+    return head + (sp.kr.length ? `<p class="md-sum">وجدت <b>${nDramas(sp.kr.length)} كورية</b>: ${st}.${left.length ? ` وتُترك ${left.join('، و')}.` : ''}</p>
+      <ul class="md-list">${sp.kr.map(x => `<li><bdi dir="ltr">${esc(x.title)}</bdi><small>${[x.year, MST[x.status], x.status === 'plan' ? '' : x.total ? `${x.seen}/${x.total}` : x.seen ? String(x.seen) : ''].filter(Boolean).join(' · ')}</small></li>`).join('')}</ul>
+      ${pass() ? '' : '<label class="md-pass">كلمة سر الموقع (نفسها في «أضف دراما»)<input id="md-pw" type="password" autocomplete="current-password"></label>'}
+      <div class="acts"><button class="btn pri" data-act="mdl-go">استوردها</button><button class="btn sec" data-act="mdl-reset">الصق صفحة أخرى</button></div>`
+      : `<p class="msg">لم أجد في ما لصقته دراما كورية${MD.items.length ? `: فيه ${MD.items.length} من غيرها` : ''}. تأكد أنك نسخت صفحة القائمة نفسها (<bdi dir="ltr">Dramalist</bdi>) كلها.</p><div class="acts"><button class="btn sec" data-act="mdl-reset">الصق مرة أخرى</button></div>`) + msg + miss; }
+  return head + `<p class="hint">لا يعطي <bdi dir="ltr">MyDramaList</bdi> أي موقع قائمتك: لا ملف تصدير ولا واجهة مفتوحة. فتُنسخ صفحتها كما هي مرة واحدة، فتصير كل دراما فيها هنا بحلقاتها، ومن بعدها تتابع هنا (ومع <bdi dir="ltr">Trakt</bdi> إن ربطته).</p>
+    <ol class="md-steps"><li>افتح قائمتك هناك على متصفح الكمبيوتر: <bdi dir="ltr">My Dramalist</bdi> من قائمة حسابك، بأقسامها كلها.</li><li>حدّد الصفحة كلها (<kbd dir="ltr">Ctrl+A</kbd>، أو <kbd dir="ltr">⌘A</kbd> على الماك) وانسخها.</li><li>الصقها هنا.</li></ol>
+    <form class="md-form"><textarea id="md-text" dir="ltr" rows="6" placeholder="الصق صفحة القائمة هنا…" spellcheck="false" required></textarea><div class="acts"><button class="btn pri" type="submit">اقرأ القائمة</button><a class="btn sec" href="https://mydramalist.com/" target="_blank" rel="noopener">افتح <bdi dir="ltr">MyDramaList</bdi></a></div></form>${msg}${miss}`; }
+// والمزامنة مع Trakt تحتها: «دراماتي» بلا زر Trakt في رأسها (حسابها واحد مع «قائمة أفلامي»)، فحاله هنا وزرّه يفتح نافذته
+function mdlTrk() { const l = accState().links?.trakt || {}, on = !!l.on;
+  return `<div class="lbx-row md-trk"><p><b><bdi dir="ltr">Trakt</bdi></b>: ${on ? `مربوط ✓${l.at ? `، آخر مزامنة ${ago(l.at)}` : ''}. كل حلقة تخرمها هنا تصل سجل مشاهدتك هناك، وما تشاهده هناك يُخرم هنا.` : 'اربطه فتصل كل حلقة تخرمها هنا إلى سجل مشاهدتك هناك، وما تشاهده هناك يُخرم هنا.'}</p><button class="btn sec" data-act="acct">${on ? 'افتحه' : 'اربطه'}</button></div>`; }
+function drawMdl() { const b = $('#mdl-body'); if (b) b.innerHTML = mdlHTML() + (MD.busy ? '' : mdlTrk()); }
+function openMdl() { if (!DRAMA) return; if (!MD.busy) MD.msg = ''; drawMdl(); const d = $('#mdl'); if (!d.open) d.showModal(); }
+// حلقات المسلسل بترتيبها من الموسم s0: ما عُرض منها (sa من البناء)، وإلا حلقات مواسمه من TMDB (أول حلقة 1)
+const mdlKeys = (f, s0, seasons) => f?.sa?.length ? airedKeys(f).filter(k => +k.split('-')[0] >= s0)
+  : (seasons || []).filter(([n]) => n >= s0).flatMap(([n, c, , a = c]) => Array.from({ length: a }, (_, i) => `${n}-${i + 1}`));
+// يعلّم ما في MyDramaList على مسلسل: الحلقات (لا يُزال شيء)، أو «سأشاهده»؛ ويعيد ما تغيّر
+function mdlApply(x, f, s0, seasons, at) { const id = f.id, keys = mdlKeys(f, s0, seasons), all = x.status === 'completed' ? (x.total || keys.filter(k => +k.split('-')[0] === s0).length) : x.seen;
+  const want = keys.slice(0, all).length ? keys.slice(0, all) : x.status === 'completed' || !all ? [] : Array.from({ length: all }, (_, i) => `${s0}-${i + 1}`);
+  const m = (P.eps ||= {})[id] ||= {}; let n = 0; for (const k of want) if (!m[k]) { m[k] = 1; n++; accMark(`tv${f.tmdb}|${k}`, { on: true }); }
+  if (!Object.keys(m).length) delete P.eps[id];
+  if (n && P.films[id] === 'next') { delete P.films[id]; accMark(id, { s: null }); }
+  if (x.status === 'plan' && !Object.keys(epsOf(id)).length && !P.films[id]) { P.films[id] = 'next'; accMark(id, { s: 'next' }); n++; }
+  if (n && x.status === 'watching' && !(P.lw?.[id] > at)) (P.lw ||= {})[id] = at;
+  return n; }
+async function mdlImport() { const pw = pass() || $('#md-pw')?.value || ''; if (!pw) { MD.msg = 'اكتب كلمة سر الموقع أولاً.'; return drawMdl(); }
+  const kr = splitMdl(MD.items || []).kr, step = t => { MD.busy = t; drawMdl(); }; MD.msg = ''; MD.miss = [];
+  try { // في القائمة أولاً: الاسم (أو الأصلي) والسنة أو التي تجاورها، ولاحقة الموسم بالمسلسل الأصل
+    const tv = [...D.pool.values()].filter(f => f.kind === 'tv'), nm = s => lbNorm(s), byName = new Map();
+    for (const f of tv) for (const t of [f.title, f.orig, D.more?.[f.id]?.titleAr]) if (t) { const k = nm(t); if (k && !byName.has(k)) byName.set(k, []); if (k) byName.get(k).push(f); }
+    const near = (k, y) => (byName.get(k) || []).find(f => kdrama(f) && (!y || !f.year || Math.abs(f.year - y) <= 1)), hit = [], ask = [];
+    kr.forEach((x, i) => { let f = near(nm(x.title), x.year), s0 = 1; const sx = !f && seasonOf(x.title); if (sx) { f = (byName.get(nm(sx.base)) || []).find(kdrama); s0 = sx.n; if (f?.sa?.length && !f.sa.some(r => r[0] === s0)) f = null; }
+      if (f) hit.push({ x, f, s0 }); else ask.push({ x, k: i }); });
+    // والباقي من TMDB: اثنا عشر في الطلب
+    const found = [];
+    for (let i = 0; i < ask.length; i += 12) { step(`يطابق مع TMDB: ${Math.min(i + 12, ask.length)} من ${ask.length}…`);
+      const part = ask.slice(i, i + 12), j = await api({ action: 'mdl', items: part.map(a => ({ k: a.k, title: a.x.title, year: a.x.year })) }, pw); try { localStorage.setItem(PASS, pw); } catch {}
+      const by = new Map((j.items || []).map(m => [m.k, m])); for (const a of part) { const m = by.get(a.k); if (m?.tmdb) found.push({ x: a.x, m }); else MD.miss.push(a.x); } }
+    // ما ليس في القائمة يُضاف بإيداع واحد، ويظهر هنا فوراً بمواسمه (ويُحفظ حتى يصل في البناء، كما يُحفظ ما يُضاف بالزر)
+    const fresh = [...new Map(found.filter(o => !D.pool.has('t' + o.m.tmdb)).map(o => [o.m.tmdb, o.m])).values()]; let added = 0;
+    if (fresh.length) { step(`يضيف إلى قائمتك ${nDramas(fresh.length)}…`); added = (await api({ action: 'import', from: 'mydramalist', items: fresh.map(m => ({ tmdb: m.tmdb, title: m.title, year: m.year })) }, pw)).added || 0;
+      const at = new Date().toISOString(), pend = (() => { try { return JSON.parse(localStorage.getItem(PEND) || '[]'); } catch { return []; } })();
+      for (const m of fresh) { const r = { film: { id: 't' + m.tmdb, tmdb: m.tmdb, kind: 'tv', title: m.title, year: m.year, src: 'added', addedAt: at, ...(m.film || {}) } }; if (adopt(r, false)) pend.push(r); }
+      try { localStorage.setItem(PEND, JSON.stringify(pend)); } catch {} }
+    // الحلقات: الأحدث في قائمتك هناك أولاً في «آخر ما شاهدته»
+    const t0 = Date.now(); let n = 0, done = 0, now = 0, next = 0;
+    [...hit.map(h => ({ ...h, seasons: null })), ...found.map(o => ({ x: o.x, f: D.pool.get('t' + o.m.tmdb), s0: o.m.season, seasons: o.m.seasons }))].forEach((h, i) => { if (!h.f) return;
+      const c = mdlApply(h.x, h.f, h.s0, h.seasons, t0 - i * 1000); if (!c) return; n += c; if (h.x.status === 'completed') done++; else if (h.x.status === 'plan') next++; else now++; });
+    save(); renderGrid(); drawHero(); cpSoon(); tabsD();
+    MD.busy = ''; MD.items = null;
+    const obj = n => n === 2 ? 'درامتين' : nDramas(n);   // بعد الفعل وحرف الجر: المثنى منصوب ومجرور
+    MD.msg = [done || now || next ? `عُلّم ما في قائمتك هناك: ${[done ? `أكملت ${obj(done)}` : '', now ? `وبدأت ${obj(now)}` : '', next ? `و«سأشاهده» على ${obj(next)}` : ''].filter(Boolean).join('، ').replace(/^و/, '')}.` : 'كل ما في قائمتك هناك معلَّم هنا من قبل.',
+      added ? `وأُضيف منها إلى قائمتك ${nDramas(added)}، تظهر هنا الآن وعلى بقية أجهزتك بعد تحديث الموقع بدقائق.` : ''].filter(Boolean).join(' ');
+    drawMdl(); }
+  catch (err) { MD.busy = ''; MD.msg = esc(err.message || 'تعذّر الاستيراد.'); drawMdl(); } }
+// ما لم يُعرف بثقة: يُختار من «أضف دراما» (المسلسل الذي تضيفه أو تفتحه منها)، فتُعلَّم حلقاته من موسمه بلاحقة اسمه هناك
+function mdlFind(i) { const x = MD.miss[i]; if (!x) return; MD.fix = x; $('#mdl').close(); openAdd(`${seasonOf(x.title)?.base || x.title}${x.year && !seasonOf(x.title) ? ' ' + x.year : ''}`); }
+function mdlFixed(f) { const x = MD.fix; MD.fix = null; if (!x || !f || !kdrama(f)) return; const s0 = seasonOf(x.title)?.n || 1, c = mdlApply(x, f, s0, f.sa?.length ? null : [[s0, x.total || x.seen, null]], Date.now());
+  MD.miss = MD.miss.filter(y => y !== x); save(); tvRedraw(f); if (c) toast(`عُلّم «${f.title}» كما في قائمتك هناك`); }
+document.addEventListener('submit', e => { const f = e.target; if (!f.matches?.('.md-form')) return; e.preventDefault(); const t = $('#md-text').value;
+  MD.items = parseMdl(t); MD.msg = MD.items.length ? '' : 'لم أتعرّف على صفوف القائمة في ما لصقته. انسخ صفحة القائمة كلها كما هي، بأعمدتها: البلد والسنة والنوع.'; if (!MD.items.length) MD.items = null; drawMdl(); });
+
 // ---------- أضف فيلماً ----------
 const pass = () => { try { return localStorage.getItem(PASS) || ''; } catch { return ''; } };
 async function api(body, password) { let r; try { r = await fetch('/api/add-film', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ...(isOpen() ? { adult: true } : {}), password }) }); } catch { throw new Error('تعذّر الاتصال. تأكد من الإنترنت وحاول ثانية.'); }   // adult: الفلتر مرفوع، فيعود البحث بأعمال +18 أيضاً
@@ -925,18 +1054,24 @@ async function api(body, password) { let r; try { r = await fetch('/api/add-film
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'حدث خطأ في الخادم. حاول بعد قليل.'), { j }); return j; }
 // الأنمي مكانه «أنمياتي» (E109): رابط «أضف أنمي» هناك بالاسم نفسه
 const animeAdd = q => `../anime/#add=${encodeURIComponent(q || '')}`;
+// البوابة الأخرى على القائمة نفسها (E116)، وهل مكان هذه النتيجة هناك (lang من الخادم، وما لا تُعرف لغته يبقى هنا)
+const OTHER = DRAMA ? { name: 'قائمة أفلامي', href: '../films/' } : { name: 'دراماتي', href: '../drama/' };
+const far = c => !!c.lang && (c.kind === 'tv' && c.lang === 'ko') !== DRAMA;
 function openAdd(q = '') { titles(); drawSug([]); $('#add-q').value = q; $('#add-msg').textContent = ''; $('#cands').innerHTML = ''; $('#add-pass-wrap').hidden = !!pass(); if (!addDlg.open) addDlg.showModal(); (pass() || !q ? $('#add-q') : $('#add-pass')).focus(); if (q && pass()) $('#add-form').requestSubmit(); }
 $('#add-form').addEventListener('submit', async e => { e.preventDefault(); const q = $('#add-q').value.trim(), pw = $('#add-pass').value || pass(), msg = $('#add-msg'); if (!q) return; sugN++; drawSug([]);
   if (!pw) { msg.textContent = 'اكتب كلمة السر أولاً.'; $('#add-pass-wrap').hidden = false; $('#add-pass').focus(); return; }
   msg.textContent = 'أبحث…'; $('#cands').innerHTML = '';
-  try { const r = await api({ action: 'search', q }, pw); try { localStorage.setItem(PASS, pw); } catch {} $('#add-pass-wrap').hidden = true; $('#add-pass').value = '';
+  try { const r = await api({ action: 'search', q, ...(DRAMA ? { prefer: 'tv' } : {}) }, pw); try { localStorage.setItem(PASS, pw); } catch {} $('#add-pass-wrap').hidden = true; $('#add-pass').value = '';
     if (!r.candidates.length) { const m = find(await titles(), q, { limit: 1, min: 52 }).hits[0];
       msg.innerHTML = `لم أجد عملاً باسم «${esc(r.parsed.title)}»${r.parsed.year ? ` وسنة ${r.parsed.year}` : ''}.` + (m ? ` هل تقصد <button type="button" class="meant-btn" data-act="meant-add" data-q="${esc(m.title + (m.y ? ' ' + m.y : ''))}"><bdi>${esc(m.title)}</bdi>${m.y ? ` (${m.y})` : ''}</button>؟` : ' تأكد من الإملاء أو السنة.'); return; }
     msg.textContent = r.parsed.year ? `فهمت: «${r.parsed.title}»، سنة ${r.parsed.year}. اختر المقصود:` : `فهمت: «${r.parsed.title}» بلا سنة. اختر المقصود:`;
-    $('#cands').innerHTML = r.candidates.map(c => { const has = D.byId.has((c.kind === 'tv' ? 't' : 'm') + c.tmdb);
-      return `<div class="cand"${marks((c.kind === 'tv' ? 't' : 'm') + c.tmdb, c.adult)}><span class="th"${c.poster ? ` data-zoom-pinch data-zoom-title="${esc(c.title)}"` : ''}>${c.poster ? `<img alt="" src="${IMG}w92${c.poster}">` : ''}</span><span><b>${esc(c.title)}</b><small>${[c.kind === 'tv' ? 'مسلسل' : 'فيلم', c.year, c.collection ? `من سلسلة ${esc(c.collection)}` : ''].filter(Boolean).join(' · ')}</small></span>
-<span class="cbtns">${has ? `<small>في قائمتك</small><button class="btn sec" type="button" data-act="cand-open" data-id="${(c.kind === 'tv' ? 't' : 'm') + c.tmdb}">افتح بطاقته</button>`
-  : `<button class="btn sec" type="button" data-act="preview" data-tmdb="${c.tmdb}" data-kind="${c.kind}">التفاصيل</button><button class="btn pri" type="button" data-act="add-pick" data-tmdb="${c.tmdb}" data-kind="${c.kind}">أضفه</button>`}</span></div>`; }).join('');
+    // كل عمل في بوابته (E116): المسلسل الكوري في «دراماتي» وما سواه في «قائمة أفلامي»، والقائمة واحدة فيُضاف من أي منهما، والزر يقول أين يظهر.
+    // وفي «دراماتي» الدراما الكورية أولاً
+    const cs = DRAMA ? [...r.candidates].sort((a, b) => far(a) - far(b)) : r.candidates;
+    $('#cands').innerHTML = cs.map(c => { const id = (c.kind === 'tv' ? 't' : 'm') + c.tmdb, has = D.byId.has(id), x = far(c);
+      return `<div class="cand"${marks(id, c.adult)}><span class="th"${c.poster ? ` data-zoom-pinch data-zoom-title="${esc(c.title)}"` : ''}>${c.poster ? `<img alt="" src="${IMG}w92${c.poster}">` : ''}</span><span><b>${esc(c.title)}</b><small>${[(c.kind === 'tv' ? 'مسلسل' : 'فيلم') + (c.lang === 'ko' ? ' كوري' : ''), c.year, c.collection ? `من سلسلة ${esc(c.collection)}` : ''].filter(Boolean).join(' · ')}</small></span>
+<span class="cbtns">${has ? (x ? `<small>في «${OTHER.name}»</small><a class="btn sec" href="${OTHER.href}#${id}">افتحه هناك</a>` : `<small>في قائمتك</small><button class="btn sec" type="button" data-act="cand-open" data-id="${id}">افتح بطاقته</button>`)
+  : `<button class="btn sec" type="button" data-act="preview" data-tmdb="${c.tmdb}" data-kind="${c.kind}">التفاصيل</button><button class="btn pri" type="button" data-act="add-pick" data-tmdb="${c.tmdb}" data-kind="${c.kind}">${x ? `أضفه إلى «${OTHER.name}»` : 'أضفه'}</button>`}</span></div>`; }).join('');
   } catch (err) { msg.textContent = err.message; } });
 // ---------- اقتراحات أثناء الكتابة، قبل Enter: من فهرس أشهر الأعمال (data/titles.json) بالبحث المتسامح، فيُفهم «جون ويك»
 // و«intersteller» و«the dark kn»، ثم من بحث TMDB نفسه لما ليس في الفهرس (الجديد والمغمور) إن كانت كلمة السر محفوظة
@@ -968,15 +1103,19 @@ sugEl.addEventListener('pointerdown', e => e.preventDefault());   // يبقى ا
 sugEl.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) pickSug(+li.dataset.i); });
 addQ.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== addQ) drawSug([]); }, 160));
 addDlg.addEventListener('cancel', e => { if (!sugEl.hidden) { e.preventDefault(); drawSug([]); } });
+addDlg.addEventListener('close', () => { if (MD.fix && !sheet.open) { MD.fix = null; if (DRAMA) openMdl(); } });   // اختيار ما لم يُعرف من MyDramaList (E116): أُغلقت بلا اختيار فتعود قائمته
 // يضيف العمل إلى القائمة (في الخادم ثم هنا فوراً) ويفتح بطاقته
 async function addFilm(tmdb, kind, btn, label) { const msg = $('#add-msg'); btn.disabled = true; btn.textContent = 'يُضاف…';
   try { const r = await api({ action: 'add', tmdb, kind }, pass()); adopt(r, true);
     try { const p = JSON.parse(localStorage.getItem(PEND) || '[]'); p.push(r); localStorage.setItem(PEND, JSON.stringify(p)); } catch {}
-    keepPending(r.film.id); if (addDlg.open) addDlg.close(); toast(`أُضيف «${r.film.title}»`); const inPlace = sheet.open; await openFilm(r.film.id, !inPlace); if (inPlace) FS.swap({ film: r.film.id, pv: undefined }, '#' + r.film.id);   // بطاقة الاطلاع صارت بطاقته في مكانها
+    keepPending(r.film.id); if (MD.fix) mdlFixed(D.byId.get(r.film.id)); if (addDlg.open) addDlg.close();
+    // مكانه البوابة الأخرى (E116): يظهر هناك من الحفظ المحلي فوراً، والإشعار يفتحه هناك
+    if (!mine(r.film)) { if (sheet.open) closeFilm(); toast(`أُضيف «${r.film.title}» إلى «${OTHER.name}»`, () => { location.href = OTHER.href + '#' + r.film.id; }, 'افتحه هناك'); return; }
+    toast(`أُضيف «${r.film.title}»`); const inPlace = sheet.open; await openFilm(r.film.id, !inPlace); if (inPlace) FS.swap({ film: r.film.id, pv: undefined }, '#' + r.film.id);   // بطاقة الاطلاع صارت بطاقته في مكانها
   } catch (err) { btn.disabled = false; btn.innerHTML = label;
     if (err.j?.anime) { msg.innerHTML = `${esc(err.message)} <a class="lnk" href="${animeAdd(err.j.q)}">افتح «أضف أنمي»</a>`; if (!addDlg.open) toast(err.message); return; }
     if (addDlg.open) msg.textContent = err.message; else toast(err.message); } }
-const addPick = btn => addFilm(+btn.dataset.tmdb, btn.dataset.kind, btn, 'أضفه');
+const addPick = btn => addFilm(+btn.dataset.tmdb, btn.dataset.kind, btn, btn.innerHTML);
 // بطاقة اطلاع: يجلب العمل كاملاً من TMDB عبر الخادم دون إضافته. تُحفظ في الذاكرة فلا يتكرر الطلب.
 // تُفتح فوق نافذة البحث (فإغلاقها يعيدك إلى النتائج) أو مكان البطاقة المفتوحة، وزر الرجوع في الجوال يغلقها.
 const previews = new Map(); let pvOpen = null;   // بطاقة الاطلاع المفتوحة، ليُعاد رسمها حين تُكشف صورتها
@@ -995,7 +1134,7 @@ async function openPreview(tmdb, kind, btn, push = true) { const id = (kind === 
 // يُدخل فيلماً عاد من الخادم (أو محفوظاً بانتظار وصوله في البناء القادم) في القائمة المعروضة
 function adopt(r, draw) { if (!r?.film || D.pool.has(r.film.id)) return false; const [light, heavy] = split(r.film); light.fresh = true; light.ord = -Date.now(); stale(); Object.assign(D.prov, r.providers || {}); if (r.worlds) { mergeWorlds(r.worlds); D.wlive.set(light.id, 'done'); }
   if (r.collection && !D.cols[r.collection.id]) { D.cols[r.collection.id] = r.collection; for (const p of r.collection.parts) D.part.set(p.tmdb, p); } register(light, heavy);
-  if (draw && D.byId.has(light.id)) { $('#grid').insertAdjacentHTML('afterbegin', card(light)); $('#chips').innerHTML = chipsHTML(); apply(false); } return true; }
+  if (draw && mine(light) && D.byId.has(light.id)) { $('#grid').insertAdjacentHTML('afterbegin', card(light)); $('#chips').innerHTML = chipsHTML(); apply(false); } return true; }
 
 // ---------- أحداث بطاقة المسلسل (E106)
 function tvAct(act, t) { const f = D.byId.get(openId); if (act === 'unshield') { t.classList.remove('shield'); t.removeAttribute('data-act'); t.removeAttribute('title'); return; } if (!f || !isTv(f)) return;
@@ -1021,7 +1160,12 @@ function tvAct(act, t) { const f = D.byId.get(openId); if (act === 'unshield') {
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t) return; const act = t.dataset.act, id = t.dataset.id || t.closest('[data-id]')?.dataset.id;
   if (act === 'open') openFilm(id);
   else if (act === 'punch') punch(id);   // زر الخرّامة: حلقتك التالية (E106)
-  else if (act === 'acct') hall === 'tv' ? openTrk() : openLbx();
+  else if (act === 'acct') { if (DRAMA) $('#mdl')?.close(); hall === 'tv' ? openTrk() : openLbx(); }
+  else if (act === 'mdl') { if (addDlg.open) addDlg.close(); openMdl(); }   // استيراد قائمة MyDramaList (E116)
+  else if (act === 'close-mdl') $('#mdl').close();
+  else if (act === 'mdl-go') mdlImport();
+  else if (act === 'mdl-reset') { MD.items = null; MD.msg = ''; drawMdl(); $('#md-text')?.focus(); }
+  else if (act === 'mdl-find') mdlFind(+t.dataset.i);
   else if (act === 'tst') { ui.tst = t.dataset.v; $$('[data-act=tst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.tst)); apply(false); }
   else if (act === 'hero') { heroId = id; drawHero(true); }
   else if (act === 'hero-other') { const L = D.films.filter(f => isTv(f) && (!tvState(f) || tvState(f) === 'next') && f.id !== heroId); if (L.length) heroId = L[Math.floor(Math.random() * L.length)].id; drawHero(true); }
@@ -1034,7 +1178,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'lbx') openLbx();
   else if (act === 'close-lbx') $('#lbx').close();
   else if (act === 'close-trk') $('#trk').close();
-  else if (act === 'trk-link') { TK.msg = ''; t.disabled = true; accLink('trakt', { from: 'films' }).then(r => { if (!r?.away) drawTrk(); }, e => { TK.msg = esc(e.message); drawTrk(); }); }
+  else if (act === 'trk-link') { TK.msg = ''; t.disabled = true; accLink('trakt', { from: PORTAL }).then(r => { if (!r?.away) drawTrk(); }, e => { TK.msg = esc(e.message); drawTrk(); }); }
   else if (act === 'trk-sync') accSync({ force: true }).then(drawTrk);
   else if (act === 'trk-unlink') accUnlink('trakt').then(() => { TK.msg = 'فُصل Trakt: لا تتزامن الحلقات بعد الآن، وسجلّك هنا وهناك باقٍ.'; drawTrk(); }, e => { TK.msg = esc(e.message); drawTrk(); });
   else if (act === 'lbx-file') lbxFile(t.dataset.k);
@@ -1047,7 +1191,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'meant') { $('#q').value = t.dataset.q; ui.q = t.dataset.q.toLowerCase(); apply(false); $('#q').focus(); }
   else if (act === 'reset') { Object.assign(ui, { q: '', status: 'todo', tst: 'todo', genre: '', decade: '', prov: '', series: false }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); }
   else if (act === 'view') setView(t.dataset.v);
-  else if (act === 'cp') cpGo();   // «التالي لك» (E115)
+  else if (act === 'cp') DRAMA ? cpGoD() : cpGo();   // «التالي لك» (E115، وفي «دراماتي» على الحلقات)
   else if (act === 'unpass') unpass(t.dataset.k);
   else if (act === 'reroll') reroll(false);
   else if (act === 'to-order') $('#wslot')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
@@ -1060,7 +1204,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'add-part') { if (t.dataset.tmdb && pass()) openPreview(+t.dataset.tmdb, t.dataset.kind, t); else { if (sheet.open) closeFilm(); openAdd(t.dataset.q); } }
   else if (act === 'preview') openPreview(+t.dataset.tmdb, t.dataset.kind, t);
   else if (act === 'preview-add') addFilm(+t.dataset.tmdb, t.dataset.kind, t, t.innerHTML);
-  else if (act === 'cand-open') { addDlg.close(); openFilm(t.dataset.id); }
+  else if (act === 'cand-open') { if (MD.fix) mdlFixed(D.byId.get(t.dataset.id)); addDlg.close(); openFilm(t.dataset.id); }
   else if (act === 'ordv') { ui.ov = t.dataset.v; const box = t.closest('.sec'); $$('[data-act=ordv]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ui.ov))); $$('[data-ov]', box).forEach(el => { el.hidden = el.dataset.ov !== ui.ov; }); }
   else if (act === 'more') { const ol = t.previousElementSibling, clip = ol.classList.toggle('clip'); t.setAttribute('aria-expanded', String(!clip)); t.textContent = clip ? `اعرض الترتيب كاملاً (${ol.children.length})` : 'اختصر الترتيب'; }
   else if (act === 'add-pick') addPick(t);
@@ -1076,21 +1220,24 @@ try {
   for (const [k, g] of Object.entries(D.fr)) for (const st of g.order) { const id = st.m ? 'm' + st.m : st.t ? 't' + st.t : null; if (id) { D.frOf.set(id, k); D.recOf.set(id, st.rec); } }
   D.moreReady = get('more.json').then(m => { D.more = { ...m, ...(D.more || {}) }; for (const f of D.films) delete f._h; return D.more; }).catch(() => (D.more ||= {}));
   // خريطة العوالم بعد القائمة: لا تؤخر الرسم الأول. حين تصل يُعاد رسم ما يعتمد عليها
-  D.worldsReady = get('worlds.json').then(w => { mergeWorlds(w); D.wok = true; refreshSlot(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); apply(ui.sort === 'list'); }).catch(() => {});
+  D.worldsReady = get('worlds.json').then(w => { mergeWorlds(w); D.wok = true; refreshSlot(); tabsD(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); apply(ui.sort === 'list'); }).catch(() => {});
   // ما أُضيف بالزر ولم يصل البناء بعد يبقى ظاهراً من الحفظ المحلي، ويُحذف منه عند وصوله
   try { const pend = JSON.parse(localStorage.getItem(PEND) || '[]'), keep = pend.filter(r => r?.film && !D.known.has(r.film.id)); D.more ||= {}; keep.forEach(r => adopt(r, false)); localStorage.setItem(PEND, JSON.stringify(keep)); } catch {}
   migrateTv();   // «شاهدته» القديم على مسلسل صار حلقاته المعروضة (E106)
+  // رابط مباشر لعمل مكانه البوابة الأخرى (E116): الدراما الكورية في «دراماتي» وما سواها في «قائمة أفلامي»
+  { const deep = location.hash.slice(1), x = /^[mt]\d+$/.test(deep) && D.pool.get(deep); if (x && !mine(x)) { location.replace(OTHER.href + '#' + deep); await new Promise(() => {}); } }
   // القاعة التي تركتها في هذا المتصفح، أو قاعة المسلسلات لرابط مسلسل مباشر
-  { let h = ''; try { h = localStorage.getItem('films.hall') || ''; } catch {} const deep = location.hash.slice(1); if (/^t\d+$/.test(deep) && D.byId.has(deep)) h = 'tv';
-    if (h === 'tv' || h === 'series') { ui.view = h; hall = h === 'tv' ? 'tv' : 'grid'; } }
-  renderGrid(); moodChips(); reroll(true); setView(ui.view, true); lift();   // والاقتراح لا يختار عمل +18 (tonightOk)
+  { let h = ''; try { h = localStorage.getItem(HALL) || ''; } catch {} const deep = location.hash.slice(1); if (/^t\d+$/.test(deep) && D.byId.has(deep)) h = 'tv';
+    if (h === 'tv' || h === 'series') { ui.view = h; hall = DRAMA || h === 'tv' ? 'tv' : 'grid'; } }
+  renderGrid(); moodChips(); reroll(true); setView(ui.view, true); tabsD(); lift();   // والاقتراح لا يختار عمل +18 (tonightOk)
+
   // حين تغيب الترويسة ينزل زر البوابات إلى أول الشريط الثابت
   { const bar = $('.bar'), g = bar.querySelector('.gate'); new IntersectionObserver(([e]) => { const on = !e.isIntersecting; bar.classList.toggle('docked', on); g.tabIndex = on ? 0 : -1; g.setAttribute('aria-hidden', String(!on)); dockEye(on); }).observe($('.top')); }
   // تغيير وصل من جهاز آخر: نعيد قراءة السجل ونرسم
   // الأفلام مع Letterboxd، والمسلسلات (tرقم) مع Trakt (E87): سجلّها كله أول مرة، وأرقام مسلسلاتها في TMDB
   awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   // والمسلسلات حلقةً حلقة (E106): tvرقم|م-ح { on }، وسجلها كله tvرقم { e: حلقاتها، l } بجانب حال المسلسل
-  accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, onState: () => { if ($('#lbx').open) drawLbx(); if ($('#trk').open) drawTrk(); impNote(); },
+  accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, onState: () => { if ($('#lbx').open) drawLbx(); if ($('#trk').open) drawTrk(); if (DRAMA && $('#mdl').open && !MD.busy) drawMdl(); impNote(); },
     pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null },
     full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next')));
       for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)); if (e.length) o['tv' + f.tmdb] = { e, l: P.films[f.id] === 'next' ? 1 : 0 }; } return o; },   // «التالي» وحده يكفيه tرقم
@@ -1101,4 +1248,5 @@ try {
   const h = location.hash.slice(1); if (h && D.byId.has(h)) openFilm(h, false);
   else if (h === 'letterboxd') { history.replaceState(null, '', location.pathname + location.search); openLbx(); }   // من «سجلّي» في دليلَي DC ومارفل (E90)
   else if (h.startsWith('add=')) { history.replaceState(null, '', location.pathname + location.search); openAdd(decodeURIComponent(h.slice(4)).slice(0, 120)); }
+  else if (DRAMA && h === 'mdl') { history.replaceState(null, '', location.pathname + location.search); openMdl(); }   // استيراد MyDramaList (E116)
 } catch (err) { $('#grid').innerHTML = '<p class="load">تعذّر تحميل القائمة. حدّث الصفحة.</p>'; lift(); console.error(err); }

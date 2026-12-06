@@ -1,4 +1,4 @@
-/* الواجهة الرئيسية: خمسة أبواب، كل باب بهوية دليله (خطه ولونه ونقشه) حتى تعرف ما وراءه قبل أن تدخل. */
+/* الواجهة الرئيسية: ستة أبواب، كل باب بهوية دليله (خطه ولونه ونقشه) حتى تعرف ما وراءه قبل أن تدخل. */
 @font-face{font-family:Lalezar;src:url(fonts/lalezar-arabic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
 @font-face{font-family:Lalezar;src:url(fonts/lalezar-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2010-2027}
 @font-face{font-family:Ruqaa;font-weight:700;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
@@ -10,6 +10,8 @@
 /* Handjet العربي بنظام الكتابة arab مضافاً (E112، scripts/font-arab-script.py): الأصل من Fontsource يضع وصل حروفه تحت DFLT وحده، فلا تتصل على iPhone وSafari */
 @font-face{font-family:Handjet;font-weight:100 900;src:url(fonts/handjet-arabic-full-arab.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
 @font-face{font-family:Handjet;font-weight:100 900;src:url(fonts/handjet-latin-full-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2010-2027}
+/* «دراماتي» (E116): حروف اسمها وحدها من Noto Nastaliq Urdu (مقتطعة منه، 10 كيلوبايت)، ولا يُكتب بها غير اسمها */
+@font-face{font-family:Dramati;font-weight:700;src:url(fonts/noto-nastaliq-urdu-arabic-700-dramati.woff2) format("woff2");font-display:block}
 @font-face{font-family:Changa;font-weight:200 800;src:url(fonts/changa-arabic-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
 @font-face{font-family:Changa;font-weight:200 800;src:url(fonts/changa-latin-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2010-2027}
 @font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
@@ -23,7 +25,7 @@ body{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:
    الثلاث كلٌّ فوق بوابته، وعلى الجوال لون البوابة التي أمامك ويتبدل معها. تحته خط عتبة بمعين في وسطه، ثم سطر يقول ما وراء الأبواب */
 @font-face{font-family:Inscribe;src:url(fonts/rakkas-arabic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E}
 @property --lit{syntax:"<color>";inherits:true;initial-value:#e6b65c}
-body[data-here=dc]{--lit:#ff5a4c}body[data-here=marvel]{--lit:#ff3347}body[data-here=anime]{--lit:#ff8fa3}body[data-here=films]{--lit:#ff9f43}body[data-here=games]{--lit:#35e0ff}
+body[data-here=dc]{--lit:#ff5a4c}body[data-here=marvel]{--lit:#ff3347}body[data-here=anime]{--lit:#ff8fa3}body[data-here=films]{--lit:#ff9f43}body[data-here=drama]{--lit:#9cb7ff}body[data-here=games]{--lit:#35e0ff}
 .hub-top{position:relative;display:grid;justify-items:center;text-align:center;padding:20px var(--pad) 12px}
 .hub-top h1{font-family:Inscribe,Plex,serif;font-weight:400;font-size:clamp(2.9rem,11vw,4.8rem);line-height:1.25;padding-inline:.2em;
   background-image:linear-gradient(105deg,transparent 42%,rgba(255,248,232,.75) 50%,transparent 58%),linear-gradient(180deg,rgba(6,7,10,.55),rgba(6,7,10,.08) 55%,transparent),linear-gradient(100deg,color-mix(in srgb,var(--lit) 45%,#f7ecd8),var(--lit) 46%,color-mix(in srgb,var(--lit) 70%,#2a1c14));
@@ -144,6 +146,25 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
 .door.films .motif::before{content:"";position:absolute;left:22px;width:22px;top:-24px;bottom:0;background:radial-gradient(circle,#08090d 0 4.5px,transparent 5px) 0 0/22px 24px repeat-y;animation:reel 2.6s linear infinite}
 @keyframes reel{to{transform:translateY(24px)}}
 
+/* دراماتي (E116): ليلة شتاء كورية والباب الورقي مفتوح. دفّتا باب الهانوك مزاحتان إلى الجانبين (شبكتهما 띠살: قضبان رفيعة وحزمتان)،
+   وبينهما المشهد: ولي العهد في غابة زرقاء من Kingdom (على الشاشات العريضة بوستره بلا كتابة)، وقمر يتنفس فوقه، والثلج الأول ينزل.
+   والإطار الداخلي خطان كإطار الخشب، والاسم بخط النستعليق كضربة فرشاة الحبر */
+.door.drama{--bg:#0b0f1d;--c1:#9cb7ff;--c2:#e8dcc4;--ink:#f0f2ff;--display:Dramati,Plex,sans-serif;--dw:700;--lh:1.5;padding-inline:44px}
+.door.drama::before{border:3px double color-mix(in srgb,var(--c1) 38%,transparent);border-radius:12px}
+.door.drama strong{font-size:clamp(2.7rem,4.4vw,3.9rem);padding-bottom:.32em;text-shadow:0 0 26px rgba(156,183,255,.45),0 2px 18px rgba(0,0,0,.75)}
+.door.drama .art img{object-position:50% 30%}
+.door.drama .fx{container-type:size}
+.door.drama .fx::before{content:"";position:absolute;left:30%;top:2%;width:80%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(214,226,255,.26),rgba(156,183,255,.08) 55%,transparent);animation:drama-moon 6s ease-in-out infinite alternate}
+@keyframes drama-moon{from{opacity:.5}to{opacity:1}}
+.door.drama .fx>i{top:-6px;width:3px;height:3px;border-radius:50%;background:#f3f6ff;box-shadow:0 0 5px rgba(220,230,255,.8);opacity:0;animation:drama-snow 9s linear infinite}
+.door.drama .fx>i:nth-child(3n){width:4px;height:4px}
+@keyframes drama-snow{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}85%{opacity:.6}100%{transform:translate(-16px,104cqh);opacity:0}}
+.door.drama .motif::before,.door.drama .motif::after{content:"";position:absolute;top:8px;bottom:8px;width:24px;border-radius:2px;
+  background:linear-gradient(transparent calc(17% - 6px),#05070e 0 calc(17% - 4px),transparent 0 calc(17% - 1px),#05070e 0 calc(17% + 1px),transparent 0 calc(17% + 4px),#05070e 0 calc(17% + 6px),transparent 0),
+    linear-gradient(transparent calc(82% - 6px),#05070e 0 calc(82% - 4px),transparent 0 calc(82% - 1px),#05070e 0 calc(82% + 1px),transparent 0 calc(82% + 4px),#05070e 0 calc(82% + 6px),transparent 0),
+    repeating-linear-gradient(90deg,#05070e 0 2px,transparent 2px 8px),linear-gradient(180deg,rgba(176,196,246,.2),rgba(122,142,204,.1) 60%,rgba(122,142,204,.06));box-shadow:inset 0 0 0 2px #05070e}
+.door.drama .motif::before{left:8px}.door.drama .motif::after{right:8px}
+
 /* ألعابي: شاشة لعبة ليلية. أرضية من خطوط ضوء تمتد نحو الأفق وتجري نحوك، وبكسلات تصعد وتومض كالعملات، وطبقة هولوغرامية
    تمر على الصورة كما تمر على بطاقة نادرة، وخطوط الشاشة ثابتة فوقها. الإطار الداخلي منقّط كنقاط الشاشة */
 .door.games{--bg:#070818;--c1:#35e0ff;--c2:#a78bff;--ink:#eef3ff;--display:Handjet,Plex,sans-serif;--dw:700;--lh:1.05}
@@ -170,7 +191,7 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
 
 /* ----- الشاشات العريضة: البوابات الثلاث في قوس يواجهك، وأسطرها مصطفة (الشبكة الفرعية)، والأرضية تعكسها ----- */
 @media (min-width:1024px){
-  .doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr) repeat(4,auto);column-gap:clamp(18px,2.2vw,40px);row-gap:4px;
+  .doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr) repeat(4,auto);column-gap:clamp(18px,2.2vw,40px);row-gap:4px;
     height:clamp(520px,calc(100dvh - 290px),860px);margin:4px var(--pad) 120px;perspective:2200px}
   .door{grid-row:1/-1;grid-template-rows:subgrid;align-content:normal;-webkit-box-reflect:below 12px linear-gradient(transparent 70%,rgba(255,255,255,.2));
     transition:transform .55s cubic-bezier(.2,.8,.2,1),translate .45s cubic-bezier(.2,.8,.2,1),scale .2s ease,filter .4s ease,border-color .3s ease}
@@ -182,9 +203,10 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   .door{padding:26px 20px 24px}
   .door strong{font-size:clamp(1.8rem,2.6vw,3rem)}
   .door.dc{transform:rotateY(-10deg)}
-  .door.marvel{transform:rotateY(-5deg)}
-  .door.anime{transform:none}
-  .door.films{transform:rotateY(5deg)}
+  .door.marvel{transform:rotateY(-6deg)}
+  .door.anime{transform:rotateY(-2deg)}
+  .door.films{transform:rotateY(2deg)}
+  .door.drama{transform:rotateY(6deg)}
   .door.games{transform:rotateY(10deg)}
   /* على الشاشات العريضة (ومنها الأوليد) بُنيت البوابة من جديد: غلاف طولي للفيلم بلا كتابة، باتمان واقفاً بدرعه كاملاً في العتمة
      وخلفه هالة حمراء، فالسواد الحقيقي يملأ أكثر البوابة والأحمر ضوء خلفه لا مساحة فاقعة. بدقته الأصلية (1000×1426، فلا تكبير)
@@ -200,23 +222,25 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
      أنمياتي: غلاف يختاره بناء البيانات (بوستر بلا كتابة لعمل البوابة المسمّى في data-art، وإلا بوستره العادي)، ووهج الأفق من تحته والنجوم فوقه.
      الأفلام: وجه K يرفع عينيه في المطر (Blade Runner 2049)، وشعاع آلة العرض يعبره.
      ألعابي: كازويا وجين في نار الجين الشيطاني، لوحة Tekken 8 الرسمية بدقة 4K، كاملة بارتفاع البوابة إلا قاعدتها، وأرضية الحلبة تحتهما */
-  .door[data-poster]:is(.marvel,.anime,.films,.games) .art img{filter:none}
-  .door[data-poster]:is(.marvel,.anime,.films,.games) .art img.in{opacity:1}
+  .door[data-poster]:is(.marvel,.anime,.films,.drama,.games) .art img{filter:none}
+  .door[data-poster]:is(.marvel,.anime,.films,.drama,.games) .art img.in{opacity:1}
   .door[data-poster].marvel .art img{object-position:center 24%;transform-origin:50% 20%}
   .door[data-poster].anime .art img{object-position:center 26%;transform-origin:50% 20%}
   .door[data-poster].films .art img{object-position:center 30%;transform-origin:50% 15%}
+  .door[data-poster].drama .art img{object-position:62% 30%;transform-origin:50% 20%}
   .door[data-poster].games .art img{position:absolute;top:0;left:50%;width:auto;max-width:none;height:90%;translate:-28% 0;transform-origin:28% 30%}
-  .door[data-poster]:is(.marvel,.anime,.films,.games) .art::after{background:radial-gradient(100% 75% at 50% 32%,transparent 55%,color-mix(in srgb,var(--bg) 75%,transparent)),
+  .door[data-poster]:is(.marvel,.anime,.films,.drama,.games) .art::after{background:radial-gradient(100% 75% at 50% 32%,transparent 55%,color-mix(in srgb,var(--bg) 75%,transparent)),
     linear-gradient(180deg,color-mix(in srgb,var(--bg) 10%,transparent),transparent 12%,transparent 52%,color-mix(in srgb,var(--bg) 55%,transparent) 66%,var(--bg) 86%)}
-  .door[data-poster]:is(.marvel,.anime,.films,.games)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.2;mix-blend-mode:overlay;
+  .door[data-poster]:is(.marvel,.anime,.films,.drama,.games)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:.2;mix-blend-mode:overlay;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px}
   .door[data-poster].games .art::before{opacity:.4}
   .door[data-poster].games .motif>i{height:80cqh}
   .door[data-poster].games .motif::before{top:calc(72% - 40px);opacity:.8}
   .hall-nav{display:none}
 }
-/* خمس بوابات في 1024 إلى 1279: خط أصغر وحواف أضيق حتى لا يتكسر العنوان على ثلاثة أسطر */
-@media (min-width:1024px) and (max-width:1279.98px){.door{padding:22px 14px 20px}.door strong{font-size:1.62rem}.door bdi{font-size:.8rem}.door .say{font-size:.86rem}}
+/* ست بوابات في 1024 إلى 1439: خط أصغر وحواف أضيق حتى لا يتكسر العنوان على ثلاثة أسطر */
+@media (min-width:1024px) and (max-width:1439.98px){.door{padding:22px 14px 20px}.door.drama{padding-inline:38px}.door strong{font-size:1.5rem}.door.drama strong{font-size:2.5rem}.door bdi{font-size:.8rem}.door .say{font-size:.84rem}}
+@media (min-width:1024px) and (max-width:1199.98px){.doors{column-gap:14px}.door strong{font-size:1.34rem}.door.drama strong{font-size:2.2rem}.door .say{font-size:.8rem}}
 @media (min-width:1024px) and (hover:hover){
   a.door:hover{transform:none;translate:0 -8px;border-color:var(--c1)}
   .doors:has(a.door:hover) a.door:not(:hover){filter:brightness(.62) saturate(.8)}
@@ -231,7 +255,7 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   /* التمرير باتجاه اليسار-لليمين والترتيب معكوس (دي سي يميناً كما في القراءة العربية): خط زمن التمرير يُحسب صحيحاً هكذا */
   .doors{direction:ltr;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
     padding:6px calc(50% - var(--dw) / 2) 112px;margin-bottom:-58px}
-  .slot:nth-child(1){order:5}.slot:nth-child(2){order:4}.slot:nth-child(3){order:3}.slot:nth-child(4){order:2}.slot:nth-child(5){order:1}
+  .slot:nth-child(1){order:6}.slot:nth-child(2){order:5}.slot:nth-child(3){order:4}.slot:nth-child(4){order:3}.slot:nth-child(5){order:2}.slot:nth-child(6){order:1}
   .doors::-webkit-scrollbar{display:none}
   .slot{direction:rtl;display:block;position:relative;flex:0 0 var(--dw);scroll-snap-align:center;perspective:1000px;view-timeline:--slot inline}
   .door{height:var(--dh)}
@@ -241,7 +265,7 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   /* الأرضية المصقولة: ضوء كل عالم ينسكب تحت بوابته (أخف على الجوال من عكس البوابة كاملة وهي تدور) */
   .slot::after{content:"";position:absolute;inset-inline:-6%;top:calc(100% + 6px);height:clamp(70px,14dvh,120px);pointer-events:none;
     background:radial-gradient(48% 100% at 50% 0,color-mix(in srgb,var(--glow) 24%,transparent),color-mix(in srgb,var(--glow) 6%,transparent) 45%,transparent 72%)}
-  .s-dc{--glow:#ff5a4c}.s-marvel{--glow:#ff3347}.s-anime{--glow:#ff8fa3}.s-films{--glow:#ff9f43}.s-games{--glow:#35e0ff}
+  .s-dc{--glow:#ff5a4c}.s-marvel{--glow:#ff3347}.s-anime{--glow:#ff8fa3}.s-films{--glow:#ff9f43}.s-drama{--glow:#9cb7ff}.s-games{--glow:#35e0ff}
   /* عتمة الجارين طبقة شقيقة للبوابة تميل معها بالحركة نفسها (لا ابنة تحت قصّها)، وشفافة إن لم تتحرك القاعة (تقليل الحركة) */
   @supports (animation-timeline:--slot){.door{animation:hall linear both;animation-timeline:--slot}.slot::after{animation:hall-floor linear both;animation-timeline:--slot}
     .slot::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:var(--dh);border-radius:20px;background:#050508;opacity:0;pointer-events:none;
@@ -271,7 +295,7 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   body{grid-template-rows:auto auto 1fr auto}
   .hub-top{padding-bottom:6px}
   .hub-top .lintel{display:none}
-  .hall-nav{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(calc(100% - 2 * var(--pad)),560px);margin:0 auto;padding:0 0 11px}
+  .hall-nav{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(calc(100% - 2 * var(--pad)),620px);margin:0 auto;padding:0 0 11px}
   .hall-nav::after{content:"";position:absolute;inset-inline:0;bottom:5px;height:1px;pointer-events:none;
     background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lit) 42%,transparent) 12% 88%,transparent);transition:--lit .8s ease}
   .hall-nav button{--c:#e6b65c;--f:Plex;--fs:1.05rem;--fw:700;position:relative;display:grid;place-items:end center;min-width:0;min-height:46px;padding:0 1px 7px;border:0;border-radius:10px;background:none;
@@ -288,9 +312,11 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   .hall-nav .n-marvel{--c:#ff3347;--f:Changa;--fw:800;--fs:.98rem}
   .hall-nav .n-anime{--c:#ff8fa3;--f:Marhey;--fw:700;--fs:1rem}
   .hall-nav .n-films{--c:#ff9f43;--f:Kufi;--fw:700;--fs:1.04rem}
+  .hall-nav .n-drama{--c:#9cb7ff;--f:Dramati;--fw:700;--fs:1.22rem}
+  .hall-nav .n-drama>*{padding-bottom:.18em}
   .hall-nav .n-games{--c:#35e0ff;--f:Handjet;--fw:700;--fs:1.36rem}
-  /* المعين على العتبة تحت البوابة التي أمامك، وفوقه بقعة ضوء من بابها تضيء الاسم من تحت. خانته خُمس العتبة، تنتقل خانةً لكل باب */
-  .hn-mark{position:absolute;left:0;bottom:0;width:20%;height:11px;pointer-events:none;transform:translateX(calc(var(--at,2) * 100%));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  /* المعين على العتبة تحت البوابة التي أمامك، وفوقه بقعة ضوء من بابها تضيء الاسم من تحت. خانته سدس العتبة، تنتقل خانةً لكل باب */
+  .hn-mark{position:absolute;left:0;bottom:0;width:calc(100% / 6);height:11px;pointer-events:none;transform:translateX(calc(var(--at,2) * 100%));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
   .hn-mark::before{content:"";position:absolute;left:50%;bottom:2px;width:7px;height:7px;margin-left:-3.5px;rotate:45deg;background:var(--lit);box-shadow:0 0 9px 1px color-mix(in srgb,var(--lit) 70%,transparent);transition:--lit .8s ease}
   .hn-mark::after{content:"";position:absolute;left:8%;right:8%;bottom:4px;height:40px;background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--lit) 26%,transparent),transparent 72%);transition:--lit .8s ease}
   @supports (animation-timeline:scroll()){
@@ -302,18 +328,19 @@ a.door:focus-visible{outline:3px solid var(--c1);outline-offset:4px}
   /* الأرضية تنسكب تحت الأبواب، والسطر الأخير فوقها يُضغط */
   .hub-foot{position:relative;z-index:1}
 }
-@media (max-width:420px){.hall-nav{width:calc(100% - 16px)}.hall-nav .n-dc{--fs:1.02rem}.hall-nav .n-marvel{--fs:.88rem}.hall-nav .n-anime{--fs:.9rem}.hall-nav .n-films{--fs:.94rem}.hall-nav .n-games{--fs:1.22rem}}
+@media (max-width:420px){.hall-nav{width:calc(100% - 12px)}.hall-nav .n-dc{--fs:.94rem}.hall-nav .n-marvel{--fs:.8rem}.hall-nav .n-anime{--fs:.82rem}.hall-nav .n-films{--fs:.86rem}.hall-nav .n-drama{--fs:1.06rem}.hall-nav .n-games{--fs:1.1rem}}
+@media (max-width:359.98px){.hall-nav .n-dc{--fs:.86rem}.hall-nav .n-marvel{--fs:.74rem}.hall-nav .n-anime{--fs:.76rem}.hall-nav .n-films{--fs:.8rem}.hall-nav .n-drama{--fs:.98rem}.hall-nav .n-games{--fs:1rem}}
 /* الاشتعال: ومضتان ثم يثبت، كلافتة نيون تُضاء */
 @keyframes hn-ignite{0%{opacity:0}14%{opacity:.9}24%{opacity:.25}38%{opacity:1}48%{opacity:.55}60%,100%{opacity:1}}
 /* المشي: من خانة ألعابي (يسار العتبة، أول القاعة في اتجاه تمريرها) إلى خانة دي سي (يمينها، آخرها) */
-@keyframes hn-walk{from{transform:translateX(0)}to{transform:translateX(400%)}}
+@keyframes hn-walk{from{transform:translateX(0)}to{transform:translateX(500%)}}
 @keyframes hall{0%{transform:translateX(-28%) rotateY(-46deg) scale(.8)}50%{transform:none}100%{transform:translateX(28%) rotateY(46deg) scale(.8)}}
 /* الجاران يعتمان بطبقة فوقهما لا بمرشّح، وضوؤهما على الأرض يبتعد ويخفت معهما */
 @keyframes hall-dim{0%,100%{opacity:.55}50%{opacity:0}}
 @keyframes hall-floor{0%{transform:translateX(-26%) scale(.72);opacity:.3}50%{transform:none;opacity:1}100%{transform:translateX(26%) scale(.72);opacity:.3}}
 /* رعشة الشعلة على الجوال: عتمة تخفّ وتشتد فوق الصورة (مثل خفوت الصورة نفسها على سوادها) */
 @keyframes dc-dark{0%,100%{opacity:0}8%{opacity:.1}15%{opacity:.04}23%{opacity:.16}31%{opacity:.02}40%{opacity:.13}48%{opacity:.04}57%{opacity:.15}66%{opacity:.06}74%{opacity:.13}83%{opacity:0}91%{opacity:.1}}
-@media (max-width:600px){.doors{--dw:min(82vw,340px);--dh:min(64dvh,600px)}.door{padding:24px 20px 22px}.door.films{padding-inline-end:42px}.door strong{font-size:2rem}}
+@media (max-width:600px){.doors{--dw:min(82vw,340px);--dh:min(64dvh,600px)}.door{padding:24px 20px 22px}.door.films{padding-inline-end:42px}.door.drama{padding-inline:42px}.door strong{font-size:2rem}.door.drama strong{font-size:2.7rem}}
 @media (max-height:560px) and (max-width:1023.98px){.doors{--dh:76dvh}}
 /* الدخول (E100): الباب ينفتح دائرةً فيها مشهد عالمه (veil.css)، والأبواب الأخرى تخفت */
 .leaving .door{transition:opacity .3s ease;opacity:.25}

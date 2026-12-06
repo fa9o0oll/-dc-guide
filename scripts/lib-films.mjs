@@ -14,7 +14,8 @@ export function parseLine(raw) {
   return { title: t.join(' ').replace(/^[\s\-–:،,]+|[\s\-–:،,]+$/g, ''), year };
 }
 
-export const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9؀-ۿ]+/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
+// والحروف الكورية واليابانية والصينية تبقى (E116): اسم أصلي بها كان يصير فارغاً فيطابق كل اسم مثله
+export const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').normalize('NFC').replace(/&/g, ' and ').replace(/[^a-z0-9؀-ۿ\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u4e00-\u9fff\uac00-\ud7a3]+/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
 const yearOf = c => +(c.release_date || c.first_air_date || '').slice(0, 4) || null;
 
 // يرتّب مرشحي البحث: تطابق العنوان ثم قرب السنة ثم عدد الأصوات. sure = تطابق العنوان مع سنة في حدود ±1 (أو بلا سنة مطلوبة ومرشح واحد واضح).
@@ -57,6 +58,34 @@ export const detailParams = kind => ({ language: 'en-US', append_to_response: ki
 // ما في «أنمياتي» نفسها (inAnime: رقمه في TMDB في كتالوجها، يحسبه البناء)، أو تصنيف Animation في TMDB ولغته الأصلية يابانية.
 // لا بلد الإنتاج ولا المنشأ: Super Mario Bros. وTarzan وKorra وDevil May Cry فيها اليابان شريكاً (Nintendo وCapcom واستوديو ياباني)
 // وهي كرتون غربي بالإنجليزية، مكانه هنا كالرسوم الكورية والصينية. f: العمل بصيغة shape
+// «دراماتي» (E116): عمل من قائمة MyDramaList المنسوخة (اسمه وسنته كما هناك) بمسلسله الكوري في TMDB وموسمه. MyDramaList يجعل كل موسم عملاً وحده
+// («Squid Game Season 2»، «Kingdom 2»)، وهو في TMDB موسم في المسلسل نفسه. والواثق وحده، وإلا null:
+// 1) الاسم نفسه (بالإنجليزية أو الأصلي) لمسلسل كوري أوله في السنة نفسها أو التي تجاورها، أو مسلسل كوري واحد يعيده TMDB لهذا الاسم في هذه السنة
+//    (يطابق TMDB الأسماء البديلة أيضاً، كـ«Goblin» لـGuardian: The Lonely and Great God)
+// 2) وإلا لاحقة الموسم (seasonOf في site/mdl.js): المسلسل الأصل بالاسم نفسه، وموسمه برقمه أو الذي عُرض في سنته
+// والموسم في الأول: الذي عُرض في سنته إن كان للمسلسل أكثر من موسم، وإلا الأول. ويعود بمواسمه [رقمه، حلقاته، سنته] لتُعلَّم حلقاته قبل أن يصل البناء
+const KO = c => !!c && !c.adult && (c.original_language === 'ko' || (c.origin_country || []).includes('KR'));
+export async function mdlMatch(tmdb, { title, year }, seasonOf) {
+  const name = String(title || '').trim().slice(0, 200), y = +year || null, want = norm(name); if (!want) return null;
+  const named = (c, w = want) => [c.name, c.original_name].filter(Boolean).map(norm).includes(w);
+  const look = async (q, yy) => ((await tmdb('/search/tv', { query: q, include_adult: false, ...(yy ? { first_air_date_year: yy } : {}) }).catch(() => ({}))).results || []).filter(KO);
+  let hit = null, season = null;
+  if (y) { const r = await look(name, y); hit = r.find(c => named(c)) || (r.length === 1 ? r[0] : null); }
+  if (!hit) hit = (await look(name)).find(c => named(c) && (!y || Math.abs((yearOf(c) || y) - y) <= 1)) || null;
+  const sx = !hit || !named(hit) ? seasonOf(name) : null;
+  if (sx) { const b = (await look(sx.base)).find(c => named(c, norm(sx.base))); if (b) { hit = b; season = sx.n; } }
+  if (!hit) return null;
+  const d = await tmdb('/tv/' + hit.id, { language: 'en-US' }), ss = (d.seasons || []).filter(x => x.season_number > 0 && x.episode_count > 0).map(x => [x.season_number, x.episode_count, +(x.air_date || '').slice(0, 4) || null]);
+  if (season && !ss.some(x => x[0] === season)) { const by = y && ss.find(x => x[2] === y); if (!by) return null; season = by[0]; }
+  if (!season) { const by = ss.length > 1 && y ? ss.find(x => x[2] === y) : null; season = by ? by[0] : ss[0]?.[0] || 1; }
+  // وما يُرسم به هنا قبل أن يصل البناء (تذكرة موسمه وثقوبها): ما عُرض من كل موسم بآخر حلقة عُرضت، كـsa في البناء
+  const last = d.last_episode_to_air, nx = d.next_episode_to_air, aired = ([n, c]) => !last ? 0 : n < last.season_number ? c : n === last.season_number ? Math.min(c, last.episode_number) : 0;
+  const film = { orig: d.original_name && d.original_name !== d.name ? d.original_name : undefined, date: d.first_air_date || null, status: d.status || null, genres: (d.genres || []).map(g => g.id), lang: d.original_language || null,
+    rating: d.vote_count ? Math.round(d.vote_average * 10) / 10 : null, votes: d.vote_count || 0, poster: d.poster_path || null, backdrop: d.backdrop_path || null,
+    seasons: d.number_of_seasons || null, episodes: d.number_of_episodes || null, lastDate: d.last_air_date || null, ...(nx?.air_date ? { next: { s: nx.season_number, e: nx.episode_number, date: nx.air_date } } : {}),
+    sa: ss.map(x => [x[0], x[1], aired(x)]) };
+  return { tmdb: hit.id, title: d.name || hit.name, year: +(d.first_air_date || '').slice(0, 4) || null, season, seasons: ss.map(x => [...x, aired(x)]), film: JSON.parse(JSON.stringify(film)) };
+}
 export const isAnime = (f, inAnime = null) => !!f && (!!inAnime?.has(f.id) || ((f.genres || []).includes(16) && f.lang === 'ja'));
 export function shape(kind, d, providers = {}) {
   const ar = pickAr(d.translations), wp = d['watch/providers']?.results?.[COUNTRY] || null;

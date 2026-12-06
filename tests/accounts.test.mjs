@@ -204,6 +204,8 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
   process.env.TRAKT_CLIENT_ID = 'trakt-client'; sent.length = 0;
   { const lf = await call('/link', { body: { svc: 'trakt', from: 'films' } }), fb = await call('/callback/trakt?code=c1&state=wrong', { method: 'GET', pass: '' });
     check('ربط Trakt من قائمة أفلامي (لحلقات مسلسلاتها، E106) يعود إليها', !!lf.j.url && /\/films\/\?linked=trakt&fail=state$/.test(fb.location) && !(await S.get('tok/trakt')), fb.location); sent.length = 0; }
+  { const ld = await call('/link', { body: { svc: 'trakt', from: 'drama' } }), db = await call('/callback/trakt?code=c1&state=wrong', { method: 'GET', pass: '' });
+    check('ومن «دراماتي» (E116) يعود إليها', !!ld.j.url && /\/drama\/\?linked=trakt&fail=state$/.test(db.location) && !(await S.get('tok/trakt')), db.location); sent.length = 0; }
   l = await call('/link', { body: { svc: 'trakt', from: 'marvel' } }); const ta = new URL(l.j.url); TR.challenge = ta.searchParams.get('code_challenge');
   check('ربط Trakt: صفحة موافقته في auth.trakt.tv برقم التطبيق وحده، ورجوع إلى الخادم كما سُجّل في التطبيق، وتحدٍّ S256', ta.origin + ta.pathname === 'https://auth.trakt.tv/oauth/authorize' && ta.searchParams.get('client_id') === 'trakt-client'
     && ta.searchParams.get('redirect_uri') === 'https://watch.example/api/accounts/callback/trakt' && ta.searchParams.get('response_type') === 'code' && ta.searchParams.get('code_challenge_method') === 'S256' && /^[A-Za-z0-9_-]{43}$/.test(TR.challenge) && !!ta.searchParams.get('state') && !sent.length, l.j);

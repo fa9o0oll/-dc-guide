@@ -7,7 +7,8 @@
 //   TMDB_API_KEY  مفتاح TMDB        GH_TOKEN  رمز GitHub بصلاحية الكتابة على هذا المستودع        ADD_FILM_PASSWORD  كلمة السر
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { tmdb, hasKey } from '../../scripts/lib-tmdb.mjs';
-import { parseLine, search, shape, shapeCollection, detailPath, detailParams, ADULT_PAGES, isAnime } from '../../scripts/lib-films.mjs';
+import { parseLine, search, shape, shapeCollection, detailPath, detailParams, ADULT_PAGES, isAnime, mdlMatch } from '../../scripts/lib-films.mjs';
+import { seasonOf } from '../../site/mdl.js';
 import { worldsFor } from '../../scripts/lib-worlds.mjs';
 import { gatherEvidence, chronoOrder } from '../../scripts/lib-chrono.mjs';
 
@@ -45,7 +46,7 @@ async function recordMany(entries) {
     else if (cur.status !== 404) throw Object.assign(new Error('GitHub read ' + cur.status), { gh: cur.status });
     const have = new Set(list.map(x => (x.kind || 'movie') + x.tmdb)), fresh = entries.filter(e => !have.has(e.kind + e.tmdb) && have.add(e.kind + e.tmdb));
     if (!fresh.length) return 0;
-    const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify({ message: `films: import ${fresh.length} from Letterboxd`, branch: BRANCH, ...(sha ? { sha } : {}),
+    const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify({ message: `films: import ${fresh.length} from ${fresh[0].from === 'mydramalist' ? 'MyDramaList' : 'Letterboxd'}`, branch: BRANCH, ...(sha ? { sha } : {}),
       content: Buffer.from(JSON.stringify([...list, ...fresh], null, 1) + '\n').toString('base64') }) });
     if (put.ok) return fresh.length;
     if (put.status !== 409 && put.status !== 422) throw Object.assign(new Error('GitHub write ' + put.status), { gh: put.status });
@@ -68,7 +69,7 @@ export default async req => {
       const rs = await Promise.all((adult ? ADULT_PAGES : [1]).map(page => tmdb('/search/multi', { query: q, include_adult: adult, language: 'en-US', ...(page > 1 ? { page } : {}) }).catch(e => { if (page === 1) throw e; return {}; }))), seen = new Set();
       const all = rs.flatMap(r => r.results || []).filter(x => (x.media_type === 'movie' || x.media_type === 'tv') && (adult || !x.adult) && !seen.has(x.media_type + x.id) && seen.add(x.media_type + x.id));
       const top = all.slice(0, adult ? 4 : 6), items = [...top, ...(adult ? all.filter(x => x.adult && !top.includes(x)).slice(0, 2) : [])]
-        .map(x => ({ tmdb: x.id, kind: x.media_type, title: x.title || x.name, year: year(x), poster: x.poster_path || null, adult: x.adult ? 1 : undefined }));
+        .map(x => ({ tmdb: x.id, kind: x.media_type, title: x.title || x.name, year: year(x), poster: x.poster_path || null, lang: x.original_language || undefined, adult: x.adult ? 1 : undefined }));
       return json(200, { items });
     }
     if (b.action === 'search') {
@@ -76,11 +77,14 @@ export default async req => {
       const [mv, tv] = await Promise.all([search(tmdb, 'movie', parsed.title, parsed.year, adult), search(tmdb, 'tv', parsed.title, parsed.year, adult)]);
       // النتائج المعتادة: خمسة أفلام، ومن المسلسلات ما طابق اسمه تماماً فقط. والفلتر مرفوع: تُضاف إليها أقرب أعمال +18 (ثلاثة أفلام وثلاثة مسلسلات، ولو لم
       // يطابق اسمها تماماً: كثير منها مسلسلات قصيرة في TMDB)، وكلٌّ في موضعه من الترتيب
-      const usual = s => s.filter(x => !x.c.adult), x18 = s => adult ? s.filter(x => x.c.adult).slice(0, 3) : [], byScore = (a, b) => b.score - a.score;
-      const movies = [...usual(mv.scored).slice(0, 5), ...x18(mv.scored)].sort(byScore).map(x => ({ kind: 'movie', c: x.c })), shows = [...usual(tv.scored).filter(x => x.exact).slice(0, 2), ...x18(tv.scored)].sort(byScore).map(x => ({ kind: 'tv', c: x.c }));
-      const candidates = await Promise.all([...movies, ...shows].map(async ({ kind, c }, i) => {
+      // ومن «دراماتي» (prefer: tv، E116): المسلسلات أولاً، ستة ولو لم يطابق اسمها تماماً (الدراما تُكتب بأسماء كثيرة)، والكورية منها أولاً، ثم فيلمان
+      const usual = s => s.filter(x => !x.c.adult), x18 = s => adult ? s.filter(x => x.c.adult).slice(0, 3) : [], byScore = (a, b) => b.score - a.score, tvFirst = b.prefer === 'tv';
+      const ko = x => x.c.original_language === 'ko' ? 1 : 0, byKo = (a, b) => ko(b) - ko(a) || byScore(a, b);
+      const movies = [...usual(mv.scored).slice(0, tvFirst ? 2 : 5), ...x18(mv.scored)].sort(byScore).map(x => ({ kind: 'movie', c: x.c }));
+      const shows = (tvFirst ? [...usual(tv.scored).slice(0, 6), ...x18(tv.scored)].sort(byKo) : [...usual(tv.scored).filter(x => x.exact).slice(0, 2), ...x18(tv.scored)].sort(byScore)).map(x => ({ kind: 'tv', c: x.c }));
+      const candidates = await Promise.all((tvFirst ? [...shows, ...movies] : [...movies, ...shows]).map(async ({ kind, c }, i) => {
         const col = kind === 'movie' && i < 4 ? (await tmdb('/movie/' + c.id).catch(() => null))?.belongs_to_collection?.name?.replace(/\s+Collection$/i, '') : null;
-        return { tmdb: c.id, kind, title: c.title || c.name, year: year(c), poster: c.poster_path || null, collection: col || undefined, adult: c.adult ? 1 : undefined }; }));
+        return { tmdb: c.id, kind, title: c.title || c.name, year: year(c), poster: c.poster_path || null, lang: c.original_language || undefined, collection: col || undefined, adult: c.adult ? 1 : undefined }; }));
       return json(200, { parsed, sure: mv.sure, candidates });
     }
     // سجل Letterboxd (E88، من ملف «تصدير بياناتك»): match يطابق اسماً وسنة بفيلم في TMDB (30 في المرة، والمطابقة الواثقة وحدها: الاسم نفسه
@@ -92,11 +96,19 @@ export default async req => {
         return c && r.sure && !c.adult ? { name, year: y, tmdb: c.id, title: c.title, y: year(c) } : { name, year: y, miss: 1 }; }));
       return json(200, { items: out.filter(Boolean) });
     }
+    // ومن «دراماتي» (E116): مسلسلات قائمة MyDramaList (kind: tv، from: mydramalist)، تُطابق أولاً بـmdl
     if (b.action === 'import') {
-      const at = new Date().toISOString(), items = (Array.isArray(b.items) ? b.items : []).filter(x => Number.isInteger(+x?.tmdb) && +x.tmdb > 0).slice(0, 3000)
-        .map(x => ({ tmdb: +x.tmdb, kind: 'movie', title: String(x.title || '').slice(0, 200), year: +x.year || null, at, from: 'letterboxd' }));
-      if (!items.length) return json(400, { error: 'لا أفلام للإضافة.' });
+      const mdl = b.from === 'mydramalist', at = new Date().toISOString(), items = (Array.isArray(b.items) ? b.items : []).filter(x => Number.isInteger(+x?.tmdb) && +x.tmdb > 0).slice(0, 3000)
+        .map(x => ({ tmdb: +x.tmdb, kind: mdl ? 'tv' : 'movie', title: String(x.title || '').slice(0, 200), year: +x.year || null, at, from: mdl ? 'mydramalist' : 'letterboxd' }));
+      if (!items.length) return json(400, { error: mdl ? 'لا مسلسلات للإضافة.' : 'لا أفلام للإضافة.' });
       return json(200, { added: await recordMany(items) });
+    }
+    // قائمة MyDramaList المنسوخة (E116): كل عمل كوري باسمه وسنته كما هناك ← مسلسله في TMDB وموسمه ومواسمه (scripts/lib-films.mjs: mdlMatch)،
+    // اثنا عشر في الطلب، والواثق وحده (وإلا miss فتُضاف بزر «أضف دراما»)
+    if (b.action === 'mdl') {
+      const items = (Array.isArray(b.items) ? b.items : []).slice(0, 12);
+      const out = await Promise.all(items.map(async it => { const r = await mdlMatch(tmdb, { title: it?.title, year: it?.year }, seasonOf).catch(() => null); return r ? { k: it?.k, ...r } : { k: it?.k, miss: 1 }; }));
+      return json(200, { items: out });
     }
     // preview: بطاقة كاملة لعمل ليس في القائمة، دون إضافته. add: البطاقة نفسها ثم الحفظ في المستودع
     if (b.action === 'add' || b.action === 'preview') {

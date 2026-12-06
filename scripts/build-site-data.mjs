@@ -69,14 +69,19 @@ const rows = await Promise.all(works.map(w => buildWork(w).catch(e => { problems
 if (guide === 'dc' || guide === 'marvel') try {
   const ids = rows.map(r => r.imdb).filter(Boolean);
   const q = `SELECT ?imdb ?rt ?mc WHERE { VALUES ?imdb { ${ids.map(i => `"${i}"`).join(' ')} } ?item wdt:P345 ?imdb. OPTIONAL { ?item wdt:P1258 ?rt } OPTIONAL { ?item wdt:P1712 ?mc } }`;
-  const res = await fetch('https://query.wikidata.org/sparql', { method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': 'dc-guide-build/1.0 (https://github.com/fa9o0oll/-dc-guide)' },
-    body: 'query=' + encodeURIComponent(q) });
+  // وتعثّر الخادم المؤقت (5xx) يُعاد مرتين بعد مهلة
+  let res; for (let i = 0; i < 3; i++) { res = await fetch('https://query.wikidata.org/sparql', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json', 'User-Agent': 'dc-guide-build/1.0 (https://github.com/fa9o0oll/-dc-guide)' },
+      body: 'query=' + encodeURIComponent(q) }).catch(() => ({ ok: false, status: 0 }));
+    if (res.ok || (res.status && res.status < 500)) break; await new Promise(z => setTimeout(z, 4000 * (i + 1))); }
   if (!res.ok) throw new Error('Wikidata ' + res.status);
   const by = new Map();
   for (const b of (await res.json()).results.bindings) { const e = by.get(b.imdb.value) || {}; if (b.rt && !e.rt) e.rt = b.rt.value; if (b.mc && !e.mc) e.mc = b.mc.value; by.set(b.imdb.value, e); }
   for (const r of rows) { const e = by.get(r.imdb); if (e?.rt && /^(m|tv)\//.test(e.rt)) r.rt = e.rt; if (e?.mc) r.mc = e.mc; }
-} catch (e) { problems.push('روابط التقييم من ويكي‌داتا: ' + e.message); }
+} catch (e) { problems.push('روابط التقييم من ويكي‌داتا: ' + e.message);
+  // تعذّر Wikidata: تبقى الروابط السابقة من الكتالوج المبني (6 ديسمبر 2026 خلا كتالوج دي سي من روابط Rotten Tomatoes كلها لتعثّر واحد)
+  try { const prev = new Map((JSON.parse(fs.readFileSync(new URL('catalog.json', outDir))).works || []).map(w => [w.id, w]));
+    for (const r of rows) { const p = prev.get(r.id); if (p?.rt && !r.rt) r.rt = p.rt; if (p?.mc && !r.mc) r.mc = p.mc; } } catch {} }
 // معرّف TVMaze لكل مسلسل (لنقل سجل الحلقات من النسخة القديمة)
 for (const r of guide === 'dc' ? rows.filter(r => r.seasons && r.imdb) : []) {
   try { const res = await fetch('https://api.tvmaze.com/lookup/shows?imdb=' + r.imdb); if (res.ok) r.tvmaze = (await res.json()).id; } catch {}
