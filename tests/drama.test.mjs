@@ -92,7 +92,9 @@ const C = ['Completed', '#\tTitle\tCountry\tYear\tType\tScore\tProgress', '1\tVo
 
 // ---------- الصفحات ----------
 const films = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'), 'utf8'));
-const KR = films.films.filter(f => f.kind === 'tv' && f.lang === 'ko' && !f.adult).map(f => f.id), TVO = films.films.filter(f => f.kind === 'tv' && f.lang !== 'ko' && !f.adult).map(f => f.id);
+// القسمة كما في الصفحة: ما حسمه data/films/drama.json (kd) قبل اللغة. والقائمة الحقيقية تكبر (استيراد MyDramaList وTrakt)، فالأعداد منها لا من أرقام مكتوبة
+const isKr = f => f.kd != null ? !!f.kd : f.lang === 'ko', nShows = n => { const m = n % 100; return n === 1 ? 'مسلسل واحد' : n === 2 ? 'مسلسلين' : `${n} ${m >= 3 && m <= 10 ? 'مسلسلات' : m >= 11 ? 'مسلسلاً' : 'مسلسل'}`; };
+const KR = films.films.filter(f => f.kind === 'tv' && isKr(f) && !f.adult).map(f => f.id), TVO = films.films.filter(f => f.kind === 'tv' && !isKr(f) && !f.adult).map(f => f.id);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
   let f = path.join(siteDir, u); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
@@ -103,24 +105,31 @@ const svg = (w, h, c) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" h
 const browser = await chromium.launch();
 // الخادم المحاكى: البحث والإضافة، ومطابقة MyDramaList واستيرادها، وما طُلب منه
 const asked = [];
-const GOBLIN = { k: 0, tmdb: 67915, title: 'Guardian: The Lonely and Great God', year: 2016, season: 1, seasons: [[1, 16, 2016, 16]], film: { date: '2016-12-02', status: 'Ended', genres: [18, 10765], lang: 'ko', rating: 8.6, votes: 3155, poster: '/goblin.jpg', backdrop: '/goblin-b.jpg', seasons: 1, episodes: 16, sa: [[1, 16, 16]] } };
+// دراما مختلقة ليست في القائمة الحقيقية أبداً (Goblin الحقيقي دخلها باستيراد MyDramaList، E117)، يعيدها الخادم المحاكى لاسم «Goblin» في الصفحة المنسوخة
+const GOBLIN = { k: 0, tmdb: 9990101, title: 'Lantern Keeper of the Han', year: 2016, season: 1, seasons: [[1, 16, 2016, 16]], film: { date: '2016-12-02', status: 'Ended', genres: [18, 10765], lang: 'ko', rating: 8.6, votes: 3155, poster: '/goblin.jpg', backdrop: '/goblin-b.jpg', seasons: 1, episodes: 16, sa: [[1, 16, 16]] } };
 const api = async route => { const b = JSON.parse(route.request().postData() || '{}'); asked.push(b);
   const ok = j => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) });
   if (b.password !== 'pw') return route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"password"}' });
   if (b.action === 'mdl') return ok({ items: b.items.map(it => it.title === 'Goblin' ? { ...GOBLIN, k: it.k } : { k: it.k, miss: 1 }) });
   if (b.action === 'import') return ok({ added: b.items.length });
+  // بطاقة اطلاع (E118: مسلسل جديد في مكتبة Trakt): كوري، وغير كوري، وأنمي (يوسمه الخادم)، ورقم لا يعرفه TMDB
+  if (b.action === 'preview') { const F = { 9990201: { title: 'Han River Letters', year: 2024, lang: 'ko' }, 9990202: { title: 'Fresh Sitcom', year: 2023, lang: 'en' }, 9990203: { title: 'Fresh Anime', year: 2024, lang: 'ja', anime: 1 } }[b.tmdb];
+    if (!F) return route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"tmdb"}' });
+    return ok({ film: { id: 't' + b.tmdb, tmdb: b.tmdb, kind: 'tv', ...F, genres: [18], status: 'Returning Series', seasons: 1, episodes: 8, sa: [[1, 8, 8]], poster: null }, providers: {} }); }
   if (b.action === 'search') return ok({ parsed: { title: b.q, year: null }, candidates: /unknown/i.test(b.q) ? [{ tmdb: 4444, kind: 'tv', title: 'Some Unknown Drama', year: 2020, lang: 'ko' }]
     : [{ tmdb: 9999001, kind: 'movie', title: 'Test Korean Film', year: 2021, lang: 'ko' }, { tmdb: 9999002, kind: 'tv', title: 'Test K-Drama', year: 2022, lang: 'ko' }, { tmdb: 9999003, kind: 'tv', title: 'Test Sitcom', year: 2020, lang: 'en' }] });
   if (b.action === 'add') { const tv = b.kind === 'tv', f = { 4444: { title: 'Some Unknown Drama', year: 2020, lang: 'ko' }, 9999001: { title: 'Test Korean Film', year: 2021, lang: 'ko' }, 9999002: { title: 'Test K-Drama', year: 2022, lang: 'ko' }, 9999003: { title: 'Test Sitcom', year: 2020, lang: 'en' } }[b.tmdb];
     return ok({ state: 'added', film: { id: (tv ? 't' : 'm') + b.tmdb, tmdb: b.tmdb, kind: b.kind, ...f, genres: [18], status: 'Ended', seasons: tv ? 1 : undefined, episodes: tv ? 10 : undefined, poster: null, src: 'added', addedAt: new Date().toISOString() }, providers: {} }); }
   return route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"x"}' }); };
-async function open({ w = 1280, h = 900, touch = false, log = null, path: p = '/drama/', pass = ['filmsg.pass', 'pw'] } = {}) {
+// acc: خادم ربط الحسابات المحاكى (/api/accounts)، وlinked: Trakt مربوط في هذا المتصفح، وclock: ساعة تُقدَّم (page.clock.fastForward)
+async function open({ w = 1280, h = 900, touch = false, log = null, path: p = '/drama/', pass = ['filmsg.pass', 'pw'], acc = null, linked = false, clock = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch, locale: 'ar-SA' });
   await ctx.route(/image\.tmdb\.org/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(342, 513, '#3b4a6b') }));
-  await ctx.route(/\/api\/add-film/, api);
+  await ctx.route(/\/api\/add-film/, api); if (acc) await ctx.route(/\/api\/accounts/, acc);
   await ctx.route(u => !u.href.startsWith(base) && !/image\.tmdb\.org/.test(u.href), r => r.abort());
-  await ctx.addInitScript(([l, pk, pv]) => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); if (pk) localStorage.setItem(pk, pv); if (l) localStorage.setItem('filmsg.progress', l); } catch {} }, [log ? JSON.stringify(log) : '', ...(pass || [])]);
-  const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
+  await ctx.addInitScript(([l, ln, pk, pv]) => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); if (pk) localStorage.setItem(pk, pv); if (l) localStorage.setItem('filmsg.progress', l);
+    if (ln) localStorage.setItem('accounts.on', JSON.stringify({ links: { trakt: { on: true, since: 1, ready: true }, letterboxd: { on: false, ready: true } }, at: Date.now() })); } catch {} }, [log ? JSON.stringify(log) : '', linked, ...(pass || [])]);
+  const page = await ctx.newPage(), errs = []; if (clock) await page.clock.install(); page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
   await page.goto(base + p); await page.waitForSelector('.tk:not([hidden])', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(700);
   const P = () => page.evaluate(() => JSON.parse(localStorage.getItem('filmsg.progress') || '{}'));
   return { ctx, page, errs, P }; }
@@ -130,10 +139,10 @@ console.log('\n== البوابتان على قائمة واحدة');
 { const { ctx, page, errs } = await open();
   const d = await page.evaluate(() => ({ title: document.title, h1: document.querySelector('.top h1').textContent.trim(), ids: [...document.querySelectorAll('#grid article.tk')].map(a => a.id.slice(2)),
     font: getComputedStyle(document.querySelector('.dr-name')).fontFamily.split(',')[0].replace(/"/g, ''), fontOk: document.fonts.check('700 40px Dramati', 'دراماتي'),
-    add: document.querySelector('.top .add .add-t').textContent, mdl: !!document.querySelector('.top .mdl-b'), lbx: !!document.querySelector('.top .lbx-b'),
+    add: document.querySelector('.top .add .add-t').textContent, mdl: !!document.querySelector('.top .mdl-b'), lbx: document.querySelector('.top .lbx-b')?.textContent || '', dot: document.querySelector('.top .lbx-b .tk-dot')?.dataset.s,
     tabs: [...document.querySelectorAll('.tabs button')].map(b => b.dataset.v), tv: document.body.classList.contains('tvhall'), tonight: document.getElementById('tonight').hidden }));
-  check('«دراماتي»: عنوانها باسمها بخطه (النستعليق المقتطع)، وزرّا MyDramaList و«أضف دراما» بلا Letterboxd، وقاعتها قاعة المسلسلات بلا «اقتراح الليلة» للأفلام',
-    d.title === 'دراماتي' && d.h1 === 'دراماتي' && d.font === 'Dramati' && d.fontOk && d.add === 'أضف دراما' && d.mdl && !d.lbx && d.tabs.join() === 'tv,series' && d.tv && d.tonight, d);
+  check('«دراماتي»: عنوانها باسمها بخطه (النستعليق المقتطع)، وأزرار MyDramaList وTrakt (بنقطة حاله: لم يُربط) و«أضف دراما» بلا Letterboxd، وقاعتها قاعة المسلسلات بلا «اقتراح الليلة» للأفلام',
+    d.title === 'دراماتي' && d.h1 === 'دراماتي' && d.font === 'Dramati' && d.fontOk && d.add === 'أضف دراما' && d.mdl && d.lbx === 'Trakt' && d.dot === 'off' && d.tabs.join() === 'tv,series' && d.tv && d.tonight, d);
   check(`ومسلسلاتها الكورية وحدها (${KR.length}) بلا فيلم ولا مسلسل غيرها`, d.ids.length === KR.length && d.ids.every(id => KR.includes(id)), d.ids);
   await page.goto(base + '/films/'); await page.waitForSelector('.tk:not([hidden])'); await page.click('.tabs button[data-v=tv]'); await page.waitForTimeout(400);
   const f = await page.evaluate(() => ({ ids: [...document.querySelectorAll('#grid article.tk')].map(a => a.id.slice(2)), h1: document.getElementById('h1w').textContent, lbx: !!document.querySelector('.top .lbx-b'), mdl: !!document.querySelector('.top .mdl-b') }));
@@ -174,12 +183,12 @@ console.log('\n== استيراد قائمة MyDramaList');
   check('اللصق يقرأ القائمة ويقول ما سيُستورد وما يُترك ولماذا، والمزامنة مع Trakt تحتها', s.n === 6 && /6 درامات كورية/.test(s.sum) && /أشاهده 3/.test(s.sum) && /أكملته 2/.test(s.sum) && /سأشاهده 1/.test(s.sum) && /فيلماً واحداً \(مكانها «قائمة أفلامي»\)/.test(s.sum) && /1 من بلدان أخرى/.test(s.sum) && s.trk, s);
   await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => !document.querySelector('#mdl .lbx-imp') && /عُلّم|معلَّم/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
   const p = await P(), m = asked.find(x => x.action === 'mdl'), im = asked.find(x => x.action === 'import');
-  const r = await page.evaluate(() => ({ msg: document.querySelector('#mdl .msg')?.textContent || '', miss: [...document.querySelectorAll('#mdl .md-miss [data-act=mdl-find]')].map(b => b.textContent), goblin: !!document.getElementById('f-t67915'), pend: JSON.parse(localStorage.getItem('filmsg.pending') || '[]').map(x => x.film.id) }));
+  const r = await page.evaluate(() => ({ msg: document.querySelector('#mdl .msg')?.textContent || '', miss: [...document.querySelectorAll('#mdl .md-miss [data-act=mdl-find]')].map(b => b.textContent), goblin: !!document.getElementById('f-t9990101'), pend: JSON.parse(localStorage.getItem('filmsg.pending') || '[]').map(x => x.film.id) }));
   check('ما في القائمة يُطابق محلياً (Kingdom، وVincenzo، ولاحقة «Squid Game Season 2» بموسمه)، والخادم يُسأل عمّا سواه وحده',
     !!m && m.items.map(x => x.title).sort().join('|') === ['18 Again', 'Goblin', 'Some Unknown Drama'].sort().join('|'), m?.items);
-  check('وما ليس في القائمة يُضاف بإيداع واحد (from: mydramalist) ويظهر هنا فوراً بتذكرته، ويُحفظ حتى يصل في البناء', im?.from === 'mydramalist' && im.items.map(x => x.tmdb).join() === '67915' && r.goblin && r.pend.includes('t67915'), [im, r]);
+  check('وما ليس في القائمة يُضاف بإيداع واحد (from: mydramalist) ويظهر هنا فوراً بتذكرته، ويُحفظ حتى يصل في البناء', im?.from === 'mydramalist' && im.items.map(x => x.tmdb).join() === '9990101' && r.goblin && r.pend.includes('t9990101'), [im, r]);
   check('والحلقات كما في القائمة هناك: «Completed» الموسم كله (الثاني من Squid Game، وGoblin)، و«Watching» ما شاهدته (أول 3 من Kingdom)، و«Plan to Watch» «سأشاهده»',
-    Object.keys(p.eps?.t93405 || {}).sort().join() === Object.keys(range(2, 1, 7)).sort().join() && Object.keys(p.eps?.t67915 || {}).length === 16 && Object.keys(p.eps?.t70593 || {}).sort().join() === '1-1,1-2,1-3'
+    Object.keys(p.eps?.t93405 || {}).sort().join() === Object.keys(range(2, 1, 7)).sort().join() && Object.keys(p.eps?.t9990101 || {}).length === 16 && Object.keys(p.eps?.t70593 || {}).sort().join() === '1-1,1-2,1-3'
     && p.films?.t117376 === 'next' && p.lw?.t70593 > 0 && !p.eps?.t93405?.['1-1'], p);
   check('والتقرير يقول ما عُلّم وما أُضيف، وما لم يُعرف بثقة أزرار لاختياره', /أكملت درامتين/.test(r.msg) && /أُضيف منها إلى قائمتك دراما واحدة/.test(r.msg) && r.miss.length === 2 && r.miss.some(x => /Some Unknown Drama/.test(x)), r);
   // ما لم يُعرف: يُختار من «أضف دراما» فتُعلَّم حلقاته حين يُضاف
@@ -229,7 +238,7 @@ console.log('\n== الصفحة كما هي اليوم، وكلمة السر ال
 
 console.log('\n== ما يحسمه data/films/drama.json (kd)');
 { // مسلسل لغته في TMDB غير الكورية يُدخله kd: 1 «دراماتي» (Pachinko)، وكوري يُخرجه kd: 0 إلى «قائمة أفلامي»
-  const en = films.films.find(f => f.kind === 'tv' && f.lang === 'en' && !f.adult && f.sa), ko = 't70593';
+  const en = films.films.find(f => f.kind === 'tv' && f.lang === 'en' && f.kd == null && !f.adult && f.sa), ko = 't70593';
   const { ctx, page, errs } = await open();
   await ctx.route(/films\/data\/films\.json/, async r => { const j = JSON.parse(JSON.stringify(films)); for (const f of j.films) { if (f.id === en.id) f.kd = 1; if (f.id === ko) f.kd = 0; } await r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) }); });
   await page.goto(base + '/drama/'); await page.waitForSelector('.tk:not([hidden])'); await page.waitForTimeout(400);
@@ -239,7 +248,7 @@ console.log('\n== ما يحسمه data/films/drama.json (kd)');
   check('kd: 1 يدخل مسلسلاً غير كوري اللغة «دراماتي» ويخرجه من «قائمة أفلامي»، وkd: 0 بالعكس', d.includes(en.id) && !d.includes(ko) && d.length === KR.length && f.includes(ko) && !f.includes(en.id), { en: en.id, d, inFilms: [f.includes(ko), f.includes(en.id)] });
   await page.goto(base + '/'); await page.waitForFunction(() => /\d/.test(document.querySelector('.door.drama [data-stat]')?.textContent || ''));
   const st = await page.evaluate(() => document.querySelector('.door.drama [data-stat]').textContent);
-  check('وعدّاد باب القاعة يتبعه', new RegExp(`${KR.length} مسلسلات`).test(st), st);
+  check('وعدّاد باب القاعة يتبعه', st.includes(nShows(KR.length)), st);
   check('بلا أخطاء', !errs.length, errs);
   await ctx.close(); }
 
@@ -264,20 +273,128 @@ console.log('\n== باب القاعة وعدّاده');
   await page.waitForFunction(() => /\d/.test(document.querySelector('.door.drama [data-stat]')?.textContent || '') && /\d/.test(document.querySelector('.door.films [data-stat]')?.textContent || ''));
   const d = await page.evaluate(() => ({ drama: document.querySelector('.door.drama [data-stat]').textContent, films: document.querySelector('.door.films [data-stat]').textContent, href: document.querySelector('.door.drama').getAttribute('href'),
     nav: [...document.querySelectorAll('.hall-nav button')].map(b => b.dataset.to).join(), order: [...document.querySelectorAll('.door')].map(x => x.dataset.guide).join() }));
-  const nf = films.films.filter(f => !f.adult && !(f.kind === 'tv' && f.lang === 'ko')).length;
-  check(`باب «دراماتي» بين «قائمة أفلامي» و«ألعابي»، وعدّاده مسلسلاتها الكورية (${KR.length}) وما أكملته منها (Kingdom)`, d.href === 'drama/' && d.order === 'dc,marvel,anime,films,drama,games' && d.nav === d.order && d.drama === `شاهدت 1 من ${KR.length} مسلسلات`, d);
+  const nf = films.films.filter(f => !f.adult && !(f.kind === 'tv' && isKr(f))).length;
+  check(`باب «دراماتي» بين «قائمة أفلامي» و«ألعابي»، وعدّاده مسلسلاتها الكورية (${KR.length}) وما أكملته منها (Kingdom)`, d.href === 'drama/' && d.order === 'dc,marvel,anime,films,drama,games' && d.nav === d.order && d.drama === `شاهدت 1 من ${nShows(KR.length)}`, d);
   check(`وعدّاد «قائمة أفلامي» بلاها (${nf})، وما شاهدته منها وحده`, new RegExp(`^شاهدت 1 من ${nf} `).test(d.films), d.films);
   check('بلا أخطاء', !errs.length, errs);
   await ctx.close(); }
 
+// ---------- التبادل المباشر مع Trakt (E118) ----------
+console.log('\n== التبادل المباشر مع Trakt');
+{ const bodies = [], peeks = []; let reply = null, dirtyNext = false, q = { wait: 0, nf: 0, w: [], x: [] };
+  const links = () => ({ trakt: { on: true, since: 1, ready: true, at: Date.now(), q }, letterboxd: { on: false, ready: true } });
+  const acc = async r => { const u = new URL(r.request().url()), b = JSON.parse(r.request().postData() || '{}'), ok = j => r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) });
+    if (u.pathname === '/api/accounts/peek') { peeks.push(b); const d = dirtyNext; dirtyNext = false; return ok({ dirty: d }); }
+    if (u.pathname === '/api/accounts/sync') { bodies.push(b); return ok({ rev: { f: 1, s: 1 }, changes: [], links: links(), ...(reply ? reply(b) : {}) }); }
+    if (u.pathname === '/api/accounts') return ok({ links: links() });
+    return r.abort(); };
+  const { ctx, page, errs, P } = await open({ log: { films: {}, eps: { t70593: range(1, 1, 3) } }, acc, linked: true, clock: true });
+  const dot = () => page.evaluate(() => { const b = document.querySelector('.top .lbx-b'); return [b.querySelector('.tk-dot')?.dataset.s, b.getAttribute('aria-label')]; }), settle = (ms = 350) => page.waitForTimeout(ms);
+  await page.clock.fastForward(1600); await settle(); const first = bodies[0], d0 = await dot();
+  check('زر Trakt في رأس «دراماتي» ونقطته: مربوط ويتبادل، وأول مزامنة تحمل أرقام مسلسلات القائمة (ولا زائد عليها بعد)', d0[0] === 'ok' && /مربوط ويتبادل/.test(d0[1]) && first?.guide === 'films' && first.known?.includes(70593) && Array.isArray(first.known) && !first.extra?.length, [d0, first && Object.keys(first)]);
+  bodies.length = 0; await page.click('#f-t70593 [data-act=punch]'); const d1 = await dot();
+  await page.clock.fastForward(3000); await settle(); const d2 = await dot(), ed = bodies.flatMap(b => b.edits || []);
+  check('حلقة تُخرم: النقطة تنبض حتى تُرسل (بعد ثوانٍ من خرمها) ثم تعود', d1[0] === 'go' && /يُرسل/.test(d1[1]) && d2[0] === 'ok' && ed.some(e => e.id === 'tv70593|1-4' && e.on === 1), [d1, d2, ed]);
+  bodies.length = 0; await page.clock.fastForward(8500); await settle();
+  check('وبعدها بثوانٍ مزامنة بلا تعديل، ليتأكد وصول ما أُرسل', bodies.length === 1 && !bodies[0].edits.length && !bodies[0].known, bodies.map(b => [b.edits.length, !!b.known]));
+  // خرمتَ حلقة وغادرت الصفحة قبل أن تُرسل: تُرسل لحظة المغادرة بطلب يكمل بعدها (keepalive)
+  bodies.length = 0; await page.evaluate(() => { window.__ka = []; const f = window.fetch; window.fetch = (u, o) => { if (String(u).includes('/api/accounts/sync')) window.__ka.push(!!o?.keepalive); return f(u, o); }; });
+  await page.click('#f-t70593 [data-act=punch]'); await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await settle();
+  const lv = { n: bodies.length, ed: bodies.flatMap(b => b.edits || []).map(e => e.id).join(), ka: await page.evaluate(() => window.__ka.join()) };
+  await page.evaluate(() => { delete document.hidden; }); await page.clock.fastForward(9000); await settle();
+  check('حلقة تُخرم ثم تغادر الصفحة قبل أن تُرسل: تُرسل لحظة المغادرة بطلب يكمل بعدها، لا حين تعود', lv.n === 1 && lv.ed === 'tv70593|1-5' && lv.ka === 'true', lv);
+  // والإزالة لا تُستعجل: مهلتها باقية ولو غادرت (علامة أُزيلت خطأً لا تمحو مشاهدة مسجّلة هناك)
+  bodies.length = 0; await page.evaluate(() => { const all = JSON.parse(localStorage.getItem('accounts.q') || '{}'); (all.films ||= {})['tv70593|1-1'] = { on: 0, t: Date.now() }; localStorage.setItem('accounts.q', JSON.stringify(all));
+    Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await settle();
+  const gone = bodies.length; await page.evaluate(() => { const all = JSON.parse(localStorage.getItem('accounts.q')); delete all.films['tv70593|1-1']; localStorage.setItem('accounts.q', JSON.stringify(all)); delete document.hidden; });
+  check('وإزالة علامة لا تُرسل لحظة المغادرة: مهلة التراجع باقية', gone === 0, gone);
+  // المتابعة الحيّة: نظرة خفيفة كل نصف دقيقة والصفحة أمامك، والمزامنة حين يتغيّر شيء وحده
+  bodies.length = 0; peeks.length = 0; await page.clock.fastForward(31e3); await settle();
+  check('المتابعة الحيّة: بعد نصف دقيقة نظرة خفيفة برقم مراجعة المسلسلات، ولا مزامنة ما لم يتغيّر شيء', peeks.length === 1 && peeks[0].since === 1 && !bodies.length, [peeks, bodies.length]);
+  dirtyNext = true; reply = () => ({ rev: { f: 1, s: 2 }, changes: [{ id: 't70593', e: ['1-6'], x: [], l: null, done: false }] }); await page.clock.fastForward(31e3); await settle(500);
+  const p1 = await P(), t1 = await page.evaluate(() => document.getElementById('toast').textContent);
+  check('وحين تقول النظرة «تغيّر» تجري المزامنة فيصل ما شوهد هناك (السادسة تُخرم هنا وحدها)', peeks.length === 2 && bodies.length === 1 && p1.eps.t70593['1-6'] === 1 && /وصل من Trakt تحديث مسلسل واحد/.test(t1), [peeks.length, bodies.length, p1.eps.t70593, t1]);
+  reply = null; peeks.length = 0; bodies.length = 0; await page.clock.fastForward(6 * 60e3); await settle();
+  const idle = peeks.length; await page.dispatchEvent('body', 'pointerdown'); await settle();
+  check('وبلا لمسة خمس دقائق تتوقف النظرات، وأول لمسة بعدها تسأل في الحال', idle === 0 && peeks.length === 1, [idle, peeks.length]);
+  bodies.length = 0; await page.clock.fastForward(25e3); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await settle();
+  check('والعودة إلى الصفحة بعد ثوانٍ تزامن في الحال (لا بعد دقيقتين)', bodies.length === 1, bodies.length);
+  // نافذة Trakt: حال التبادل، وكيف يجري، واستيراد MyDramaList منها
+  await page.click('.top .lbx-b'); await page.waitForSelector('#trk[open]'); await settle();
+  const w0 = await page.evaluate(() => ({ t: document.getElementById('trk-body').textContent, ok: !!document.querySelector('#trk .tk-st.ok'), mdl: !!document.querySelector('#trk .tk-mdl [data-act=mdl]') }));
+  check('نافذة Trakt في «دراماتي»: مربوط، وكل ما عُلّم وصل، والتبادل مباشر بمواعيده، وصف استيراد MyDramaList', /مربوط ✓/.test(w0.t) && w0.ok && /كل ما علّمته هنا في سجلّك هناك/.test(w0.t) && /التبادل مباشر/.test(w0.t) && /خلال نصف دقيقة/.test(w0.t) && w0.mdl, w0);
+  q = { wait: 3, nf: 2, w: [[70593, 2], [93405, 1]], x: [[117376, 2]] }; bodies.length = 0; await page.click('#trk [data-act=trk-sync]'); await settle(500);
+  const w1 = await page.evaluate(() => ({ go: document.querySelector('#trk .tk-st.go p')?.textContent, goN: [...document.querySelectorAll('#trk .tk-st.go li')].map(li => li.textContent), no: document.querySelector('#trk .tk-st.no p')?.textContent, noN: [...document.querySelectorAll('#trk .tk-st.no li')].map(li => li.textContent),
+    ltr: [...document.querySelectorAll('#trk .tk-nm li bdi')].every(b => b.dir === 'ltr') }));
+  check('وما ينتظر التأكد هناك وما لم يعرفه Trakt: كل مسلسل في سطره باسمه وعدد حلقاته، و«زامن الآن» يطلبها في الحال (force)', /في الطريق إلى Trakt، ويتأكد وصوله بعد قليل/.test(w1.go) && w1.goN.join('|') === 'Kingdomحلقتان|Squid Game'
+    && /لم يعرفه Trakt فيبقى هنا وحده/.test(w1.no) && w1.noN.join('|') === 'Vincenzoحلقتان' && w1.ltr && bodies[0]?.force === 1, [w1, bodies[0]?.force]);
+  q = { wait: 12, nf: 2, w: [[1, 12]], x: [[2, 2]], gap: 5 }; await page.click('#trk [data-act=trk-sync]'); await settle(500);
+  const w2 = await page.evaluate(() => document.getElementById('trk-body').textContent);
+  check('وما لا اسم له هنا (من دليل آخر) يُعدّ: «12 تعديلاً» و«تعديلين»، وما غاب من Trakt دفعة واحدة فلم يُنقل يقال', /في الطريق إلى Trakt 12 تعديلاً، ويتأكد وصولها/.test(w2) && /لم يعرف Trakt تعديلين، فتبقى هنا وحدها/.test(w2) && /غاب من Trakt دفعة واحدة ما في 5 مسلسلات مما هنا/.test(w2), w2.slice(0, 700));
+  q = { wait: 0, nf: 0, w: [], x: [] };
+  // والمزامنة لا تمحو ما لصقته في نافذة الاستيراد
+  await page.click('#trk [data-act=mdl]'); await page.waitForSelector('#mdl[open] #md-text'); await page.fill('#md-text', 'نص ملصوق'); bodies.length = 0;
+  await page.clock.fastForward(25e3); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await settle(500);
+  const keep = await page.evaluate(() => ({ v: document.getElementById('md-text').value, row: /مربوط ✓/.test(document.querySelector('#mdl .md-trk')?.textContent || ''), trk: document.getElementById('trk').open }));
+  check('استيراد MyDramaList من نافذة Trakt، ومزامنة تجري وأنت تلصق لا تمحو ما لصقته (سطر Trakt وحده يتجدد)', bodies.length === 1 && keep.v === 'نص ملصوق' && keep.row && !keep.trk, [bodies.length, keep]);
+  await page.evaluate(() => document.getElementById('mdl').close());
+  // مسلسل أضفته للتو: رقمه يصل الخادم مع المزامنة التالية، لا بعد البناء
+  await page.click('.top .add'); await page.fill('#add-q', 'test'); await page.click('#add-form button[type=submit]'); await page.waitForSelector('#cands .cand');
+  await page.locator('#cands .cand', { hasText: 'Test K-Drama' }).locator('[data-act=add-pick]').click(); await page.waitForSelector('#sheet[open]'); await page.evaluate(() => document.getElementById('sheet').close()); bodies.length = 0;
+  await page.clock.fastForward(25e3); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await settle(500);
+  check('دراما أضفتها للتو: رقمها يُرسل مع المزامنة التالية (من القائمة، لا زائداً عليها)، فما تعلّمه فيها يصل Trakt قبل البناء', bodies.at(-1)?.known?.includes(9999002) && !bodies.at(-1).extra?.length, bodies.map(b => [b.known?.length, b.extra]));
+  bodies.length = 0; await page.clock.fastForward(25e3); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await settle(500);
+  check('ولا تُعاد الأرقام ما لم تتغيّر', bodies.length === 1 && !bodies[0].known, bodies.map(b => !!b.known));
+  // قاعة المسلسلات في «قائمة أفلامي»: الزر نفسه بنقطته، ولا نقطة على Letterboxd في قاعة الأفلام
+  await page.goto(base + '/films/'); await page.waitForSelector('.tk:not([hidden])'); await page.clock.fastForward(1600); await settle();
+  const fm = await page.evaluate(() => ({ a: document.querySelector('.top .lbx-b').textContent, dot: !!document.querySelector('.top .lbx-b .tk-dot') })); await page.click('.tabs button[data-v=tv]'); await settle();
+  const ft = await page.evaluate(() => ({ a: document.querySelector('.top .lbx-b').textContent, dot: document.querySelector('.top .lbx-b .tk-dot')?.dataset.s }));
+  check('وفي «قائمة أفلامي»: زر Trakt بنقطته في قاعة المسلسلات، وLetterboxd بلا نقطة في قاعة الأفلام', fm.a === 'Letterboxd' && !fm.dot && ft.a === 'Trakt' && ft.dot === 'ok', [fm, ft]);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+
+console.log('\n== مسلسل جديد في مكتبة Trakt يظهر في الحال');
+{ const bodies = []; let fresh = [{ tmdb: 9990201, title: 'Han River Letters', year: 2024 }, { tmdb: 9990202, title: 'Fresh Sitcom', year: 2023 }, { tmdb: 9990203, title: 'Fresh Anime', year: 2024 }, { tmdb: 9990204, title: 'Unknown', year: 2020 }, { tmdb: 70593, title: 'Kingdom', year: 2019 }];
+  const links = { trakt: { on: true, since: 1, ready: true, at: Date.now(), q: { wait: 0, nf: 0, w: [], x: [] } }, letterboxd: { on: false, ready: true } };
+  const acc = async r => { const u = new URL(r.request().url()), b = JSON.parse(r.request().postData() || '{}'), ok = j => r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) });
+    if (u.pathname === '/api/accounts/sync') { bodies.push(b); return ok({ rev: { f: 1, s: bodies.length }, links, fresh, changes: b.extra?.includes(9990201) ? [{ id: 't9990201', e: ['1-1', '1-2'], x: [], l: null, done: false }, { id: 't9990202', e: [], x: [], l: 1, done: false }] : [] }); }
+    if (u.pathname === '/api/accounts') return ok({ links }); if (u.pathname === '/api/accounts/peek') return ok({ dirty: false }); return r.abort(); };
+  const { ctx, page, errs, P } = await open({ log: { films: {}, eps: {} }, acc, linked: true, clock: true }); asked.length = 0;
+  await page.clock.fastForward(1600); await page.waitForFunction(() => document.getElementById('f-t9990201'), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(700);
+  const r = await page.evaluate(() => ({ here: !!document.getElementById('f-t9990201'), there: !!document.getElementById('f-t9990202'), anime: !!document.getElementById('f-t9990203'), toast: document.getElementById('toast').textContent,
+    pend: JSON.parse(localStorage.getItem('filmsg.pending') || '[]').map(x => [x.film.id, x.film.src]), skip: Object.keys(JSON.parse(localStorage.getItem('filmsg.tkskip') || '{}')).sort().join() }));
+  const pv = asked.filter(x => x.action === 'preview').map(x => x.tmdb).sort().join(), p = await P();
+  check('الجديد في مكتبتك هناك تُجلب بطاقته في الحال: الكوري يظهر هنا بتذكرته، وغيره مكانه «قائمة أفلامي»، والأنمي يُتخطى، وما في القائمة لا يُسأل عنه',
+    r.here && !r.there && !r.anime && pv === '9990201,9990202,9990203,9990204' && JSON.stringify(r.pend) === '[["t9990201","tknew"],["t9990202","tknew"]]', [r, pv]);
+  check('والإشعار يقول ما وصل وأين مكانه، ولا يمحوه إشعار ثانٍ بحلقاته', /وصل من مكتبتك في Trakt مسلسلان: 1 هنا و1 في «قائمة أفلامي»/.test(r.toast), r.toast);
+  check('وما تُخطّي (الأنمي) أو تعذّر (لا يعرفه TMDB) لا يُسأل عنه مرة أخرى في هذا المتصفح', r.skip === '9990203,9990204', r.skip);
+  const ex = bodies.find(b => b.extra?.length);
+  check('ثم يُرسل رقماهما زائدَين على القائمة (extra) لا منها، فتصل حلقات ما شوهد منه هناك وتُخرم (1-1 و1-2)، و«سأشاهده» لما في قائمة المشاهدة',
+    !!ex && ex.extra.slice().sort().join() === '9990201,9990202' && !ex.known.includes(9990201) && !ex.known.includes(9990202) && ex.known.includes(70593) && p.eps?.t9990201?.['1-1'] === 1 && p.eps.t9990201['1-2'] === 1 && p.films?.t9990202 === 'next', [ex && [ex.extra, ex.known.length], p.eps?.t9990201, p.films]);
+  await page.click('#f-t9990201 .poster, #f-t9990201 [data-act=open]').catch(() => {}); await page.waitForSelector('#sheet[open]', { timeout: 4000 }).catch(() => {});
+  const note = await page.evaluate(() => document.getElementById('sheet-body')?.textContent || '');
+  check('وبطاقته تقول من أين جاء', /وصل من مكتبتك في Trakt للتو/.test(note), note.slice(0, 200)); await page.evaluate(() => document.getElementById('sheet').open && document.getElementById('sheet').close());
+  const n0 = asked.filter(x => x.action === 'preview').length; await page.clock.fastForward(25e3); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(600);
+  check('ومزامنة بعدها بالقائمة نفسها لا تجلب شيئاً مرة أخرى', asked.filter(x => x.action === 'preview').length === n0, asked.filter(x => x.action === 'preview').length);
+  await page.goto(base + '/films/'); await page.waitForSelector('.tk:not([hidden])'); await page.click('.tabs button[data-v=tv]'); await page.waitForTimeout(400);
+  check('وغير الكوري يظهر في قاعة المسلسلات هناك من الحفظ المحلي، وهو «سأشاهده»', await page.locator('#f-t9990202').count() === 1 && await page.locator('#f-t9990201').count() === 0 && (await page.getAttribute('#f-t9990202', 'class')).includes('next'));
+  // لم يُبنَ بعد ثلاثة أيام (أزلته من Trakt قبل أن تحمله دفعته إلى الملف): يُترك
+  await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('filmsg.pending')); p[0].film.addedAt = new Date(Date.now() - 4 * 86400e3).toISOString(); localStorage.setItem('filmsg.pending', JSON.stringify(p)); }); fresh = [];
+  await page.goto(base + '/drama/'); await page.waitForSelector('.tk:not([hidden])'); await page.waitForTimeout(500);
+  const left = await page.evaluate(() => ({ card: !!document.getElementById('f-t9990201'), pend: JSON.parse(localStorage.getItem('filmsg.pending') || '[]').map(x => x.film.id).join() }));
+  check('وما وصل من هناك ولم يدخل البناء بعد ثلاثة أيام يُترك، والباقي باقٍ', !left.card && left.pend === 't9990202', left);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+
 console.log('\n== المقاسات');
-for (const [name, w, h, touch] of [['desktop', 1280, 860, false], ['phone', 390, 844, true], ['fold-cover', 344, 882, true]]) {
+for (const [name, w, h, touch] of [['desktop', 1280, 860, false], ['phone', 390, 844, true], ['fold-cover', 344, 882, true], ['small', 320, 640, true]]) {
   const { ctx, page, errs } = await open({ w, h, touch });
   const m = await page.evaluate(() => { const t = document.querySelector('.top'), kids = [...t.children].filter(x => x.offsetParent && !x.classList.contains('tally') && x.getBoundingClientRect().width), mid = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
-    return { over: document.documentElement.scrollWidth - innerWidth, one: kids.every(x => Math.abs(mid(x) - mid(kids[0])) < 22), kids: kids.map(x => [x.className || x.tagName, Math.round(mid(x))]), mdl: [...document.querySelectorAll('.mdl-b span')].filter(x => getComputedStyle(x).display !== 'none').map(x => x.textContent).join(),
+    return { over: document.documentElement.scrollWidth - innerWidth, one: kids.every(x => Math.abs(mid(x) - mid(kids[0])) < 22), kids: kids.map(x => [x.className || x.tagName, Math.round(mid(x))]), mdl: !!document.querySelector('.top .mdl-b').offsetParent, trk: !!document.querySelector('.top .lbx-b').offsetParent,
       small: [...document.querySelectorAll('.top button, .top a, .bar .row button')].filter(b => b.offsetParent && (b.getBoundingClientRect().width < 40 || b.getBoundingClientRect().height < 40)).map(b => b.className) }; });
-  check(`${name}: بلا تمدد أفقي، والرأس في سطر واحد (MyDramaList ${w <= 440 ? 'مختصراً MDL' : 'باسمه'})، وأهداف لمس 40 فأكثر`, m.over <= 0 && m.one && m.mdl === (w > 440 ? 'MyDramaList' : 'MDL') && !m.small.length, m);
-  await page.click('.top .mdl-b'); await page.waitForSelector('#mdl[open]'); await page.waitForTimeout(200);
+  check(`${name}: بلا تمدد أفقي، والرأس في سطر واحد (زر Trakt فيه، و${w > 860 ? 'MyDramaList بجانبه' : 'MyDramaList في نافذته'})، وأهداف لمس 40 فأكثر`, m.over <= 0 && m.one && m.trk && m.mdl === (w > 860) && !m.small.length, m);
+  if (w > 860) await page.click('.top .mdl-b'); else { await page.click('.top .lbx-b'); await page.waitForSelector('#trk[open] [data-act=mdl]'); await page.click('#trk [data-act=mdl]'); }
+  await page.waitForSelector('#mdl[open]'); await page.waitForTimeout(200); check(`${name}: نافذة Trakt تُغلق حين يُفتح الاستيراد منها`, !(await page.evaluate(() => document.getElementById('trk').open)));
   const g = await page.evaluate(() => { const d = document.getElementById('mdl').getBoundingClientRect(); return { inside: d.left >= 0 && d.right <= innerWidth + 1, ta: document.getElementById('md-text').getBoundingClientRect().width }; });
   check(`${name}: نافذة الاستيراد في الشاشة`, g.inside && g.ta > 200, g);
   check(`${name}: بلا أخطاء`, !errs.length, errs);

@@ -26,20 +26,13 @@ export const traktRedirect = () => (process.env.URL || 'https://soft-gingersnap-
 const keep = (j, old) => ({ access: j.access_token, refresh: j.refresh_token || old?.refresh || null, exp: now() + (+j.expires_in || 7 * 86400) * 1000, scope: j.scope || '', at: old?.at || now() });
 const s256 = v => createHash('sha256').update(v).digest('base64url');
 
-async function call(path, { method = 'GET', body, tok, base = API } = {}) { let r;
-  try { r = await fetch(base + path, { method, body: body ? J(body) : undefined, signal: AbortSignal.timeout(T),
+// stop: آخر وقت للطلب الذي نحن فيه (E118): مهلة كل نداء لا تتجاوزه، فلا يتأخر ردّ الصفحة بنداء عالق
+async function call(path, { method = 'GET', body, tok, base = API, stop = 0 } = {}) { let r;
+  try { r = await fetch(base + path, { method, body: body ? J(body) : undefined, signal: AbortSignal.timeout(stop ? Math.max(1200, Math.min(T, stop - now())) : T),
     headers: { 'content-type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': traktId(), 'user-agent': UA, ...(tok ? { authorization: 'Bearer ' + tok.access } : {}) } }); }
   catch { throw fail('net', 'تعذّر الاتصال بـTrakt'); }
   const text = await r.text(); let j = null; try { j = text ? JSON.parse(text) : null; } catch {}
   return { ok: r.ok, status: r.status, j, pages: +(r.headers.get('x-pagination-page-count') || 0) }; }
-// كل الصفحات: تتوقف عند آخر صفحة يقولها Trakt، أو عند صفحة فارغة (وقد يطبّق حداً أصغر مما طُلب). until: وقت يتوقف عنده فيعود ناقصاً
-async function paged(path, tok, limit, until = 0) { const list = [];
-  for (let page = 1; page <= 80; page++) { if (until && now() > until) return { list, complete: false };
-    const { ok, status, j, pages } = await call(`${path}${path.includes('?') ? '&' : '?'}page=${page}&limit=${limit}`, { tok });
-    if (status === 401) throw fail('auth', 'انتهى الربط'); if (!ok) throw fail('svc', 'Trakt ' + status);
-    const a = Array.isArray(j) ? j : []; list.push(...a); if (!a.length || (pages && page >= pages)) return { list, complete: true }; }
-  return { list, complete: false }; }
-
 // سجل المشاهدة بصيغتيه (الصيغة القديمة، وextended=progress: كل حلقة معروضة وcompleted). يعيد { رقم TMDB: { e: { 'م-ح': وقت }, u: [معروضة لم تُشاهد], n: عدد المعروض } }
 export function parseWatched(list) { const items = {};
   for (const it of list || []) { const show = it.show || it, id = +show?.ids?.tmdb; if (!id) continue; const e = {}, u = [], t0 = Date.parse(it.last_watched_at) || 1;
@@ -56,16 +49,29 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
   // رمز التجديد لمرة واحدة: رفضه (400 أو 401) انتهاء ربط، وغيره عطل عابر يُعاد بعده
   async refresh(t) { const { ok, status, j } = await call('/oauth/token', { base: AUTH, method: 'POST', body: { refresh_token: t.refresh, client_id: traktId(), redirect_uri: traktRedirect(), grant_type: 'refresh_token' } });
     if (ok && j?.access_token) return keep(j, t); throw fail(status === 400 || status === 401 ? 'auth' : 'net', 'Trakt ' + status); },
-  // last_activities أولاً: إن لم يتغير شيء منذ آخر سحب فلا يُطلب السجل كله
-  async pull(tok, mark, until = 0) { const a = await call('/sync/last_activities', { tok }); if (a.status === 401) throw fail('auth', 'انتهى الربط'); if (!a.ok) throw fail('svc', 'Trakt ' + a.status);
-    const m = String(a.j?.all || ''); if (m && m === mark) return { same: true };
-    const w = await paged('/sync/watched/shows?extended=progress', tok, 100, until), l = await paged('/sync/watchlist/shows', tok, 250, until), items = parseWatched(w.list);
-    for (const x of l.list) { const id = +x.show?.ids?.tmdb; if (!id) continue; const it = items[id] ||= { e: {}, u: [], n: 0, nm: String(x.show.title || ''), y: +x.show.year || 0 }; it.l = Date.parse(x.listed_at) || 1; }
-    return { items, complete: w.complete && l.complete, mark: w.complete && l.complete ? m : '' }; },
+  // آخر نشاط في الحساب (last_activities.all): إن لم يتغير منذ آخر سحب كامل فلا يُطلب السجل
+  async act(tok, stop = 0) { const a = await call('/sync/last_activities', { tok, stop }); if (a.status === 401) throw fail('auth', 'انتهى الربط'); if (!a.ok) throw fail('svc', 'Trakt ' + a.status); return String(a.j?.all || ''); },
+  // السجل وقائمة المشاهدة صفحةً صفحة (E118). m: آخر نشاط الآن. until: لا تبدأ صفحة بعده، وstop: آخر وقت لأي نداء.
+  // part: سحب لم يكتمل في طلب سابق { m, wp, lp, w, wl }: يُكمل من صفحته ما دام Trakt لم يتغير منذ بدأ (m نفسه)، وإلا يبدأ من أوله.
+  // والسحب لا يُحسب كاملاً إلا إن بقي النشاط كما كان حتى آخر صفحة: تغيّرٌ والصفحات تُسحب قد ينقل مسلسلاً بين صفحتين فيغيب عنهما، وغيابه يُقرأ إزالةً منك.
+  // يعيد { items, complete, mark, part, n: صفحات هذا الطلب }. والناقص يحمل ما وصل حتى الآن كله
+  async pull(tok, m, until = 0, part = null, stop = 0) { const P = part && m && part.m === m ? part : { m, wp: 1, lp: 1, w: {}, wl: {} }; let n = 0;
+    const walk = async (path, limit, from, each) => { for (let p = from; p <= 80; p++) { if (until && now() > until) return p;
+        const { ok, status, j, pages } = await call(`${path}${path.includes('?') ? '&' : '?'}page=${p}&limit=${limit}`, { tok, stop });
+        if (status === 401) throw fail('auth', 'انتهى الربط'); if (!ok) throw fail('svc', 'Trakt ' + status);
+        const a = Array.isArray(j) ? j : []; n++; each(a); if (!a.length || (pages && p >= pages)) return 0; } return 81; };
+    if (P.wp) P.wp = await walk('/sync/watched/shows?extended=progress', 100, P.wp, a => Object.assign(P.w, parseWatched(a)));
+    if (!P.wp && P.lp) P.lp = await walk('/sync/watchlist/shows', 250, P.lp, a => { for (const x of a) { const id = +x.show?.ids?.tmdb; if (id) P.wl[id] = [Date.parse(x.listed_at) || 1, String(x.show.title || ''), +x.show.year || 0]; } });
+    const items = {}; for (const [id, r] of Object.entries(P.w)) items[id] = { ...r };
+    for (const [id, [at, nm, y]] of Object.entries(P.wl)) (items[id] ||= { e: {}, u: [], n: 0, nm, y }).l = at;
+    if (P.wp || P.lp) return { items, complete: false, mark: '', part: P.wp > 80 || P.lp > 80 ? null : P, n };
+    const m2 = m ? await this.act(tok, stop).catch(() => null) : '';   // بلا ختم نشاط (m فارغ) لا شيء يُقارن به: كامل كما كان
+    if (m2 === null) return { items, complete: false, mark: '', part: P, n };   // تعذّر السؤال الأخير وحده: الصفحات محفوظة ويُعاد السؤال
+    return m2 === m ? { items, complete: true, mark: m, part: null, n } : { items, complete: false, mark: '', part: null, n }; },
   // ops: [[المسار، الجسم، الوسم]]. يعيد ما تمّ [{ tag, nf }] (nf: ما لم يعرفه Trakt)، ويتوقف عند deadline
   async push(tok, ops, deadline = 0) { const done = [];
     for (const [path, body, tag] of ops) { if (deadline && now() > deadline) break; if (done.length) await sleep(GAP());
-      const { ok, status, j } = await call(path, { method: 'POST', body, tok });
+      const { ok, status, j } = await call(path, { method: 'POST', body, tok, stop: deadline ? deadline + 1500 : 0 });
       if (status === 401 || status === 403) throw Object.assign(fail('auth', 'لم يقبل الكتابة بهذا الربط'), { done });
       if (status === 429) break; if (!ok) throw Object.assign(fail('svc', 'Trakt ' + status), { done });
       done.push({ tag, nf: j?.not_found || {} }); }
@@ -73,7 +79,9 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
 
 // ---------- المحور
 // sh: ظل Trakt، وshOk: سُحب منه سحب كامل مرة (قبله لا يُرسل شيء: سحب ناقص قد يوهم أن حلقات مشاهدة هناك ليست فيه، فتتكرر مشاهدتها)
-export const seriesBlank = () => ({ rev: 0, items: {}, sh: null, shOk: 0, pend: {}, nf: {}, pa: {}, known: {}, kb: {}, boot: {}, mark: '', err: '', at: 0, lib: null, imp: {}, impAt: 0, impLast: null });
+// mine (E118): آخر نشاط في Trakt بعد إرسالنا نحن. part: سحب لم يكتمل يُكمل في الطلب التالي. kx: مسلسلات وصلت من مكتبتك هناك وتعرضها الصفحة قبل أن تُبنى
+// pl: آخر سحب [مدته بالملّي ثانية، صفحاته، 1 إن اكتمل، متى]. okAt: متى رأينا Trakt كاملاً آخر مرة، وrm: حلقات أزلناها منه نحن بعدها (ومتى)
+export const seriesBlank = () => ({ rev: 0, items: {}, sh: null, shOk: 0, pend: {}, nf: {}, pa: {}, known: {}, kb: {}, boot: {}, mark: '', mine: '', part: null, kx: {}, pl: null, okAt: 0, rm: {}, gap: null, err: '', at: 0, lib: null, imp: {}, impAt: 0, impLast: null });
 // f: «م-ح» أو l. الأحدث يغلب، وما لم يُعرف لا يُزال
 export function sPut(st, id, f, v, t, src) { const it = st.items[id] ||= { e: {} }, cur = f === 'l' ? it.l : it.e[f];
   if (cur && cur[1] > t) return false; if (cur && cur[0] === v) { if (t > cur[1]) cur[1] = t; return false; }
@@ -87,23 +95,26 @@ export function bootFrom(st, g, full) { for (const [k, v] of Object.entries(full
 export function applyEdit(st, g, e) { const k = String(e?.id || ''), t = +e?.t || now(); let m;
   if ((m = /^tv(\d+)\|(\d+-\d+|l)$/.exec(k))) return sPut(st, m[1], m[2], e.on ? 1 : 0, t, g);
   if ((m = /^t(\d+)$/.exec(k))) { if (e.s === 'watched') st.pa[m[1]] = t; else delete st.pa[m[1]]; sPut(st, m[1], 'l', e.s === 'next' ? 1 : 0, t, g); } }
-const knownAll = st => new Set(Object.values(st.known).flat().map(String));
+const knownAll = st => new Set([...Object.values(st.known).flat().map(String), ...Object.keys(st.kx || {})]);
 // السحب الناقص (انتهى وقته) يُدخل ما وصل من إضافات وحدها: لا إزالة، ولا حكم على مسلسل لم يصل
 // ومسلسل لم يدخل الظل بعد (أول مزامنة له) يجمع ولا يمحو: ما شوهد في Trakt يصير مشاهَداً ولو أُزيلت علامته هنا قبل الربط
 export function sMerge(st, R) { const K = knownAll(st), sh = st.sh ||= { e: {}, l: {} }, gone = [], t1 = now();
   for (const id of K) { const r = R.items[id]; if (!r && !R.complete) continue; const first = !sh.e[id], re = r?.e || {}, se = sh.e[id] ||= {};
     if (r) { const it = st.items[id] ||= { e: {} }; it.n = r.n || it.n || 0; it.u = r.u || []; } else if (st.items[id]) delete st.items[id].u;   // لا سجل له في Trakt: يُرسل كاملاً
+    // حلقة ظهرت في Trakt وعلامتها مُزالة هنا (E118): لم تكن فيه حين رأيناه آخر مرة (آخر سحب كامل okAt، أو إزالتنا نحن لها rm)، فأُضيفت هناك بعد ذلك
+    // مهما كان تاريخ مشاهدتها (من يصحّح تاريخاً في Trakt يزيل المشاهدة ثم يعيدها بتاريخ قديم): لا تغلبها إزالة أقدم من آخر ما رأيناه فتُمحى من حسابك
     for (const [k, t] of Object.entries(re)) { delete st.pend[id + '|' + k]; delete st.nf[id + '|' + k]; if (se[k]) continue; se[k] = 1;
-      const cur = st.items[id]?.e?.[k]; sPut(st, id, k, 1, first && cur && !cur[0] ? cur[1] + 1 : t, 'trakt'); }
+      const cur = st.items[id]?.e?.[k], off = cur && !cur[0]; sPut(st, id, k, 1, first && off ? cur[1] + 1 : off ? Math.max(t, st.okAt || 0, st.rm?.[id + '|' + k] || 0) : t, 'trakt'); }
     for (const k of Object.keys(se)) if (!re[k]) gone.push([id, k]);
     if (r?.l && !sh.l[id]) { sh.l[id] = 1; const cur = st.items[id]?.l; sPut(st, id, 'l', 1, first && cur && !cur[0] ? cur[1] + 1 : r.l, 'trakt'); }
     else if (!r?.l && sh.l[id]) gone.push([id, 'l']); }
-  // ما أُرسل ولم يظهر بعد ربع ساعة: لا يعرفه Trakt
-  for (const [key, t] of Object.entries(st.pend)) { const [id, k] = key.split('|'); if (R.items[id]?.e?.[k]) delete st.pend[key]; else if (t1 - t > 15 * 60e3) { delete st.pend[key]; st.nf[key] = 1; } }
+  // ما أُرسل ولم يظهر بعد ربع ساعة: لا يعرفه Trakt. والسحب الناقص لا يحكم على مسلسل لم تصل صفحته بعد (E118)
+  for (const [key, t] of Object.entries(st.pend)) { const [id, k] = key.split('|'); if (R.items[id]?.e?.[k]) delete st.pend[key]; else if ((R.complete || R.items[id]) && t1 - t > 15 * 60e3) { delete st.pend[key]; st.nf[key] = 1; } }
   const shows = new Set(gone.map(([id]) => id)), total = Object.values(sh.e).filter(o => Object.keys(o).length).length;
-  if (R.complete && Object.keys(R.items).length && shows.size <= Math.min(3, Math.max(1, Math.floor(total / 10))))
-    for (const [id, k] of gone) { if (k === 'l') delete sh.l[id]; else delete sh.e[id][k]; sPut(st, id, k, 0, t1, 'trakt'); }
-  if (R.complete) st.shOk = 1; }
+  const few = R.complete && Object.keys(R.items).length && shows.size <= Math.min(3, Math.max(1, Math.floor(total / 10)));
+  if (few) for (const [id, k] of gone) { if (k === 'l') delete sh.l[id]; else delete sh.e[id][k]; sPut(st, id, k, 0, t1, 'trakt'); }
+  // gap (E118): ما غاب من Trakt دفعة واحدة فلم يُنقل [عدد مسلسلاته، متى]: يقال في حال التبادل، فلا يبقى فرق صامت بين ما هنا وما هناك
+  if (R.complete) { st.shOk = 1; st.okAt = t1; st.rm = {}; st.gap = gone.length && !few ? [shows.size, t1] : null; } }
 // ما يُرسل إلى Trakt: ما يخالف فيه المحورُ الظلَّ، وطلبات «شاهدته» من قائمة أفلامي. cap: أكثر الحلقات في المرة
 export function sOps(st, cap = 500) { const sh = st.sh, add = new Map(), rem = new Map(), plan = { add: [], rem: [], wa: [], wr: [], all: [], part: [] }, A = (m, id) => m.get(id) || m.set(id, []).get(id);
   const watchedHere = (id, se) => Object.keys(se).filter(k => !k.startsWith('0-')).length;
@@ -131,19 +142,28 @@ export function sDone(st, plan, done) { const t1 = now();
   for (const { tag, nf } of done) { const no = new Set((nf?.shows || []).map(x => String(x?.ids?.tmdb || '')));
     if (tag === 'add') { for (const [id, k] of plan.add) { if (no.has(id)) st.nf[id + '|' + k] = 1; else st.pend[id + '|' + k] = t1; }
       for (const id of [...plan.all, ...plan.part]) { delete st.pa[id]; if (no.has(id)) st.nf[id + '|all'] = 1; } }
-    if (tag === 'rem') for (const [id, k] of plan.rem) delete st.sh.e[id]?.[k];
+    if (tag === 'rem') for (const [id, k] of plan.rem) { delete st.sh.e[id]?.[k]; (st.rm ||= {})[id + '|' + k] = t1; }   // rm: أزلناها نحن الآن، حتى السحب الكامل التالي
     if (tag === 'wa') for (const id of plan.wa) { if (no.has(id)) st.nf[id + '|l'] = 1; else st.sh.l[id] = 1; }
     if (tag === 'wr') for (const id of plan.wr) delete st.sh.l[id]; } }
 // «أكملته»: حلقاته المعروضة كلها (بلا الخاصة) مشاهَدة
 const isDone = it => !!it?.n && Object.entries(it.e).filter(([k, v]) => v[0] && !k.startsWith('0-')).length >= it.n;
 // ما تغيّر لبوابة بعد since من غيرها: { id، e: حلقات شوهدت، x: حلقات أُزيلت، l، done، w: آخر مشاهدة منه بوقتها (E108: ترتيب «آخر ما شاهدته») }.
 // قائمة أفلامي بمفاتيحها (tرقم)
-export function sChanges(st, g, since) { const K = new Set((st.known[g] || []).map(String)), out = [];
+export function sChanges(st, g, since) { const K = new Set([...(st.known[g] || []).map(String), ...(g === 'films' ? Object.keys(st.kx || {}) : [])]), out = [];
   for (const [id, it] of Object.entries(st.items)) { if (!K.has(id)) continue; const e = [], x = []; let l = null, any = false, w = 0;
     for (const [k, v] of Object.entries(it.e)) { if (v[3] > since && v[2] !== g) { (v[0] ? e : x).push(k); any = true; } if (v[0] && v[1] > 1e12 && v[1] > w) w = v[1]; }
     if (it.l && it.l[3] > since && it.l[2] !== g) { l = it.l[0]; any = true; }
     if (any) out.push({ id: g === 'films' ? 't' + id : +id, e, x, l, done: isDone(it), ...(w ? { w } : {}) }); }
   return out; }
+// حال التبادل (E118)، لمسلسلات الموقع وحدها: wait ما علّمته هنا (أو أزلته) ولم يتأكد في Trakt بعد (لم يُرسل، أو أُرسل وينتظر ظهوره في سحب)،
+// وnf ما لم يعرفه Trakt (ترقيم مختلف هناك). والحلقات الخاصة لا تُعدّ في أيهما بعد إرسالها: Trakt يقبلها ولا يعيدها في سجله. w وx: أكثر المسلسلات [رقم TMDB، العدد]
+export function sStatus(st) { const K = knownAll(st), sh = st.sh, nf = st.nf || {}, w = new Map(), x = new Map(), up = (m, id) => m.set(id, (m.get(id) || 0) + 1);
+  for (const [id, it] of Object.entries(st.items || {})) { if (!K.has(id)) continue; const se = sh?.e?.[id];
+    for (const [k, v] of Object.entries(it.e || {})) { if (nf[id + '|' + k]) { if (v[0] && !k.startsWith('0-')) up(x, id); } else if ((v[0] ? !se?.[k] : !!se?.[k]) && !(k.startsWith('0-') && st.pend?.[id + '|' + k])) up(w, id); }
+    if (it.l) { if (nf[id + '|l']) { if (it.l[0]) up(x, id); } else if (it.l[0] ? !sh?.l?.[id] : !!sh?.l?.[id]) up(w, id); } }
+  for (const id of Object.keys(st.pa || {})) if (K.has(id) && !w.has(id)) up(w, id);
+  const top = m => [...m].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => [+id, n]), sum = m => [...m.values()].reduce((a, b) => a + b, 0);
+  return { wait: sum(w), nf: sum(x), w: top(w), x: top(x), gap: st.gap?.[0] || 0 }; }
 
 // مكتبتك في Trakt من السحب: السحب الكامل يعيد بناءها، والناقص يضيف إليها فقط. { رقم TMDB: [الاسم، السنة] }
 export function libFrom(st, R) { const lib = R.complete ? {} : { ...(st.lib || {}) };
@@ -156,25 +176,55 @@ export function importPlan(st, t = now()) { if (!st.lib || !st.shOk || !Array.is
   if (st.impAt && t - st.impAt < IMPORT_GAP) return [];
   const K = new Set(st.known.films.map(String)), imp = st.imp || {};
   return Object.entries(st.lib).filter(([id]) => !K.has(id) && !imp[id]).slice(0, 1000).map(([id, [nm, y]]) => ({ tmdb: +id, kind: 'tv', title: nm, year: y || null, from: 'trakt' })); }
-// commit(entries): يضيفها إلى ملف القائمة ويعيد عدد ما أُضيف فعلاً (ما كان فيه لا يُعاد). يعيد { n } أو null إن لم يكن شيء
+// commit(entries): يضيفها إلى ملف القائمة ويعيد عدد ما أُضيف فعلاً (ما كان فيه لا يُعاد). يعيد { n } أو null إن لم يكن شيء. imp: متى أُضيف (والقديم 1)
 export async function traktImport(S, commit, t = now()) { const st = await S.get('series'); if (!st) return null; const plan = importPlan(st, t); if (!plan.length) return null;
-  const n = await commit(plan); st.imp ||= {}; for (const e of plan) st.imp[e.tmdb] = 1; st.impAt = t; if (n) st.impLast = { n, at: t }; await S.set('series', st); return { n }; }
+  const n = await commit(plan); st.imp ||= {}; for (const e of plan) st.imp[e.tmdb] = t; st.impAt = t; if (n) st.impLast = { n, at: t }; await S.set('series', st); return { n }; }
+// الجديد في مكتبتك هناك ولم يدخل القائمة المبنية بعد (E118): الصفحة تعرضه في الحال ببطاقته من TMDB، فلا ينتظر دفعة الإضافة (كل ثلاث ساعات) ثم البناء.
+// ما لم يُضف إلى الملف بعد، وما أُضيف قبل أقل من ست ساعات (لم يُبنَ بعد). وما أُضيف قبلها ولم يدخل القائمة تخطّاه البناء (أنمي) أو أزلته أنت: لا يعود
+export const FRESH_TTL = 6 * 3600e3;
+export function sFresh(st, t = now()) { if (!st.lib || !st.shOk || !Array.isArray(st.known?.films)) return [];
+  const K = new Set(st.known.films.map(String)), imp = st.imp || {};
+  return Object.entries(st.lib).filter(([id]) => !K.has(id) && (!imp[id] || (imp[id] > 1 && t - imp[id] < FRESH_TTL))).slice(0, 40).map(([id, [nm, y]]) => ({ tmdb: +id, title: nm, year: y || null })); }
 
 // tok: { get() الرمز بعد تجديده إن لزم، kill(t) انتهى الربط }. guide: dc أو marvel أو films، أو لا شيء (المزامنة الدورية)
-export async function syncSeries(S, tok, { guide = '', edits = [], full = null, known = null, build = '', since = 0, pull = true, deadline = 0 } = {}) {
-  const st = Object.assign(seriesBlank(), await S.get('series') || {}), g = guide;
-  // مسلسلات جديدة على المحور تُسحب حالها من Trakt قبل أي إرسال (السحب لا يكتفي بأن Trakt لم يتغير)
-  if (g) { if (Array.isArray(known)) { const was = new Set(st.known[g] || []), now_ = [...new Set(known.map(Number).filter(n => n > 0))]; if (now_.some(n => !was.has(n))) st.mark = ''; st.known[g] = now_; st.kb[g] = build; }
+// extra (E118): مسلسلات تعرضها الصفحة من مكتبتك في Trakt قبل أن تُبنى (kx): يُتابَع حالها كمسلسلات القائمة، ولا تُحسب منها
+const KX_TTL = 30 * 86400e3;
+export async function syncSeries(S, tok, { guide = '', edits = [], full = null, known = null, extra = null, build = '', since = 0, pull = true, deadline = 0, force = false } = {}) {
+  const st = Object.assign(seriesBlank(), await S.get('series') || {}), g = guide; st.kx ||= {};
+  // مسلسلات جديدة على المحور تُسحب حالها من Trakt قبل أي إرسال (السحب لا يكتفي بأن Trakt لم يتغير).
+  // وفي البناء نفسه تُجمع القائمة ولا تُستبدل (E118): ما أضفته الآن من جهاز (ولم يُبنَ بعد) لا يمحوه جهاز آخر لم يره، والبناء الجديد يبدأ بقائمته
+  if (g) { if (Array.isArray(known)) { const was = new Set(st.known[g] || []), got = [...new Set(known.map(Number).filter(n => n > 0))], now_ = st.kb[g] === build ? [...new Set([...was, ...got])] : got;
+      if (now_.some(n => !was.has(n))) st.mark = ''; st.known[g] = now_; st.kb[g] = build; }
+    if (g === 'films' && Array.isArray(extra)) { const K = knownAll(st); for (const n of [...new Set(extra.map(Number).filter(n => n > 0))].slice(0, 500)) { if (!K.has(String(n))) st.mark = ''; st.kx[n] = now(); } }
     // سجل كل جهاز يُجمع مرة لكل ربط (الصفحة ترسله): بوقت صفر لا يغلب تعديلاً صريحاً بعده، فلا ضرر من تكراره، ولا يضيع ما في جهاز لم يكن أول من زامن
     if (full) { bootFrom(st, g, full); st.boot[g] ||= now(); }
     for (const e of edits) applyEdit(st, g, e); }
+  { const built = new Set((st.known.films || []).map(String)); for (const [id, at] of Object.entries(st.kx)) if (built.has(id) || now() - at > KX_TTL) delete st.kx[id]; }
   const t = await tok.get(); if (!g && !t) return { rev: st.rev, changes: [] };   // المزامنة الدورية وTrakt غير مربوط: لا شيء يُكتب
   if (t?.dead) st.err = 'auth';
   else if (t) { try { if (!st.lib) st.mark = '';   // المكتبة (E108) تحتاج سحباً كاملاً مرة، ولو لم يتغير شيء في Trakt
-      if ((pull || !st.sh) && knownAll(st).size) { const R = await TRAKT.pull(t, st.sh ? st.mark : '', deadline ? deadline - 2500 : 0); if (!R.same) { sMerge(st, R); libFrom(st, R); st.mark = R.mark; } }
-      if (st.shOk) { const { ops, plan } = sOps(st); if (ops.length) { let done; try { done = await TRAKT.push(t, ops, deadline); } catch (e) { sDone(st, plan, e.done || []); throw e; } sDone(st, plan, done); } }
+      if ((pull || !st.sh) && knownAll(st).size) { const tA = now(), A = await TRAKT.act(t, deadline), t0 = now();
+        // السحب يسبق الدفع (accounts.mjs)، إلا حين يكون ما تغيّر في Trakt منذ آخر نظرة تعديلَنا نحن وحده (mine) وعندنا ما يُرسل (E118):
+        // يُرسل في الحال، وسحب التأكيد في مزامنة بعدها بلا تعديل. فخرم حلقة بعد حلقة لا ينتظر كل مرة سحب مكتبتك كلها. والمزامنة الدورية (بلا بوابة) تسحب دائماً
+        const ours = !force && !!g && !!A && A === st.mine && !!st.sh && !!st.shOk && !!st.lib && !!st.mark && sOps(st).ops.length > 0;
+        // stale: ما أُرسل ولم يظهر بعد في سحب (سجل Trakt قد يتأخر عن كتابته لحظات): يُسحب مرة أخرى ولو لم يتغير ختمه، بعد دقيقة من آخر سحب.
+        // و«زامن الآن» (force) يسحب دائماً: من ضغطه يريد أن تُقرأ مكتبته هناك الآن، لا أن يُكتفى بأن ختمها لم يتغير
+        const stale = force || (Object.keys(st.pend).some(k => !/\|0-/.test(k)) && now() - (st.pl?.[3] || 0) > 60e3);
+        if (A && st.sh && A === st.mark && !stale) st.okAt = Math.max(st.okAt || 0, tA);   // لم يتغير منذ آخر سحب كامل: ما نعرفه عنه صحيح حتى هذه اللحظة
+        else if (!ours) { const R = await TRAKT.pull(t, A, deadline ? deadline - 2500 : 0, st.part, deadline);
+          sMerge(st, R); libFrom(st, R); st.mark = R.mark; st.part = R.part; st.pl = [now() - t0, R.n, R.complete ? 1 : 0, now()]; } }
+      if (st.shOk) { const { ops, plan } = sOps(st); if (ops.length) { let done; try { done = await TRAKT.push(t, ops, deadline); } catch (e) { sDone(st, plan, e.done || []); throw e; } sDone(st, plan, done);
+          if (done.length) st.mine = await TRAKT.act(t, deadline ? deadline + 1500 : 0).catch(() => ''); } }
       st.err = ''; st.at = now(); }
     catch (e) { const dead = e.code === 'auth' && t.exp > now();   // رمز انتهى وقته وتعذّر تجديده الآن: عطل عابر لا انتهاء ربط
       st.err = dead ? 'auth' : e.code === 'auth' || e.code === 'net' ? 'net' : String(e.message || 'خطأ').slice(0, 120); if (dead) await tok.kill(t); } }
   await S.set('series', st);
-  return { rev: st.rev, changes: g ? sChanges(st, g, +since || 0) : [], needAll: !!g && !st.boot[g], needKnown: !!g && st.kb[g] !== build }; }
+  // رأس المحور (E118): ما تحتاجه النظرة الخفيفة (peekSeries) وحده، فلا تقرأ المحور كله كل نصف دقيقة
+  await S.set('head/series', { mark: st.mark, rev: st.rev, more: st.part ? 1 : 0 });
+  return { rev: st.rev, changes: g ? sChanges(st, g, +since || 0) : [], needAll: !!g && !st.boot[g], needKnown: !!g && st.kb[g] !== build, more: !!st.part, ...(g === 'films' ? { fresh: sFresh(st) } : {}) }; }
+// نظرة خفيفة (E118): هل تغيّر شيء في حسابك في Trakt، أو في المحور بعد since (جهاز آخر)، أو بقي سحب لم يكتمل؟ بلا قفل ولا كتابة:
+// الرمز ورأس المحور ونداء last_activities وحده. والمزامنة الكاملة تطلبها الصفحة حين يُقال لها dirty
+export async function peekSeries(S, since = 0) { const t = await S.get('tok/trakt'); if (!t || t.dead) return { dirty: false };
+  if (t.refresh && t.exp - now() < 10 * 60e3) return { dirty: true };   // الرمز يُجدَّد في المزامنة الكاملة وحدها (رمز التجديد لمرة واحدة)
+  const h = await S.get('head/series'); if (!h || h.rev > since || h.more) return { dirty: true };
+  try { return { dirty: await TRAKT.act(t, now() + 4000) !== h.mark }; } catch (e) { return { dirty: e.code === 'auth' }; } }

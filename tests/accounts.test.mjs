@@ -48,8 +48,9 @@ globalThis.fetch = async (u, init = {}) => { const url = new URL(u), m = init.me
   if (url.host === 'api.trakt.tv') { const h = init.headers || {}, b = body ? JSON.parse(body) : {};
     if (h['trakt-api-key'] !== process.env.TRAKT_CLIENT_ID || h['trakt-api-version'] !== '2' || !h['user-agent']) return res({ error: 'bad headers' }, 403);
     if (h.authorization !== 'Bearer tok-trakt') return res({ error: 'invalid_token' }, 401);
-    if (url.pathname === '/sync/last_activities') return res({ all: 'tr-' + TR.act });
-    if (url.pathname === '/sync/watched/shows') { if (url.searchParams.get('extended') !== 'progress') return res([]); TR.gets.push(+url.searchParams.get('page')); return pageOf(trProgress(), url); }
+    if (url.pathname === '/sync/last_activities') return res(TR.noAct ? {} : { all: 'tr-' + TR.act });
+    if (url.pathname === '/sync/watched/shows') { if (url.searchParams.get('extended') !== 'progress') return res([]); const pg = +url.searchParams.get('page'); TR.gets.push(pg);
+      if (TR.slow) await new Promise(ok => setTimeout(ok, TR.slow)); if (TR.bump === pg) { TR.bump = 0; TR.act++; } if (TR.fail === pg) { TR.fail = 0; return res({ error: 'server' }, 502); } return pageOf(trProgress(), url); }
     if (url.pathname === '/sync/watchlist/shows') return pageOf([...TR.wl].map(([id, at]) => ({ listed_at: at, type: 'show', show: { title: 'Show ' + id, year: 2020, ids: { tmdb: id } } })), url);
     TR.posts.push([url.pathname, Date.now()]); sent.push(['tr', url.pathname, b]);
     const nf = { shows: [] }, at = x => x === 'released' ? '2000-01-01T00:00:00.000Z' : x || new Date().toISOString();
@@ -67,7 +68,8 @@ globalThis.fetch = async (u, init = {}) => { const url = new URL(u), m = init.me
   throw new Error('unexpected fetch ' + u); };
 const LBX = [], GH = { list: [{ tmdb: 27205, kind: 'movie', title: 'Inception', year: 2010, at: '2026-01-01T00:00:00.000Z' }], sha: 1, commits: [] };
 // Trakt المحاكى (E87): سجل المشاهدة بصيغة extended=progress (كل حلقة معروضة وcompleted، والحلقات الخاصة لا تعود فيه)، صفحات من اثنين ليُفحص تتبّعها
-const TR = { shows: new Map(), wl: new Map(), act: 1, refresh: 'ref-trakt-1', refs: 1, challenge: '', down: false, posts: [], gets: [], dups: [], unknown: new Set([404]) };
+// slow: مهلة كل صفحة من السجل (ليُفحص السحب الذي ينتهي وقته)، وbump: صفحة يتغيّر الحساب وهي تُقرأ، وfail: صفحة يتعطل Trakt عندها، وnoAct: بلا ختم نشاط (E118)
+const TR = { shows: new Map(), wl: new Map(), act: 1, refresh: 'ref-trakt-1', refs: 1, challenge: '', down: false, posts: [], gets: [], dups: [], unknown: new Set([404]), slow: 0, bump: 0, fail: 0, noAct: false };
 const trShow = (id, aired, w = {}) => { TR.shows.set(id, { aired, w: new Map(Object.entries(w)) }); TR.act++; };
 const trProgress = () => [...TR.shows].filter(([, x]) => x.w.size).map(([id, x]) => ({ last_watched_at: [...x.w.values()].sort().at(-1), show: { title: 'Show ' + id, year: 2020, ids: { trakt: id + 7000, tmdb: id }, aired_episodes: x.aired.reduce((a, b) => a + b, 0) },
   seasons: x.aired.map((n, i) => ({ number: i + 1, aired: n, episodes: [...Array(n)].map((_, e) => { const w = x.w.get(`${i + 1}-${e + 1}`); return { number: e + 1, completed: !!w, last_watched_at: w || null }; }) })) }));
@@ -242,8 +244,9 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
   r = await dc({ since: r.j.rev, known: [100, 200, 300, 404, 501, 502, 503, 504] });
   check('مسلسلات صارت في الدليل بعد بنائه الجديد تدخل المزامنة بما شوهد منها', [501, 502, 503, 504].every(id => J(byId(r)[id]?.e) === J(['1-1'])), r.j.changes);
   for (const id of [501, 502, 503, 504]) TR.shows.get(id).w.clear(); TR.act++; r = await dc({ since: r.j.rev });
-  check('واختفاء حلقات مسلسلات كثيرة من Trakt دفعة واحدة خلل لا يُمحى به شيء', !r.j.changes.some(c => c.x?.length), r.j.changes);
+  check('واختفاء حلقات مسلسلات كثيرة من Trakt دفعة واحدة خلل لا يُمحى به شيء، ويقال في حال التبادل (gap) حتى يعود', !r.j.changes.some(c => c.x?.length) && r.j.links.trakt.q.gap === 4, [r.j.changes, r.j.links.trakt.q]);
   for (const id of [501, 502, 503, 504]) TR.shows.get(id).w.set('1-1', '2025-01-01T00:00:00.000Z'); TR.act++; r = await dc({ since: r.j.rev });
+  check('وحين يعود ما غاب يزول التنبيه', r.j.links.trakt.q.gap === 0, r.j.links.trakt.q);
   r = await dc({ since: r.j.rev, edits: [{ id: 'tv100|0-1', on: 1, t: Date.now() }] });   // حلقة خاصة: Trakt يقبلها ولا يعيدها في سجله
   const s0 = await S.get('series'); check('حلقة أُرسلت تنتظر ظهورها في سجل Trakt', !!s0.pend['100|0-1'], s0.pend);
   s0.pend['100|0-1'] = Date.now() - 16 * 60e3; await S.set('series', s0); TR.act++; sent.length = 0; r = await dc({ since: r.j.rev }); const s1 = await S.get('series');
@@ -286,6 +289,106 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
     const sx = await S.get('series'); sx.impAt -= 3.1 * 3600e3; await S.set('series', sx); GH.list = GH.list.filter(x => x.tmdb !== 999);   // وأزلت 999 من القائمة
     r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev } }); const last = GH.list.filter(x => x.from === 'trakt' && !imported.some(y => y.tmdb === x.tmdb));
     check('وبعدها يُضاف وحده بإيداع ثانٍ، ولا يعود مسلسل أُضيف مرة ثم أزلته (999)', GH.commits.length === 2 && GH.commits[1] === 'films: import 1 from Trakt' && J(last.map(x => x.tmdb)) === J([901]) && !GH.list.some(x => x.tmdb === 999), [GH.commits, last]); }
+  // ---------- التبادل المباشر (E118): دفع لا ينتظر سحب المكتبة كلها بعد تعديلنا، وسحب يُكمل من حيث وقف، ونظرة خفيفة، وحال ما وصل وما ينتظر، والمسلسل الجديد من الجهتين
+  { const films = (body = {}) => call('/sync', { body: { guide: 'films', build: 'f1', ...body } }), q = () => r.j.links.trakt.q, peek = since => call('/peek', { body: { since } });
+    r = await films({ since: r.j.rev }); const tA = Date.now();
+    check('حال التبادل في رد المزامنة: لا شيء ينتظر', q()?.wait === 0 && Array.isArray(q().w) && !r.j.more && Array.isArray(r.j.links.trakt.pl), r.j.links.trakt);
+    check('النظرة الخفيفة: لا شيء تغيّر، بلا قفل ولا كتابة في المحور', (await peek(r.j.rev.s)).j.dirty === false && !S.m.has('lock'), await peek(r.j.rev.s));
+    TR.gets.length = 0; sent.length = 0; r = await films({ since: r.j.rev, edits: [{ id: 'tv800|1-4', on: 1, t: tA }] });
+    check('حلقة تُخرم وTrakt لم يتغير: تُرسل في الحال بلا سحب، وتنتظر التأكد هناك (wait: 800)', !TR.gets.length && TR.shows.get(800).w.has('1-4') && q().wait === 1 && J(q().w) === J([[800, 1]]), [TR.gets, q()]);
+    check('وبعد إرسالنا النظرة الخفيفة تقول «تغيّر»: سحب التأكيد لم يجرِ بعد', (await peek(r.j.rev.s)).j.dirty === true);
+    TR.gets.length = 0; r = await films({ since: r.j.rev, edits: [{ id: 'tv800|1-1', on: 1, t: tA + 1000 }] });
+    check('وحلقة بعدها: ما تغيّر في Trakt تعديلنا نحن وحده، فتُرسل بلا سحب المكتبة كلها قبلها', !TR.gets.length && TR.shows.get(800).w.has('1-1') && q().wait === 2, [TR.gets, q()]);
+    TR.gets.length = 0; r = await films({ since: r.j.rev });
+    check('ومزامنة بعدها بلا تعديل تسحب وتتأكد: كل ما عُلّم هنا في Trakt، ولا يرجع إلى القائمة شيء منه', TR.gets.length > 0 && q().wait === 0 && !r.j.changes.some(c => c.id === 't800') && !Object.keys((await S.get('series')).pend).some(k => k.startsWith('800|')), [TR.gets, q(), r.j.changes]);
+    check('ثم النظرة الخفيفة: لا شيء تغيّر', (await peek(r.j.rev.s)).j.dirty === false);
+    // سجل Trakt يتأخر لحظات عن كتابته: ما أُرسل ولم يظهر في سحب التأكيد يُسحب له مرة أخرى ولو لم يتغير ختم Trakt (بعد دقيقة، أو بـ«زامن الآن»)
+    { r = await films({ since: r.j.rev, edits: [{ id: 'tv700|1-1', on: 1, t: Date.now() }] }); const real = TR.shows.get(700).w.get('1-1'); TR.shows.get(700).w.delete('1-1');   // كُتبت، وسجله لا يعيدها بعد
+      r = await films({ since: r.j.rev }); const lag = q().wait; TR.shows.get(700).w.set('1-1', real); TR.gets.length = 0; r = await films({ since: r.j.rev }); const calm = [TR.gets.length, q().wait];
+      r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, force: 1 } }); const forced = [TR.gets.length > 0, r.j.links.trakt.q.wait];
+      check('ما أُرسل ولم يظهر بعد في سجل Trakt يبقى «في الطريق»، ولا يُسحب له كل مرة، و«زامن الآن» يسحب فيتأكد', !!real && lag === 1 && calm[0] === 0 && calm[1] === 1 && forced[0] && forced[1] === 0, [real, lag, calm, forced]);
+      TR.gets.length = 0; r = await films({ since: r.j.rev }); const quiet = TR.gets.length; r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, force: 1 } });
+      check('و«زامن الآن» يقرأ مكتبتك في Trakt كلها ولو لم يتغير ختمها ولا شيء ينتظر (والمزامنة العادية تكتفي بالختم)', quiet === 0 && TR.gets.length > 0 && r.j.links.trakt.pl[2] === 1, [quiet, TR.gets, r.j.links.trakt.pl]);
+      const sp = await S.get('series'); sp.pend['700|1-2'] = Date.now() - 2 * 60e3; sp.pl[3] = Date.now() - 61e3; await S.set('series', sp); TR.gets.length = 0; r = await films({ since: r.j.rev });
+      check('وبعد دقيقة من آخر سحب يُسحب له وحده بلا طلب', TR.gets.length > 0 && !!(await S.get('series')).pend['700|1-2'], [TR.gets, (await S.get('series')).pend]);
+      { const sq = await S.get('series'); delete sq.pend['700|1-2']; await S.set('series', sq); }
+      r = await films({ since: r.j.rev, edits: [{ id: 'tv700|1-1', on: 0, t: Date.now() }] }); r = await films({ since: r.j.rev }); }
+    // تغيّر في Trakt من غيرنا ومعه تعديل هنا: السحب يسبق الدفع كما كان
+    TR.shows.get(500).w.delete('1-3'); TR.act++; TR.gets.length = 0;
+    check('وتغيير في Trakt نفسه تراه النظرة الخفيفة', (await peek(r.j.rev.s)).j.dirty === true);
+    r = await films({ since: r.j.rev, edits: [{ id: 'tv800|1-2', on: 0, t: Date.now() }] });
+    check('وتغيّر في Trakt من غيرنا مع تعديل هنا: يُسحب أولاً (فيصل القائمة ما أُزيل هناك)، ثم يُرسل تعديلنا', TR.gets.length > 0 && J(byId(r).t500?.x) === J(['1-3']) && !TR.shows.get(800).w.has('1-2'), [TR.gets, r.j.changes]);
+    r = await films({ since: r.j.rev });
+    // تعديل من جهاز آخر (دليل DC) يرفع رقم المحور: النظرة الخفيفة تراه
+    const sv = r.j.rev.s; await dc({ since: 0, edits: [{ id: 'tv100|2-2', on: 0, t: Date.now() }] });
+    check('وتعديل من بوابة أو جهاز آخر يرفع رقم المحور فتراه النظرة الخفيفة', (await peek(sv)).j.dirty === true); r = await films({ since: r.j.rev }); r = await films({ since: r.j.rev });
+    check('وكلمة السر تحمي النظرة الخفيفة كغيرها', (await call('/peek', { body: { since: 0 }, pass: 'no' })).status === 401);
+    // سحب ينتهي وقته: يُحفظ ما وصل ويُكمل في الطلب التالي من صفحته، ولا يُحسب كاملاً إلا بعد آخر صفحة
+    const pagesAll = Math.ceil([...TR.shows.values()].filter(x => x.w.size).length / 2); TR.act++; TR.slow = 60; TR.gets.length = 0;
+    let p1 = await syncSeries(S, { guide: 'films', build: 'f1', since: r.j.rev.s, deadline: Date.now() + 2500 + 30 }); const st1 = await S.get('series'), n1 = TR.gets.length;
+    check('سحب انتهى وقته قبل آخر صفحة: ناقص، وما وصل محفوظ ليُكمل (more)، والنظرة الخفيفة تطلب المتابعة', p1.more === true && !!st1.part && st1.part.wp === n1 + 1 && n1 >= 1 && n1 < pagesAll && st1.mark === '' && (await S.get('head/series')).more === 1 && (await peek(st1.rev)).j.dirty === true, [n1, pagesAll, st1.part?.wp]);
+    TR.slow = 0; p1 = await syncSeries(S, { guide: 'films', build: 'f1', since: r.j.rev.s, deadline: Date.now() + 6500 }); const st2 = await S.get('series');
+    check('والطلب التالي يُكمل من صفحته (لا صفحة تُقرأ مرتين) فيكتمل', p1.more === false && !st2.part && !!st2.mark && J(TR.gets) === J([...Array(pagesAll)].map((_, i) => i + 1)) && st2.pl[2] === 1, [TR.gets, pagesAll, st2.pl]);
+    // والحساب تغيّر بين الطلبين: ما حُفظ لا يُبنى عليه
+    TR.act++; TR.slow = 60; TR.gets.length = 0; await syncSeries(S, { guide: 'films', build: 'f1', deadline: Date.now() + 2500 + 30 }); const k1 = TR.gets.length; TR.slow = 0; TR.act++;
+    p1 = await syncSeries(S, { guide: 'films', build: 'f1', deadline: Date.now() + 6500 });
+    check('وإن تغيّر الحساب بين الطلبين يبدأ السحب من أوله', p1.more === false && J(TR.gets.slice(k1)) === J([...Array(pagesAll)].map((_, i) => i + 1)), [k1, TR.gets]);
+    // والحساب يتغيّر والصفحات تُقرأ: لا يُحكم بغياب شيء (مسلسل قد ينتقل بين صفحتين)
+    TR.shows.get(600).w.delete('1-2'); TR.act++; TR.bump = 2; r = await films({ since: r.j.rev });
+    check('حساب يتغيّر وصفحاته تُقرأ: السحب لا يُحسب كاملاً، فلا تُنقل إزالة منه', !r.j.changes.some(c => c.x?.length) && (await S.get('series')).mark === '', r.j.changes);
+    r = await films({ since: r.j.rev });
+    check('والسحب الذي بعده (والحساب ثابت) ينقلها (t600: 1-2)', J(byId(r).t600?.x) === J(['1-2']) && !!(await S.get('series')).mark, r.j.changes);
+    // أُرسل ولم يظهر في سحب ناقص: لا يُحكم عليه قبل أن تصل صفحة مسلسله
+    { const sp = await S.get('series'); sp.pend['901|1-2'] = Date.now() - 16 * 60e3; sp.mark = ''; await S.set('series', sp); TR.slow = 60; TR.act++;
+      await syncSeries(S, { guide: 'films', build: 'f1', deadline: Date.now() + 2500 + 30 }); TR.slow = 0; const sq = await S.get('series');
+      check('وما أُرسل قبل ربع ساعة ومسلسله في صفحة لم تصل بعد لا يُحسب «لا يعرفه Trakt» من سحب ناقص', !!sq.pend['901|1-2'] && !sq.nf['901|1-2'] && !sq.part?.w?.[901], [sq.pend, Object.keys(sq.part?.w || {})]);
+      delete sq.pend['901|1-2']; await S.set('series', sq); r = await films({ since: r.j.rev }); r = await films({ since: r.j.rev }); }
+    // عطل في Trakt وسط السحب: يقال، ولا يُبنى على ما وصل حكم، والمزامنة التالية تسحب وتكتمل
+    TR.shows.get(600).w.set('1-2', '2026-12-05T10:00:00.000Z'); TR.act++; TR.fail = 2; TR.gets.length = 0; r = await films({ since: r.j.rev });
+    check('عطل في Trakt وسط السحب: يقال في حاله، ولا يُحسب السحب كاملاً (الختم القديم باقٍ فيُعاد)', /Trakt 502/.test(r.j.links.trakt.err) && !r.j.changes.some(c => c.x?.length) && (await S.get('series')).mark !== 'tr-' + TR.act, [r.j.links.trakt.err, r.j.changes]);
+    r = await films({ since: r.j.rev });
+    check('والمزامنة التي بعدها تسحب وتكتمل، فيزول الخطأ', r.j.links.trakt.err === '' && (await S.get('series')).mark === 'tr-' + TR.act, [r.j.links.trakt]);
+    // حلقة أُزيلت في Trakt (ورأينا إزالتها) ثم أُعيدت هناك بتاريخ مشاهدة قديم (تصحيح تاريخ): تعود هنا، ولا نمحوها من حسابك
+    check('حلقة أزلتها في Trakt ثم أعدتها هناك بتاريخ قديم: تعود هنا مشاهَدة ولا تُمحى من حسابك (t600: 1-2)', J(byId(r).t600?.e) === J(['1-2']) && TR.shows.get(600).w.has('1-2') && !posts('/sync/history/remove').some(b => J(b).includes('"tmdb":600')), [r.j.changes, [...TR.shows.get(600).w.keys()]]);
+    // وحلقة أزلت علامتها هنا (فأزلناها من Trakt) ثم أعدتها هناك بتاريخ قديم قبل أي سحب كامل: كذلك
+    sent.length = 0; r = await films({ since: r.j.rev, edits: [{ id: 'tv800|1-4', on: 0, t: Date.now() }] }); const off = !TR.shows.get(800).w.has('1-4');
+    TR.shows.get(800).w.set('1-4', '2020-01-01T00:00:00.000Z'); TR.act++; sent.length = 0; r = await films({ since: r.j.rev }); r = await films({ since: r.j.rev });
+    check('وحلقة أزلت علامتها هنا ثم أعدتها في Trakt بتاريخ قديم: تبقى هناك (لا نمحوها ثانية)', off && TR.shows.get(800).w.has('1-4') && !posts('/sync/history/remove').length && (await S.get('series')).items[800].e['1-4'][0] === 1, [off, [...TR.shows.get(800).w.keys()], posts('/sync/history/remove')]);
+    // القاعدة نفسها على المحور مباشرة: علامة مُزالة هنا وحلقتها ظهرت في Trakt بتاريخ مشاهدة قديم. إن كانت الإزالة قبل آخر مرة رأينا Trakt كاملاً
+    // (okAt) فالحلقة أُضيفت هناك بعدها فتغلب؛ وإن كانت بعدها فلا يُعرف أيهما أحدث، فتبقى الإزالة كما كانت (الأحدث بوقته المعروف)
+    { const { sMerge, seriesBlank } = await import('../scripts/lib-trakt.mjs'), T = Date.now() - 60e3, old = Date.parse('2019-06-01T00:00:00.000Z');
+      const mk = okAt => { const x = Object.assign(seriesBlank(), { known: { films: [700] }, sh: { e: { 700: {} }, l: {} }, shOk: 1, okAt, items: { 700: { e: { '1-1': [0, T, 'films', 1] } } }, rev: 1 }); sMerge(x, { items: { 700: { e: { '1-1': old }, u: [], n: 5 } }, complete: true }); return x.items[700].e['1-1']; };
+      const after = mk(T + 10e3), before = mk(T - 10e3);
+      check('إزالة هنا أقدم من آخر مرة رأينا Trakt كاملاً، ثم ظهرت الحلقة هناك: أُضيفت بعدها فتغلب؛ وإزالة أحدث منها تبقى', after[0] === 1 && after[2] === 'trakt' && after[1] === T + 10e3 && before[0] === 0, [after, before]); }
+    // وحساب لا يعطي ختم نشاط: يُسحب كل مرة ويُحسب كاملاً كما كان، ولا يُتخطى السحب قبل الدفع
+    TR.noAct = true; TR.gets.length = 0; r = await films({ since: r.j.rev, edits: [{ id: 'tv800|1-3', on: 0, t: Date.now() }] }); const sn = await S.get('series');
+    check('وبلا ختم نشاط من Trakt: يُسحب قبل كل دفع ويُحسب السحب كاملاً، والتعديل يصل (والنظرة الخفيفة لا تعرف، فالمزامنة كل عشر دقائق كما كانت)', TR.gets.length > 0 && sn.mark === '' && sn.pl[2] === 1 && !TR.shows.get(800).w.has('1-3') && (await peek(r.j.rev.s)).j.dirty === false, [TR.gets, sn.pl, [...TR.shows.get(800).w.keys()]]);
+    TR.noAct = false; r = await films({ since: r.j.rev }); r = await films({ since: r.j.rev });
+    // مسلسل أضفته الآن (لم يُبنَ بعد) وعلّمته «سأشاهده»: يصل Trakt في الحال، ولا يمحوه جهاز آخر لم يره
+    r = await films({ since: r.j.rev, known: [500, 600, 700, 800, 950], edits: [{ id: 't950', s: 'next', t: Date.now() }] });
+    check('مسلسل أضفته للتو وعلّمته «سأشاهده» يصل قائمة المشاهدة في Trakt قبل أن يُبنى', TR.wl.has(950) && !r.j.more, [...TR.wl.keys()]);
+    r = await films({ since: r.j.rev, known: [500, 600, 700, 800] });
+    check('وفي البناء نفسه تُجمع أرقام المسلسلات ولا تُستبدل: جهاز لم يرَ المضاف لا يمحوه', (await S.get('series')).known.films.includes(950), (await S.get('series')).known.films);
+    r = await films({ since: r.j.rev, edits: [{ id: 't950', s: null, t: Date.now() }] }); check('وإزالته من «سأشاهده» تصل أيضاً', !TR.wl.has(950), [...TR.wl.keys()]);
+    // مسلسل جديد في مكتبتك هناك: يصل الصفحة في الحال (fresh) لتعرضه ببطاقته، قبل دفعة الإضافة والبناء
+    { const sf = await S.get('series'); sf.imp[999] = 1; sf.imp[501] = Date.now() - 7 * 3600e3; await S.set('series', sf); }   // دفعات قديمة: ما أُزيل من القائمة، وما تخطّاه البناء
+    trShow(960, [2], { '1-1': '2026-12-06T10:00:00.000Z' }); r = await films({ since: r.j.rev }); const fr = r.j.fresh.map(x => x.tmdb);
+    check('مسلسل جديد في مكتبتك هناك يصل الصفحة في الحال باسمه وسنته (960)، ومعه ما أُضيف إلى الملف ولم يُبنَ بعد (901)', J(r.j.fresh.find(x => x.tmdb === 960)) === J({ tmdb: 960, title: 'Show 960', year: 2020 }) && fr.includes(901), r.j.fresh);
+    check('ولا يعود ما في القائمة (800)، ولا ما أُضيف قديماً ولم يدخلها: أزلته أنت (999) أو تخطّاه البناء (501)', !fr.includes(800) && !fr.includes(999) && !fr.includes(501) && !fr.includes(950), fr);
+    check('وقبل أن تعرضه الصفحة لا يصلها شيء من حلقاته', !byId(r).t960, r.j.changes);
+    r = await films({ since: r.j.rev, extra: [960] }); const c960 = byId(r).t960;
+    check('والصفحة عرضته (extra): يُتابَع حاله كمسلسلات القائمة، فتصلها حلقاته (t960: 1-1)', J(c960?.e) === J(['1-1']) && (await S.get('series')).kx[960] > 0, r.j.changes);
+    r = await films({ since: r.j.rev, edits: [{ id: 'tv960|1-2', on: 1, t: Date.now() }] });
+    check('وحلقة تُخرم فيه قبل أن يُبنى تصل Trakt', TR.shows.get(960).w.has('1-2'), [...TR.shows.get(960).w.keys()]);
+    { const sx = await S.get('series'); sx.impAt -= 3.1 * 3600e3; await S.set('series', sx); const c0 = GH.commits.length; r = await films({ since: r.j.rev });
+      check('وهو ليس من القائمة بعد: دفعة الإضافة تحمله إلى الملف في وقتها', GH.commits.length === c0 + 1 && GH.list.some(x => x.tmdb === 960 && x.from === 'trakt'), [GH.commits, GH.list.map(x => x.tmdb)]);
+      check('ويبقى «جديداً» للأجهزة الأخرى حتى يُبنى', r.j.fresh.some(x => x.tmdb === 960) || (await films({ since: r.j.rev })).j.fresh.some(x => x.tmdb === 960), r.j.fresh); }
+    r = await call('/sync', { body: { guide: 'films', build: 'f2', since: r.j.rev, known: [500, 600, 700, 800, 960] } }); const sk = await S.get('series');
+    check('وبعد البناء الذي يحمله: صار من القائمة، فلا يُحسب زائداً ولا جديداً، والبناء الجديد يبدأ بقائمته (950 خرج منها)', !sk.kx[960] && !r.j.fresh.some(x => x.tmdb === 960) && sk.known.films.includes(960) && !sk.known.films.includes(950), [sk.kx, sk.known.films]);
+    r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, known: [500, 600, 700, 800] } }); r = await films({ since: r.j.rev });
+    // ما لا يعرفه Trakt يقال
+    r = await films({ since: r.j.rev, known: [500, 600, 700, 800, 404], edits: [{ id: 'tv404|1-1', on: 1, t: Date.now() }] }); r = await films({ since: r.j.rev });
+    check('وما لم يعرفه Trakt يقال في حال التبادل (nf: 404) ولا يُحسب منتظراً', r.j.links.trakt.q.nf >= 1 && r.j.links.trakt.q.x.some(([id]) => id === 404) && !r.j.links.trakt.q.w.some(([id]) => id === 404), r.j.links.trakt.q); }
   const tk = await S.get('tok/trakt'); await S.set('tok/trakt', { ...tk, exp: Date.now() + 60e3 }); sent.length = 0; r = await dc({ since: r.j.rev }); const tk2 = await S.get('tok/trakt');
   check('الرمز يُجدَّد قبل انتهائه بلا سر، ورمز التجديد الجديد يُحفظ في الحال (لمرة واحدة)', J(sent.find(x => x[0] === 'tr-token')) === J(['tr-token', 'refresh_token', '', '', 'https://watch.example/api/accounts/callback/trakt'])
     && tk2.refresh === TR.refresh && tk2.refresh !== tk.refresh && tk2.exp > Date.now() + 86400e3 && r.status === 200, [sent.filter(x => x[0] === 'tr-token'), tk2.refresh, TR.refresh]);
@@ -294,7 +397,8 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
   r = await dc({ since: r.j.rev }); check('ثم يتجدد في المرة التالية ويعود', (await S.get('tok/trakt')).access === 'tok-trakt' && r.j.links.trakt.err === '' && !r.j.links.trakt.dead, r.j.links.trakt);
   await call('/unlink', { body: { svc: 'trakt' } }); const su = await S.get('series');
   check('فصل Trakt يمحو رمزه وينسى ظله، ويبقي المحور', !su.sh && !su.shOk && Object.keys(su.items).length > 0 && !(await S.get('tok/trakt')) && (await call('', { method: 'GET' })).j.links.trakt.on === false, su.shOk);
-  check('ولا رمز في حال المسلسلات المحفوظة', noTok(su)); }
+  check('ولا رمز في حال المسلسلات المحفوظة', noTok(su));
+  check('وبعد الفصل: لا سحب محفوظ ولا رأس للمحور، والنظرة الخفيفة لا تطلب شيئاً، ولا حال تبادل في الرد', !su.part && !su.mine && !(await S.get('head/series')) && (await call('/peek', { body: { since: 0 } })).j.dirty === false && !(await call('', { method: 'GET' })).j.links.trakt.q, su.part); }
 
 console.log('\n== أفلام دليلَي DC ومارفل ↔ قائمة أفلامي وLetterboxd (E90)');
 { await call('/link', { body: { svc: 'letterboxd', user: 'faisal_test' } });
@@ -318,6 +422,10 @@ console.log('\n== أفلام دليلَي DC ومارفل ↔ قائمة أفل�
   { const fs0 = await S.get('films'); fs0.at.letterboxd = Date.now() - 180e3; await S.set('films', fs0); } mv = await call('/sync', { body: { guide: 'marvel', build: 'b1', since: mv.j.rev } });
   check('وبعدهما تُقرأ، فما سجّلته فيها يصل الدليل (24428)، ولا يتكرر ما وصله', fm(mv).m24428?.s === 'watched' && fm(mv).m24428.src === 'letterboxd' && !fm(mv).m299534, mv.j.changes);
   check('والمسلسلات في الرد نفسه كما كانت (لا مفتاح فيلم فيها، ولا شيء يُطلب)', mv.j.changes.every(c => /^m\d+$/.test(c.id) || typeof c.id === 'number') && !mv.j.needFull, mv.j);
+  // E118: قائمة أفلامي تزامن كثيراً (المتابعة الحيّة)، فيومياتك لا تُقرأ مع كل مزامنة، و«زامن الآن» يقرؤها في الحال
+  sent.length = 0; f = await call('/sync', { body: { guide: 'films', since: f.j.rev } }); const lb1 = sent.filter(x => x[0] === 'lb').length;
+  f = await call('/sync', { body: { guide: 'films', since: f.j.rev, force: 1 } });
+  check('وقائمة أفلامي لا تقرأ يومياتك مع كل مزامنة (قُرئت قبل أقل من دقيقتين)، و«زامن الآن» يقرؤها في الحال', lb1 === 0 && sent.filter(x => x[0] === 'lb').length === 1, sent.filter(x => x[0] === 'lb'));
   // E95: سجل قائمة أفلامي كله يُجمع إلى المحور بعد البدء أيضاً (ما عُلّم فيها باستيراد Letterboxd ولم يصل الخادم)، فيصل الدليلين
   f = await call('/sync', { body: { guide: 'films', since: f.j.rev, full: { m700: 'watched', m603: 'watched', m13: 'next', t1399: 'watched' } } }); hub = (await S.get('films')).items;
   check('سجل قائمة أفلامي كله يُجمع إلى المحور بعد البدء: يُضاف ما ليس فيه (700)، ولا يعود ما أُزيلت علامته صراحة (603)، ولا ينزل «شاهدته» (13) (E95)', hub[700]?.s === 'watched' && hub[700].src === 'site' && hub[603]?.s === null && hub[13]?.s === 'watched' && !hub[1399], [hub[700], hub[603], hub[13]]);

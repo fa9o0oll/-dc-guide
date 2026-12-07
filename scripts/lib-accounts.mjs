@@ -8,7 +8,8 @@
 // - ما يحتاجه الصفحة: ما تغيّر في المحور من الخدمات بعد رقم مراجعتها (rev)، فتطبّقه على سجلها وتزامنه مزامنتها المعتادة.
 import { randomBytes } from 'node:crypto';
 import { shapeSimkl } from '../site/anime-simkl.js';
-import { TRAKT, syncSeries as seriesCore, traktImport } from './lib-trakt.mjs';
+import { TRAKT, syncSeries as seriesCore, traktImport, sStatus, peekSeries } from './lib-trakt.mjs';
+export { peekSeries };
 import { appendAdded } from './lib-added.mjs';
 
 export const SIMKL_ID = '6c4e4c56c81ae9e92bb2470d2d296d4db7413c112d0b2671927225e8a43a738e';   // عام بنص SIMKL (انظر site/anime-simkl.js)
@@ -123,7 +124,7 @@ export async function linkPoll(S, k) { const p = await S.get('pend/' + k); if (!
   const t = await SVC[k].poll(p); if (!t) return { wait: p.every }; await S.set('tok/' + k, t); await S.del('pend/' + k); return { done: true }; }
 export async function unlink(S, k) { await S.del('tok/' + k); await S.del('pend/' + k); if (k === 'letterboxd') { const fl = await S.get('films'); if (fl) { fl.lb = { known: {}, wl: {} }; delete fl.err?.letterboxd; await S.set('films', fl); } return; }
   // Trakt: يُنسى ظله، فإن رُبط من جديد بدأ بمصالحة تجمع ولا تمحو (والمحور يبقى)
-  if (k === 'trakt') { const se = await S.get('series'); if (se) { Object.assign(se, { sh: null, shOk: 0, mark: '', pend: {}, nf: {}, err: '', at: 0 }); await S.set('series', se); } return; } const st = await S.get('anime'); if (st) { delete st.shadow?.[k]; delete st.mark?.[k]; delete st.err?.[k]; await S.set('anime', st); } }
+  if (k === 'trakt') { const se = await S.get('series'); if (se) { Object.assign(se, { sh: null, shOk: 0, mark: '', mine: '', part: null, pl: null, okAt: 0, rm: {}, gap: null, pend: {}, nf: {}, err: '', at: 0 }); await S.set('series', se); await S.del('head/series'); } return; } const st = await S.get('anime'); if (st) { delete st.shadow?.[k]; delete st.mark?.[k]; delete st.err?.[k]; await S.set('anime', st); } }
 async function token(S, k) { let t = await S.get('tok/' + k); if (!t) return null;
   if (t.refresh && t.exp - now() < 10 * 60e3) { try { t = await SVC[k].refresh(t); await S.set('tok/' + k, t); } catch (e) { if (e.code === 'auth') { t.dead = 1; await S.set('tok/' + k, t); } } }
   return t.dead ? { dead: 1 } : t; }
@@ -132,7 +133,9 @@ export async function linksOf(S) { const st = await S.get('anime') || {}, o = {}
   const se = await S.get('series') || {};
   for (const k of Object.keys(SVC)) { const t = await S.get('tok/' + k), p = await S.get('pend/' + k), from = k === 'trakt' ? { err: { trakt: se.err }, at: { trakt: se.at } } : st;
     o[k] = { on: !!t && !t.dead, dead: !!t?.dead, since: t?.at || 0, ready: SVC[k].ready(), waiting: !!p && p.until > now(), err: from.err?.[k] || '', at: from.at?.[k] || 0,
-      ...(k === 'trakt' && se.impLast ? { imp: se.impLast } : {}) }; }   // آخر دفعة من مكتبتك أُضيفت إلى قائمة أفلامي (E108): { n, at }
+      ...(k === 'trakt' && se.impLast ? { imp: se.impLast } : {}),   // آخر دفعة من مكتبتك أُضيفت إلى قائمة أفلامي (E108): { n, at }
+      // حال التبادل (E118): ما ينتظر التأكد في Trakt وما لم يعرفه (أعداد وأرقام مسلسلات، بلا حلقات)، وآخر سحب [مدته، صفحاته، اكتمل؟، متى]
+      ...(k === 'trakt' && t && !t.dead && se.sh ? { q: sStatus(se), pl: se.pl || null } : {}) }; }
   return o; }
 
 // ---------- المزامنة. edits: تعديلات الصفحة [{ id, s, p, r, t }]. full: سجل الصفحة كله لأول مرة. eps: عدد حلقات كل عمل (من كتالوج الصفحة)

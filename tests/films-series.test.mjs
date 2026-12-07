@@ -195,7 +195,7 @@ console.log('\n== المزامنة (Trakt حلقةً حلقة)');
   const p = await P(), r = await page.evaluate(() => ({ toast: document.querySelector('#toast').textContent, cls: document.getElementById('f-t86831').className, holes: [...document.querySelectorAll('#f-t225180 .holes i')].map(i => i.className || '-').join(' ') }));
   check('ما وصل من Trakt: حلقتان شوهدتا هناك تُخرمان، وحلقة أُزيلت هناك تُزال، وقائمة المشاهدة «التالي»، وإشعار بعدد المسلسلات', p.eps.t225180['1-6'] === 1 && p.eps.t225180['1-7'] === 1 && !p.eps.t225180['1-1'] && p.films.t86831 === 'next' && /وصل من Trakt تحديث مسلسلين/.test(r.toast) && r.cls.includes('next'), [p.eps.t225180, p.films.t86831, r]);
   const trk = await page.evaluate(() => document.querySelector('#trk-body').textContent);
-  check('نافذة Trakt في القاعة: مربوط، و«زامن الآن» و«افصل»، وشرحها (ومعه أن مكتبتك هناك تُضاف إلى القاعة إلا الأنمي)', /مربوط ✓/.test(trk) && /زامن الآن/.test(trk) && /كل حلقة تخرمها/.test(trk) && /يُضاف إلى هذه القاعة وحده، إلا الأنمي/.test(trk), trk.slice(0, 300));
+  check('نافذة Trakt في القاعة: مربوط، و«زامن الآن» و«افصل»، وشرحها (ومعه أن مكتبتك هناك تُضاف إلى القاعة إلا الأنمي)', /مربوط ✓/.test(trk) && /زامن الآن/.test(trk) && /كل حلقة تخرمها/.test(trk) && /يظهر في هذه القاعة وحده، إلا الأنمي/.test(trk), trk.slice(0, 300));
   check('ووقت آخر مشاهدة من Trakt يصير «آخر ما شاهدته» للمسلسل (w)', p.lw?.t225180 === W, p.lw);
   // E108: دفعة من مكتبتك في Trakt أُضيفت إلى القائمة: تنبيه مرة واحدة، وسطر في نافذة Trakt
   const IA = Date.now() - 60e3; reply = () => ({ rev: { f: 1, s: 9 }, changes: [], links: { trakt: { on: true, since: 1, ready: true, at: Date.now(), imp: { n: 37, at: IA } }, letterboxd: { on: false, ready: true } } });

@@ -116,7 +116,7 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
     await fits('مارفل ترتيب المشاهدة');
     await tap('.views [data-view=timeline]'); await page.waitForSelector('.tl .node'); await fits('مارفل الخط الزمني'); }
   // قائمة الأفلام
-  let previewCalls = 0, worldsCalls = 0; const FL = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'))).films.filter(f => !f.adult && !(f.kind === 'tv' && f.lang === 'ko')), inCol = FL.find(f => f.col && f.kind === 'movie' && f.prov);   // والمسلسلات الكورية في «دراماتي» (E116)
+  let previewCalls = 0, worldsCalls = 0; const FL = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'))).films.filter(f => !f.adult && !(f.kind === 'tv' && (f.kd != null ? !!f.kd : f.lang === 'ko'))), inCol = FL.find(f => f.col && f.kind === 'movie' && f.prov);   // والمسلسلات الكورية في «دراماتي» (E116)
   // خريطة عوالم للاختبار: فيلم من القائمة بلا ترتيب مراجَع ولا مجموعة TMDB، في عالم صغير (مع أنمي خارج القائمة) وسلسلة أوسع طويلة، وله أصل ورواية ورابط في دليل DC
   const FR = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/franchises.json'))), cur = new Set(Object.values(FR.items || {}).flatMap(g => g.order.map(x => x.m ? 'm' + x.m : x.t ? 't' + x.t : null)));
   const solo = FL.find(f => f.kind === 'movie' && !f.col && !cur.has(f.id) && f.poster), big = Array.from({ length: 20 }, (_, i) => 'm' + (888000 + i)); big.splice(10, 0, solo.id);

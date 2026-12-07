@@ -452,6 +452,21 @@ section.sec{padding:20px clamp(14px,3vw,30px) 0}
 #trk .hint{color:var(--mute);font-size:.84rem}#trk .msg{font-size:.92rem;color:var(--acc2)}#trk .lbx-on{font-size:.95rem}
 #trk .lbx-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 #trk .lbx-row p{flex:1 1 220px;font-size:.92rem}
+/* حال التبادل مع Trakt (E118): نقطة على زر الحساب قبل اسمه، وسطر في نافذته. النقطة تنبض وما علّمته يُرسل وحده (حركتها transform وopacity) */
+.tk-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tk-dot[data-s=off]{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.tk-dot[data-s=bad]{background:#e0524a}
+.tk-dot[data-s=go]{background:var(--acc);animation:tk-go .9s ease-in-out infinite alternate}
+@keyframes tk-go{from{opacity:.3;transform:scale(.75)}to{opacity:1;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.tk-dot[data-s=go]{animation:none}}
+#trk .tk-st{font-size:.92rem;padding-inline-start:16px;position:relative;color:var(--dim)}
+#trk .tk-st::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+#trk .tk-st.go::before{background:var(--acc)}#trk .tk-st.no::before{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}
+#trk .tk-st.ok{color:var(--ink)}
+#trk .tk-nm{display:grid;gap:2px;margin:4px 0 0;padding:0;list-style:none;color:var(--ink)}
+#trk .tk-nm li{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+#trk .tk-nm small{color:var(--mute);font-size:.8rem}
+#trk .tk-mdl{margin-top:6px}#trk .tk-mdl p{color:var(--dim)}
 #trk label.lbx-pick{display:inline-flex;align-items:center;justify-content:center;position:relative;color:inherit;font-size:inherit;cursor:pointer}
 #trk .lbx-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #trk .lbx-imp{flex:1 1 100%;color:var(--acc2)}#trk .acts{display:flex;flex-wrap:wrap;gap:8px}

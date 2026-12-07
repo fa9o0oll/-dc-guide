@@ -16,8 +16,10 @@ dialog::backdrop{background:rgba(3,5,12,.74)}
 .dr-name{display:inline-block;font-family:Dramati,var(--display);font-weight:700;font-size:clamp(2.1rem,5.6vw,3rem);line-height:1.45;color:#eef1ff;text-shadow:0 0 22px rgba(156,183,255,.28)}
 .dr-h1::before{content:"";position:absolute;z-index:-1;inset-inline-end:-.15em;top:50%;width:1.15em;aspect-ratio:1;translate:0 -46%;border-radius:50%;font-size:clamp(2.1rem,5.6vw,3rem);
   background:radial-gradient(circle at 40% 38%,rgba(232,238,255,.24),rgba(190,205,255,.1) 46%,transparent 70%);box-shadow:0 0 34px 6px rgba(156,183,255,.08)}
-.top .mdl-b{font-size:.9rem}
-@media (max-width:640px){.top .lbx-b,.top .mdl-b{padding:0 12px;font-size:.84rem}}
+/* زر الحساب Trakt بحاله (E118)، وبجانبه استيراد MyDramaList على الشاشة العريضة وحدها (وفي الأضيق هو في نافذة Trakt) */
+.top .mdl-b,.top .lbx-b{font-size:.9rem}
+@media (max-width:860px){.top .mdl-b{display:none}}
+@media (max-width:640px){.top .lbx-b{padding:0 12px;font-size:.84rem}}
 
 /* «حلقتك التالية»: إطارها شبكة باب الهانوك (خشب داكن بقضبان رفيعة) بدل ثقوب شريط الفيلم */
 .tonight::before,.tonight::after{height:16px;background:linear-gradient(rgba(156,183,255,.16),rgba(156,183,255,.16)) 0 50%/100% 1px no-repeat,repeating-linear-gradient(90deg,#26314f 0 2px,transparent 2px 13px),#080b16}
@@ -82,10 +84,9 @@ dialog::backdrop{background:rgba(3,5,12,.74)}
 .md-miss{display:grid;gap:8px;font-size:.9rem;color:var(--dim)}
 .md-chips{display:flex;flex-wrap:wrap;gap:6px}
 .md-chips .chip small{color:var(--mute);font-size:.74rem}
-.mdl-s{display:none}
-@media (max-width:440px){.mdl-l{display:none}.mdl-s{display:inline}}
 #mdl .lbx-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 #mdl .lbx-row p{flex:1 1 220px;font-size:.9rem;color:var(--dim)}
 #mdl .md-trk{margin-top:4px}
-/* الجوال: الرأس في سطر واحد (البوابات والاسم والعين وMDL والإضافة) */
+/* الجوال: الرأس في سطر واحد (البوابات والاسم والعين وTrakt والإضافة) */
 @media (max-width:440px){.top{gap:8px}.dr-name{font-size:1.85rem}}
+@media (max-width:340px){.top{gap:6px}.top .lbx-b{padding:0 8px;gap:5px}}
