@@ -305,8 +305,10 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
     // سجل Trakt يتأخر لحظات عن كتابته: ما أُرسل ولم يظهر في سحب التأكيد يُسحب له مرة أخرى ولو لم يتغير ختم Trakt (بعد دقيقة، أو بـ«زامن الآن»)
     { r = await films({ since: r.j.rev, edits: [{ id: 'tv700|1-1', on: 1, t: Date.now() }] }); const real = TR.shows.get(700).w.get('1-1'); TR.shows.get(700).w.delete('1-1');   // كُتبت، وسجله لا يعيدها بعد
       r = await films({ since: r.j.rev }); const lag = q().wait; TR.shows.get(700).w.set('1-1', real); TR.gets.length = 0; r = await films({ since: r.j.rev }); const calm = [TR.gets.length, q().wait];
+      const pk0 = (await peek(r.j.rev.s)).j.dirty, hd = await S.get('head/series'); await S.set('head/series', { ...hd, at: Date.now() - 61e3 }); const pk1 = (await peek(r.j.rev.s)).j.dirty; await S.set('head/series', hd);
+      check('والنظرة الخفيفة تطلب المزامنة له بعد دقيقة من آخرها (لا قبلها)، فلا يبقى «في الطريق» حتى المزامنة الدورية', hd.pend === 1 && pk0 === false && pk1 === true, [hd, pk0, pk1]);
       r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, force: 1 } }); const forced = [TR.gets.length > 0, r.j.links.trakt.q.wait];
-      check('ما أُرسل ولم يظهر بعد في سجل Trakt يبقى «في الطريق»، ولا يُسحب له كل مرة، و«زامن الآن» يسحب فيتأكد', !!real && lag === 1 && calm[0] === 0 && calm[1] === 1 && forced[0] && forced[1] === 0, [real, lag, calm, forced]);
+      check('ما أُرسل ولم يظهر بعد في سجل Trakt يبقى «في الطريق»، ولا يُسحب له كل مرة، و«زامن الآن» يسحب فيتأكد', !!real && lag === 1 && calm[0] === 0 && calm[1] === 1 && forced[0] && forced[1] === 0 && (await S.get('head/series')).pend === 0, [real, lag, calm, forced]);
       TR.gets.length = 0; r = await films({ since: r.j.rev }); const quiet = TR.gets.length; r = await call('/sync', { body: { guide: 'films', build: 'f1', since: r.j.rev, force: 1 } });
       check('و«زامن الآن» يقرأ مكتبتك في Trakt كلها ولو لم يتغير ختمها ولا شيء ينتظر (والمزامنة العادية تكتفي بالختم)', quiet === 0 && TR.gets.length > 0 && r.j.links.trakt.pl[2] === 1, [quiet, TR.gets, r.j.links.trakt.pl]);
       const sp = await S.get('series'); sp.pend['700|1-2'] = Date.now() - 2 * 60e3; sp.pl[3] = Date.now() - 61e3; await S.set('series', sp); TR.gets.length = 0; r = await films({ since: r.j.rev });
@@ -343,11 +345,13 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
       await syncSeries(S, { guide: 'films', build: 'f1', deadline: Date.now() + 2500 + 30 }); TR.slow = 0; const sq = await S.get('series');
       check('وما أُرسل قبل ربع ساعة ومسلسله في صفحة لم تصل بعد لا يُحسب «لا يعرفه Trakt» من سحب ناقص', !!sq.pend['901|1-2'] && !sq.nf['901|1-2'] && !sq.part?.w?.[901], [sq.pend, Object.keys(sq.part?.w || {})]);
       delete sq.pend['901|1-2']; await S.set('series', sq); r = await films({ since: r.j.rev }); r = await films({ since: r.j.rev }); }
-    // عطل في Trakt وسط السحب: يقال، ولا يُبنى على ما وصل حكم، والمزامنة التالية تسحب وتكتمل
-    TR.shows.get(600).w.set('1-2', '2026-12-05T10:00:00.000Z'); TR.act++; TR.fail = 2; TR.gets.length = 0; r = await films({ since: r.j.rev });
-    check('عطل في Trakt وسط السحب: يقال في حاله، ولا يُحسب السحب كاملاً (الختم القديم باقٍ فيُعاد)', /Trakt 502/.test(r.j.links.trakt.err) && !r.j.changes.some(c => c.x?.length) && (await S.get('series')).mark !== 'tr-' + TR.act, [r.j.links.trakt.err, r.j.changes]);
-    r = await films({ since: r.j.rev });
-    check('والمزامنة التي بعدها تسحب وتكتمل، فيزول الخطأ', r.j.links.trakt.err === '' && (await S.get('series')).mark === 'tr-' + TR.act, [r.j.links.trakt]);
+    // عطل في Trakt وسط السحب: ما وصل من صفحاته لا يضيع ولا يُبنى عليه حكم، والطلب التالي يُكمل من صفحة العطل. وعطل في أول صفحة يقال
+    TR.shows.get(600).w.set('1-2', '2026-12-05T10:00:00.000Z'); TR.act++; TR.fail = 2; TR.gets.length = 0; r = await films({ since: r.j.rev }); const sf = await S.get('series');
+    check('عطل في Trakt وسط السحب: ما وصل قبله محفوظ ليُكمل (more)، ولا يُحسب السحب كاملاً ولا تُنقل منه إزالة', r.j.more === true && sf.part?.wp === 2 && sf.mark === '' && !r.j.changes.some(c => c.x?.length) && J(TR.gets) === J([1, 2]), [r.j.more, sf.part?.wp, TR.gets]);
+    TR.fail = 2; r = await films({ since: r.j.rev });
+    check('وإن تعطلت الصفحة نفسها مرة أخرى (ولم يصل شيء في هذا الطلب) يقال العطل في حال Trakt، وما وصل باقٍ', /Trakt 502/.test(r.j.links.trakt.err) && (await S.get('series')).part?.wp === 2, [r.j.links.trakt.err, (await S.get('series')).part?.wp]);
+    TR.gets.length = 0; r = await films({ since: r.j.rev });
+    check('والمزامنة التي بعدها تُكمل من صفحة العطل (لا من الأولى) فتكتمل، ويزول الخطأ', r.j.links.trakt.err === '' && TR.gets[0] === 2 && !r.j.more && (await S.get('series')).mark === 'tr-' + TR.act, [r.j.links.trakt.err, TR.gets]);
     // حلقة أُزيلت في Trakt (ورأينا إزالتها) ثم أُعيدت هناك بتاريخ مشاهدة قديم (تصحيح تاريخ): تعود هنا، ولا نمحوها من حسابك
     check('حلقة أزلتها في Trakt ثم أعدتها هناك بتاريخ قديم: تعود هنا مشاهَدة ولا تُمحى من حسابك (t600: 1-2)', J(byId(r).t600?.e) === J(['1-2']) && TR.shows.get(600).w.has('1-2') && !posts('/sync/history/remove').some(b => J(b).includes('"tmdb":600')), [r.j.changes, [...TR.shows.get(600).w.keys()]]);
     // وحلقة أزلت علامتها هنا (فأزلناها من Trakt) ثم أعدتها هناك بتاريخ قديم قبل أي سحب كامل: كذلك

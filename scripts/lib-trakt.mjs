@@ -26,7 +26,8 @@ export const traktRedirect = () => (process.env.URL || 'https://soft-gingersnap-
 const keep = (j, old) => ({ access: j.access_token, refresh: j.refresh_token || old?.refresh || null, exp: now() + (+j.expires_in || 7 * 86400) * 1000, scope: j.scope || '', at: old?.at || now() });
 const s256 = v => createHash('sha256').update(v).digest('base64url');
 
-// stop: آخر وقت للطلب الذي نحن فيه (E118): مهلة كل نداء لا تتجاوزه، فلا يتأخر ردّ الصفحة بنداء عالق
+// stop: آخر وقت لنداء قراءة خفيف (سؤال last_activities في النظرة الخفيفة وبعد الإرسال، E118)، فلا يتأخر الرد بسؤال عالق. والكتابة وصفحات السحب بمهلتها كلها (T):
+// كتابة تُقطع من عندنا قد تكون تمّت عندهم، فيُعاد إرسالها وتتكرر المشاهدة في حسابك
 async function call(path, { method = 'GET', body, tok, base = API, stop = 0 } = {}) { let r;
   try { r = await fetch(base + path, { method, body: body ? J(body) : undefined, signal: AbortSignal.timeout(stop ? Math.max(1200, Math.min(T, stop - now())) : T),
     headers: { 'content-type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': traktId(), 'user-agent': UA, ...(tok ? { authorization: 'Bearer ' + tok.access } : {}) } }); }
@@ -51,27 +52,29 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
     if (ok && j?.access_token) return keep(j, t); throw fail(status === 400 || status === 401 ? 'auth' : 'net', 'Trakt ' + status); },
   // آخر نشاط في الحساب (last_activities.all): إن لم يتغير منذ آخر سحب كامل فلا يُطلب السجل
   async act(tok, stop = 0) { const a = await call('/sync/last_activities', { tok, stop }); if (a.status === 401) throw fail('auth', 'انتهى الربط'); if (!a.ok) throw fail('svc', 'Trakt ' + a.status); return String(a.j?.all || ''); },
-  // السجل وقائمة المشاهدة صفحةً صفحة (E118). m: آخر نشاط الآن. until: لا تبدأ صفحة بعده، وstop: آخر وقت لأي نداء.
-  // part: سحب لم يكتمل في طلب سابق { m, wp, lp, w, wl }: يُكمل من صفحته ما دام Trakt لم يتغير منذ بدأ (m نفسه)، وإلا يبدأ من أوله.
+  // السجل وقائمة المشاهدة صفحةً صفحة (E118). m: آخر نشاط الآن. until: لا تبدأ صفحة بعده.
+  // part: سحب لم يكتمل في طلب سابق { m, wp, lp, w, wl } (wp وlp: الصفحة التالية، وصفر حين تنتهي): يُكمل من صفحته ما دام Trakt لم يتغير منذ بدأ (m نفسه)، وإلا يبدأ من أوله.
   // والسحب لا يُحسب كاملاً إلا إن بقي النشاط كما كان حتى آخر صفحة: تغيّرٌ والصفحات تُسحب قد ينقل مسلسلاً بين صفحتين فيغيب عنهما، وغيابه يُقرأ إزالةً منك.
+  // وعطل في صفحة بعد أن وصلت صفحات في هذا الطلب لا يضيّعها: يعود ناقصاً ليُكمل، وإن تعطلت أول صفحة يُرمى الخطأ فيقال.
   // يعيد { items, complete, mark, part, n: صفحات هذا الطلب }. والناقص يحمل ما وصل حتى الآن كله
-  async pull(tok, m, until = 0, part = null, stop = 0) { const P = part && m && part.m === m ? part : { m, wp: 1, lp: 1, w: {}, wl: {} }; let n = 0;
-    const walk = async (path, limit, from, each) => { for (let p = from; p <= 80; p++) { if (until && now() > until) return p;
-        const { ok, status, j, pages } = await call(`${path}${path.includes('?') ? '&' : '?'}page=${p}&limit=${limit}`, { tok, stop });
+  async pull(tok, m, until = 0, part = null) { const P = part && m && part.m === m ? part : { m, wp: 1, lp: 1, w: {}, wl: {} }; let n = 0;
+    const walk = async (path, limit, key, each) => { for (let p = P[key]; p <= 80; p++) { if (until && now() > until) return;
+        const { ok, status, j, pages } = await call(`${path}${path.includes('?') ? '&' : '?'}page=${p}&limit=${limit}`, { tok });
         if (status === 401) throw fail('auth', 'انتهى الربط'); if (!ok) throw fail('svc', 'Trakt ' + status);
-        const a = Array.isArray(j) ? j : []; n++; each(a); if (!a.length || (pages && p >= pages)) return 0; } return 81; };
-    if (P.wp) P.wp = await walk('/sync/watched/shows?extended=progress', 100, P.wp, a => Object.assign(P.w, parseWatched(a)));
-    if (!P.wp && P.lp) P.lp = await walk('/sync/watchlist/shows', 250, P.lp, a => { for (const x of a) { const id = +x.show?.ids?.tmdb; if (id) P.wl[id] = [Date.parse(x.listed_at) || 1, String(x.show.title || ''), +x.show.year || 0]; } });
+        const a = Array.isArray(j) ? j : []; n++; each(a); P[key] = !a.length || (pages && p >= pages) ? 0 : p + 1; if (!P[key]) return; } P[key] = 81; };
+    try { if (P.wp) await walk('/sync/watched/shows?extended=progress', 100, 'wp', a => Object.assign(P.w, parseWatched(a)));
+      if (!P.wp && P.lp) await walk('/sync/watchlist/shows', 250, 'lp', a => { for (const x of a) { const id = +x.show?.ids?.tmdb; if (id) P.wl[id] = [Date.parse(x.listed_at) || 1, String(x.show.title || ''), +x.show.year || 0]; } }); }
+    catch (e) { if (!n || e.code === 'auth') throw e; }
     const items = {}; for (const [id, r] of Object.entries(P.w)) items[id] = { ...r };
     for (const [id, [at, nm, y]] of Object.entries(P.wl)) (items[id] ||= { e: {}, u: [], n: 0, nm, y }).l = at;
     if (P.wp || P.lp) return { items, complete: false, mark: '', part: P.wp > 80 || P.lp > 80 ? null : P, n };
-    const m2 = m ? await this.act(tok, stop).catch(() => null) : '';   // بلا ختم نشاط (m فارغ) لا شيء يُقارن به: كامل كما كان
+    const m2 = m ? await this.act(tok).catch(() => null) : '';   // بلا ختم نشاط (m فارغ) لا شيء يُقارن به: كامل كما كان
     if (m2 === null) return { items, complete: false, mark: '', part: P, n };   // تعذّر السؤال الأخير وحده: الصفحات محفوظة ويُعاد السؤال
     return m2 === m ? { items, complete: true, mark: m, part: null, n } : { items, complete: false, mark: '', part: null, n }; },
   // ops: [[المسار، الجسم، الوسم]]. يعيد ما تمّ [{ tag, nf }] (nf: ما لم يعرفه Trakt)، ويتوقف عند deadline
   async push(tok, ops, deadline = 0) { const done = [];
     for (const [path, body, tag] of ops) { if (deadline && now() > deadline) break; if (done.length) await sleep(GAP());
-      const { ok, status, j } = await call(path, { method: 'POST', body, tok, stop: deadline ? deadline + 1500 : 0 });
+      const { ok, status, j } = await call(path, { method: 'POST', body, tok });
       if (status === 401 || status === 403) throw Object.assign(fail('auth', 'لم يقبل الكتابة بهذا الربط'), { done });
       if (status === 429) break; if (!ok) throw Object.assign(fail('svc', 'Trakt ' + status), { done });
       done.push({ tag, nf: j?.not_found || {} }); }
@@ -203,7 +206,7 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
   const t = await tok.get(); if (!g && !t) return { rev: st.rev, changes: [] };   // المزامنة الدورية وTrakt غير مربوط: لا شيء يُكتب
   if (t?.dead) st.err = 'auth';
   else if (t) { try { if (!st.lib) st.mark = '';   // المكتبة (E108) تحتاج سحباً كاملاً مرة، ولو لم يتغير شيء في Trakt
-      if ((pull || !st.sh) && knownAll(st).size) { const tA = now(), A = await TRAKT.act(t, deadline), t0 = now();
+      if ((pull || !st.sh) && knownAll(st).size) { const tA = now(), A = await TRAKT.act(t), t0 = now();
         // السحب يسبق الدفع (accounts.mjs)، إلا حين يكون ما تغيّر في Trakt منذ آخر نظرة تعديلَنا نحن وحده (mine) وعندنا ما يُرسل (E118):
         // يُرسل في الحال، وسحب التأكيد في مزامنة بعدها بلا تعديل. فخرم حلقة بعد حلقة لا ينتظر كل مرة سحب مكتبتك كلها. والمزامنة الدورية (بلا بوابة) تسحب دائماً
         const ours = !force && !!g && !!A && A === st.mine && !!st.sh && !!st.shOk && !!st.lib && !!st.mark && sOps(st).ops.length > 0;
@@ -211,20 +214,21 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
         // و«زامن الآن» (force) يسحب دائماً: من ضغطه يريد أن تُقرأ مكتبته هناك الآن، لا أن يُكتفى بأن ختمها لم يتغير
         const stale = force || (Object.keys(st.pend).some(k => !/\|0-/.test(k)) && now() - (st.pl?.[3] || 0) > 60e3);
         if (A && st.sh && A === st.mark && !stale) st.okAt = Math.max(st.okAt || 0, tA);   // لم يتغير منذ آخر سحب كامل: ما نعرفه عنه صحيح حتى هذه اللحظة
-        else if (!ours) { const R = await TRAKT.pull(t, A, deadline ? deadline - 2500 : 0, st.part, deadline);
+        else if (!ours) { const R = await TRAKT.pull(t, A, deadline ? deadline - 2500 : 0, st.part);
           sMerge(st, R); libFrom(st, R); st.mark = R.mark; st.part = R.part; st.pl = [now() - t0, R.n, R.complete ? 1 : 0, now()]; } }
       if (st.shOk) { const { ops, plan } = sOps(st); if (ops.length) { let done; try { done = await TRAKT.push(t, ops, deadline); } catch (e) { sDone(st, plan, e.done || []); throw e; } sDone(st, plan, done);
-          if (done.length) st.mine = await TRAKT.act(t, deadline ? deadline + 1500 : 0).catch(() => ''); } }
+          if (done.length) st.mine = await TRAKT.act(t, now() + 3000).catch(() => ''); } }
       st.err = ''; st.at = now(); }
     catch (e) { const dead = e.code === 'auth' && t.exp > now();   // رمز انتهى وقته وتعذّر تجديده الآن: عطل عابر لا انتهاء ربط
       st.err = dead ? 'auth' : e.code === 'auth' || e.code === 'net' ? 'net' : String(e.message || 'خطأ').slice(0, 120); if (dead) await tok.kill(t); } }
   await S.set('series', st);
-  // رأس المحور (E118): ما تحتاجه النظرة الخفيفة (peekSeries) وحده، فلا تقرأ المحور كله كل نصف دقيقة
-  await S.set('head/series', { mark: st.mark, rev: st.rev, more: st.part ? 1 : 0 });
+  // رأس المحور (E118): ما تحتاجه النظرة الخفيفة (peekSeries) وحده، فلا تقرأ المحور كله كل نصف دقيقة. pend: شيء أُرسل وينتظر أن يظهر في سحب
+  await S.set('head/series', { mark: st.mark, rev: st.rev, more: st.part ? 1 : 0, pend: Object.keys(st.pend).some(k => !/\|0-/.test(k)) ? 1 : 0, at: now() });
   return { rev: st.rev, changes: g ? sChanges(st, g, +since || 0) : [], needAll: !!g && !st.boot[g], needKnown: !!g && st.kb[g] !== build, more: !!st.part, ...(g === 'films' ? { fresh: sFresh(st) } : {}) }; }
 // نظرة خفيفة (E118): هل تغيّر شيء في حسابك في Trakt، أو في المحور بعد since (جهاز آخر)، أو بقي سحب لم يكتمل؟ بلا قفل ولا كتابة:
 // الرمز ورأس المحور ونداء last_activities وحده. والمزامنة الكاملة تطلبها الصفحة حين يُقال لها dirty
 export async function peekSeries(S, since = 0) { const t = await S.get('tok/trakt'); if (!t || t.dead) return { dirty: false };
   if (t.refresh && t.exp - now() < 10 * 60e3) return { dirty: true };   // الرمز يُجدَّد في المزامنة الكاملة وحدها (رمز التجديد لمرة واحدة)
-  const h = await S.get('head/series'); if (!h || h.rev > since || h.more) return { dirty: true };
+  // وما أُرسل ولم يتأكد بعد يُسأل عنه بعد دقيقة من آخر مزامنة (فيُسحب له، انظر stale)، لا أن يبقى «في الطريق» حتى المزامنة الدورية
+  const h = await S.get('head/series'); if (!h || h.rev > since || h.more || (h.pend && now() - (h.at || 0) > 60e3)) return { dirty: true };
   try { return { dirty: await TRAKT.act(t, now() + 4000) !== h.mark }; } catch (e) { return { dirty: e.code === 'auth' }; } }
