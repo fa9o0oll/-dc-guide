@@ -785,7 +785,7 @@ async function askTv(f, box) { const act = box.querySelector('.tr-act'), pw = ac
   if (!pw) { act.innerHTML = `<label class="pass-wrap">كلمة سر «أضف فيلماً» مرة في هذا المتصفح<input type="password" autocomplete="current-password"></label><button type="button" class="btn sec" data-act="tv-tr">أرسل الطلب</button>`; act.querySelector('input').focus(); return; }
   const b = act.querySelector('[data-act=tv-tr]'), label = b.textContent; b.disabled = true; b.textContent = 'يُرسل الطلب…';
   try { const r = await fetch('/api/anime-ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: pw, tv: f.tmdb, what: 'eps', ...(f.adult ? { ad: 1 } : { title: f.title }) }) }), j = await r.json().catch(() => ({}));
-    if (r.status === 401) { try { localStorage.removeItem(PASS); } catch {} throw new Error('كلمة السر غير صحيحة.'); }
+    if (r.status === 401) { denied(); throw new Error('كلمة السر غير صحيحة.'); }
     if (r.status === 404 || r.status === 405) throw new Error('الطلب يعمل من نسخة الموقع على Netlify فقط.');
     if (!r.ok) throw new Error(j.error || 'تعذّر إرسال الطلب الآن. حاول بعد قليل.');
     try { localStorage.setItem(PASS, pw); const m = askedTv(); m[f.id] = Date.now(); localStorage.setItem(ASKF, JSON.stringify(m)); } catch {}
@@ -1000,13 +1000,15 @@ function openMdl() { if (!DRAMA) return; if (!MD.busy) MD.msg = ''; drawMdl(); c
 // حلقات المسلسل بترتيبها من الموسم s0: ما عُرض منها (sa من البناء)، وإلا حلقات مواسمه من TMDB (أول حلقة 1)
 const mdlKeys = (f, s0, seasons) => f?.sa?.length ? airedKeys(f).filter(k => +k.split('-')[0] >= s0)
   : (seasons || []).filter(([n]) => n >= s0).flatMap(([n, c, , a = c]) => Array.from({ length: a }, (_, i) => `${n}-${i + 1}`));
+// حال العمل هنا من حاله هناك: «أكملته»، أو «سأشاهده» (Plan to Watch، وما في Watching وOn-hold ولم تشاهد منه حلقة: 0/16)، أو ما شاهدته من حلقاته
+const mdlKind = x => x.status === 'completed' ? 'done' : x.status === 'plan' || (!x.seen && (x.status === 'watching' || x.status === 'hold')) ? 'next' : 'now';
 // يعلّم ما في MyDramaList على مسلسل: الحلقات (لا يُزال شيء)، أو «سأشاهده»؛ ويعيد ما تغيّر
 function mdlApply(x, f, s0, seasons, at) { const id = f.id, keys = mdlKeys(f, s0, seasons), all = x.status === 'completed' ? (x.total || keys.filter(k => +k.split('-')[0] === s0).length) : x.seen;
   const want = keys.slice(0, all).length ? keys.slice(0, all) : x.status === 'completed' || !all ? [] : Array.from({ length: all }, (_, i) => `${s0}-${i + 1}`);
   const m = (P.eps ||= {})[id] ||= {}; let n = 0; for (const k of want) if (!m[k]) { m[k] = 1; n++; accMark(`tv${f.tmdb}|${k}`, { on: true }); }
   if (!Object.keys(m).length) delete P.eps[id];
   if (n && P.films[id] === 'next') { delete P.films[id]; accMark(id, { s: null }); }
-  if (x.status === 'plan' && !Object.keys(epsOf(id)).length && !P.films[id]) { P.films[id] = 'next'; accMark(id, { s: 'next' }); n++; }
+  if (mdlKind(x) === 'next' && !Object.keys(epsOf(id)).length && !P.films[id]) { P.films[id] = 'next'; accMark(id, { s: 'next' }); n++; }
   if (n && x.status === 'watching' && !(P.lw?.[id] > at)) (P.lw ||= {})[id] = at;
   return n; }
 async function mdlImport() { const pw = pass() || $('#md-pw')?.value || ''; if (!pw) { MD.msg = 'اكتب كلمة سر الموقع أولاً.'; return drawMdl(); }
@@ -1031,7 +1033,7 @@ async function mdlImport() { const pw = pass() || $('#md-pw')?.value || ''; if (
     // الحلقات: الأحدث في قائمتك هناك أولاً في «آخر ما شاهدته»
     const t0 = Date.now(); let n = 0, done = 0, now = 0, next = 0;
     [...hit.map(h => ({ ...h, seasons: null })), ...found.map(o => ({ x: o.x, f: D.pool.get('t' + o.m.tmdb), s0: o.m.season, seasons: o.m.seasons }))].forEach((h, i) => { if (!h.f) return;
-      const c = mdlApply(h.x, h.f, h.s0, h.seasons, t0 - i * 1000); if (!c) return; n += c; if (h.x.status === 'completed') done++; else if (h.x.status === 'plan') next++; else now++; });
+      const c = mdlApply(h.x, h.f, h.s0, h.seasons, t0 - i * 1000); if (!c) return; n += c; const kind = mdlKind(h.x); if (kind === 'done') done++; else if (kind === 'next') next++; else now++; });
     save(); renderGrid(); drawHero(); cpSoon(); tabsD();
     MD.busy = ''; MD.items = null;
     const obj = n => n === 2 ? 'درامتين' : nDramas(n);   // بعد الفعل وحرف الجر: المثنى منصوب ومجرور
@@ -1047,9 +1049,13 @@ document.addEventListener('submit', e => { const f = e.target; if (!f.matches?.(
   MD.items = parseMdl(t); MD.msg = MD.items.length ? '' : 'لم أتعرّف على صفوف القائمة في ما لصقته. انسخ صفحة القائمة كلها كما هي، بأعمدتها: البلد والسنة والنوع.'; if (!MD.items.length) MD.items = null; drawMdl(); });
 
 // ---------- أضف فيلماً ----------
-const pass = () => { try { return localStorage.getItem(PASS) || ''; } catch { return ''; } };
+// كلمة سر الموقع واحدة، فما حفظه هذا المتصفح منها في بوابة أخرى («أضف أنمي» أو «أضف لعبة» أو ربط الحسابات: accPass) يُجرَّب هنا قبل أن تُطلب (E116)،
+// ويُحفظ هنا حين يقبله الخادم. وإن رفضه (401: كلمة الألعاب مفردة عن كلمة الأفلام) لا يُعاد في هذه الزيارة وتُطلب كلمة السر
+let noBorrow = false;
+const denied = () => { noBorrow = true; try { localStorage.removeItem(PASS); } catch {} };
+const pass = () => { try { return localStorage.getItem(PASS) || (noBorrow ? '' : accPass()) || ''; } catch { return ''; } };
 async function api(body, password) { let r; try { r = await fetch('/api/add-film', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, ...(isOpen() ? { adult: true } : {}), password }) }); } catch { throw new Error('تعذّر الاتصال. تأكد من الإنترنت وحاول ثانية.'); }   // adult: الفلتر مرفوع، فيعود البحث بأعمال +18 أيضاً
-  if (r.status === 401) { try { localStorage.removeItem(PASS); } catch {} $('#add-pass-wrap').hidden = false; throw new Error('كلمة السر غير صحيحة.'); }
+  if (r.status === 401) { denied(); $('#add-pass-wrap').hidden = false; throw new Error('كلمة السر غير صحيحة.'); }
   if (r.status === 404 || r.status === 405) throw new Error('الإضافة تعمل من نسخة الموقع على Netlify فقط.');
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'حدث خطأ في الخادم. حاول بعد قليل.'), { j }); return j; }
 // الأنمي مكانه «أنمياتي» (E109): رابط «أضف أنمي» هناك بالاسم نفسه

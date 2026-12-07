@@ -1,7 +1,8 @@
 // قائمة MyDramaList المنسوخة (E116): MyDramaList لا يعطي أي موقع قائمتك، فلا ملف تصدير ولا واجهة مفتوحة (واجهته الرسمية تجربة مغلقة)،
-// فتُنسخ صفحة القائمة نفسها كما هي (تحديد الكل ثم نسخ) وتُقرأ هنا. ويُقرأ النسخ بشكليه: صفحة القوائم القديمة (لكل حال عنوانها
-// «Watching» و«Completed»… ثم جدولها، وتحت اسم العمل سطر مثل «Korean Drama»)، والجدول الواحد بعمود «Status» (وفي صفحتك أنت
-// زرّا − و+ حول التقدم). والمرساة في كل صف ثلاثة حقول متتالية: البلد والسنة والنوع (South Korea 2021 Drama)، واسم العمل آخر نص قبلها
+// فتُنسخ صفحة القائمة نفسها كما هي (تحديد الكل ثم نسخ) وتُقرأ هنا. ويُقرأ النسخ بأشكاله: صفحة القائمة كما هي اليوم (ديسمبر 2026: لكل حال
+// عنوانها «Watching» و«Completed» و«Plan to Watch»… ثم جدولها بخلايا مجدولة، وجدول «Plan to Watch» بعمودي Episode وPriority بدل Score
+// وProgress، وتحت كل جدول سطر إحصائه «DRAMAS6 TV SHOWS0…»، وفوقها شريط تصفية بأسماء الأحوال كلها)، والقديمة (تحت اسم العمل سطر مثل
+// «Korean Drama»)، والجدول الواحد بعمود «Status» (وفي صفحتك أنت زرّا − و+ حول التقدم). والمرساة في كل صف ثلاثة حقول متتالية: البلد والسنة والنوع (South Korea 2021 Drama)، واسم العمل آخر نص قبلها
 // (لا رقم صفه ولا حاله ولا سطر جنسيته)، وبعدها التقييم والتقدم (12/16). ونسخ بلا علامات جدولة (سطر واحد للصف) يُفك أيضاً.
 // لا يعتمد على شيء في الصفحة، فيُفحص وحده في tests/drama.test.mjs.
 const STATUS = [[/^(currently )?watching$/i, 'watching'], [/^completed$/i, 'completed'], [/^plan to watch$/i, 'plan'], [/^on[- ]?hold$/i, 'hold'], [/^dropped$/i, 'dropped'], [/^not interested$/i, 'no']];
@@ -42,7 +43,9 @@ export function parseMdl(text) {
     for (; k < c.length && k < i + 8; k++) { const t = c[k], p = PROG.exec(t);
       if (p) { seen = p[1] === '?' ? 0 : +p[1]; total = p[2] === '?' ? null : +p[2]; k++; break; }
       if (!(NUM.test(t) || PM.test(t) || /^(high|medium|low)$/i.test(t))) break;
-      if (status === 'plan' && /^\d+$/.test(t) && +t > 0) total = +t; }
+      // جدول «Plan to Watch» بعمودي Episode وPriority بلا تقييم ولا تقدم: أول عدد صحيح عدد الحلقات، وما بعده رقم الصف التالي فلا يؤخذ
+      // (وإلا صار عدد الحلقات رقم الصف التالي، والتصق رقم صفه باسمه: «18 Again» تصير «Again»). وعدد يليه تقدم تقييم لا عدد حلقات
+      if (status === 'plan' && /^\d+$/.test(t) && +t > 0 && !PROG.test(c[k + 1] || '') && !PM.test(c[k + 1] || '')) { total = +t; k++; break; } }
     const year = +c[i + 1] || null, type = c[i + 2].replace(/\b\w/g, x => x.toUpperCase()).replace('Tv ', 'TV '), country = c[i].replace(/^korea$/i, 'South Korea');
     from = k; i = k - 1; if (!title) continue;
     items.push({ title, country, year: year > 1900 ? year : null, type, status: status || 'plan', seen: seen ?? 0, total });

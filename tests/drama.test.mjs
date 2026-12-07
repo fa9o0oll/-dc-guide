@@ -57,6 +57,13 @@ Not Interested
 1 Prison Playbook
 Korean Drama
 South Korea 2017 Drama 0.0 0/16`;
+// صفحة القائمة كما هي اليوم (ديسمبر 2026) منسوخة كلها: شريط الموقع، وشريط التصفية بأسماء الأحوال كلها، ولكل حال عنوانها وجدولها بخلايا مجدولة
+// (التقييم في سطر تحت صفه)، وتحت كل جدول سطر إحصائه، وجدول «Plan to Watch» بعمودي Episode وPriority (والأولوية فارغة)، ثم ذيل الموقع
+const R = ['MDL', 'v6.7', 'EN', 'Sign up', 'Log in', 'HOME', 'EXPLORE', 'COMMUNITY NEW', 'CALENDAR', "Welcome to Someone's Drama List", 'All Dramas & Films', 'Currently Watching', 'Completed', 'On Hold', 'Dropped', 'Plan to Watch', 'Undecided', 'Not Interested',
+  'Watching', '#\tTitle \tCountry \tYear \tType \tScore \tProgress ', '1\tAll of Us Are Dead\tSouth Korea\t2022\tDrama\t\n 0.0\t0/12', '2\tKingdom\tSouth Korea\t2019\tDrama\t\n 8.5\t3/6', 'DRAMAS2 TV SHOWS0 EPISODES3 MOVIES0 DAYS0.1',
+  'Completed', '#\tTitle \tCountry \tYear \tType \tScore \tProgress ', '1\tVincenzo\tSouth Korea\t2021\tDrama\t\n 6.0\t20/20', '2\tVoice Season 2: Generation of Disgust\tSouth Korea\t2018\tDrama\t\n 8.0\t12/12', 'DRAMAS2 TV SHOWS0 EPISODES32 MOVIES0 DAYS1.4',
+  'Plan to Watch', '#\tTitle \tCountry \tYear \tType \tEpisode \tPriority ', '1\t3 Nen A Gumi: Ima kara minasan dake no, Sotsugyoshiki desu\tJapan\t2019\tDrama\t2\t', '2\t18 Again\tSouth Korea\t2020\tDrama\t16\t', '3\tSilenced\tSouth Korea\t2011\tMovie\t1\t',
+  '4\tThe Uncanny Counter\tSouth Korea\t2020\tDrama\t16\t', 'DRAMAS3 TV SHOWS0 EPISODES0 MOVIES1 DAYS0.1', '\u00a9 Copyright 2026. All rights reserved.', 'ABOUT', 'FAQ', 'Top 100 K-Dramas'].join('\n');
 // الجدول الواحد بعمود الحال، كما يُنسخ من صفحتك وأنت داخل حسابك (زرّا − و+ حول التقدم، و«airing» بجانب الاسم)
 const B = ['#\tTitle\tStatus\tCountry\tYear\tType\tScore\tProgress', '1\tMoving airing\tWatching\tSouth Korea\t2023\tDrama\t\t−\t4/20\t+', '2\tKingdom 2\tCompleted\tSouth Korea\t2020\tDrama\t9.0\t− 6/6 +',
   "3\tThe Devil's Plan\tOn-Hold\tSouth Korea\t2023\tTV Show\t8.0\t−4/12+", '4\tReply 1988\tPlan to Watch\tSouth Korea\t2015\tDrama\t\t− 0/20 +', '5\tLove Next Door\tDropped\tSouth Korea\t2024\tDrama\t\t2/16'].join('\n');
@@ -71,6 +78,11 @@ const C = ['Completed', '#\tTitle\tCountry\tYear\tType\tScore\tProgress', '1\tVo
   const sp = splitMdl(a);
   check('ما يدخل «دراماتي»: الكوري مما ليس فيلماً، والفيلم الكوري ومسلسلات البلدان الأخرى و«غير مهتم» تُعدّ وتُترك', sp.kr.length === 6 && sp.films.length === 1 && sp.other.length === 1 && sp.no.length === 1, Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, v.map(x => x.title)])));
   check('ولا شيء من نص ليس قائمة', parseMdl('hello\nworld 2020\nSouth Korea').length === 0 && parseMdl('').length === 0);
+  const r = parseMdl(R);
+  check('وصفحة القائمة كما هي اليوم: حال كل صف من عنوان جدوله (لا من شريط التصفية فوقها)، وسطر الإحصاء وشريط الموقع وذيله لا تدخل، والتقييم في سطره لا يقطع الصف',
+    r.length === 8 && r.map(x => x.status).join() === 'watching,watching,completed,completed,plan,plan,plan,plan' && by(r, 'All of Us Are Dead')?.total === 12 && by(r, 'All of Us Are Dead').seen === 0 && by(r, 'Kingdom')?.seen === 3 && by(r, 'Vincenzo')?.seen === 20, r);
+  check('وجدول «Plan to Watch» بعمودي Episode وPriority: عدد الحلقات لا رقم الصف التالي، والاسم الذي يبدأ برقم يبقى بعد صف قبله («18 Again»، و«3 Nen A Gumi…»)',
+    by(r, '18 Again')?.total === 16 && by(r, '3 Nen A Gumi: Ima kara minasan dake no, Sotsugyoshiki desu')?.total === 2 && by(r, 'The Uncanny Counter')?.total === 16 && by(r, 'Silenced')?.type === 'Movie' && splitMdl(r).kr.length === 6, r);
   const S = t => JSON.stringify(seasonOf(t));
   check('لاحقة الموسم: «Season 2» و«2» و«2: عنوان»، لا السنة ولا رقم في وسط الاسم ولا «Part 2»',
     S('Squid Game Season 2') === '{"base":"Squid Game","n":2}' && S('Kingdom 2') === '{"base":"Kingdom","n":2}' && S('The Uncanny Counter 2: Counter Punch') === '{"base":"The Uncanny Counter","n":2}'
@@ -92,6 +104,7 @@ const asked = [];
 const GOBLIN = { k: 0, tmdb: 67915, title: 'Guardian: The Lonely and Great God', year: 2016, season: 1, seasons: [[1, 16, 2016, 16]], film: { date: '2016-12-02', status: 'Ended', genres: [18, 10765], lang: 'ko', rating: 8.6, votes: 3155, poster: '/goblin.jpg', backdrop: '/goblin-b.jpg', seasons: 1, episodes: 16, sa: [[1, 16, 16]] } };
 const api = async route => { const b = JSON.parse(route.request().postData() || '{}'); asked.push(b);
   const ok = j => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) });
+  if (b.password !== 'pw') return route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"password"}' });
   if (b.action === 'mdl') return ok({ items: b.items.map(it => it.title === 'Goblin' ? { ...GOBLIN, k: it.k } : { k: it.k, miss: 1 }) });
   if (b.action === 'import') return ok({ added: b.items.length });
   if (b.action === 'search') return ok({ parsed: { title: b.q, year: null }, candidates: /unknown/i.test(b.q) ? [{ tmdb: 4444, kind: 'tv', title: 'Some Unknown Drama', year: 2020, lang: 'ko' }]
@@ -99,12 +112,12 @@ const api = async route => { const b = JSON.parse(route.request().postData() || 
   if (b.action === 'add') { const tv = b.kind === 'tv', f = { 4444: { title: 'Some Unknown Drama', year: 2020, lang: 'ko' }, 9999001: { title: 'Test Korean Film', year: 2021, lang: 'ko' }, 9999002: { title: 'Test K-Drama', year: 2022, lang: 'ko' }, 9999003: { title: 'Test Sitcom', year: 2020, lang: 'en' } }[b.tmdb];
     return ok({ state: 'added', film: { id: (tv ? 't' : 'm') + b.tmdb, tmdb: b.tmdb, kind: b.kind, ...f, genres: [18], status: 'Ended', seasons: tv ? 1 : undefined, episodes: tv ? 10 : undefined, poster: null, src: 'added', addedAt: new Date().toISOString() }, providers: {} }); }
   return route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"x"}' }); };
-async function open({ w = 1280, h = 900, touch = false, log = null, path: p = '/drama/' } = {}) {
+async function open({ w = 1280, h = 900, touch = false, log = null, path: p = '/drama/', pass = ['filmsg.pass', 'pw'] } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch, locale: 'ar-SA' });
   await ctx.route(/image\.tmdb\.org/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(342, 513, '#3b4a6b') }));
   await ctx.route(/\/api\/add-film/, api);
   await ctx.route(u => !u.href.startsWith(base) && !/image\.tmdb\.org/.test(u.href), r => r.abort());
-  await ctx.addInitScript(l => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('filmsg.pass', 'pw'); if (l) localStorage.setItem('filmsg.progress', l); } catch {} }, log ? JSON.stringify(log) : '');
+  await ctx.addInitScript(([l, pk, pv]) => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); if (pk) localStorage.setItem(pk, pv); if (l) localStorage.setItem('filmsg.progress', l); } catch {} }, [log ? JSON.stringify(log) : '', ...(pass || [])]);
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
   await page.goto(base + p); await page.waitForSelector('.tk:not([hidden])', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(700);
   const P = () => page.evaluate(() => JSON.parse(localStorage.getItem('filmsg.progress') || '{}'));
@@ -174,6 +187,30 @@ console.log('\n== استيراد قائمة MyDramaList');
   await page.click('#cands [data-act=add-pick]'); await page.waitForTimeout(1200);
   const p2 = await P();
   check('«Some Unknown Drama»: يفتح «أضف دراما» باسمه وسنته، والمسلسل الذي تضيفه منه تُعلَّم حلقاته كما هناك (2 من 10)', q === 'Some Unknown Drama 2020' && Object.keys(p2.eps?.t4444 || {}).sort().join() === '1-1,1-2', [q, p2.eps?.t4444]);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+
+console.log('\n== الصفحة كما هي اليوم، وكلمة السر المحفوظة في بوابة أخرى');
+{ // كلمة سر الموقع محفوظة في هذا المتصفح من «أضف أنمي» وحدها (animeg.pass): لا تُطلب هنا، وتُحفظ لـ«أضف دراما» حين يقبلها الخادم
+  const { ctx, page, errs, P } = await open({ log: { films: {}, eps: {} }, pass: ['animeg.pass', 'pw'] }); asked.length = 0;
+  await page.click('.top .mdl-b'); await page.waitForSelector('#mdl[open] #md-text'); await page.fill('#md-text', R); await page.click('#mdl .md-form button[type=submit]'); await page.waitForTimeout(300);
+  const pre = await page.evaluate(() => ({ pw: !!document.getElementById('md-pw'), sum: document.querySelector('#mdl .md-sum')?.textContent || '' }));
+  await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => !document.querySelector('#mdl .lbx-imp') && /عُلّم|معلَّم/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  const p = await P(), st = await page.evaluate(() => ({ saved: localStorage.getItem('filmsg.pass'), msg: document.querySelector('#mdl .msg')?.textContent || '' }));
+  check('كلمة السر المحفوظة من بوابة أخرى تكفي: لا خانة لها في الاستيراد، والخادم يُسأل بها، وتُحفظ هنا', !pre.pw && /6 درامات كورية/.test(pre.sum) && asked.some(x => x.action === 'mdl' && x.password === 'pw') && st.saved === 'pw', [pre, st, asked.map(x => x.action)]);
+  check('وما في «Watching» بلا حلقة (0/12) «سأشاهده» كما في «Plan to Watch»، وما شوهد منه حلقاته، و«Completed» موسمه',
+    p.films?.t99966 === 'next' && p.films?.t113268 === 'next' && Object.keys(p.eps?.t70593 || {}).sort().join() === '1-1,1-2,1-3' && Object.keys(p.eps?.t117376 || {}).length === 20
+    && Object.keys(p.eps?.t69087 || {}).sort().join() === Object.keys(range(2, 1, 12)).sort().join() && !p.eps?.t99966 && /«سأشاهده» على درامتين/.test(st.msg), [p, st.msg]);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+{ // وكلمة مرفوضة من بوابة أخرى (كلمة الألعاب مفردة): تُطلب كلمة السر هنا ولا تُعاد المرفوضة
+  const { ctx, page, errs } = await open({ log: { films: {}, eps: {} }, pass: ['gamesg.pass', 'other'] }); asked.length = 0;
+  await page.click('.top .mdl-b'); await page.waitForSelector('#mdl[open] #md-text'); await page.fill('#md-text', R); await page.click('#mdl .md-form button[type=submit]'); await page.waitForTimeout(300);
+  await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => /كلمة السر غير صحيحة/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  const a = await page.evaluate(() => ({ msg: document.querySelector('#mdl .msg')?.textContent || '', pw: !!document.getElementById('md-pw'), games: localStorage.getItem('gamesg.pass') }));
+  await page.fill('#md-pw', 'pw'); await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => /عُلّم|معلَّم/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  const b = await page.evaluate(() => ({ msg: document.querySelector('#mdl .msg')?.textContent || '', saved: localStorage.getItem('filmsg.pass') }));
+  check('المرفوضة تُظهر خانة كلمة السر (وتبقى محفوظة لبوابتها)، والصحيحة تُكمل الاستيراد وتُحفظ', /غير صحيحة/.test(a.msg) && a.pw && a.games === 'other' && /عُلّم/.test(b.msg) && b.saved === 'pw', [a, b]);
   check('بلا أخطاء', !errs.length, errs);
   await ctx.close(); }
 
