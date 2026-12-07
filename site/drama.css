@@ -90,3 +90,5 @@ dialog::backdrop{background:rgba(3,5,12,.74)}
 /* الجوال: الرأس في سطر واحد (البوابات والاسم والعين وTrakt والإضافة) */
 @media (max-width:440px){.top{gap:8px}.dr-name{font-size:1.85rem}}
 @media (max-width:340px){.top{gap:6px}.top .lbx-b{padding:0 8px;gap:5px}}
+/* العين مفتوحة على الشاشة الضيقة (E119: تفتح وحدها على أجهزة صاحب الموقع): زرّاها ينزلان إلى سطر العدّ في آخره، فلا يبقى زر الإضافة وحده في سطر */
+@media (max-width:389.98px){.top:has(.r18-eye:not([hidden]))>.r18w{order:6}.top:has(.r18-eye:not([hidden]))>.tally{flex:1 1 calc(100% - 112px);min-width:0}}

@@ -209,9 +209,9 @@ console.log('\n== الصفحة كما هي اليوم، وكلمة السر ال
   await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => !document.querySelector('#mdl .lbx-imp') && /عُلّم|معلَّم/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
   const p = await P(), st = await page.evaluate(() => ({ saved: localStorage.getItem('filmsg.pass'), msg: document.querySelector('#mdl .msg')?.textContent || '' }));
   check('كلمة السر المحفوظة من بوابة أخرى تكفي: لا خانة لها في الاستيراد، والخادم يُسأل بها، وتُحفظ هنا', !pre.pw && /6 درامات كورية/.test(pre.sum) && asked.some(x => x.action === 'mdl' && x.password === 'pw') && st.saved === 'pw', [pre, st, asked.map(x => x.action)]);
-  check('وما في «Watching» بلا حلقة (0/12) «سأشاهده» كما في «Plan to Watch»، وما شوهد منه حلقاته، و«Completed» موسمه',
-    p.films?.t99966 === 'next' && p.films?.t113268 === 'next' && Object.keys(p.eps?.t70593 || {}).sort().join() === '1-1,1-2,1-3' && Object.keys(p.eps?.t117376 || {}).length === 20
-    && Object.keys(p.eps?.t69087 || {}).sort().join() === Object.keys(range(2, 1, 12)).sort().join() && !p.eps?.t99966 && /«سأشاهده» على درامتين/.test(st.msg), [p, st.msg]);
+  check('وما في «Watching» بلا حلقة (0/12) «أشاهده» (E119)، و«Plan to Watch» «سأشاهده»، وما شوهد منه حلقاته، و«Completed» موسمه',
+    p.films?.t99966 === 'now' && p.films?.t113268 === 'next' && Object.keys(p.eps?.t70593 || {}).sort().join() === '1-1,1-2,1-3' && Object.keys(p.eps?.t117376 || {}).length === 20
+    && Object.keys(p.eps?.t69087 || {}).sort().join() === Object.keys(range(2, 1, 12)).sort().join() && !p.eps?.t99966 && /وبدأت درامتين، و«سأشاهده» على دراما واحدة/.test(st.msg), [p, st.msg]);
   check('بلا أخطاء', !errs.length, errs);
   await ctx.close(); }
 { // وكلمة مرفوضة من بوابة أخرى (كلمة الألعاب مفردة): تُطلب كلمة السر هنا ولا تُعاد المرفوضة
@@ -386,18 +386,82 @@ console.log('\n== مسلسل جديد في مكتبة Trakt يظهر في الح
   check('بلا أخطاء', !errs.length, errs);
   await ctx.close(); }
 
+// ---------- «أشاهده» قبل أن تخرم حلقة (E119) ----------
+console.log('\n== «أشاهده» قبل أن تخرم حلقة');
+{ const bodies = []; let reply = null;
+  const links = { trakt: { on: true, since: 1, ready: true, at: Date.now(), q: { wait: 0, nf: 0, w: [], x: [] } }, letterboxd: { on: false, ready: true } };
+  const acc = async r => { const u = new URL(r.request().url()), b = JSON.parse(r.request().postData() || '{}'), ok = j => r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) });
+    if (u.pathname === '/api/accounts/peek') return ok({ dirty: false });
+    if (u.pathname === '/api/accounts/sync') { bodies.push(b); const c = reply ? reply(b) : []; reply = null; return ok({ rev: { f: 1, s: 1 + bodies.length }, changes: c, links }); }
+    if (u.pathname === '/api/accounts') return ok({ links }); return r.abort(); };
+  // Kingdom تشاهده (3 حلقات)، وAll of Us Are Dead لم تبدأه
+  const { ctx, page, errs, P } = await open({ log: { films: {}, eps: { t70593: range(1, 1, 3) } }, acc, linked: true, clock: true });
+  const id = 't99966', sent = () => bodies.flatMap(b => b.edits || []).filter(e => e.id === id).map(e => String(e.s)), settle = (ms = 300) => page.waitForTimeout(ms);
+  const ui = () => page.evaluate(id => { const el = document.getElementById('f-' + id), sh = document.getElementById('sheet');
+    return { cls: el?.className || '', hl: el?.querySelector('.hl')?.textContent || '', nx: el?.querySelector('.holes i.nx')?.dataset.k || '', punch: el?.querySelector('[data-act=punch]')?.getAttribute('aria-label') || '',
+      acts: sh.open ? [...sh.querySelectorAll('.tv-acts .btn')].map(b => `${b.textContent.trim()}${b.getAttribute('aria-pressed') === 'true' ? '✓' : ''}`) : [],
+      tn: sh.open ? sh.querySelector('.tn h3')?.textContent || '' : '', chip: document.querySelector('#chips [data-v=watching]')?.textContent.replace(/\s+/g, ' ').trim() || '',
+      hero: [document.querySelector('#ne-in .lbl')?.textContent, document.getElementById('ne-h')?.textContent, document.querySelector('#ne-in .ne-ep b')?.textContent], rail: document.querySelector(`#ne-in .ne-s[data-id="${id}"] small`)?.textContent || '', cp: document.getElementById('cp')?.getAttribute('aria-label') || '' }; }, id);
+  await page.clock.fastForward(1600); await settle(); const c0 = await ui();
+  await page.click(`#f-${id} .poster`); await page.waitForSelector('#sheet[open] .tv-acts'); const a0 = await ui();
+  check('بطاقة دراما لم تبدأها: «سأشاهده» و«أشاهده» و«شاهدته من قبل»، ولا شيء مضغوط، وقسمها «ابدأ من أوله»', a0.acts.join('|') === 'سأشاهده|أشاهده|شاهدته من قبل' && a0.tn === 'ابدأ من أوله' && /أشاهده 1/.test(c0.chip), [a0.acts, a0.tn, c0.chip]);
+  bodies.length = 0; await page.click('#sheet .tv-acts [data-v=now]'); await settle(); const a1 = await ui(), p1 = await P();
+  check('«أشاهده»: في سجلّك كذلك بلا حلقة مخرومة، والزر مضغوط وحده، وقسمها «حلقتك التالية»', p1.films[id] === 'now' && !p1.eps?.[id] && a1.acts.join('|') === 'سأشاهده|أشاهده✓|شاهدته من قبل' && a1.tn === 'حلقتك التالية', [p1.films[id], p1.eps?.[id], a1.acts, a1.tn]);
+  await page.evaluate(() => document.getElementById('sheet').close()); await settle(); const t1 = await ui();
+  check('وتذكرتها «تشاهده الآن من أوله»، وحلقتها التالية الأولى (ثقبها وزر الخرّامة)، وتُعدّ في «أشاهده»', /watching/.test(t1.cls) && t1.hl === 'تشاهده الآن من أوله' && t1.nx === '1-1' && /الحلقة 1 من الموسم 1/.test(t1.punch) && /أشاهده 2/.test(t1.chip), t1);
+  check('وفي «حلقتك التالية» أعلى القاعة بين مسلسلاتك الجارية (م1 · ح1)، والبوصلة إليها (أحدث ما تشاهده)', t1.hero[0] === 'حلقتك التالية' && t1.rail === 'م1 · ح1' && /حلقتك التالية في All of Us Are Dead: الحلقة 1 من الموسم 1/.test(t1.cp), [t1.hero, t1.rail, t1.cp]);
+  await page.clock.fastForward(3000); await settle();
+  check('ويصل Trakt «أشاهده» (قائمة المشاهدة هناك، والمحور يحمله باسمه)', sent().join() === 'now', bodies.map(b => b.edits));
+  // الخرم: أول حلقة تُسقط «أشاهده» (حاله من حلقاته)، والتراجع يعيده
+  bodies.length = 0; await page.click(`#f-${id} [data-act=punch]`); await settle(); const p2 = await P(), t2 = await ui();
+  check('خرم الحلقة الأولى: تُعلَّم، و«أشاهده» يسقط (حاله من حلقاته: شاهدت 1 من 12)', !p2.films[id] && p2.eps?.[id]?.['1-1'] === 1 && /شاهدت 1 من 12/.test(t2.hl), [p2.films[id], p2.eps?.[id], t2.hl]);
+  await page.click('#toast button'); await settle(); const p3 = await P(), t3 = await ui();
+  await page.clock.fastForward(9000); await settle();
+  check('والتراجع يعيده «أشاهده» بلا حلقة، وما يصل Trakt آخر ما صار: «أشاهده» والحلقة بلا علامة', p3.films[id] === 'now' && !p3.eps?.[id] && t3.hl === 'تشاهده الآن من أوله' && sent().join() === 'now'
+    && bodies.flatMap(b => b.edits || []).find(e => e.id === 'tv99966|1-1')?.on === 0, [p3.films[id], p3.eps?.[id], sent(), bodies.map(b => b.edits)]);
+  // «سأشاهده» يحلّ محله، و«أشاهده» ثانية يُلغيه
+  await page.goto(base + `/drama/#${id}`); await page.waitForSelector('#sheet[open] .tv-acts'); await page.clock.fastForward(1600); await settle(); bodies.length = 0;
+  await page.click('#sheet .tv-acts [data-v=next]'); await settle(); const a4 = await ui(), p4 = await P();
+  await page.click('#sheet .tv-acts [data-v=next]'); await settle(); await page.click('#sheet .tv-acts [data-v=now]'); await settle(); await page.click('#sheet .tv-acts [data-v=now]'); await settle(); const p5 = await P(), a5 = await ui();
+  await page.clock.fastForward(9000); await settle();
+  check('«سأشاهده» يحلّ محل «أشاهده» (زر واحد مضغوط)، والضغط ثانية يُلغي كلاً منهما', p4.films[id] === 'next' && a4.acts.join('|') === 'سأشاهده✓|أشاهده|شاهدته من قبل' && !p5.films[id] && a5.acts.join('|') === 'سأشاهده|أشاهده|شاهدته من قبل' && a5.tn === 'ابدأ من أوله', [p4.films[id], a4.acts, p5.films[id], a5.acts]);
+  check('وآخر ما يصل Trakt الإلغاء', sent().at(-1) === 'null', sent());
+  // ما يصل من Trakt والأجهزة الأخرى: l = 2 «أشاهده»، و1 «سأشاهده»، و0 خرج منهما، وما فيه حلقات حاله منها
+  await page.evaluate(() => document.getElementById('sheet').close());
+  const pull = async c => { reply = () => c; await page.clock.fastForward(25e3); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await settle(500); return P(); };
+  let q = await pull([{ id, e: [], x: [], l: 2, done: false }]);
+  check('ما علّمته «أشاهده» على جهاز آخر يصل «أشاهده» (لا «سأشاهده»)', q.films[id] === 'now' && /watching/.test((await ui()).cls), q.films[id]);
+  q = await pull([{ id, e: [], x: [], l: 1, done: false }]); const n1 = q.films[id];
+  q = await pull([{ id, e: [], x: [], l: 2, done: false }]); q = await pull([{ id, e: [], x: [], l: 0, done: false }]); const n0 = q.films[id];
+  check('و«سأشاهده» بعده يحلّ محله، وخروجه من قائمة المشاهدة في Trakt يُخرجه', n1 === 'next' && n0 === undefined, [n1, n0]);
+  q = await pull([{ id: 't70593', e: [], x: [], l: 2, done: false }]);
+  check('ومسلسل فيه حلقات مخرومة حاله منها: «أشاهده» لا يُكتب عليه', q.films.t70593 === undefined && Object.keys(q.eps.t70593).length === 3, [q.films.t70593]);
+  // وما لم يُعرض بعد: لا «أشاهده»، و«سأشاهده» وحده
+  await page.evaluate(() => { localStorage.setItem('filmsg.pending', JSON.stringify([{ film: { id: 't9990300', tmdb: 9990300, kind: 'tv', title: 'Future Lantern', year: 2027, lang: 'ko', date: '2027-03-01', status: 'In Production', genres: [18], seasons: 1, episodes: 12, sa: [[1, 12, 0]], src: 'added', addedAt: new Date().toISOString() } }]));
+    const p = JSON.parse(localStorage.getItem('filmsg.progress')); p.films.t9990300 = 'now'; localStorage.setItem('filmsg.progress', JSON.stringify(p)); });
+  await page.goto('about:blank'); await page.goto(base + '/drama/#t9990300'); await page.waitForSelector('#sheet[open] .tv-acts'); await settle();
+  const fu = await page.evaluate(() => ({ acts: [...document.querySelectorAll('#sheet .tv-acts .btn')].map(b => b.textContent.trim()), cls: document.getElementById('f-t9990300')?.className || '' }));
+  check('وما لم يُعرض بعد: «سأشاهده» وحده بلا «أشاهده»، و«أشاهده» وصل إليه من جهاز آخر يُعدّ «سأشاهده»', fu.acts.join('|') === 'سأشاهده' && /\bnext\b/.test(fu.cls), fu);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+
 console.log('\n== المقاسات');
-for (const [name, w, h, touch] of [['desktop', 1280, 860, false], ['phone', 390, 844, true], ['fold-cover', 344, 882, true], ['small', 320, 640, true]]) {
-  const { ctx, page, errs } = await open({ w, h, touch });
-  const m = await page.evaluate(() => { const t = document.querySelector('.top'), kids = [...t.children].filter(x => x.offsetParent && !x.classList.contains('tally') && x.getBoundingClientRect().width), mid = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+// والعين مغمضة (زائر) ومفتوحة (أجهزة صاحب الموقع، E119: تفتح وحدها ومعها زر الصور): على الشاشة الضيقة ينزل زرّاها إلى سطر العدّ في آخره
+for (const [name, w, h, touch] of [['desktop', 1280, 860, false], ['phone', 390, 844, true], ['fold-cover', 344, 882, true], ['small', 320, 640, true]]) for (const eye of [false, true]) {
+  const { ctx, page, errs } = await open({ w, h, touch, pass: eye ? ['filmsg.pass', 'pw'] : null }), down = eye && w < 390, tag = `${name}، العين ${eye ? 'مفتوحة' : 'مغمضة'}`;
+  const m = await page.evaluate(down => { const t = document.querySelector('.top'), mid = x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; };
+    const kids = [...t.children].filter(x => x.offsetParent && !x.classList.contains('tally') && !(down && x.classList.contains('r18w')) && x.getBoundingClientRect().width), w18 = t.querySelector(':scope > .r18w'), ta = t.querySelector(':scope > .tally');
+    const a = ta.getBoundingClientRect(), b = w18.getBoundingClientRect();
     return { over: document.documentElement.scrollWidth - innerWidth, one: kids.every(x => Math.abs(mid(x) - mid(kids[0])) < 22), kids: kids.map(x => [x.className || x.tagName, Math.round(mid(x))]), mdl: !!document.querySelector('.top .mdl-b').offsetParent, trk: !!document.querySelector('.top .lbx-b').offsetParent,
-      small: [...document.querySelectorAll('.top button, .top a, .bar .row button')].filter(b => b.offsetParent && (b.getBoundingClientRect().width < 40 || b.getBoundingClientRect().height < 40)).map(b => b.className) }; });
-  check(`${name}: بلا تمدد أفقي، والرأس في سطر واحد (زر Trakt فيه، و${w > 860 ? 'MyDramaList بجانبه' : 'MyDramaList في نافذته'})، وأهداف لمس 40 فأكثر`, m.over <= 0 && m.one && m.trk && m.mdl === (w > 860) && !m.small.length, m);
-  if (w > 860) await page.click('.top .mdl-b'); else { await page.click('.top .lbx-b'); await page.waitForSelector('#trk[open] [data-act=mdl]'); await page.click('#trk [data-act=mdl]'); }
-  await page.waitForSelector('#mdl[open]'); await page.waitForTimeout(200); check(`${name}: نافذة Trakt تُغلق حين يُفتح الاستيراد منها`, !(await page.evaluate(() => document.getElementById('trk').open)));
-  const g = await page.evaluate(() => { const d = document.getElementById('mdl').getBoundingClientRect(); return { inside: d.left >= 0 && d.right <= innerWidth + 1, ta: document.getElementById('md-text').getBoundingClientRect().width }; });
-  check(`${name}: نافذة الاستيراد في الشاشة`, g.inside && g.ta > 200, g);
-  check(`${name}: بلا أخطاء`, !errs.length, errs);
+      open: document.querySelector('.top .r18').getAttribute('aria-pressed') === 'true', pics: !document.querySelector('.top .r18-eye').hidden, low: Math.abs(mid(w18) - mid(ta)) < 22 && (b.right <= a.left + 1 || a.right <= b.left + 1) && b.left >= 0, row1: Math.abs(mid(w18) - mid(kids[0])) < 22,
+      small: [...document.querySelectorAll('.top button, .top a, .bar .row button')].filter(b => b.offsetParent && (b.getBoundingClientRect().width < 40 || b.getBoundingClientRect().height < 40)).map(b => b.className) }; }, down);
+  check(`${tag}: بلا تمدد أفقي، والرأس في سطر واحد${down ? ' وزرّا العين في آخر سطر العدّ' : ''} (زر Trakt فيه، و${w > 860 ? 'MyDramaList بجانبه' : 'MyDramaList في نافذته'})، وأهداف لمس 40 فأكثر`,
+    m.over <= 0 && m.one && m.trk && m.mdl === (w > 860) && !m.small.length && m.open === eye && m.pics === eye && (down ? m.low : m.row1), m);
+  if (eye) { if (w > 860) await page.click('.top .mdl-b'); else { await page.click('.top .lbx-b'); await page.waitForSelector('#trk[open] [data-act=mdl]'); await page.click('#trk [data-act=mdl]'); }
+    await page.waitForSelector('#mdl[open]'); await page.waitForTimeout(200); check(`${name}: نافذة Trakt تُغلق حين يُفتح الاستيراد منها`, !(await page.evaluate(() => document.getElementById('trk').open)));
+    const g = await page.evaluate(() => { const d = document.getElementById('mdl').getBoundingClientRect(); return { inside: d.left >= 0 && d.right <= innerWidth + 1, ta: document.getElementById('md-text').getBoundingClientRect().width }; });
+    check(`${name}: نافذة الاستيراد في الشاشة`, g.inside && g.ta > 200, g); }
+  check(`${tag}: بلا أخطاء`, !errs.length, errs);
   await ctx.close(); }
 
 await browser.close(); server.close();

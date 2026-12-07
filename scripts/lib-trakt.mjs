@@ -90,14 +90,16 @@ export function sPut(st, id, f, v, t, src) { const it = st.items[id] ||= { e: {}
   if (cur && cur[1] > t) return false; if (cur && cur[0] === v) { if (t > cur[1]) cur[1] = t; return false; }
   if (!cur && !v) return false; const x = [v, t, src, ++st.rev]; if (f === 'l') it.l = x; else it.e[f] = x; return true; }
 const EP = /^\d+-\d+$/;
-// سجل البوابة كله أول مرة: دليلا DC ومارفل { tvرقم: { e: [حلقات]، l } }، وقائمة أفلامي { tرقم: watched أو next }. يجمع ولا يمحو
+// سجل البوابة كله أول مرة: دليلا DC ومارفل { tvرقم: { e: [حلقات]، l } }، وقائمة أفلامي { tرقم: watched أو next أو now }. يجمع ولا يمحو
+// وl في المحور: 1 «سأشاهده» (قائمة المشاهدة في Trakt)، و2 «أشاهده» قبل أن تخرم حلقة (E119: في Trakt قائمة المشاهدة أيضاً، فلا «أشاهده» هناك بلا حلقة،
+// والمحور يحمله باسمه فيصل الأجهزة الأخرى «أشاهده» لا «سأشاهده»)، و0 خارجها
 export function bootFrom(st, g, full) { for (const [k, v] of Object.entries(full || {})) { let m = /^tv(\d+)$/.exec(k);
     if (m && v && typeof v === 'object') { for (const ep of v.e || []) if (EP.test(ep)) sPut(st, m[1], ep, 1, 0, g); if (v.l) sPut(st, m[1], 'l', 1, 0, g); continue; }
-    if ((m = /^t(\d+)$/.exec(k))) { if (v === 'watched') st.pa[m[1]] ||= 1; else if (v === 'next') sPut(st, m[1], 'l', 1, 0, g); } } }
+    if ((m = /^t(\d+)$/.exec(k))) { if (v === 'watched') st.pa[m[1]] ||= 1; else if (v === 'next' || v === 'now') sPut(st, m[1], 'l', v === 'now' ? 2 : 1, 0, g); } } }
 // تعديل من الصفحة: tvرقم|م-ح أو tvرقم|l مع on، أو tرقم مع s (قائمة أفلامي)
 export function applyEdit(st, g, e) { const k = String(e?.id || ''), t = +e?.t || now(); let m;
   if ((m = /^tv(\d+)\|(\d+-\d+|l)$/.exec(k))) return sPut(st, m[1], m[2], e.on ? 1 : 0, t, g);
-  if ((m = /^t(\d+)$/.exec(k))) { if (e.s === 'watched') st.pa[m[1]] = t; else delete st.pa[m[1]]; sPut(st, m[1], 'l', e.s === 'next' ? 1 : 0, t, g); } }
+  if ((m = /^t(\d+)$/.exec(k))) { if (e.s === 'watched') st.pa[m[1]] = t; else delete st.pa[m[1]]; sPut(st, m[1], 'l', e.s === 'next' ? 1 : e.s === 'now' ? 2 : 0, t, g); } }
 const knownAll = st => new Set([...Object.values(st.known).flat().map(String), ...Object.keys(st.kx || {})]);
 // السحب الناقص (انتهى وقته) يُدخل ما وصل من إضافات وحدها: لا إزالة، ولا حكم على مسلسل لم يصل
 // ومسلسل لم يدخل الظل بعد (أول مزامنة له) يجمع ولا يمحو: ما شوهد في Trakt يصير مشاهَداً ولو أُزيلت علامته هنا قبل الربط
@@ -109,7 +111,8 @@ export function sMerge(st, R) { const K = knownAll(st), sh = st.sh ||= { e: {}, 
     for (const [k, t] of Object.entries(re)) { delete st.pend[id + '|' + k]; delete st.nf[id + '|' + k]; if (se[k]) continue; se[k] = 1;
       const cur = st.items[id]?.e?.[k], off = cur && !cur[0]; sPut(st, id, k, 1, first && off ? cur[1] + 1 : off ? Math.max(t, st.okAt || 0, st.rm?.[id + '|' + k] || 0) : t, 'trakt'); }
     for (const k of Object.keys(se)) if (!re[k]) gone.push([id, k]);
-    if (r?.l && !sh.l[id]) { sh.l[id] = 1; const cur = st.items[id]?.l; sPut(st, id, 'l', 1, first && cur && !cur[0] ? cur[1] + 1 : r.l, 'trakt'); }
+    // و«أشاهده» (2) في قائمة المشاهدة هناك كما ينبغي: لا يصير «سأشاهده» بظهوره فيها (لو فات تسجيلُ إرساله في الظل)
+    if (r?.l && !sh.l[id]) { sh.l[id] = 1; const cur = st.items[id]?.l; if (cur?.[0] !== 2) sPut(st, id, 'l', 1, first && cur && !cur[0] ? cur[1] + 1 : r.l, 'trakt'); }
     else if (!r?.l && sh.l[id]) gone.push([id, 'l']); }
   // ما أُرسل ولم يظهر بعد ربع ساعة: لا يعرفه Trakt. والسحب الناقص لا يحكم على مسلسل لم تصل صفحته بعد (E118)
   for (const [key, t] of Object.entries(st.pend)) { const [id, k] = key.split('|'); if (R.items[id]?.e?.[k]) delete st.pend[key]; else if ((R.complete || R.items[id]) && t1 - t > 15 * 60e3) { delete st.pend[key]; st.nf[key] = 1; } }

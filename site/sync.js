@@ -13,7 +13,7 @@
 // - التجاوز في سلاسل الأفلام والألعاب (E115): s|المفتاح ← 1 لكل خطوة تجاوزتها البوصلة (skip في السجل: m<رقم> أو t<رقم> للأفلام، ورقم اللعبة).
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-', CFG = 'guides.fb', META = 'guides.sync', LEGACY = 'guides';
 const GUIDES = { dc: 'dcg.progress', marvel: 'marvelg.progress', fate: 'fateg.progress', films: 'filmsg.progress', games: 'gamesg.progress', anime: 'animeg.progress' };
-const OK = { w: ['watched', 'watching', 'list', 'skip'], f: ['watched', 'next'], g: ['play', 'new', 'done', 'seen'], a: ['watching', 'completed', 'hold', 'dropped', 'plan'] };
+const OK = { w: ['watched', 'watching', 'list', 'skip'], f: ['watched', 'next', 'now'], g: ['play', 'new', 'done', 'seen'], a: ['watching', 'completed', 'hold', 'dropped', 'plan'] };
 // قيم الألعاب غير القائمة: رمز منصة، وتاريخ، وعدد ساعات. وكل علامة لعبة تقابل حقلاً في سجلها
 // وقيم الأنمي غير القائمة: عدد حلقات، وتقييم من 1 إلى 10، وتاريخ قد يكون سنة فقط أو سنة وشهراً (كما في MyAnimeList)، ووقت الإضافة بالملّي ثانية (i، E99)
 const FORM = { n: /^[a-z0-9]{2,10}$/, d: /^\d{4}-\d{2}-\d{2}$/, h: /^\d{1,5}$/, p: /^\d{1,5}$/, r: /^(10|[1-9])$/, b: /^\d{4}(-\d{2}(-\d{2})?)?$/, z: /^\d{4}(-\d{2}(-\d{2})?)?$/, i: /^\d{13}$/ };
@@ -25,7 +25,7 @@ const ls = { get: k => { try { return localStorage.getItem(k); } catch { return 
 const json = (k, d) => { try { return JSON.parse(ls.get(k)) ?? d; } catch { return d; } };
 
 // السجل ⇄ علامات مسطّحة: w|العمل ← حالته، e|العمل|الموسم-الحلقة ← 1، f|الفيلم ← حالته. «درع الحرق» إعداد للجهاز ولا يُزامَن.
-// وقائمة أفلامي: f|الفيلم أو المسلسل ← حاله، وحلقات مسلسلاتها e|tرقمه|الموسم-الحلقة ← 1 (E106)
+// وقائمة أفلامي: f|الفيلم أو المسلسل ← حاله (والمسلسل now: «أشاهده» قبل أن تخرم حلقة، E119)، وحلقات مسلسلاتها e|tرقمه|الموسم-الحلقة ← 1 (E106)
 const blank = id => id === 'films' ? { films: {} } : id === 'games' ? { games: {} } : id === 'anime' ? { v: 1, a: {} } : { v: 1, works: {}, eps: {}, shield: true };
 function flat(id, s) { const o = {};
   if (id === 'films') { for (const [k, v] of Object.entries(s.films || {})) if (v) o['f|' + k] = v; for (const [w, eps] of Object.entries(s.eps || {})) for (const e of Object.keys(eps || {})) o[`e|${w}|${e}`] = 1;

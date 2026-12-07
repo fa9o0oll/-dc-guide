@@ -151,7 +151,7 @@ console.log('\n== بطاقة المسلسل وحلقاتها');
   await page.click('#sheet [data-act=close]'); await page.waitForFunction(() => !document.querySelector('#sheet[open]')); await page.waitForTimeout(200);
   await tap('#f-t1891 [data-act=open]'); await page.waitForSelector('#sheet[open] #tvacts [data-act=tv-all]');
   r = await page.evaluate(() => [...document.querySelectorAll('#tvacts .btn')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join());
-  check('مسلسل لم تبدأه: «سأشاهده» (مضغوط إن كان فيها) و«شاهدته من قبل»، و«ابدأ من أوله» بالحلقة الأولى', r === 'سأشاهده*,شاهدته من قبل' && await page.textContent('#tvnext h3') === 'ابدأ من أوله', r);
+  check('مسلسل لم تبدأه: «سأشاهده» (مضغوط إن كان فيها) و«أشاهده» (E119) و«شاهدته من قبل»، و«ابدأ من أوله» بالحلقة الأولى', r === 'سأشاهده*,أشاهده,شاهدته من قبل' && await page.textContent('#tvnext h3') === 'ابدأ من أوله', r);
   await tap('#tvacts [data-act=tv-all]'); check('«شاهدته من قبل» يسأل أولاً بعدد الحلقات', /تعلّم 22 حلقة مشاهَدة؟/.test(await page.textContent('#tvacts')));
   await tap('#tvacts [data-act=tv-all-yes]'); p = await P();
   check('وبعد «نعم»: حلقاته المعروضة كلها، وأكملته، وخرج من «التالي»', Object.keys(p.eps.t1891).length === 22 && !p.films.t1891 && await page.textContent('#tvnext h3') === 'أكملته', [Object.keys(p.eps.t1891).length, p.films.t1891]);

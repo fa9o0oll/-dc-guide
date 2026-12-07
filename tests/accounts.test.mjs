@@ -374,6 +374,19 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
     r = await films({ since: r.j.rev, known: [500, 600, 700, 800] });
     check('وفي البناء نفسه تُجمع أرقام المسلسلات ولا تُستبدل: جهاز لم يرَ المضاف لا يمحوه', (await S.get('series')).known.films.includes(950), (await S.get('series')).known.films);
     r = await films({ since: r.j.rev, edits: [{ id: 't950', s: null, t: Date.now() }] }); check('وإزالته من «سأشاهده» تصل أيضاً', !TR.wl.has(950), [...TR.wl.keys()]);
+    // «أشاهده» قبل أن تخرم حلقة (E119): في Trakt قائمة المشاهدة (لا «أشاهده» هناك بلا حلقة)، والمحور يحمله باسمه (l = 2)
+    { r = await films({ since: r.j.rev, edits: [{ id: 't950', s: 'now', t: Date.now() }] }); const l1 = (await S.get('series')).items[950].l;
+      check('«أشاهده» يصل قائمة المشاهدة في Trakt، والمحور يحمله باسمه (2)، ولا ينتظر شيئاً', TR.wl.has(950) && l1[0] === 2 && r.j.links.trakt.q.wait === 0, [l1, [...TR.wl.keys()], r.j.links.trakt.q]);
+      // ظهوره في قائمة المشاهدة هناك لا يقلبه «سأشاهده» ولو فات الظلَّ تسجيلُ إرساله
+      { const sx = await S.get('series'); delete sx.sh.l[950]; sx.mark = ''; await S.set('series', sx); } r = await films({ since: r.j.rev }); const l2 = (await S.get('series')).items[950].l;
+      check('وظهوره في قائمة المشاهدة هناك (والظل فاته) لا يقلبه «سأشاهده»', l2[0] === 2 && !r.j.changes.some(c => c.id === 't950'), [l2, r.j.changes]);
+      // و«سأشاهده» بعده 1، والإلغاء يُخرجه منها
+      r = await films({ since: r.j.rev, edits: [{ id: 't950', s: 'next', t: Date.now() + 1 }] }); const l3 = (await S.get('series')).items[950].l[0];
+      r = await films({ since: r.j.rev, edits: [{ id: 't950', s: 'now', t: Date.now() + 2 }] }); r = await films({ since: r.j.rev, edits: [{ id: 't950', s: null, t: Date.now() + 3 }] });
+      check('و«سأشاهده» بعده يصير 1 وقائمة المشاهدة باقية، والإلغاء يُخرجه منها', l3 === 1 && !TR.wl.has(950) && (await S.get('series')).items[950].l[0] === 0, [l3, [...TR.wl.keys()]]);
+      // وسجل الصفحة كله (أول ربط) يحمله «أشاهده»
+      const { bootFrom, seriesBlank } = await import('../scripts/lib-trakt.mjs'), sb = seriesBlank(); bootFrom(sb, 'films', { t951: 'now', t952: 'next', t953: 'watched' });
+      check('وسجل الصفحة كله يحمل «أشاهده» (2) و«سأشاهده» (1)، و«شاهدته» طلب المسلسل كله', sb.items[951].l[0] === 2 && sb.items[952].l[0] === 1 && !!sb.pa[953], sb.items); }
     // مسلسل جديد في مكتبتك هناك: يصل الصفحة في الحال (fresh) لتعرضه ببطاقته، قبل دفعة الإضافة والبناء
     { const sf = await S.get('series'); sf.imp[999] = 1; sf.imp[501] = Date.now() - 7 * 3600e3; await S.set('series', sf); }   // دفعات قديمة: ما أُزيل من القائمة، وما تخطّاه البناء
     trShow(960, [2], { '1-1': '2026-12-06T10:00:00.000Z' }); r = await films({ since: r.j.rev }); const fr = r.j.fresh.map(x => x.tmdb);

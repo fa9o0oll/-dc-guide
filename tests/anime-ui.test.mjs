@@ -32,6 +32,9 @@ const browser = await chromium.launch();
 for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }, false], ['fold-cover', { width: 369, height: 905 }, true], ['fold-main', { width: 707, height: 823 }, true]].filter(x => !process.env.SIZES || process.env.SIZES.split(',').includes(x[0]))) {
   console.log(`\n== ${name} ${viewport.width}×${viewport.height}`);
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: shots ? 2 : 1, locale: 'ar-SA' }), page = await ctx.newPage(), errs = [], asked = [];
+  // كلمة سر الموقع تُحفظ أثناء الفحص («ترجمها لي»)، فيصير جهاز صاحب الموقع والعين تفتح وحدها (E119). الفحوص هنا تفترض الفلتر قائماً أول كل زيارة:
+  // هذا المتصفح «جهاز مشترك» (adult.auto = 0)، وفتحها وحدها يُفحص آخر قسم الفلتر
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('auto0')) { sessionStorage.setItem('auto0', '1'); localStorage.setItem('adult.auto', '0'); } } catch {} });
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.route(/cdn\.myanimelist\.net|image\.tmdb\.org/, r => r.fulfill({ contentType: 'image/svg+xml', body: /w780|w1280/.test(r.request().url()) ? svg(640, 360, '#5a3d8a') : svg(300, 440, '#2f6f9f') }));
   // SIMKL المُحاكى: الرمز، ثم «لم يوافق بعد» مرة، ثم رمز الدخول، ثم النشاط والقائمة. كل طلب يجب أن يحمل معرّف التطبيق واسمه ونسخته
@@ -783,6 +786,14 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
       && await page.evaluate(() => JSON.parse(localStorage.getItem('animeg.added'))[70010]?.ad === 1 && document.querySelector('.top .r18-eye').hidden && !document.querySelector('#grid [data-ad]')), [await cells(), await tallyN(), await toastText()]);
     await page.evaluate(() => sessionStorage.setItem('adult.anime', '1')); await page.goto('about:blank'); await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel');
     check('الدخول إلى البوابة من جديد يبدأ والفلتر قائم دائماً', !(await lifted()) && await page.evaluate(() => sessionStorage.getItem('adult.anime') === null));
+    // جهاز صاحب الموقع (E119): فيه كلمة سر الموقع، فكل زيارة تبدأ والعين مفتوحة وأعمال +18 في القائمة وصورها مغطاة، وتُقفل لهذه الجلسة إن أراد
+    await page.evaluate(() => { localStorage.setItem('animeg.pass', localStorage.getItem('animeg.pass') || 'open-sesame'); localStorage.removeItem('adult.auto'); }); await page.goto('about:blank'); await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel');
+    await tap('#lists [data-l=all]'); const own = await page.evaluate(() => ({ ad: document.querySelectorAll('#grid [data-ad]').length, shown: document.documentElement.hasAttribute('data-r18-open'), pics: !document.querySelector('.top .r18-eye').hidden,
+      blur: [...document.querySelectorAll('#grid [data-ad] img')].every(i => /blur/.test(getComputedStyle(i).filter)) }));
+    check('جهاز صاحب الموقع: كل زيارة تبدأ والعين مفتوحة وأعمال +18 في القائمة، وصورها مغطاة وزر الصور بجانب العين', await lifted() && own.ad > 0 && !own.shown && own.pics && own.blur && await tallyN() > n0, [own, await tallyN(), n0]);
+    await eye(false); await page.reload(); await page.waitForSelector('#grid .cel'); const kept = await lifted(); await page.goto('about:blank'); await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel');
+    check('وتُقفل إن أراد: تبقى مقفلة بالتحديث، والزيارة الجديدة تبدأ مفتوحة من جديد', !kept && await lifted(), kept);
+    await page.evaluate(() => localStorage.setItem('adult.auto', '0')); await page.goto('about:blank'); await page.goto(base + '/anime/'); await page.waitForSelector('#grid .cel');
     // ---------- E66: البحث لا يبقى معلّقاً. Jikan تعطّل فيُسأل AniList، ونتائجه بأرقام MyAnimeList ويقال من أين جاءت؛ وإن تعطّلا معاً فرسالة وزر يعيد البحث
     { const al = []; let alOk = true; const media = [
         { idMal: 88001, title: { romaji: 'Fallback Show', english: 'Fallback' }, format: 'TV', episodes: 24, startDate: { year: 2023 }, coverImage: { medium: 'https://s4.anilist.co/file/a/88001.jpg' }, isAdult: false },

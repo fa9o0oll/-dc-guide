@@ -80,12 +80,14 @@ async function mockApi(page) {
     return r.fulfill({ status: 400, body: '{}' }); });
 }
 const browser = await chromium.launch();
-async function open(width, height, mobile, extra = {}) {
+// pass: كلمة سر الموقع محفوظة في المتصفح، وnull: زائر. والعين لا تُفتح وحدها هنا (adult.auto = 0) كما كانت قبل E119:
+// الفحوص تفترض الفلتر قائماً أول كل زيارة، وفتحها وحدها على جهاز صاحب الموقع يُفحص آخر قسم +18
+async function open(width, height, mobile, extra = {}, pass = 'test') {
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, locale: 'ar-SA', ...extra }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && !/favicon|404|Failed to load/.test(m.text()) && errs.push(m.text()));
   await page.route(/images\.igdb\.com/, r => r.fulfill({ contentType: 'image/svg+xml', body: /t_cover/.test(r.request().url()) ? svg(264, 374) : svg(1280, 720) }));
   await page.route(/image\.tmdb\.org/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(342, 513) }));
-  await page.addInitScript(p => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('gamesg.progress', p); localStorage.setItem('gamesg.pass', 'test'); } } catch {} }, JSON.stringify(progress));   // وصفحة about:blank بلا تخزين
+  await page.addInitScript(([p, pw]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('gamesg.progress', p); if (pw) localStorage.setItem('gamesg.pass', pw); localStorage.setItem('adult.auto', '0'); } } catch {} }, [JSON.stringify(progress), pass]);   // وصفحة about:blank بلا تخزين
   await mockApi(page); return { ctx, page, errs };
 }
 // رابط بطاقة بعد إغلاق أخرى بـEsc: الإغلاق يرجع في السجل، وقد يصل رجوعه بعد طلب الرابط فيغلق ما فُتح للتو (سباق في أداة الفحص لا في الصفحة)، فيُعاد الطلب
@@ -572,8 +574,9 @@ const shown = page => page.evaluate(() => [...document.querySelectorAll('#grid .
   await m.ctx.close(); }
 
 // ---------- فلتر +18 (E65): ألعاب سمة Erotic لا تظهر حتى تُفتح العين أعلى الصفحة، فتندمج في القائمة نفسها وبحثها وإضافتها وأعدادها في مكانها بلا تحميل، وأغلفتها مغطاة
+// زائراً (بلا كلمة سر الموقع)؛ وعلى جهاز صاحب الموقع العين تفتح وحدها والصور مغطاة (E119، آخر هذا القسم)
 for (const [name, w, h, mobile] of [['+18', 1440, 900, false], ['+18 (cover)', 369, 905, true]]) { console.log('== ' + name);
-  const { ctx, page, errs } = await open(w, h, mobile), tap = async sel => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); return mobile ? l.tap() : l.click(); };
+  const { ctx, page, errs } = await open(w, h, mobile, {}, null), tap = async sel => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); return mobile ? l.tap() : l.click(); };
   // العين تبدّل في مكانها: علامة تُكتب في الصفحة قبل اللمس وتبقى بعده، فلا تحميل جديد
   const eye = async on => { await page.evaluate(() => { window.__same = 1; }); await tap('.top .r18'); await page.waitForFunction(on => document.querySelector('.top .r18').getAttribute('aria-pressed') === String(on), on); await page.waitForTimeout(350); };
   const same = () => page.evaluate(() => window.__same === 1), toastNow = () => page.evaluate(() => document.querySelector('#toast')?.textContent || ''), allN = () => page.evaluate(() => [...document.querySelectorAll('#mm-menu .mi')].find(b => b.dataset.v === 'all').querySelector('.n').textContent);
@@ -637,6 +640,7 @@ for (const [name, w, h, mobile] of [['+18', 1440, 900, false], ['+18 (cover)', 3
   await tap('.bar .r18w.dock .r18-eye'); await page.waitForFunction(() => !document.documentElement.hasAttribute('data-r18-open'));
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForFunction(() => !document.querySelector('.bar').classList.contains('docked'));
   check(`${name}: وعاد الرأس: نسخة الشريط مخفية لا تُضغط`, await page.evaluate(() => document.querySelector('.bar .r18w.dock').getAttribute('aria-hidden') === 'true' && document.querySelector('.bar .r18w.dock .r18').tabIndex === -1));
+  await page.evaluate(() => localStorage.setItem('gamesg.pass', 'test'));   // الإضافة بكلمة السر المحفوظة (ولا يتغير شيء في الصفحة المفتوحة)
   const a0 = asked.length; await tap('.top [data-act=add]'); await page.waitForSelector('#add[open]'); check(`${name}: نافذة الإضافة هي نفسها والفلتر مرفوع`, (await page.textContent('#add-h')).trim() === 'أضف لعبة' && !/\+\s*18/.test(await page.textContent('#add')));
   await page.fill('#add-q', 'nothing here'); await page.press('#add-q', 'Enter'); await page.waitForFunction(() => /لم أجد/.test(document.querySelector('#add-msg')?.textContent || ''));
   check(`${name}: بحث بلا نتيجة يقول رسالته المعتادة`, await page.evaluate(() => { const t = document.querySelector('#add-msg').textContent; return /لم أجد لعبة باسم «nothing here»/.test(t) && !/للبالغين/.test(t) && !document.querySelector('.cand'); }), await page.textContent('#add-msg'));
@@ -656,8 +660,20 @@ for (const [name, w, h, mobile] of [['+18', 1440, 900, false], ['+18 (cover)', 3
   check(`${name}: والفلتر قائم: لا سلسلة +18 بين السلاسل، وسلسلة GTA بلا جزئها +18 ولا يُعدّ`, await page.evaluate(() => { const fr = [...document.querySelectorAll('#series .fr')], gta = fr.find(x => /Grand Theft Auto/.test(x.querySelector('h3').textContent));
     return !fr.some(x => /Sample Night/.test(x.textContent)) && !/Grand Theft Night/.test(gta.textContent) && !gta.querySelector('[data-ad]') && /لعبتان/.test(gta.querySelector('header span').textContent); }), await page.evaluate(() => [...document.querySelectorAll('#series .fr header')].map(h => h.textContent.trim())));
   await tap('.tabs [data-v=grid]'); await page.waitForSelector('#grid .gc');
-  await page.evaluate(() => sessionStorage.setItem('adult.games', '1')); await page.goto('about:blank'); await page.goto(`${base}/games/`); await page.waitForSelector('#grid .gc');
-  check(`${name}: الدخول من جديد يبدأ والفلتر قائم دائماً`, await page.evaluate(() => document.querySelector('.top .r18').getAttribute('aria-pressed') === 'false' && sessionStorage.getItem('adult.games') === null && !document.querySelector('#grid [data-ad]')));
+  await page.evaluate(() => { sessionStorage.setItem('adult.games', '1'); localStorage.removeItem('gamesg.pass'); }); await page.goto('about:blank'); await page.goto(`${base}/games/`); await page.waitForSelector('#grid .gc');
+  check(`${name}: الدخول من جديد يبدأ والفلتر قائم دائماً لزائر (بلا كلمة سر الموقع)، ولو فُتحت العين عنده من قبل`, await page.evaluate(() => document.querySelector('.top .r18').getAttribute('aria-pressed') === 'false' && sessionStorage.getItem('adult.games') === null && !document.querySelector('#grid [data-ad]')));
+  // جهاز صاحب الموقع (E119: «خل العين +18 دايما مفتوحه عندي بشكل افتراضي وانا اقفلها لو ابي .. بس خل التغبيش مفعل بشكل افتراضي»)
+  const st = () => page.evaluate(() => ({ open: document.querySelector('.top .r18').getAttribute('aria-pressed'), pics: !document.querySelector('.top .r18-eye').hidden, shown: document.documentElement.hasAttribute('data-r18-open'),
+    ad: [...document.querySelectorAll('#grid .gc[data-ad]')].length, covered: [...document.querySelectorAll('#grid .gc[data-ad] .cover')].every(c => c.classList.contains('x18') && /blur/.test(getComputedStyle(c.querySelector('img')).filter)) }));
+  await page.evaluate(() => { localStorage.setItem('gamesg.pass', 'test'); localStorage.removeItem('adult.auto'); }); await page.goto('about:blank'); await page.goto(`${base}/games/`); await page.waitForSelector('#grid .gc'); await page.waitForTimeout(300); const o1 = await st();
+  check(`${name}: جهاز صاحب الموقع (فيه كلمة سر الموقع): كل زيارة تبدأ والعين مفتوحة وألعاب +18 في القائمة، وصورها مغطاة وزر الصور بجانب العين`, o1.open === 'true' && o1.pics && !o1.shown && o1.ad === 3 && o1.covered && +(await allN()) === n0 + 3, [o1, await allN()]);
+  await eye(false); await page.reload(); await page.waitForSelector('#grid .gc'); await page.waitForTimeout(300); const o2 = await st();
+  await page.goto('about:blank'); await page.goto(`${base}/games/`); await page.waitForSelector('#grid .gc'); await page.waitForTimeout(300); const o3 = await st();
+  check(`${name}: وتُقفل إن أراد: تبقى مقفلة بالتحديث، والزيارة الجديدة تبدأ مفتوحة من جديد`, o2.open === 'false' && !o2.pics && o2.ad === 0 && o3.open === 'true' && o3.ad === 3 && o3.covered, [o2, o3]);
+  await tap('#grid .gc[data-ad] .cover'); await page.waitForSelector('#sheet[open] .x18[data-act=bare]'); await tap('#sheet .x18[data-act=bare]'); await page.waitForTimeout(300);
+  check(`${name}: والتغبيش يُزال بلمسه في بطاقتها (لعبتها وحدها)`, await page.evaluate(() => document.querySelector('#sheet-body').hasAttribute('data-r18-bare') && !document.documentElement.hasAttribute('data-r18-open') && [...document.querySelectorAll('#grid .gc[data-ad]')].filter(g => g.hasAttribute('data-r18-bare')).length === 1));
+  await page.evaluate(() => localStorage.setItem('adult.auto', '0')); await page.goto('about:blank'); await page.goto(`${base}/games/`); await page.waitForSelector('#grid .gc'); await page.waitForTimeout(300); const o4 = await st();
+  check(`${name}: وجهاز فيه كلمة السر وفيه adult.auto = 0 (جهاز مشترك) لا تُفتح فيه وحدها`, o4.open === 'false' && o4.ad === 0, o4);
   check(`${name}: بلا أخطاء برمجية`, !errs.length, errs);
   await ctx.close(); }
 

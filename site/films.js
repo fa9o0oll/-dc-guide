@@ -37,7 +37,7 @@ const XKIND = { tv: 'مسلسل', anime: 'أنمي', game: 'لعبة', short: '�
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-3.5-5 3.5z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-3.5-5 3.5z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6.3v11.4l9.2-5.7z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11.5" rx="2"/><path d="M9 3.5l3 3 3-3M8 21h8"/></symbol>
 <symbol id="i-film" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 3.5v17M15.5 3.5v17M4.5 8h4M4.5 12h4M4.5 16h4M15.5 8h4M15.5 12h4M15.5 16h4"/></symbol><symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></symbol>
 <symbol id="i-roll" viewBox="0 0 24 24"><path d="M4 7.5h3c2 0 3.2 1.2 4.5 4.5s2.5 4.5 4.5 4.5h4M4 16.5h3c1.1 0 1.9-.4 2.7-1.3M20 7.5h-4c-1.1 0-1.9.4-2.7 1.3M17.5 5L20 7.5 17.5 10M17.5 14l2.5 2.5-2.5 2.5"/></symbol></defs></svg>`;
@@ -85,9 +85,11 @@ const ui = { q: '', status: 'todo', genre: '', decade: '', prov: '', sort: 'list
 // ---------- المسلسلات (E106): قاعة ثانية في القائمة نفسها، وكل مسلسل «تذكرة موسم» تُخرم ثقوبها حلقةً حلقة.
 // سجل الحلقات P.eps[المسلسل] = { 'الموسم-الحلقة': 1 } (والمسلسل tرقمه في TMDB)، يزامَن بين الأجهزة (sync.js: e|المسلسل|م-ح) ومع Trakt حلقةً حلقة
 // (tvرقم|م-ح، المحور series في scripts/lib-trakt.mjs). و«سأشاهده» على المسلسل كله (P.films = next كـ«التالي» في الأفلام، قائمة المشاهدة في Trakt؛
-// اسمه في هذه القاعة «سأشاهده» لا «التالي» فلا يختلط بـ«حلقتك التالية»، E108).
+// اسمه في هذه القاعة «سأشاهده» لا «التالي» فلا يختلط بـ«حلقتك التالية»، E108). و«أشاهده» قبل أن تخرم حلقة (P.films = now، E119): تشاهده الآن
+// وحلقتك التالية أولاه؛ في Trakt قائمة المشاهدة كـ«سأشاهده» (لا «أشاهده» هناك بلا حلقة)، والمحور يحمله باسمه (l = 2) فلا ينقلب على جهاز آخر.
+// وكلاهما يسقط بأول حلقة تخرمها، والتراجع عنها يعيده.
 // وP.lw[المسلسل]: آخر ما شاهدت منه على هذا الجهاز (لترتيب «آخر ما شاهدته»). ومن البناء f.sa: لكل موسم [رقمه، حلقاته، ما عُرض منها، أول حلقة إن لم تكن 1].
-// حاله من حلقاته: لم تبدأه (أو «التالي»)، تشاهده (بعد آخر حلقة شاهدتها حلقة معروضة)، لحقت عليه (يُعرض وما بعد آخر ما شاهدت لم يُعرض بعد)، أكملته (انتهى عرضه)
+// حاله من حلقاته: لم تبدأه (أو «التالي»)، تشاهده (بعد آخر حلقة شاهدتها حلقة معروضة، أو علّمته «أشاهده» وعُرض منه شيء)، لحقت عليه (يُعرض وما بعد آخر ما شاهدت لم يُعرض بعد)، أكملته (انتهى عرضه)
 const isTv = f => f?.kind === 'tv';
 const epsOf = id => P.eps?.[id] || {};
 const nEps = n => count(n, ['حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة', 'حلقة']), nSeasons = n => count(n, ['موسم واحد', 'موسمان', 'مواسم', 'موسماً', 'موسم']);
@@ -100,7 +102,8 @@ function airedKeys(f) { const out = []; for (const [s, , a, b = 1] of f.sa || []
 const totalEps = f => (f.sa || []).reduce((t, x) => t + x[1], 0) || f.episodes || 0;
 function tvProg(f) { const keys = airedKeys(f), e = epsOf(f.id), seen = keys.filter(k => e[k]).length, last = keys.findLastIndex(k => e[k]);
   const next = keys.slice(last + 1).find(k => !e[k]) || null, missed = last > 0 ? keys.slice(0, last).filter(k => !e[k]).length : 0;
-  const state = !seen ? (P.films[f.id] === 'next' ? 'next' : !keys.length && P.films[f.id] === 'watched' ? 'done' : '') : next ? 'watching' : ended(f) ? 'done' : 'caught';
+  const v = P.films[f.id], now = v === 'now' && (keys.length > 0 || airedTv(f));   // «أشاهده» بلا حلقة: لما لم يُعرض «سأشاهده»
+  const state = !seen ? (v === 'next' || v === 'now' && !now ? 'next' : now ? 'watching' : !keys.length && v === 'watched' ? 'done' : '') : next ? 'watching' : ended(f) ? 'done' : 'caught';
   const nx = next ? next.split('-').map(Number) : null, lastK = last >= 0 ? keys[last].split('-').map(Number) : null;
   return { seen, aired: keys.length, total: totalEps(f), next: nx, last: lastK, missed, state, season: nx?.[0] ?? (lastK ? (f.next && f.next.s > lastK[0] ? f.next.s : lastK[0]) : f.sa?.[0]?.[0] ?? 1) }; }
 // حال المسلسل للتصفية والعدّ: «شاهدته» في قاعة الأفلام يعني أكملته
@@ -207,6 +210,7 @@ function tvLine(f, p) { const row = (f.sa || []).find(x => x[0] === p.season), m
   if (p.state === 'done') return p.seen ? `أكملته: ${nEps(p.seen)}` : 'أكملته';
   if (!f.sa?.length && airedTv(f)) return f.episodes ? `${nEps(f.episodes)}${f.seasons > 1 ? ` في ${inSeasons(f.seasons)}` : ''}` : '';
   if (p.state === 'caught') return f.next && f.next.date > today ? `لحقت عليه، ${f.next.e === 1 ? `والموسم ${f.next.s} قادم` : `والحلقة ${f.next.e} قادمة`}` : 'لحقت عليه، وبانتظار حلقات أخرى';
+  if (p.state === 'watching' && !p.seen) return 'تشاهده الآن من أوله';
   if (p.state === 'watching' && row) { const seenS = Object.keys(epsOf(f.id)).filter(k => k.startsWith(p.season + '-')).length; return `${sn}شاهدت ${seenS} من ${row[1]}`; }
   if (!p.aired) return f.next ? `يبدأ بعد ${nDays(Math.max(0, daysTo(f.next.date)))}` : 'لم يُعرض بعد';
   return `${nEps(p.total)}${multi ? ` في ${inSeasons(f.sa.length)}` : ''}`; }
@@ -345,15 +349,15 @@ const epTitle = ep => ep?.nameAr ? esc(ep.nameAr) : ep?.name ? `<bdi dir="ltr">$
 function markEps(f, keys, on, quiet) { const all = P.eps ||= {}, m = all[f.id] ||= {}, done = [];
   for (const k of keys) { if (!!m[k] === on) continue; if (on) m[k] = 1; else delete m[k]; done.push(k); if (!quiet) accMark(`tv${f.tmdb}|${k}`, { on }); }
   if (!Object.keys(m).length) delete all[f.id]; if (!done.length) return done;
-  if (on && P.films[f.id] === 'next') { delete P.films[f.id]; if (!quiet) accMark(f.id, { s: null }); }
+  if (on && (P.films[f.id] === 'next' || P.films[f.id] === 'now')) { delete P.films[f.id]; if (!quiet) accMark(f.id, { s: null }); }
   if (on && !quiet) { (P.lw ||= {})[f.id] = Date.now(); touched(f.id); }
   save(); tvRedraw(f, on ? done : []); return done; }
 // زر الخرّامة: حلقتك التالية (بعد آخر ما شاهدت)
 function punch(id) { const f = D.byId.get(id); if (!f) return; const p = tvProg(f); if (!p.next) return openFilm(id);
-  const [s, e] = p.next, k = `${s}-${e}`, wasNext = P.films[id] === 'next'; markEps(f, [k], true);
-  const left = tvProg(f); toast(left.state === 'done' ? `أكملته: آخر حلقة خُرمت` : left.state === 'caught' ? `شاهدت ${epName(s, e)}، ولحقت عليه` : `شاهدت ${epName(s, e)}`, () => unpunch(f, [k], wasNext)); }
-// التراجع يعيد ما كان كله: الحلقات، و«التالي» إن أخرجه منه الخرم
-function unpunch(f, keys, wasNext) { markEps(f, keys, false); if (wasNext && !Object.keys(epsOf(f.id)).length && P.films[f.id] !== 'next') { P.films[f.id] = 'next'; save(); accMark(f.id, { s: 'next' }); tvRedraw(f); } }
+  const [s, e] = p.next, k = `${s}-${e}`, was = P.films[id]; markEps(f, [k], true);
+  const left = tvProg(f); toast(left.state === 'done' ? `أكملته: آخر حلقة خُرمت` : left.state === 'caught' ? `شاهدت ${epName(s, e)}، ولحقت عليه` : `شاهدت ${epName(s, e)}`, () => unpunch(f, [k], was)); }
+// التراجع يعيد ما كان كله: الحلقات، و«سأشاهده» أو «أشاهده» إن أخرجه منه الخرم (was: حاله قبل الخرم)
+function unpunch(f, keys, was) { markEps(f, keys, false); if ((was === 'next' || was === 'now') && !Object.keys(epsOf(f.id)).length && P.films[f.id] !== was) { P.films[f.id] = was; save(); accMark(f.id, { s: was }); tvRedraw(f); } }
 // بعد كل تعديل: التذكرة في مكانها (والمخروم الآن يسقط قرصه)، وأعداد الشرائح، و«حلقتك التالية»، وبطاقته إن كانت مفتوحة
 function tvRedraw(f, punched = []) { const el = document.getElementById('f-' + f.id);
   if (el) { const was = el.hidden; el.outerHTML = tvCard(f); const nw = document.getElementById('f-' + f.id); nw.hidden = was;
@@ -540,9 +544,9 @@ function unpass(key) { const g = grs().find(x => x.key === key); if (!g) return;
 const DHOW = { gap: 'فاتتك', next: 'حلقتك التالية', start: 'ابدأ هنا' };
 function dNext(f) { const keys = airedKeys(f), e = epsOf(f.id), last = keys.findLastIndex(k => e[k]), gap = last > 0 ? keys.slice(0, last).find(k => !e[k]) : null;
   const k = gap || keys.slice(last + 1).find(k => !e[k]) || null, seen = keys.filter(x => e[x]).length;
-  return { how: !k ? '' : gap ? 'gap' : seen ? 'next' : 'start', k, ep: k ? k.split('-').map(Number) : null, seen, aired: keys.length }; }
+  return { how: !k ? '' : gap ? 'gap' : seen || P.films[f.id] === 'now' ? 'next' : 'start', k, ep: k ? k.split('-').map(Number) : null, seen, aired: keys.length }; }
 function journeyD() { const by = new Map(D.films.map(f => [f.id, f])), when = new Map(), up = (id, t) => { if (by.has(id) && t > (when.get(id) || 0)) when.set(id, t); };
-  for (const [k, v] of Object.entries(stamps('films'))) { const m = /^e\|([^|]+)/.exec(k); if (m && v?.[0]) up(m[1], +v[1] || 0); }
+  for (const [k, v] of Object.entries(stamps('films'))) { const m = /^e\|([^|]+)/.exec(k) || (v?.[0] === 'now' && /^f\|([^|]+)$/.exec(k)); if (m && v?.[0]) up(m[1], +v[1] || 0); }   // وعلامة «أشاهده» (E119)
   for (const [id, t] of Object.entries(P.lw || {})) up(id, +t || 0);
   const live = f => ['gap', 'next'].includes(dNext(f).how);
   return [...when].sort((a, b) => b[1] - a[1]).map(([id]) => by.get(id)).find(live) || D.films.filter(f => !f.adult || isOpen()).find(live)
@@ -733,12 +737,12 @@ ${f.ask ? `<section class="sec"><p class="ask">${esc(f.ask)}</p></section>` : ''
 ${isTv(f) && !pv ? `<div id="tvx">${tvxHTML(f, null)}</div>` : ''}${whereSec(f)}<div id="wslot" data-k="${keyOf(f)}">${worldHTML(f)}</div>
 ${(m.directors?.length || m.cast?.length) ? `<section class="sec"><h3>الطاقم</h3><p class="people">${m.directors?.length ? `<b>${f.kind === 'tv' ? 'صنّاع المسلسل' : 'الإخراج'}:</b> <bdi dir="ltr">${m.directors.map(esc).join(', ')}</bdi><br>` : ''}${m.cast?.length ? `<b>التمثيل:</b> <bdi dir="ltr">${m.cast.map(esc).join(', ')}</bdi>` : ''}</p></section>` : ''}
 ${linksSec(f)}`; }
-// ---------- بطاقة المسلسل (E106): «سأشاهده» قبل أن تبدأه، و«شاهدته من قبل/شاهدت كل ما عُرض» بتأكيد (لما شاهدته قبل أن يكون هنا: يصل Trakt
+// ---------- بطاقة المسلسل (E106): «سأشاهده» و«أشاهده» (E119: تشاهده الآن ولم تخرم حلقة بعد، لما عُرض منه شيء) قبل أن تبدأه، و«شاهدته من قبل/شاهدت كل ما عُرض» بتأكيد (لما شاهدته قبل أن يكون هنا: يصل Trakt
 // بتواريخ عرضها لا بتاريخ اليوم). ثم «حلقتك التالية» بصورتها واسمها وزرّها، وقسم «الحلقات»: المواسم، وكل حلقة بموعدها ومدتها وتقييمها، تُعلَّم وحدها
 // أو الموسم كله، وتنفتح فتظهر صورها كلها من TMDB (تكبر بلمسة) وملخصها ورابطها. وتعليم حلقة قبلها حلقات معروضة بلا علامة يسأل عنها في مكانه
 const TX = { id: null, s: null, open: null, ask: null, all: null };
-function tvActs(f) { const p = tvProg(f), left = p.aired - p.seen;
-  return `<div class="sh-acts tv-acts">${p.seen || p.state === 'done' ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${P.films[f.id] === 'next'}">${ic('mark')}سأشاهده</button>`}
+function tvActs(f) { const p = tvProg(f), left = p.aired - p.seen, v = P.films[f.id];
+  return `<div class="sh-acts tv-acts">${p.seen || p.state === 'done' ? '' : `<button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${v === 'next'}">${ic('mark')}سأشاهده</button>${p.aired || airedTv(f) ? `<button class="btn sec now" data-act="set" data-v="now" aria-pressed="${v === 'now'}">${ic('play')}أشاهده</button>` : ''}`}
 ${left > 0 ? (TX.all === f.id ? `<p class="tv-conf" role="group" aria-label="تأكيد">تعلّم ${nEps(left)} مشاهَدة؟ <button class="btn pri" data-act="tv-all-yes">نعم، شاهدتها</button><button class="btn sec" data-act="tv-all-no">لا</button></p>`
   : `<button class="btn sec" data-act="tv-all">${ic('check')}${p.seen ? 'شاهدت كل ما عُرض' : 'شاهدته من قبل'}</button>`) : ''}</div>`; }
 const ovHTML = ep => ep?.overviewAr ? `<p class="ov">${ar(ep.overviewAr)}</p>` : ep?.overviewEn ? `<p class="ov en" dir="ltr" lang="en">${esc(ep.overviewEn)}</p><p class="note">الملخص بالإنجليزية، والترجمة قيد الإعداد.</p>` : '';
@@ -752,7 +756,7 @@ function tvNextHTML(f, file) { const p = tvProg(f), all = (f.sa || []).filter(x 
   const ep = epOf(file, s, e), row = (f.sa || []).find(x => x[0] === s), seenS = Object.keys(epsOf(f.id)).filter(k => k.startsWith(s + '-')).length;
   const img = ep?.still && !(f.adult && covered(f.id)) ? `<button type="button" class="tn-i" data-zoom="${IMG}original${ep.still}" data-zoom-title="${esc(`${f.title}: ${epName(s, e)}`)}" aria-label="كبّر صورة الحلقة"><img alt="" decoding="async" src="${IMG}w300${ep.still}" srcset="${IMG}w300${ep.still} 300w, ${IMG}w780${ep.still} 780w" sizes="(max-width:560px) 92vw, 300px"></button>` : '<span class="tn-i ph" aria-hidden="true"></span>';
   const ov = ep && (ep.overviewAr || ep.overviewEn) ? `<div class="tn-ov shield" data-act="unshield" title="المسه للكشف">${ovHTML(ep)}<span class="lbl">الملخص مخفي لتفادي الحرق. المسه للكشف.</span></div>` : '';
-  return `<section class="sec tn"><h3>${p.seen ? 'حلقتك التالية' : 'ابدأ من أوله'}</h3><div class="tn-b">${img}<div class="tn-t"><b>الموسم ${s} · الحلقة ${e}</b>${epTitle(ep) ? `<span class="tn-n">${epTitle(ep)}</span>` : file ? '' : '<span class="tn-n sk" aria-hidden="true"></span>'}
+  return `<section class="sec tn"><h3>${p.seen || p.state === 'watching' ? 'حلقتك التالية' : 'ابدأ من أوله'}</h3><div class="tn-b">${img}<div class="tn-t"><b>الموسم ${s} · الحلقة ${e}</b>${epTitle(ep) ? `<span class="tn-n">${epTitle(ep)}</span>` : file ? '' : '<span class="tn-n sk" aria-hidden="true"></span>'}
 <small>${[ep ? whenEp(ep) : '', ep?.runtime ? rt(ep.runtime) : '', ep?.rating ? `<span class="rate">★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi></span>` : ''].filter(Boolean).join(' · ')}</small>${ov}</div></div>
 <div class="tn-a"><button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${p.seen ? 'شاهدتها' : 'شاهدت الحلقة الأولى'}</button>${p.seen && row ? `<span class="tn-p">شاهدت ${seenS} من ${row[1]} في الموسم ${s}${all}</span>` : ''}</div></section>`; }
 // الحلقات: تبويب لكل موسم (والخاصة آخراً، لا تدخل العدّ)، والموسم المختار يبقى ما دامت البطاقة مفتوحة
@@ -832,7 +836,8 @@ sheet.addEventListener('cancel', e => { e.preventDefault(); FS.back(); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeFilm(); });
 addDlg.addEventListener('click', e => { if (e.target === addDlg) addDlg.close(); });
 
-function setStatus(id, v) { const cur = st(id); if (cur === v) delete P.films[id]; else P.films[id] = v; touched(id); save(); accMark(id, { s: st(id) || null }); moodChips();
+function setStatus(id, v) { const cur = st(id); if (cur === v) delete P.films[id]; else P.films[id] = v; if (st(id) === 'now') (P.lw ||= {})[id] = Date.now();   // «أشاهده»: أحدث ما تشاهده، فإليه «حلقتك التالية» والبوصلة
+  touched(id); save(); accMark(id, { s: st(id) || null }); moodChips();
   { const f = D.byId.get(id); if (isTv(f)) { tvRedraw(f); return; } }
   const el = document.getElementById('f-' + id); if (el) { el.classList.add('stamping'); el.classList.toggle('watched', st(id) === 'watched'); el.classList.toggle('next', st(id) === 'next'); $('.seen', el).setAttribute('aria-pressed', st(id) === 'watched'); setTimeout(() => el.classList.remove('stamping'), 400); }
   if (openId === id) $$('.sh-acts [data-act=set]').forEach(b => b.setAttribute('aria-pressed', st(id) === b.dataset.v));
@@ -882,7 +887,8 @@ function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false; const gs 
         if (c.done && keys.size) n += markEps(f, [...keys], true, true).length;
         if (c.w > ((P.lw ||= {})[c.id] || 0) && Object.keys(epsOf(c.id)).length) { P.lw[c.id] = c.w; lw = true; } }   // آخر مشاهدة منه في Trakt (E108): تُحفظ ولا يُنبَّه لها
       else if (c.done && cur !== 'watched') { P.films[c.id] = 'watched'; n++; }   // مسلسل لم يصل البناء بعد: حاله كله كما كان
-      const seen = Object.keys(epsOf(c.id)).length, to = c.l === 1 && !seen && cur !== 'watched' ? 'next' : c.l === 0 && cur === 'next' ? null : P.films[c.id] || '';
+      // l: 1 «سأشاهده» (قائمة المشاهدة)، و2 «أشاهده» بلا حلقة (E119)، و0 خرج منها. وما فيه حلقات حاله منها
+      const seen = Object.keys(epsOf(c.id)).length, to = (c.l === 1 || c.l === 2) && !seen && cur !== 'watched' ? (c.l === 2 ? 'now' : 'next') : c.l === 0 && (cur === 'next' || cur === 'now') ? null : P.films[c.id] || '';
       if ((to || '') !== (P.films[c.id] || '')) { if (to) P.films[c.id] = to; else delete P.films[c.id]; n++; }
       if (n) { if (tkNew.delete(c.id)) quiet++; else tv++; } continue; }
     if (c.s ? cur === c.s : !cur) continue;
@@ -916,8 +922,8 @@ function trkHTML() { const st = accState(), l = st.links?.trakt || {}, msg = TK.
   // MyDramaList في «دراماتي»: بلا مزامنة (لا واجهة مفتوحة له)، فاستيراده من هنا أيضاً (زرّه في الرأس على الشاشة العريضة وحدها)
   const mdl = DRAMA ? '<div class="lbx-row tk-mdl"><p><b><bdi dir="ltr">MyDramaList</bdi></b>: لا مزامنة له، فقائمتك هناك تُستورد باللصق. وما تستورده يصل <bdi dir="ltr">Trakt</bdi> من هنا.</p><button class="btn sec" data-act="mdl">استوردها</button></div>' : '';
   const live = '<p class="hint tk-live">التبادل مباشر: ما تعلّمه هنا يصل هناك خلال ثوانٍ، وما تغيّره هناك يصل هنا حين تفتح الصفحة، وخلال نصف دقيقة وهي أمامك.</p>';
-  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">${DRAMA ? 'كل حلقة تخرمها في تذكرة دراما هنا تصل سجل مشاهدتك في <bdi dir="ltr">Trakt</bdi>، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك. وكل مسلسل كوري تشاهده هناك أو تضعه في قائمة مشاهدتك يظهر هنا وحده، وما سواه في «قائمة أفلامي». والربط واحد للبوابتين: ما ربطته في إحداهما مربوط في الأخرى.'
-    : 'كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك. وكل مسلسل تشاهده هناك أو تضعه في قائمة مشاهدتك يظهر في هذه القاعة وحده، إلا الأنمي فمكانه «أنمياتي» والكوري فمكانه «دراماتي». ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.'}</p>`;
+  const head = `<h2 id="trk-h"><bdi dir="ltr">Trakt</bdi></h2><p class="hint">${DRAMA ? 'كل حلقة تخرمها في تذكرة دراما هنا تصل سجل مشاهدتك في <bdi dir="ltr">Trakt</bdi>، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك، وكذلك «أشاهده» قبل أن تخرم منه حلقة (لا «أشاهده» في <bdi dir="ltr">Trakt</bdi> بلا حلقة). وكل مسلسل كوري تشاهده هناك أو تضعه في قائمة مشاهدتك يظهر هنا وحده، وما سواه في «قائمة أفلامي». والربط واحد للبوابتين: ما ربطته في إحداهما مربوط في الأخرى.'
+    : 'كل حلقة تخرمها في تذكرة مسلسل هنا تصل سجل مشاهدتك في Trakt، وما تشاهده هناك يُخرم هنا وحده. و«سأشاهده» قائمة المشاهدة هناك، وكذلك «أشاهده» قبل أن تخرم منه حلقة (لا «أشاهده» في <bdi dir="ltr">Trakt</bdi> بلا حلقة). وكل مسلسل تشاهده هناك أو تضعه في قائمة مشاهدتك يظهر في هذه القاعة وحده، إلا الأنمي فمكانه «أنمياتي» والكوري فمكانه «دراماتي». ومسلسلات دليلَي <bdi dir="ltr">DC</bdi> ومارفل معها: ما تعلّمه في أحدها يصل الآخر إن كان المسلسل نفسه.'}</p>`;
   if (st.pass || !accPass()) return head + `<form class="lbx-pass trk-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «${DRAMA ? 'أضف دراما' : 'أضف فيلماً'}»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>${msg}${mdl}`;
   if (l.dead) return head + `<p class="msg">انتهى الربط: افصله واربطه من جديد.</p><div class="acts"><button class="btn sec" data-act="trk-unlink">افصل</button></div>${msg}${mdl}`;
   const err = l.on && l.err ? `<p class="msg">${l.err === 'net' ? 'تعذّر الاتصال به في آخر مزامنة، ويُعاد وحده.' : l.err === 'auth' ? 'انتهى الربط: افصله واربطه من جديد.' : 'لم يقبل آخر تحديث، ويُعاد وحده.'}</p>` : '';
@@ -1042,17 +1048,19 @@ function openMdl() { if (!DRAMA) return; if (!MD.busy) MD.msg = ''; drawMdl(); c
 // حلقات المسلسل بترتيبها من الموسم s0: ما عُرض منها (sa من البناء)، وإلا حلقات مواسمه من TMDB (أول حلقة 1)
 const mdlKeys = (f, s0, seasons) => f?.sa?.length ? airedKeys(f).filter(k => +k.split('-')[0] >= s0)
   : (seasons || []).filter(([n]) => n >= s0).flatMap(([n, c, , a = c]) => Array.from({ length: a }, (_, i) => `${n}-${i + 1}`));
-// حال العمل هنا من حاله هناك: «أكملته»، أو «سأشاهده» (Plan to Watch، وما في Watching وOn-hold ولم تشاهد منه حلقة: 0/16)، أو ما شاهدته من حلقاته
-const mdlKind = x => x.status === 'completed' ? 'done' : x.status === 'plan' || (!x.seen && (x.status === 'watching' || x.status === 'hold')) ? 'next' : 'now';
-// يعلّم ما في MyDramaList على مسلسل: الحلقات (لا يُزال شيء)، أو «سأشاهده»؛ ويعيد ما تغيّر
+// حال العمل هنا من حاله هناك: «أكملته»، أو «سأشاهده» (Plan to Watch، وما في On-hold ولم تشاهد منه حلقة)، أو ما شاهدته من حلقاته،
+// و«أشاهده» لما في Watching ولم تشاهد منه حلقة (0/16، E119؛ كان «سأشاهده» حين لم يكن «أشاهده» بلا حلقة)
+const mdlKind = x => x.status === 'completed' ? 'done' : x.status === 'plan' || (!x.seen && x.status === 'hold') ? 'next' : 'now';
+// يعلّم ما في MyDramaList على مسلسل: الحلقات (لا يُزال شيء)، أو «سأشاهده» أو «أشاهده»؛ ويعيد ما تغيّر
 // وما قسمه MyDramaList أجزاءً من موسم واحد («The Glory Part 2»، 8 حلقات): ما قبل جزئه مشاهَد معه (الأجزاء السابقة بقدره)
 function mdlApply(x, f, s0, seasons, at) { const id = f.id, keys = mdlKeys(f, s0, seasons), own = x.status === 'completed' ? (x.total || keys.filter(k => +k.split('-')[0] === s0).length) : x.seen;
   const all = own ? own + ((seasonOf(x.title)?.part || 1) - 1) * (x.total || 0) : 0;
   const want = keys.slice(0, all).length ? keys.slice(0, all) : x.status === 'completed' || !all ? [] : Array.from({ length: all }, (_, i) => `${s0}-${i + 1}`);
   const m = (P.eps ||= {})[id] ||= {}; let n = 0; for (const k of want) if (!m[k]) { m[k] = 1; n++; accMark(`tv${f.tmdb}|${k}`, { on: true }); }
   if (!Object.keys(m).length) delete P.eps[id];
-  if (n && P.films[id] === 'next') { delete P.films[id]; accMark(id, { s: null }); }
-  if (mdlKind(x) === 'next' && !Object.keys(epsOf(id)).length && !P.films[id]) { P.films[id] = 'next'; accMark(id, { s: 'next' }); n++; }
+  if (n && (P.films[id] === 'next' || P.films[id] === 'now')) { delete P.films[id]; accMark(id, { s: null }); }
+  const to = mdlKind(x) === 'next' ? 'next' : x.status === 'watching' && !x.seen ? 'now' : '';
+  if (to && !Object.keys(epsOf(id)).length && !P.films[id]) { P.films[id] = to; accMark(id, { s: to }); n++; }
   if (n && x.status === 'watching' && !(P.lw?.[id] > at)) (P.lw ||= {})[id] = at;
   return n; }
 async function mdlImport() { const pw = pass() || $('#md-pw')?.value || ''; if (!pw) { MD.msg = 'اكتب كلمة سر الموقع أولاً.'; return drawMdl(); }
@@ -1193,7 +1201,7 @@ function tvAct(act, t) { const f = D.byId.get(openId); if (act === 'unshield') {
   if (act === 'tv-all') TX.all = f.id;
   else if (act === 'tv-all-no') TX.all = null;
   // «شاهدته من قبل»: حلقاته المعروضة كلها هنا، ويصل Trakt المسلسل كله فيكتب ما لم يُسجَّل فيه بتواريخ عرضها (t رقم بحال watched، كما كان)
-  else if (act === 'tv-all-yes') { TX.all = null; const add = keys.filter(x => !epsOf(f.id)[x]); markEps(f, add, true, true); accMark(f.id, { s: 'watched' }); if (P.films[f.id] === 'next') { delete P.films[f.id]; save(); }
+  else if (act === 'tv-all-yes') { TX.all = null; const add = keys.filter(x => !epsOf(f.id)[x]); markEps(f, add, true, true); accMark(f.id, { s: 'watched' }); if (P.films[f.id] === 'next' || P.films[f.id] === 'now') { delete P.films[f.id]; save(); }
     (P.lw ||= {})[f.id] = Date.now(); save(); tvRedraw(f); toast(`عُلّمت ${nEps(add.length)}`); return; }
   else if (act === 'tv-s') Object.assign(TX, { s: +t.dataset.s, open: null, ask: null });
   else if (act === 'tv-open') { TX.open = TX.open === k ? null : k; TX.ask = null; drawTv(f).then(() => { wantStills(f, true); if (TX.open) $(`#tvx .er[data-k="${k}"]`)?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }); return; }
@@ -1202,8 +1210,8 @@ function tvAct(act, t) { const f = D.byId.get(openId); if (act === 'unshield') {
     return; }
   else if (act === 'tv-before') { const b = TX.ask?.before || []; TX.ask = null; const done = markEps(f, b, true); toast(`عُلّمت ${nEps(done.length)} قبلها`, () => markEps(f, done, false)); return; }
   else if (act === 'tv-ask-no') TX.ask = null;
-  else if (act === 'tv-season') { const ks = seasonKeys(TX.s), on = !ks.every(x => epsOf(f.id)[x]), wasNext = P.films[f.id] === 'next', done = markEps(f, ks, on);
-    toast(on ? `عُلّم الموسم ${TX.s}: ${nEps(done.length)}` : `أُزيلت علامات الموسم ${TX.s}`, () => on ? unpunch(f, done, wasNext) : markEps(f, done, true)); return; }
+  else if (act === 'tv-season') { const ks = seasonKeys(TX.s), on = !ks.every(x => epsOf(f.id)[x]), was = P.films[f.id], done = markEps(f, ks, on);
+    toast(on ? `عُلّم الموسم ${TX.s}: ${nEps(done.length)}` : `أُزيلت علامات الموسم ${TX.s}`, () => on ? unpunch(f, done, was) : markEps(f, done, true)); return; }
   drawTv(f); }
 
 // ---------- الأحداث ----------
@@ -1292,7 +1300,7 @@ try {
   accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, live: 30e3, liveIf: l => !!l?.trakt?.on, grow: true, fresh: tkFresh,
     onState: () => { if ($('#lbx').open && !$('#lbx input:focus')) drawLbx(); if ($('#trk').open && !$('#trk input:focus')) drawTrk(); const row = DRAMA && $('#mdl').open && $('#mdl .md-trk'); if (row) row.outerHTML = mdlTrk(); drawAcct(); impNote(); },
     pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null },
-    full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next')));
+    full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next' || v === 'now' && k[0] === 't')));
       for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)); if (e.length) o['tv' + f.tmdb] = { e, l: P.films[f.id] === 'next' ? 1 : 0 }; } return o; },   // «التالي» وحده يكفيه tرقم
     // known: مسلسلات القائمة (وما أضفته للتو ولم يُبنَ بعد). extra: ما وصل من مكتبة Trakt وتعرضه الصفحة قبل أن يُبنى، فليس من القائمة بعد (E118)
     known: () => [...D.pool.values()].filter(f => f.kind === 'tv' && f.src !== 'tknew').map(f => f.tmdb), extra: () => [...D.pool.values()].filter(f => f.kind === 'tv' && f.src === 'tknew').map(f => f.tmdb) });

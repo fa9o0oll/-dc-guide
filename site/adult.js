@@ -1,8 +1,11 @@
 // فلتر +18 (E65، وكان مكتبة منفصلة في E61). أعمال +18 (تصنيف Rx في MyAnimeList، وadult في TMDB، وسمة Erotic في IGDB) تدخل البيانات العامة موسومة،
 // وتبقى مخفية في كل صفحة حتى تُفتح «العين» أعلى بوابتها: زر بلا نص، مغمضاً والفلتر قائم، ومفتوحاً والفلتر مرفوع. وحين يُرفع تندمج أعمال +18
 // في البوابة نفسها: قوائمها وبحثها وإضافتها وأعدادها. لا مكتبة ثانية ولا إعادة تحميل، والاقتراحات لا تختار منها أبداً.
-// الحالة لهذه الجلسة وهذه البوابة (sessionStorage: adult.<البوابة>): زيارة جديدة للبوابة (من القاعة أو برابط) تبدأ والفلتر قائم دائماً،
-// وتحديث الصفحة والرجوع إليها يبقيانه كما تُرك.
+// الحالة لهذه الجلسة وهذه البوابة (sessionStorage: adult.<البوابة>): زيارة جديدة للبوابة (من القاعة أو برابط) تبدأ والفلتر قائم،
+// وتحديث الصفحة والرجوع إليها يبقيانه كما تُرك. إلا على أجهزة صاحب الموقع (E119: «خل العين +18 دايما مفتوحه عندي بشكل افتراضي وانا اقفلها لو ابي»):
+// كل زيارة تبدأ والعين مفتوحة والصور مغطاة، وإغلاقها لهذه الجلسة وهذه البوابة. وجهازه ما حُفظت فيه كلمة سر الموقع (أضف أنمي أو فيلماً أو لعبة،
+// أو ربط الحسابات): لا يعرفها زائر، فلا تُفتح لأحد غيره (ولا يكفي أن تُفتح على جهاز مرة: جهاز صديق فُتحت عليه لا يبقى مفتوحاً له).
+// وجهاز فيه كلمة السر ولا يُراد أن تُفتح فيه وحدها (جهاز مشترك): adult.auto = 0 في تخزينه (وبه تجري الفحوص ما يفترض الفلتر قائماً)
 // أغلفة أعمال +18 مغطاة حتى تُكشف: زر مرافق بجانب العين (يظهر حين تُفتح) يكشفها كلها أو يغطيها، وغلاف العمل في بطاقته يُكشف بلمسه.
 // وما كُشف لا يبقى (E74): إغلاق العين يغطي الصور كلها ثانية، وكل رفع للفلتر وكل تحميل للصفحة يبدأ والصور مغطاة، فلا يرى أحد ما لم يُقصد كشفه. التغطية بطبقتين: حاوية كل عمل +18 تحمل data-ad (marks ومarkEl)، وكل صورة فيها مموّهة بقاعدة واحدة
 // (فلا تفلت صورة نُسيت في قالب) إلا إن حملت الحاوية data-r18-bare (عمل كُشف) أو حمل <html> السمة data-r18-open (كُشفت كلها). وشعارات المنصات (.where و.wlist) لا تُموَّه.
@@ -11,11 +14,12 @@ const root = document.documentElement, G = root.dataset.guide || 'site', K = 'ad
 const box = s => ({ get(k) { try { return s().getItem(k); } catch { return null; } }, set(k, v) { try { if (v == null) s().removeItem(k); else s().setItem(k, v); } catch {} } });
 const ss = box(() => sessionStorage), ls = box(() => localStorage);
 try { if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') ss.set(K, null); } catch {}   // زيارة جديدة (لا تحديث ولا رجوع) تمحو ما حُفظ
-let OPEN = ss.get(K) === '1', SHOW = false; const BARE = new Set(); ls.set('adult.show', null);   // اختيار «أظهر الصور» كان يُحفظ قبل E74
+const MINE = ls.get('adult.auto') !== '0' && ['animeg.pass', 'filmsg.pass', 'gamesg.pass'].some(k => ls.get(k)), KEPT = ss.get(K);
+let OPEN = KEPT === '1' || (KEPT !== '0' && MINE), SHOW = false; const BARE = new Set(); ls.set('adult.show', null);   // اختيار «أظهر الصور» كان يُحفظ قبل E74
 root.toggleAttribute('data-r18-open', OPEN && SHOW);
 // الفلتر مرفوع؟ وتبديله: في مكانه، والصفحة تعيد قوائمها بعده
 export const isOpen = () => OPEN;
-export function setOpen(v) { OPEN = !!v; ss.set(K, OPEN ? '1' : null); if (!OPEN) { SHOW = false; BARE.clear(); } root.toggleAttribute('data-r18-open', OPEN && SHOW); }
+export function setOpen(v) { OPEN = !!v; ss.set(K, OPEN ? '1' : '0'); if (!OPEN) { SHOW = false; BARE.clear(); } root.toggleAttribute('data-r18-open', OPEN && SHOW); }
 // هل يُخفى هذا العمل الآن؟ (عمل +18 والفلتر قائم)
 export const hides = w => !!(w && (w.ad || w.adult)) && !OPEN;
 // هل صورة عمل +18 هذا مغطاة الآن؟ (يُسأل عن أعمال +18 وحدها)

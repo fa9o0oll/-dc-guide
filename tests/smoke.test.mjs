@@ -24,6 +24,9 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
   console.log('== ' + name);
   // مقاس واحد بتفضيل «تقليل الحركة» في النظام، ليُختبر طريقه (تلاشٍ بلا طيران)
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, locale: 'ar-SA', reducedMotion: name === 'fold-cover-zoom' ? 'reduce' : 'no-preference' }), page = await ctx.newPage(), errs = [];
+  // كلمة سر الموقع تُحفظ أثناء الفحص (الإضافة)، فيصير المتصفح جهاز صاحب الموقع والعين تفتح وحدها (E119): الفحوص هنا تفترض الفلتر قائماً أول كل زيارة،
+  // فهذا المتصفح «جهاز مشترك» (adult.auto = 0)، وفتحها وحدها يُفحص في tests/games.test.mjs وtests/anime-ui.test.mjs وtests/drama.test.mjs
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('auto0')) { sessionStorage.setItem('auto0', '1'); localStorage.setItem('adult.auto', '0'); } } catch {} });
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => m.type() === 'error' && !/favicon|404|401/.test(m.text()) && errs.push(m.text()));
   await page.route(/image\.tmdb\.org|www\.themoviedb\.org\/assets|images\.igdb\.com|store-images\.s-microsoft\.com|cdn\.myanimelist\.net/, r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="100%" height="100%" fill="#345"/></svg>' }));
   const tap = async sel => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await page.waitForTimeout(550); return mobile ? l.tap() : l.click(); };

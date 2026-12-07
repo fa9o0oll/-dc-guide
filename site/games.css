@@ -33,6 +33,8 @@ bdi[dir=ltr]{direction:ltr;unicode-bidi:isolate}
 .top h1{font-family:var(--display);font-weight:700;font-size:clamp(2.3rem,6vw,3.5rem);line-height:1;letter-spacing:.02em;margin-inline-end:auto;padding-top:4px;
   color:var(--ink);text-shadow:0 0 22px rgba(53,224,255,.35),2px 2px 0 rgba(167,139,255,.55)}
 .top .tally{flex-basis:100%;order:5;color:var(--mute);font-size:.9rem}
+/* العين مفتوحة على الشاشة الضيقة (E119: تفتح وحدها على أجهزة صاحب الموقع): زرّاها ينزلان إلى سطر العدّ في آخره، فلا يبقى زر الإضافة وحده في سطر */
+@media (max-width:389.98px){.top:has(.r18-eye:not([hidden]))>.r18w{order:6}.top:has(.r18-eye:not([hidden]))>.tally{flex:1 1 calc(100% - 112px);min-width:0}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:.95rem;text-decoration:none;transition:transform .15s var(--ease),background-color .15s ease,box-shadow .15s ease}
 .btn.pri{background:var(--cy);color:var(--on)}
 .btn.sec{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}

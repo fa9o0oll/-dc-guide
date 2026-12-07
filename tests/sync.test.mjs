@@ -160,6 +160,13 @@ await B.page.evaluate(() => document.querySelector('[data-act=view][data-v=tv]')
 check('حلقة مسلسل خُرمت في قائمة أفلامي على الجوال وصلت القاعدة علامةً وحدها', tree[R + '/films']?.['e|t1891|1-1']?.v === 1);
 await A.page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('filmsg.progress')).eps?.t1891?.['1-1'] === 1; } catch { return false; } }, null, { timeout: 5000 }).catch(() => {});
 check('ووصلت سجل الكمبيوتر وتذكرته', (await A.local('filmsg.progress'))?.eps?.t1891?.['1-1'] === 1);
+// «أشاهده» قبل أن تخرم حلقة (E119): حال المسلسل now علامةً وحدها f|tرقم، والجهاز الآخر يقبلها (كان يقبل watched وnext وحدهما ويعدّ غيرهما إلغاءً)
+{ const tid = await B.page.evaluate(() => [...document.querySelectorAll('#grid article.tv')].find(a => !/\b(watching|caught|watched)\b/.test(a.className) && a.querySelector('[data-act=punch]'))?.id.slice(2));
+  await B.tap(`#f-${tid} .poster`); await B.page.waitForSelector('#sheet[open] .tv-acts [data-v=now]'); await B.tap('#sheet .tv-acts [data-v=now]'); await new Promise(r => setTimeout(r, 500));
+  check('«أشاهده» على مسلسل لم تخرم منه حلقة وصل القاعدة (now)', tree[R + '/films']?.['f|' + tid]?.v === 'now', [tid, tree[R + '/films']?.['f|' + tid]]);
+  await A.page.waitForFunction(id => { try { return JSON.parse(localStorage.getItem('filmsg.progress')).films?.[id] === 'now'; } catch { return false; } }, tid, { timeout: 5000 }).catch(() => {});
+  check('ووصل سجل الكمبيوتر «أشاهده» لا إلغاءً', (await A.local('filmsg.progress'))?.films?.[tid] === 'now');
+  await B.page.evaluate(() => document.getElementById('sheet').close()); }
 // التجاوز في السلاسل (E115): ما تتجاوزه البوصلة من سلسلة علامة وحدها s|المفتاح، فلا تختلف البوصلة بين جهازين
 { const o28 = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/franchises.json'))).items['28'].order, k1 = 'm' + o28[0].m, k2 = 'm' + o28.find((x, i) => i > 0 && x.rec === 'watch').m;
   await B.page.evaluate(k => { const p = JSON.parse(localStorage.getItem('filmsg.progress') || '{"films":{}}'); (p.films ||= {})[k] = 'watched'; localStorage.setItem('filmsg.progress', JSON.stringify(p)); localStorage.setItem('films.here', JSON.stringify({ k: '28', t: Date.now() })); }, k1);
