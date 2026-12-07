@@ -16,9 +16,14 @@
   "out": 18,
   "notInAnime": []
  },
+ "drama": {
+  "in": 1,
+  "out": 0,
+  "unknown": []
+ },
  "episodes": {
-  "series": 483,
-  "episodes": 23543,
+  "series": 484,
+  "episodes": 23584,
   "arabic": 18121,
   "ours": 8226,
   "failed": []
@@ -29,14 +34,14 @@
  ],
  "counts": {
   "lines": 494,
-  "films": 1032,
-  "tv": 483,
-  "added": 905,
+  "films": 1033,
+  "tv": 484,
+  "added": 907,
   "collections": 206,
   "franchises": 115,
   "withProviders": 1002,
   "adult": 0,
-  "arabicOverviews": 1408,
+  "arabicOverviews": 1409,
   "ourArabic": 641,
   "noPoster": 7
  }

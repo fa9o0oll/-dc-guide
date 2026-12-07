@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-07T08:25:51.931Z",
+ "generatedAt": "2026-12-07T08:40:49.930Z",
  "counts": {
-  "works": 1515,
-  "withEntry": 935,
+  "works": 1517,
+  "withEntry": 936,
   "inWorld": 600,
   "worlds": 312,
   "chains": 130,
-  "withRelated": 563,
+  "withRelated": 564,
   "missing": 155,
   "uncurated": 361,
   "curatedGaps": 2,
@@ -16,9 +16,9 @@
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 68,
-  "infoEntries": 1117,
-  "bytes": 486485,
-  "seconds": 494
+  "infoEntries": 1118,
+  "bytes": 488530,
+  "seconds": 52
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -14011,8 +14011,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -15548,8 +15548,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
@@ -16017,6 +16017,16 @@
    "rel": [],
    "src": [
     "manga:Duty After School"
+   ]
+  },
+  {
+   "k": "t225941",
+   "t": "I Am Nobody",
+   "rel": [
+    "sibling:Hitori No Shita - The Outcast"
+   ],
+   "src": [
+    "comic:Under One Person"
    ]
   }
  ],
@@ -18920,9 +18930,23 @@
    "k": "t238084",
    "t": "Trigger",
    "y": 2025
+  },
+  {
+   "k": "m1755285",
+   "t": "3rd Year Class A - From now on, this is your own graduation ceremony -",
+   "y": 2019
   }
  ],
  "excludedGroups": [
+  {
+   "g": "Q65120698",
+   "name": "list of Illumination films",
+   "why": "list",
+   "size": 15,
+   "types": [
+    "Wikimedia list article"
+   ]
+  },
   {
    "g": "Q26705935",
    "name": "BBC's 100 Greatest Films of the 21st Century",
@@ -18933,10 +18957,10 @@
    ]
   },
   {
-   "g": "Q65120698",
-   "name": "list of Illumination films",
+   "g": "Q2732470",
+   "name": "list of Pixar films",
    "why": "list",
-   "size": 15,
+   "size": 28,
    "types": [
     "Wikimedia list article"
    ]
@@ -18948,15 +18972,6 @@
    "size": 66,
    "types": [
     "animated film series"
-   ]
-  },
-  {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
    ]
   },
   {
