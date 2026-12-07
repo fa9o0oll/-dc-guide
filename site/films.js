@@ -20,7 +20,8 @@ const BUILD = '__BUILD__', KEY = 'filmsg.progress', PEND = 'filmsg.pending', PAS
 // والقسمة في العرض وحده: المسلسل الذي لغته الأصلية الكورية (برامج الواقع الكورية معه) في «دراماتي»، وكل ما سواه، والأفلام الكورية، في «قائمة أفلامي».
 // ويُعرف العمل في الصفحتين كلتيهما (D.byId)، فبطاقته وسلسلته وروابطه تعمل من أي منهما، والقاعات تعرض أعمال بوابتها (D.films)
 const DRAMA = document.documentElement.dataset.guide === 'drama', PORTAL = DRAMA ? 'drama' : 'films';
-const kdrama = f => f?.kind === 'tv' && f.lang === 'ko', mine = f => DRAMA === kdrama(f), DATA = DRAMA ? '../films/data/' : 'data/';
+// وما تخالف لغتُه في TMDB مكانَه يُحسم في data/films/drama.json (kd من البناء: 1 يدخله «دراماتي» كـPachinko، و0 يخرجه منها)
+const isKr = o => !!o && (o.kd != null ? !!o.kd : o.lang === 'ko'), kdrama = f => f?.kind === 'tv' && isKr(f), mine = f => DRAMA === kdrama(f), DATA = DRAMA ? '../films/data/' : 'data/';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -439,7 +440,7 @@ const kindOf = s => { if (s.x) return XKIND[s.x] || ''; const o = infoOf(s), w =
   if (run && run <= 40) return 'فيلم قصير';
   return anim ? (ja ? 'فيلم أنمي' : 'فيلم رسوم') : ''; };
 // سلاسل كل بوابة (E116) ما فيه عمل منها: في «دراماتي» ما فيه مسلسل كوري، وفي «قائمة أفلامي» ما فيه غيره (والمختلطة في الاثنتين)
-const krStep = s => !!s.t && (listedOf(s) || poolOf(s) || infoOf(s))?.lang === 'ko', ofHere = g => g.order.some(s => krStep(s) === DRAMA);
+const krStep = s => !!s.t && isKr(listedOf(s) || poolOf(s) || infoOf(s)), ofHere = g => g.order.some(s => krStep(s) === DRAMA);
 function groups() { const out = new Map(Object.entries(D.fr).map(([key, fr]) => [key, vis({ key, curated: true, ...fr })]));
   for (const f of D.films) { if (D.frOf.has(f.id)) continue; const g = groupOf(f); if (g && !out.has(g.key)) out.set(g.key, g); }
   return [...out.values()].filter(g => g.order.length >= 2 && ofHere(g)).sort((a, b) => a.name.localeCompare(b.name, 'en')); }
@@ -1003,7 +1004,9 @@ const mdlKeys = (f, s0, seasons) => f?.sa?.length ? airedKeys(f).filter(k => +k.
 // حال العمل هنا من حاله هناك: «أكملته»، أو «سأشاهده» (Plan to Watch، وما في Watching وOn-hold ولم تشاهد منه حلقة: 0/16)، أو ما شاهدته من حلقاته
 const mdlKind = x => x.status === 'completed' ? 'done' : x.status === 'plan' || (!x.seen && (x.status === 'watching' || x.status === 'hold')) ? 'next' : 'now';
 // يعلّم ما في MyDramaList على مسلسل: الحلقات (لا يُزال شيء)، أو «سأشاهده»؛ ويعيد ما تغيّر
-function mdlApply(x, f, s0, seasons, at) { const id = f.id, keys = mdlKeys(f, s0, seasons), all = x.status === 'completed' ? (x.total || keys.filter(k => +k.split('-')[0] === s0).length) : x.seen;
+// وما قسمه MyDramaList أجزاءً من موسم واحد («The Glory Part 2»، 8 حلقات): ما قبل جزئه مشاهَد معه (الأجزاء السابقة بقدره)
+function mdlApply(x, f, s0, seasons, at) { const id = f.id, keys = mdlKeys(f, s0, seasons), own = x.status === 'completed' ? (x.total || keys.filter(k => +k.split('-')[0] === s0).length) : x.seen;
+  const all = own ? own + ((seasonOf(x.title)?.part || 1) - 1) * (x.total || 0) : 0;
   const want = keys.slice(0, all).length ? keys.slice(0, all) : x.status === 'completed' || !all ? [] : Array.from({ length: all }, (_, i) => `${s0}-${i + 1}`);
   const m = (P.eps ||= {})[id] ||= {}; let n = 0; for (const k of want) if (!m[k]) { m[k] = 1; n++; accMark(`tv${f.tmdb}|${k}`, { on: true }); }
   if (!Object.keys(m).length) delete P.eps[id];
@@ -1074,7 +1077,7 @@ $('#add-form').addEventListener('submit', async e => { e.preventDefault(); const
     // كل عمل في بوابته (E116): المسلسل الكوري في «دراماتي» وما سواه في «قائمة أفلامي»، والقائمة واحدة فيُضاف من أي منهما، والزر يقول أين يظهر.
     // وفي «دراماتي» الدراما الكورية أولاً
     const cs = DRAMA ? [...r.candidates].sort((a, b) => far(a) - far(b)) : r.candidates;
-    $('#cands').innerHTML = cs.map(c => { const id = (c.kind === 'tv' ? 't' : 'm') + c.tmdb, has = D.byId.has(id), x = far(c);
+    $('#cands').innerHTML = cs.map(c => { const id = (c.kind === 'tv' ? 't' : 'm') + c.tmdb, has = D.byId.has(id), x = has ? !mine(D.byId.get(id)) : far(c);   // وما في القائمة بمكانه فيها (drama.json)
       return `<div class="cand"${marks(id, c.adult)}><span class="th"${c.poster ? ` data-zoom-pinch data-zoom-title="${esc(c.title)}"` : ''}>${c.poster ? `<img alt="" src="${IMG}w92${c.poster}">` : ''}</span><span><b>${esc(c.title)}</b><small>${[(c.kind === 'tv' ? 'مسلسل' : 'فيلم') + (c.lang === 'ko' ? ' كوري' : ''), c.year, c.collection ? `من سلسلة ${esc(c.collection)}` : ''].filter(Boolean).join(' · ')}</small></span>
 <span class="cbtns">${has ? (x ? `<small>في «${OTHER.name}»</small><a class="btn sec" href="${OTHER.href}#${id}">افتحه هناك</a>` : `<small>في قائمتك</small><button class="btn sec" type="button" data-act="cand-open" data-id="${id}">افتح بطاقته</button>`)
   : `<button class="btn sec" type="button" data-act="preview" data-tmdb="${c.tmdb}" data-kind="${c.kind}">التفاصيل</button><button class="btn pri" type="button" data-act="add-pick" data-tmdb="${c.tmdb}" data-kind="${c.kind}">${x ? `أضفه إلى «${OTHER.name}»` : 'أضفه'}</button>`}</span></div>`; }).join('');

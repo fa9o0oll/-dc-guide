@@ -63,9 +63,11 @@ export function splitMdl(items) {
 }
 
 // لاحقة الموسم في اسم MyDramaList: كل موسم عمل وحده هناك («Squid Game Season 2»، «Kingdom 2»، «The Uncanny Counter 2: Counter Punch»)،
-// وهو موسم في المسلسل نفسه في TMDB. ولا يُعدّ رقم في وسط الاسم ولا سنة («Reply 1988»، «The 8 Show»، «18 Again»)
+// وهو موسم في المسلسل نفسه في TMDB. ولا يُعدّ رقم في وسط الاسم ولا سنة («Reply 1988»، «The 8 Show»، «18 Again»). وكذلك أجزاء الموسم الواحد (part)
 export function seasonOf(title) {
-  const t = String(title || '').trim(); if (/\bpart\s*\d/i.test(t)) return null;   // «Part 2» نصف موسم لا موسم
+  const t = String(title || '').trim();
+  // «Part 2» جزء من الموسم نفسه لا موسم («Duty after School: Part 1»، «The Glory Part 2»): المسلسل الأصل وموسمه الأول، ورقم الجزء في part
+  const p = /^(.+?)(?:\s*[:\-–]\s*|\s+)part\s*(\d)(?:\s*[:.\-–].*)?$/i.exec(t); if (p) return { base: p[1].trim(), n: 1, part: +p[2] };
   const m = /^(.+?)(?:\s*[:\-–]\s*|\s+)season\s*(\d{1,2})(?:\s*[:\-–].*)?$/i.exec(t) || /^(.+?)\s+(\d{1,2})(?:\s*[:\-–]\s*.+)?$/.exec(t);
   return m && +m[2] > 1 ? { base: m[1].trim(), n: +m[2] } : null;
 }

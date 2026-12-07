@@ -8,7 +8,7 @@ const films = (n) => { const m = n % 100; return n === 1 ? 'فيلم واحد' :
 const games = (n) => { const m = n % 100; return n === 1 ? 'لعبة واحدة' : n === 2 ? 'لعبتين' : `${n} ${m >= 3 && m <= 10 ? 'ألعاب' : 'لعبة'}`; };
 const shows = (n) => { const m = n % 100; return n === 1 ? 'مسلسل واحد' : n === 2 ? 'مسلسلين' : `${n} ${m >= 3 && m <= 10 ? 'مسلسلات' : m >= 11 ? 'مسلسلاً' : 'مسلسل'}`; };
 // «دراماتي» (E116) على قائمة الأفلام نفسها وسجلها (data-src): المسلسل الكوري فيها، وما سواه في «قائمة أفلامي»، وكل باب يعدّ أعماله وحدها (door.ids)
-const kdrama = w => w.kind === 'tv' && w.lang === 'ko';
+const kdrama = w => w.kind === 'tv' && (w.kd != null ? !!w.kd : w.lang === 'ko');   // وkd من data/films/drama.json يحسم ما تخالف لغته مكانه
 const progress = door => { try { return JSON.parse(localStorage.getItem(door.dataset.key) || '{}'); } catch { return {}; } };
 // قائمة أفلامي (E106): المسلسل يُعدّ فيما شاهدته حين تكمله كما تعدّه صفحته (doneOf في films.js): انتهى عرضه وآخر حلقة عُرضت منه مخرومة
 // (sa من البناء: لكل موسم [رقمه، حلقاته، ما عُرض منها، أول حلقة إن لم تكن 1]، وحلقاته في سجلها eps)

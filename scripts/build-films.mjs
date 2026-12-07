@@ -56,6 +56,10 @@ fs.writeFileSync(new URL('anime-out.json', GEN), JSON.stringify(report.anime.not
 // 3) ترجماتنا العربية للنبذات تتقدم على ترجمة TMDB
 const tr = rd(new URL('translations.json', SRC), {});
 const list = [...films.values()].filter(f => f.id && !removed.has(f.id));
+// «دراماتي» (E116): المسلسل الذي لغته الأصلية الكورية فيها آلياً، وdata/films/drama.json يحسم ما تخالف لغتُه في TMDB مكانَه: in يُدخل إليها
+// (Pachinko: دراما كورية في MyDramaList ولغتها في TMDB الإنجليزية)، وout يُخرج منها إلى «قائمة أفلامي». المفتاح رقم المسلسل في TMDB والقيمة السبب
+const dramaCfg = rd(new URL('drama.json', SRC), {}); report.drama = { in: 0, out: 0, unknown: [] };
+for (const [k, v] of [['in', 1], ['out', 0]]) for (const id of Object.keys(dramaCfg[k] || {})) { const f = list.find(x => x.id === 't' + id); if (f) { f.kd = v; report.drama[k]++; } else report.drama.unknown.push(id); }
 for (const f of list) if (tr[f.id]) { f.overviewAr = tr[f.id]; f.arSource = 'guide'; }   // ونبذات أعمال +18 تُترجم كغيرها (E69)
 list.sort((a, b) => (a.ord ?? 9e9) - (b.ord ?? 9e9) || a.title.localeCompare(b.title, 'en'));
 
@@ -101,6 +105,7 @@ report.counts = { lines: lines.length, films: list.filter(f => f.kind === 'movie
   adult: list.filter(f => f.adult).length, arabicOverviews: list.filter(f => f.overviewAr).length, ourArabic: list.filter(f => f.arSource === 'guide').length, noPoster: list.filter(f => !f.poster).length };
 fs.writeFileSync(new URL('report.json', GEN), JSON.stringify(report, null, 1) + '\n');
 console.log('FILMS counts ' + JSON.stringify(report.counts));
+console.log('FILMS drama ' + JSON.stringify(report.drama));   // ما حسمه data/films/drama.json، وما فيه وليس في القائمة (unknown)
 console.log('FILMS trakt ' + JSON.stringify(report.trakt));   // مسلسلات مكتبتك في Trakt (E108): ما دخل القائمة، وما تُخطّي لأنه أنمي (أعداد بلا أسماء)
 console.log('FILMS anime ' + JSON.stringify({ out: report.anime.out, notInAnime: report.anime.notInAnime.map(x => x.adult ? '+18 #' + x.id : `${x.id} ${x.title}`) }));   // E109
 for (const g of report.guesses) console.log('FILMS guess ' + JSON.stringify(g));

@@ -84,9 +84,11 @@ const C = ['Completed', '#\tTitle\tCountry\tYear\tType\tScore\tProgress', '1\tVo
   check('وجدول «Plan to Watch» بعمودي Episode وPriority: عدد الحلقات لا رقم الصف التالي، والاسم الذي يبدأ برقم يبقى بعد صف قبله («18 Again»، و«3 Nen A Gumi…»)',
     by(r, '18 Again')?.total === 16 && by(r, '3 Nen A Gumi: Ima kara minasan dake no, Sotsugyoshiki desu')?.total === 2 && by(r, 'The Uncanny Counter')?.total === 16 && by(r, 'Silenced')?.type === 'Movie' && splitMdl(r).kr.length === 6, r);
   const S = t => JSON.stringify(seasonOf(t));
-  check('لاحقة الموسم: «Season 2» و«2» و«2: عنوان»، لا السنة ولا رقم في وسط الاسم ولا «Part 2»',
+  check('وأجزاء الموسم الواحد («Part 2») ليست موسماً: المسلسل الأصل وموسمه الأول ورقم الجزء', S('The Glory Part 2') === '{"base":"The Glory","n":1,"part":2}' && S('Duty after School: Part 1') === '{"base":"Duty after School","n":1,"part":1}'
+    && S('Arthdal Chronicles Part 3: The Prelude to All Legends') === '{"base":"Arthdal Chronicles","n":1,"part":3}' && S('Part-Time Idol') === 'null' && S('Counterpart 2') === '{"base":"Counterpart","n":2}');
+  check('لاحقة الموسم: «Season 2» و«2» و«2: عنوان»، لا السنة ولا رقم في وسط الاسم',
     S('Squid Game Season 2') === '{"base":"Squid Game","n":2}' && S('Kingdom 2') === '{"base":"Kingdom","n":2}' && S('The Uncanny Counter 2: Counter Punch') === '{"base":"The Uncanny Counter","n":2}'
-    && S('Alchemy of Souls Season 2: Light and Shadow') === '{"base":"Alchemy of Souls","n":2}' && S('Reply 1988') === 'null' && S('The 8 Show') === 'null' && S('18 Again') === 'null' && S('The Glory Part 2') === 'null' && S('Kingdom') === 'null'); }
+    && S('Alchemy of Souls Season 2: Light and Shadow') === '{"base":"Alchemy of Souls","n":2}' && S('Reply 1988') === 'null' && S('The 8 Show') === 'null' && S('18 Again') === 'null' && S('Kingdom') === 'null'); }
 
 // ---------- الصفحات ----------
 const films = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'), 'utf8'));
@@ -211,6 +213,33 @@ console.log('\n== الصفحة كما هي اليوم، وكلمة السر ال
   await page.fill('#md-pw', 'pw'); await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => /عُلّم|معلَّم/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
   const b = await page.evaluate(() => ({ msg: document.querySelector('#mdl .msg')?.textContent || '', saved: localStorage.getItem('filmsg.pass') }));
   check('المرفوضة تُظهر خانة كلمة السر (وتبقى محفوظة لبوابتها)، والصحيحة تُكمل الاستيراد وتُحفظ', /غير صحيحة/.test(a.msg) && a.pw && a.games === 'other' && /عُلّم/.test(b.msg) && b.saved === 'pw', [a, b]);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+
+{ // أجزاء الموسم الواحد: «Part 2» مكتملاً (4 حلقات) يعلّم ما قبله معه (8)، و«Part 2» في «Plan to Watch» «سأشاهده» بلا حلقة
+  const PT = ['#\tTitle\tStatus\tCountry\tYear\tType\tScore\tProgress', '1\tAll of Us Are Dead Part 2\tCompleted\tSouth Korea\t2022\tDrama\t9.0\t− 4/4 +', '2\tThe Uncanny Counter: Part 2\tPlan to Watch\tSouth Korea\t2020\tDrama\t\t− 0/8 +'].join('\n');
+  const { ctx, page, errs, P } = await open({ log: { films: {}, eps: {} } }); asked.length = 0;
+  await page.click('.top .mdl-b'); await page.waitForSelector('#mdl[open] #md-text'); await page.fill('#md-text', PT); await page.click('#mdl .md-form button[type=submit]'); await page.waitForTimeout(300);
+  await page.click('#mdl [data-act=mdl-go]'); await page.waitForFunction(() => /عُلّم|معلَّم/.test(document.querySelector('#mdl .msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  const p = await P();
+  check('أجزاء الموسم: تُطابق بمسلسلها في القائمة بلا سؤال الخادم، والمكتمل منها يعلّم حلقاته وما قبلها (8)، وما في «Plan to Watch» «سأشاهده» بلا حلقة',
+    !asked.some(x => x.action === 'mdl') && Object.keys(p.eps?.t99966 || {}).sort().join() === Object.keys(range(1, 1, 8)).sort().join() && p.films?.t113268 === 'next' && !p.eps?.t113268, [asked.map(x => x.action), p]);
+  check('بلا أخطاء', !errs.length, errs);
+  await ctx.close(); }
+
+console.log('\n== ما يحسمه data/films/drama.json (kd)');
+{ // مسلسل لغته في TMDB غير الكورية يُدخله kd: 1 «دراماتي» (Pachinko)، وكوري يُخرجه kd: 0 إلى «قائمة أفلامي»
+  const en = films.films.find(f => f.kind === 'tv' && f.lang === 'en' && !f.adult && f.sa), ko = 't70593';
+  const { ctx, page, errs } = await open();
+  await ctx.route(/films\/data\/films\.json/, async r => { const j = JSON.parse(JSON.stringify(films)); for (const f of j.films) { if (f.id === en.id) f.kd = 1; if (f.id === ko) f.kd = 0; } await r.fulfill({ contentType: 'application/json', body: JSON.stringify(j) }); });
+  await page.goto(base + '/drama/'); await page.waitForSelector('.tk:not([hidden])'); await page.waitForTimeout(400);
+  const d = await page.evaluate(() => [...document.querySelectorAll('#grid article.tk')].map(a => a.id.slice(2)));
+  await page.goto(base + '/films/'); await page.waitForSelector('.tk:not([hidden])'); await page.click('.tabs button[data-v=tv]'); await page.waitForTimeout(400);
+  const f = await page.evaluate(() => [...document.querySelectorAll('#grid article.tk')].map(a => a.id.slice(2)));
+  check('kd: 1 يدخل مسلسلاً غير كوري اللغة «دراماتي» ويخرجه من «قائمة أفلامي»، وkd: 0 بالعكس', d.includes(en.id) && !d.includes(ko) && d.length === KR.length && f.includes(ko) && !f.includes(en.id), { en: en.id, d, inFilms: [f.includes(ko), f.includes(en.id)] });
+  await page.goto(base + '/'); await page.waitForFunction(() => /\d/.test(document.querySelector('.door.drama [data-stat]')?.textContent || ''));
+  const st = await page.evaluate(() => document.querySelector('.door.drama [data-stat]').textContent);
+  check('وعدّاد باب القاعة يتبعه', new RegExp(`${KR.length} مسلسلات`).test(st), st);
   check('بلا أخطاء', !errs.length, errs);
   await ctx.close(); }
 

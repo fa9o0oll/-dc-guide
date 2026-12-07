@@ -18,6 +18,9 @@ globalThis.fetch = async (url, opt = {}) => { const u = new URL(url);
         'Goblin|2016': [{ id: 67915, name: 'Guardian: The Lonely and Great God', original_name: '쓸쓸하고 찬란하神-도깨비', first_air_date: '2016-12-02', ...KR }],
         'Kingdom 2|2020': [{ id: 123578, name: 'Kingdom of Two Choices', original_language: 'ja', origin_country: ['JP'], first_air_date: '2020-11-28' }], 'Kingdom 2|': [{ id: 123578, name: 'Kingdom of Two Choices', original_language: 'ja', first_air_date: '2020-11-28' }],
         'Kingdom|': [{ id: 70593, name: 'Kingdom', original_name: '킹덤', first_air_date: '2019-01-25', ...KR }, { id: 114771, name: 'Kingdom Force', original_language: 'en', first_air_date: '2019-12-06' }],
+        // اسم واحد وسنة واحدة: أنميشن أولاً (أشهر) ثم المسلسل المصوَّر. وجزء من موسم: المسلسل الأصل
+        'The Sound of Your Heart|2016': [{ id: 126647, name: 'The Sound of Your Heart', original_name: '마음의 소리', first_air_date: '2016-07-19', genre_ids: [16], ...KR }, { id: 68945, name: 'The Sound of Your Heart', original_name: '마음의 소리', first_air_date: '2016-11-07', genre_ids: [35, 18], ...KR }],
+        'Duty after School|': [{ id: 158258, name: 'Duty After School', original_name: '방과 후 전쟁활동', first_air_date: '2023-03-31', genre_ids: [18, 10765], ...KR }],
         'Kingdom|2019': [{ id: 70593, name: 'Kingdom', original_name: '킹덤', first_air_date: '2019-01-25', ...KR }, { id: 1400, name: 'Kingdom', original_language: 'en', origin_country: ['US'], first_air_date: '2014-10-08', vote_count: 300 }] };
       return res(200, { results: T[q + '|' + y] || [] }); }
     const tvKR = (id, name, orig, date, seasons, last, extra = {}) => res(200, { id, name, original_name: orig, original_language: 'ko', origin_country: ['KR'], first_air_date: date, status: 'Ended', genres: [{ id: 18 }], vote_average: 8.2, vote_count: 900, poster_path: `/p${id}.jpg`, backdrop_path: `/b${id}.jpg`,
@@ -25,6 +28,8 @@ globalThis.fetch = async (url, opt = {}) => { const u = new URL(url);
     if (p === '/tv/93405') return tvKR(93405, 'Squid Game', '오징어 게임', '2021-09-17', [[1, 9, '2021-09-17'], [2, 7, '2024-12-26'], [3, 6, '2025-06-27']], { season_number: 3, episode_number: 6 });
     if (p === '/tv/70593') return tvKR(70593, 'Kingdom', '킹덤', '2019-01-25', [[1, 6, '2019-01-25'], [2, 6, '2020-03-13']], { season_number: 2, episode_number: 6 });
     if (p === '/tv/67915') return tvKR(67915, 'Guardian: The Lonely and Great God', '쓸쓸하고 찬란하神-도깨비', '2016-12-02', [[1, 16, '2016-12-02']], { season_number: 1, episode_number: 16 });
+    if (p === '/tv/68945') return tvKR(68945, 'The Sound of Your Heart', '마음의 소리', '2016-11-07', [[1, 20, '2016-11-07']], { season_number: 1, episode_number: 20 });
+    if (p === '/tv/158258') return tvKR(158258, 'Duty After School', '방과 후 전쟁활동', '2023-03-31', [[1, 10, '2023-03-31']], { season_number: 1, episode_number: 10 });
     if (p === '/tv/555') return tvKR(555, 'Signal', '시그널', '2016-01-22', [[1, 16, '2016-01-22'], [2, 8, '2026-12-07']], { season_number: 1, episode_number: 16 }, { status: 'Returning Series', next_episode_to_air: { season_number: 2, episode_number: 1, air_date: '2026-12-07' } });
     if (p === '/search/multi') return res(200, { results: [{ id: 949, media_type: 'movie', title: 'Heat', release_date: '1995-12-15', poster_path: '/h.jpg' }, { id: 5, media_type: 'person', name: 'Someone' }, { id: 77, media_type: 'tv', name: 'Heat Wave', first_air_date: '2010-04-01' }, { id: 8, media_type: 'movie', title: 'X', adult: true }] });
     if (p === '/movie/949') return res(200, { id: 949, title: 'Heat', original_title: 'Heat', release_date: '1995-12-15', runtime: 170, genres: [{ id: 80 }], vote_average: 7.9, vote_count: 7000, poster_path: '/h.jpg', imdb_id: 'tt0113277', status: 'Released', original_language: 'en',
@@ -131,5 +136,7 @@ check('عمل غير موجود في TMDB برسالة واضحة', (await call(
   const im = await call({ action: 'import', from: 'mydramalist', items: [{ tmdb: 93405, title: 'Squid Game', year: 2021 }, { tmdb: 67915, title: 'Guardian: The Lonely and Great God', year: 2016 }, { tmdb: 93405, title: 'Squid Game', year: 2021 }], ...P }), L = JSON.parse(stored);
   check('واستيرادها مسلسلات بإيداع واحد عنوانه من MyDramaList، بلا تكرار', im.status === 200 && im.body.added === 2 && puts.length === n0 + 1 && puts.at(-1).message === 'films: import 2 from MyDramaList'
     && L.some(e => e.tmdb === 93405 && e.kind === 'tv' && e.from === 'mydramalist') && L.filter(e => e.tmdb === 93405).length === 1, [im.body, puts.at(-1)?.message]);
+  const m2 = await call({ action: 'mdl', items: [{ k: 1, title: 'The Sound of Your Heart', year: 2016 }, { k: 2, title: 'Duty after School: Part 1', year: 2023 }], ...P }), by2 = k => m2.body.items.find(x => x.k === k);
+  check('وبين عملين بالاسم نفسه والسنة نفسها المسلسل المصوَّر لا الأنميشن (MyDramaList بلا أنميشن)، و«: Part 1» المسلسل الأصل وموسمه الأول', by2(1)?.tmdb === 68945 && by2(2)?.tmdb === 158258 && by2(2).season === 1 && by2(2).title === 'Duty After School', m2.body.items);
   check('وبلا كلمة السر لا مطابقة', (await call({ action: 'mdl', items: [{ k: 1, title: 'Kingdom', year: 2019 }] })).status === 401); }
 console.log(fails.length ? `\n❌ فشل ${fails.length}` : '\n✅ كل الفحوص نجحت'); process.exit(fails.length ? 1 : 0);

@@ -62,18 +62,20 @@ export const detailParams = kind => ({ language: 'en-US', append_to_response: ki
 // («Squid Game Season 2»، «Kingdom 2»)، وهو في TMDB موسم في المسلسل نفسه. والواثق وحده، وإلا null:
 // 1) الاسم نفسه (بالإنجليزية أو الأصلي) لمسلسل كوري أوله في السنة نفسها أو التي تجاورها، أو مسلسل كوري واحد يعيده TMDB لهذا الاسم في هذه السنة
 //    (يطابق TMDB الأسماء البديلة أيضاً، كـ«Goblin» لـGuardian: The Lonely and Great God)
-// 2) وإلا لاحقة الموسم (seasonOf في site/mdl.js): المسلسل الأصل بالاسم نفسه، وموسمه برقمه أو الذي عُرض في سنته
+// 2) وإلا لاحقة الموسم أو الجزء (seasonOf في site/mdl.js): المسلسل الأصل بالاسم نفسه، وموسمه برقمه أو الذي عُرض في سنته (والجزء من موسمه الأول)
 // والموسم في الأول: الذي عُرض في سنته إن كان للمسلسل أكثر من موسم، وإلا الأول. ويعود بمواسمه [رقمه، حلقاته، سنته] لتُعلَّم حلقاته قبل أن يصل البناء
 const KO = c => !!c && !c.adult && (c.original_language === 'ko' || (c.origin_country || []).includes('KR'));
 export async function mdlMatch(tmdb, { title, year }, seasonOf) {
   const name = String(title || '').trim().slice(0, 200), y = +year || null, want = norm(name); if (!want) return null;
   const named = (c, w = want) => [c.name, c.original_name].filter(Boolean).map(norm).includes(w);
   const look = async (q, yy) => ((await tmdb('/search/tv', { query: q, include_adult: false, ...(yy ? { first_air_date_year: yy } : {}) }).catch(() => ({}))).results || []).filter(KO);
+  // وبين عملين بالاسم نفسه في السنة نفسها المصوَّر قبل الأنميشن: MyDramaList بلا أنميشن (The Sound of Your Heart 2016: مسلسل، وأنميشن بمئات الحلقات)
+  const live = c => !(c.genre_ids || []).includes(16), pick = (r, ok) => r.find(c => ok(c) && live(c)) || r.find(ok) || null;
   let hit = null, season = null;
-  if (y) { const r = await look(name, y); hit = r.find(c => named(c)) || (r.length === 1 ? r[0] : null); }
-  if (!hit) hit = (await look(name)).find(c => named(c) && (!y || Math.abs((yearOf(c) || y) - y) <= 1)) || null;
+  if (y) { const r = await look(name, y); hit = pick(r, c => named(c)) || (r.length === 1 ? r[0] : null); }
+  if (!hit) hit = pick(await look(name), c => named(c) && (!y || Math.abs((yearOf(c) || y) - y) <= 1));
   const sx = !hit || !named(hit) ? seasonOf(name) : null;
-  if (sx) { const b = (await look(sx.base)).find(c => named(c, norm(sx.base))); if (b) { hit = b; season = sx.n; } }
+  if (sx) { const b = pick(await look(sx.base), c => named(c, norm(sx.base))); if (b) { hit = b; season = sx.n; } }
   if (!hit) return null;
   const d = await tmdb('/tv/' + hit.id, { language: 'en-US' }), ss = (d.seasons || []).filter(x => x.season_number > 0 && x.episode_count > 0).map(x => [x.season_number, x.episode_count, +(x.air_date || '').slice(0, 4) || null]);
   if (season && !ss.some(x => x[0] === season)) { const by = y && ss.find(x => x[2] === y); if (!by) return null; season = by[0]; }
