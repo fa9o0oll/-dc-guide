@@ -7262,14 +7262,6 @@
   "from": "mydramalist"
  },
  {
-  "tmdb": 126647,
-  "kind": "tv",
-  "title": "The Sound of Your Heart",
-  "year": 2016,
-  "at": "2026-12-07T08:03:07.541Z",
-  "from": "mydramalist"
- },
- {
   "tmdb": 127651,
   "kind": "tv",
   "title": "The Witch's Diner",
@@ -7330,13 +7322,15 @@
   "kind": "tv",
   "title": "The Sound of Your Heart",
   "year": 2016,
-  "at": "2026-12-07T08:06:02.116Z"
+  "at": "2026-12-07T08:06:02.116Z",
+  "from": "mydramalist"
  },
  {
   "tmdb": 158258,
   "kind": "tv",
   "title": "Duty After School",
   "year": 2023,
-  "at": "2026-12-07T08:07:03.154Z"
+  "at": "2026-12-07T08:07:03.154Z",
+  "from": "mydramalist"
  }
 ]
