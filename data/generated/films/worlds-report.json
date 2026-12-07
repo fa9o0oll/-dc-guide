@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-06T16:48:58.632Z",
+ "generatedAt": "2026-12-07T08:25:51.931Z",
  "counts": {
-  "works": 1458,
-  "withEntry": 901,
-  "inWorld": 576,
-  "worlds": 290,
-  "chains": 106,
-  "withRelated": 552,
-  "missing": 131,
-  "uncurated": 337,
-  "curatedGaps": 1,
+  "works": 1515,
+  "withEntry": 935,
+  "inWorld": 600,
+  "worlds": 312,
+  "chains": 130,
+  "withRelated": 563,
+  "missing": 155,
+  "uncurated": 361,
+  "curatedGaps": 2,
   "collectionGaps": 101,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
-  "chronoAuto": 67,
-  "infoEntries": 1059,
-  "bytes": 468489,
-  "seconds": 52
+  "chronoAuto": 68,
+  "infoEntries": 1117,
+  "bytes": 486485,
+  "seconds": 494
  },
  "missing": [
   {
@@ -5020,6 +5020,431 @@
      ]
     }
    ]
+  },
+  {
+   "k": "t62244",
+   "t": "Angry Mom",
+   "y": 2015,
+   "worlds": [
+    {
+     "name": "Kill Me, Heal Me",
+     "kind": "chain",
+     "size": 4,
+     "order": [
+      "Kill Me, Heal Me",
+      "Angry Mom",
+      "Warm and Cozy",
+      "The Scholar Who Walks the Night"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t72548",
+   "t": "Are You Human?",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Radio Romance",
+     "kind": "chain",
+     "size": 4,
+     "order": [
+      "Radio Romance",
+      "The Miracle We Met",
+      "Are You Human?",
+      "Lovely Horribly"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t155226",
+   "t": "Big Mouth",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Tomorrow",
+     "kind": "chain",
+     "size": 5,
+     "order": [
+      "Tomorrow",
+      "Doctor Lawyer",
+      "Big Mouth",
+      "The Golden Spoon",
+      "Fanletter, Please"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t218632",
+   "t": "Bitter Sweet Hell",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Wonderful World",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Wonderful World",
+      "Chief Detective 1958",
+      "Bitter Sweet Hell"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t73944",
+   "t": "Black",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Duel",
+     "kind": "chain",
+     "size": 4,
+     "order": [
+      "Duel",
+      "Save Me",
+      "Black",
+      "Bad Guys: Vile City"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t206674",
+   "t": "Brain Works",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "The Law Cafe",
+     "kind": "chain",
+     "size": 5,
+     "order": [
+      "The Law Cafe",
+      "Curtain Call",
+      "Brain Works",
+      "Oasis",
+      "My Perfect Stranger"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t65143",
+   "t": "Descendants of the Sun",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "The Merchant: Gaekju 2015",
+     "kind": "chain",
+     "size": 4,
+     "order": [
+      "The Merchant: Gaekju 2015",
+      "Descendants of the Sun",
+      "The Master of Revenge",
+      "Uncontrollably Fond"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t138251",
+   "t": "Eve",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Kill Heel",
+     "kind": "chain",
+     "size": 5,
+     "order": [
+      "Kill Heel",
+      "The Killer's Shopping List",
+      "Eve",
+      "Adamas",
+      "Love in Contract"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t214529",
+   "t": "Family: The Unbreakable Bond",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "Our Blooming Youth",
+     "kind": "chain",
+     "size": 4,
+     "order": [
+      "Our Blooming Youth",
+      "Family: The Unbreakable Bond",
+      "Delightfully Deceitful",
+      "My Lovely Liar"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t68947",
+   "t": "Good Manager",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "Naked Fireman",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Naked Fireman",
+      "Good Manager",
+      "Queen of Mystery"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t135340",
+   "t": "Happiness",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Happiness",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Happiness",
+      "Bad and Crazy",
+      "Sh**ting Stars"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t87302",
+   "t": "He Is Psychometric",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "The Crowned Clown",
+     "kind": "chain",
+     "size": 6,
+     "order": [
+      "The Crowned Clown",
+      "He Is Psychometric",
+      "Abyss",
+      "Designated Survivor: 60 Days",
+      "The Great Show",
+      "Catch The Ghost"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t31505",
+   "t": "Iris",
+   "y": 2009,
+   "worlds": [
+    {
+     "name": "Iris",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Iris",
+      "The Fugitive of Joseon"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t230923",
+   "t": "Lovely Runner",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Wedding Impossible",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Wedding Impossible",
+      "Lovely Runner"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t66433",
+   "t": "Scarlet Heart: Ryeo",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "The Royal Gambler",
+     "kind": "chain",
+     "size": 5,
+     "order": [
+      "The Royal Gambler",
+      "Doctors",
+      "Scarlet Heart: Ryeo",
+      "Dr. Romantic",
+      "Defendant"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t68814",
+   "t": "Strong Girl Bong-soon",
+   "y": 2017,
+   "worlds": [
+    {
+     "name": "My Wife's Having an Affair This Week",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "My Wife's Having an Affair This Week",
+      "Solomon's Perjury",
+      "Strong Girl Bong-soon"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t44729",
+   "t": "The Chaser",
+   "y": 2012,
+   "worlds": [
+    {
+     "name": "Fashion King",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Fashion King",
+      "The Chaser",
+      "The Great Doctor"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t44821",
+   "t": "The Great Doctor",
+   "y": 2012,
+   "worlds": [
+    {
+     "name": "Fashion King",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Fashion King",
+      "The Chaser",
+      "The Great Doctor"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t92453",
+   "t": "The Great Show",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "The Crowned Clown",
+     "kind": "chain",
+     "size": 6,
+     "order": [
+      "The Crowned Clown",
+      "He Is Psychometric",
+      "Abyss",
+      "Designated Survivor: 60 Days",
+      "The Great Show",
+      "Catch The Ghost"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t235577",
+   "t": "The Judge from Hell",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Connection",
+     "kind": "chain",
+     "size": 3,
+     "order": [
+      "Connection",
+      "Good Partner",
+      "The Judge from Hell"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t146102",
+   "t": "Through the Darkness",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Taxi Driver",
+     "kind": "chain",
+     "size": 6,
+     "order": [
+      "Taxi Driver",
+      "One the Woman",
+      "Now, We Are Breaking Up",
+      "Through the Darkness",
+      "Again My Life",
+      "Why Her?"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t92983",
+   "t": "Vagabond",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "Doctor John",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Doctor John",
+      "Vagabond"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t76557",
+   "t": "Welcome to Waikiki",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Just Between Lovers",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "Just Between Lovers",
+      "Welcome to Waikiki"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t68945",
+   "t": "The Sound of Your Heart",
+   "y": 2016,
+   "worlds": [
+    {
+     "name": "The Sound of Your Heart",
+     "kind": "chain",
+     "size": 2,
+     "order": [
+      "The Sound of Your Heart",
+      "The Sound of Your Heart: Reboot"
+     ]
+    }
+   ]
   }
  ],
  "uncurated": [
@@ -7381,6 +7806,174 @@
    "y": 2024,
    "via": "world",
    "name": "DC Universe"
+  },
+  {
+   "k": "t62244",
+   "t": "Angry Mom",
+   "y": 2015,
+   "via": "world",
+   "name": "Kill Me, Heal Me"
+  },
+  {
+   "k": "t72548",
+   "t": "Are You Human?",
+   "y": 2018,
+   "via": "world",
+   "name": "Radio Romance"
+  },
+  {
+   "k": "t155226",
+   "t": "Big Mouth",
+   "y": 2022,
+   "via": "world",
+   "name": "Tomorrow"
+  },
+  {
+   "k": "t218632",
+   "t": "Bitter Sweet Hell",
+   "y": 2024,
+   "via": "world",
+   "name": "Wonderful World"
+  },
+  {
+   "k": "t73944",
+   "t": "Black",
+   "y": 2017,
+   "via": "world",
+   "name": "Duel"
+  },
+  {
+   "k": "t206674",
+   "t": "Brain Works",
+   "y": 2023,
+   "via": "world",
+   "name": "The Law Cafe"
+  },
+  {
+   "k": "t65143",
+   "t": "Descendants of the Sun",
+   "y": 2016,
+   "via": "world",
+   "name": "The Merchant: Gaekju 2015"
+  },
+  {
+   "k": "t138251",
+   "t": "Eve",
+   "y": 2022,
+   "via": "world",
+   "name": "Kill Heel"
+  },
+  {
+   "k": "t214529",
+   "t": "Family: The Unbreakable Bond",
+   "y": 2023,
+   "via": "world",
+   "name": "Our Blooming Youth"
+  },
+  {
+   "k": "t68947",
+   "t": "Good Manager",
+   "y": 2017,
+   "via": "world",
+   "name": "Naked Fireman"
+  },
+  {
+   "k": "t135340",
+   "t": "Happiness",
+   "y": 2021,
+   "via": "world",
+   "name": "Happiness"
+  },
+  {
+   "k": "t87302",
+   "t": "He Is Psychometric",
+   "y": 2019,
+   "via": "world",
+   "name": "The Crowned Clown"
+  },
+  {
+   "k": "t31505",
+   "t": "Iris",
+   "y": 2009,
+   "via": "world",
+   "name": "Iris"
+  },
+  {
+   "k": "t230923",
+   "t": "Lovely Runner",
+   "y": 2024,
+   "via": "world",
+   "name": "Wedding Impossible"
+  },
+  {
+   "k": "t66433",
+   "t": "Scarlet Heart: Ryeo",
+   "y": 2016,
+   "via": "world",
+   "name": "The Royal Gambler"
+  },
+  {
+   "k": "t68814",
+   "t": "Strong Girl Bong-soon",
+   "y": 2017,
+   "via": "world",
+   "name": "My Wife's Having an Affair This Week"
+  },
+  {
+   "k": "t44729",
+   "t": "The Chaser",
+   "y": 2012,
+   "via": "world",
+   "name": "Fashion King"
+  },
+  {
+   "k": "t44821",
+   "t": "The Great Doctor",
+   "y": 2012,
+   "via": "world",
+   "name": "Fashion King"
+  },
+  {
+   "k": "t92453",
+   "t": "The Great Show",
+   "y": 2019,
+   "via": "world",
+   "name": "The Crowned Clown"
+  },
+  {
+   "k": "t235577",
+   "t": "The Judge from Hell",
+   "y": 2024,
+   "via": "world",
+   "name": "Connection"
+  },
+  {
+   "k": "t146102",
+   "t": "Through the Darkness",
+   "y": 2022,
+   "via": "world",
+   "name": "Taxi Driver"
+  },
+  {
+   "k": "t92983",
+   "t": "Vagabond",
+   "y": 2019,
+   "via": "world",
+   "name": "Doctor John"
+  },
+  {
+   "k": "t76557",
+   "t": "Welcome to Waikiki",
+   "y": 2018,
+   "via": "world",
+   "name": "Just Between Lovers"
+  },
+  {
+   "k": "t68945",
+   "t": "The Sound of Your Heart",
+   "y": 2016,
+   "via": "world",
+   "name": "The Sound of Your Heart"
   }
  ],
  "chronoAudit": {
@@ -8162,7 +8755,8 @@
      "2036: Nexus Dawn",
      "2048: Nowhere to Run",
      "Blade Runner 2049",
-     "Blade Runner: Black Lotus"
+     "Blade Runner: Black Lotus",
+     "Blade Runner 2099"
     ],
     "moved": [
      "Blade Runner: Black Out 2022 ← prequel Blade Runner 2049 [wikipedia,title]"
@@ -8675,6 +9269,17 @@
     ]
    },
    {
+    "group": "Wonderful World",
+    "order": [
+     "Chief Detective 1958",
+     "Wonderful World",
+     "Bitter Sweet Hell"
+    ],
+    "moved": [
+     "Chief Detective 1958 ← year Wonderful World [title,tmdb]"
+    ]
+   },
+   {
     "group": "col Saw",
     "order": [
      "Saw",
@@ -8929,6 +9534,16 @@
   ]
  },
  "curatedGaps": [
+  {
+   "cur": "blade-runner",
+   "k": "m335984",
+   "t": "Blade Runner 2049",
+   "world": "Blade Runner",
+   "kind": "franchise",
+   "gap": [
+    "t171802 Blade Runner 2099"
+   ]
+  },
   {
    "cur": "mortal-kombat",
    "k": "m460465",
@@ -13396,8 +14011,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -14933,8 +15548,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -15313,6 +15928,96 @@
     "original:Reacher*"
    ],
    "src": []
+  },
+  {
+   "k": "t96162",
+   "t": "Itaewon Class",
+   "rel": [],
+   "src": [
+    "manga:Itaewon Class"
+   ]
+  },
+  {
+   "k": "t126485",
+   "t": "Moving",
+   "rel": [],
+   "src": [
+    "manga:Moving"
+   ]
+  },
+  {
+   "k": "t127529",
+   "t": "Bloodhounds",
+   "rel": [],
+   "src": [
+    "manga:Bloodhounds"
+   ]
+  },
+  {
+   "k": "t137043",
+   "t": "Connect",
+   "rel": [],
+   "src": [
+    "manga:Connect"
+   ]
+  },
+  {
+   "k": "t110534",
+   "t": "D.P.",
+   "rel": [],
+   "src": [
+    "manga:D.P: Dog Days"
+   ]
+  },
+  {
+   "k": "t66433",
+   "t": "Scarlet Heart: Ryeo",
+   "rel": [
+    "sibling:Scarlet Heart"
+   ],
+   "src": [
+    "novel:Bu Bu Jing Xin"
+   ]
+  },
+  {
+   "k": "t227192",
+   "t": "Pyramid Game",
+   "rel": [],
+   "src": [
+    "comic:Pyramid Game"
+   ]
+  },
+  {
+   "k": "t96648",
+   "t": "Sweet Home",
+   "rel": [],
+   "src": [
+    "manga:Sweet Home"
+   ]
+  },
+  {
+   "k": "t127651",
+   "t": "The Witch's Diner",
+   "rel": [],
+   "src": [
+    "novel:Manyeo-sikdang-euro Oseyo"
+   ]
+  },
+  {
+   "k": "t205082",
+   "t": "Vigilante",
+   "rel": [],
+   "src": [
+    "manga:Vigilante"
+   ]
+  },
+  {
+   "k": "t158258",
+   "t": "Duty After School",
+   "rel": [],
+   "src": [
+    "manga:Duty After School"
+   ]
   }
  ],
  "noItem": [
@@ -18100,23 +18805,138 @@
    "k": "m1817330",
    "t": "Mashle",
    "y": 2027
+  },
+  {
+   "k": "t67915",
+   "t": "Guardian: The Lonely and Great God",
+   "y": 2016
+  },
+  {
+   "k": "t112486",
+   "t": "Big Bet",
+   "y": 2022
+  },
+  {
+   "k": "t218230",
+   "t": "Death's Game",
+   "y": 2023
+  },
+  {
+   "k": "t99494",
+   "t": "Flower of Evil",
+   "y": 2020
+  },
+  {
+   "k": "t90447",
+   "t": "Hotel Del Luna",
+   "y": 2019
+  },
+  {
+   "k": "t48590",
+   "t": "Incarnation of Money",
+   "y": 2013
+  },
+  {
+   "k": "t211747",
+   "t": "Island",
+   "y": 2022
+  },
+  {
+   "k": "t112833",
+   "t": "Juvenile Justice",
+   "y": 2022
+  },
+  {
+   "k": "t117378",
+   "t": "Mouse",
+   "y": 2021
+  },
+  {
+   "k": "t108261",
+   "t": "Mr. Queen",
+   "y": 2020
+  },
+  {
+   "k": "t96160",
+   "t": "My Holo Love",
+   "y": 2020
+  },
+  {
+   "k": "t110356",
+   "t": "My Name",
+   "y": 2021
+  },
+  {
+   "k": "t229915",
+   "t": "Night Has Come",
+   "y": 2023
+  },
+  {
+   "k": "t74821",
+   "t": "Prison Playbook",
+   "y": 2017
+  },
+  {
+   "k": "t136368",
+   "t": "Song of the Bandits",
+   "y": 2023
+  },
+  {
+   "k": "t89959",
+   "t": "Strangers from Hell",
+   "y": 2019
+  },
+  {
+   "k": "t300523",
+   "t": "The Blue Road",
+   "y": 2026
+  },
+  {
+   "k": "t211261",
+   "t": "The First Responders",
+   "y": 2022
+  },
+  {
+   "k": "t136283",
+   "t": "The Glory",
+   "y": 2022
+  },
+  {
+   "k": "t138489",
+   "t": "The Mysterious Class",
+   "y": 2021
+  },
+  {
+   "k": "t99489",
+   "t": "The Penthouse",
+   "y": 2020
+  },
+  {
+   "k": "t210704",
+   "t": "The Worst of Evil",
+   "y": 2023
+  },
+  {
+   "k": "t238084",
+   "t": "Trigger",
+   "y": 2025
   }
  ],
  "excludedGroups": [
-  {
-   "g": "Q65120698",
-   "name": "list of Illumination films",
-   "why": "list",
-   "size": 15,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
   {
    "g": "Q26705935",
    "name": "BBC's 100 Greatest Films of the 21st Century",
    "why": "list",
    "size": 102,
+   "types": [
+    "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q65120698",
+   "name": "list of Illumination films",
+   "why": "list",
+   "size": 15,
    "types": [
     "Wikimedia list article"
    ]
@@ -18212,6 +19032,42 @@
    "to": "t99492",
    "a": "The Uncanny Counter",
    "b": "Search"
+  },
+  {
+   "from": "t31505",
+   "to": "t21544",
+   "a": "Iris",
+   "b": "My Fair Lady"
+  },
+  {
+   "from": "t31505",
+   "to": "t31424",
+   "a": "Iris",
+   "b": "The Slave Hunters"
+  },
+  {
+   "from": "t230198",
+   "to": "t221851",
+   "a": "Wedding Impossible",
+   "b": "Marry My Husband"
+  },
+  {
+   "from": "t68814",
+   "to": "t70595",
+   "a": "Strong Girl Bong-soon",
+   "b": "Man to Man"
+  },
+  {
+   "from": "t92983",
+   "to": "t95484",
+   "a": "Vagabond",
+   "b": "Stove League"
+  },
+  {
+   "from": "t76557",
+   "to": "t78385",
+   "a": "Welcome to Waikiki",
+   "b": "Something in the Rain"
   }
  ]
 }

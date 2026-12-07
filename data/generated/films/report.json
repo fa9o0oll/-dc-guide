@@ -17,10 +17,10 @@
   "notInAnime": []
  },
  "episodes": {
-  "series": 426,
-  "episodes": 22590,
-  "arabic": 16986,
-  "ours": 7243,
+  "series": 483,
+  "episodes": 23543,
+  "arabic": 18121,
+  "ours": 8226,
   "failed": []
  },
  "franchiseProblems": [
@@ -30,14 +30,14 @@
  "counts": {
   "lines": 494,
   "films": 1032,
-  "tv": 426,
-  "added": 848,
+  "tv": 483,
+  "added": 905,
   "collections": 206,
   "franchises": 115,
-  "withProviders": 959,
+  "withProviders": 1002,
   "adult": 0,
-  "arabicOverviews": 1364,
+  "arabicOverviews": 1408,
   "ourArabic": 641,
-  "noPoster": 8
+  "noPoster": 7
  }
 }
