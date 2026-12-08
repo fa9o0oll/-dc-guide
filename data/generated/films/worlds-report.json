@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-07T13:22:52.643Z",
+ "generatedAt": "2026-12-08T14:40:13.928Z",
  "counts": {
   "works": 1517,
-  "withEntry": 936,
+  "withEntry": 937,
   "inWorld": 600,
   "worlds": 312,
   "chains": 130,
-  "withRelated": 564,
+  "withRelated": 565,
   "missing": 155,
   "uncurated": 361,
   "curatedGaps": 2,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 68,
   "infoEntries": 1118,
-  "bytes": 488550,
-  "seconds": 31
+  "bytes": 488453,
+  "seconds": 536
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -11091,8 +11091,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: Legacy",
+    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -14769,6 +14769,14 @@
    ]
   },
   {
+   "k": "t47665",
+   "t": "Black Sails",
+   "rel": [],
+   "src": [
+    "novel:Treasure Island"
+   ]
+  },
+  {
    "k": "t48866",
    "t": "The 100",
    "rel": [],
@@ -15548,8 +15556,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -17997,11 +18005,6 @@
    "y": 2023
   },
   {
-   "k": "t47665",
-   "t": "Black Sails",
-   "y": 2014
-  },
-  {
    "k": "t48891",
    "t": "Brooklyn Nine-Nine",
    "y": 2013
@@ -18957,21 +18960,21 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
    "size": 66,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
    ]
   },
   {
