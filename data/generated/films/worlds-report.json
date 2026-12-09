@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T14:40:13.928Z",
+ "generatedAt": "2026-12-09T16:47:45.237Z",
  "counts": {
   "works": 1517,
   "withEntry": 937,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 68,
   "infoEntries": 1118,
-  "bytes": 488453,
-  "seconds": 536
+  "bytes": 488269,
+  "seconds": 19
  },
  "missing": [
   {
@@ -1390,7 +1390,7 @@
       "The Simpsons Meet the Bocellis in \"Feliz Navidad\"",
       "Maggie Simpson in \"Rogue Not Quite One\"",
       "The Simpsons: O C'mon All Ye Faithful",
-      "The New Simpsons Movie"
+      "The Simpsons vs. the Future: The Movie"
      ]
     }
    ]
@@ -5653,10 +5653,10 @@
   },
   {
    "k": "m346364",
-   "t": "It",
+   "t": "IT",
    "y": 2017,
    "via": "collection",
-   "name": "It"
+   "name": "IT"
   },
   {
    "k": "m419479",
@@ -6916,7 +6916,7 @@
    "t": "Godzilla vs. Kong",
    "y": 2021,
    "via": "collection",
-   "name": "Godzilla"
+   "name": "Godzilla x Kong"
   },
   {
    "k": "m585216",
@@ -10815,6 +10815,7 @@
    "world": "MonsterVerse",
    "extra": [
     "m293167 Kong: Skull Island",
+    "m399566 Godzilla vs. Kong",
     "m823464 Godzilla x Kong: The New Empire",
     "m1288438 Godzilla x Kong: Supernova",
     "t202411 Monarch: Legacy of Monsters"
@@ -10828,6 +10829,7 @@
    "world": "MonsterVerse",
    "extra": [
     "m293167 Kong: Skull Island",
+    "m399566 Godzilla vs. Kong",
     "m823464 Godzilla x Kong: The New Empire",
     "m1288438 Godzilla x Kong: Supernova",
     "t202411 Monarch: Legacy of Monsters"
@@ -10837,12 +10839,12 @@
   {
    "k": "m399566",
    "t": "Godzilla vs. Kong",
-   "col": "Godzilla",
+   "col": "Godzilla x Kong",
    "world": "MonsterVerse",
    "extra": [
+    "m124905 Godzilla",
     "m293167 Kong: Skull Island",
-    "m823464 Godzilla x Kong: The New Empire",
-    "m1288438 Godzilla x Kong: Supernova",
+    "m373571 Godzilla: King of the Monsters",
     "t202411 Monarch: Legacy of Monsters"
    ],
    "lack": []
@@ -11091,8 +11093,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -13381,7 +13383,7 @@
   },
   {
    "k": "m346364",
-   "t": "It",
+   "t": "IT",
    "rel": [
     "sibling:IT: Welcome to Derry"
    ],
@@ -15556,8 +15558,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
