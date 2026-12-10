@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-09T16:47:45.237Z",
+ "generatedAt": "2026-12-10T18:15:15.923Z",
  "counts": {
   "works": 1517,
   "withEntry": 937,
   "inWorld": 600,
-  "worlds": 312,
+  "worlds": 311,
   "chains": 130,
   "withRelated": 565,
   "missing": 155,
   "uncurated": 361,
-  "curatedGaps": 2,
+  "curatedGaps": 3,
   "collectionGaps": 101,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 68,
-  "infoEntries": 1118,
-  "bytes": 488269,
-  "seconds": 19
+  "infoEntries": 1117,
+  "bytes": 488136,
+  "seconds": 22
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     }
    ]
@@ -9535,6 +9535,16 @@
  },
  "curatedGaps": [
   {
+   "cur": "vengeance",
+   "k": "m670",
+   "t": "Oldboy",
+   "world": "The Vengeance Trilogy",
+   "kind": "series",
+   "gap": [
+    "m4689 Sympathy for Mr. Vengeance"
+   ]
+  },
+  {
    "cur": "blade-runner",
    "k": "m335984",
    "t": "Blade Runner 2049",
@@ -11093,8 +11103,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: Legacy",
+    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -15558,8 +15568,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -18980,19 +18990,19 @@
    ]
   },
   {
-   "g": "Q2307877",
-   "name": "Spider-Man in film",
+   "g": "Q2158362",
+   "name": "Superman in film",
    "why": "catalog",
-   "size": 14,
+   "size": 32,
    "types": [
     "portrayal of subject on film"
    ]
   },
   {
-   "g": "Q2158362",
-   "name": "Superman in film",
+   "g": "Q2307877",
+   "name": "Spider-Man in film",
    "why": "catalog",
-   "size": 32,
+   "size": 14,
    "types": [
     "portrayal of subject on film"
    ]
