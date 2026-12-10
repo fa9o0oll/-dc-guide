@@ -22,9 +22,9 @@
   "unknown": []
  },
  "episodes": {
-  "series": 484,
-  "episodes": 23594,
-  "arabic": 22217,
+  "series": 485,
+  "episodes": 23608,
+  "arabic": 22225,
   "ours": 12322,
   "failed": []
  },
@@ -36,13 +36,13 @@
  "counts": {
   "lines": 494,
   "films": 1033,
-  "tv": 484,
-  "added": 907,
+  "tv": 485,
+  "added": 908,
   "collections": 208,
   "franchises": 115,
-  "withProviders": 1006,
+  "withProviders": 1007,
   "adult": 0,
-  "arabicOverviews": 1409,
+  "arabicOverviews": 1410,
   "ourArabic": 641,
   "noPoster": 7
  }

@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-10T18:15:15.923Z",
+ "generatedAt": "2026-12-10T23:08:14.614Z",
  "counts": {
-  "works": 1517,
+  "works": 1518,
   "withEntry": 937,
   "inWorld": 600,
   "worlds": 311,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 68,
   "infoEntries": 1117,
-  "bytes": 488136,
-  "seconds": 22
+  "bytes": 488402,
+  "seconds": 28
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -11103,8 +11103,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -18950,6 +18950,11 @@
    "k": "m1755285",
    "t": "3rd Year Class A - From now on, this is your own graduation ceremony -",
    "y": 2019
+  },
+  {
+   "k": "t289517",
+   "t": "Dead-End Job",
+   "y": 2026
   }
  ],
  "excludedGroups": [
@@ -18990,19 +18995,19 @@
    ]
   },
   {
-   "g": "Q2158362",
-   "name": "Superman in film",
+   "g": "Q2307877",
+   "name": "Spider-Man in film",
    "why": "catalog",
-   "size": 32,
+   "size": 14,
    "types": [
     "portrayal of subject on film"
    ]
   },
   {
-   "g": "Q2307877",
-   "name": "Spider-Man in film",
+   "g": "Q2158362",
+   "name": "Superman in film",
    "why": "catalog",
-   "size": 14,
+   "size": 32,
    "types": [
     "portrayal of subject on film"
    ]
