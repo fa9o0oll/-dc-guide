@@ -24,21 +24,20 @@
  "episodes": {
   "series": 485,
   "episodes": 23608,
-  "arabic": 22225,
-  "ours": 12322,
+  "arabic": 22226,
+  "ours": 12323,
   "failed": []
  },
  "franchiseProblems": [
   "thanksgiving: فيلم 1211876 غير موجود",
-  "thanksgiving: أقل من عملين بعد الحل",
-  "vengeance: فيلم 4689 غير موجود"
+  "thanksgiving: أقل من عملين بعد الحل"
  ],
  "counts": {
   "lines": 494,
   "films": 1033,
   "tv": 485,
   "added": 908,
-  "collections": 208,
+  "collections": 207,
   "franchises": 115,
   "withProviders": 1007,
   "adult": 0,
