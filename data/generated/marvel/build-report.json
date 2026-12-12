@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T19:32:19.596Z",
+ "generatedAt": "2026-12-12T13:05:29.180Z",
  "total": 287,
  "enriched": 287,
  "pending": 0,
@@ -14,7 +14,7 @@
  "providers": 8,
  "seasonsWithOwnProviders": 0,
  "series": 121,
- "episodes": 3424,
+ "episodes": 3433,
  "arabicEpisodeOverviews": 197,
  "problems": []
 }

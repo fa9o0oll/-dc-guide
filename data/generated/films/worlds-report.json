@@ -1,14 +1,14 @@
 {
- "generatedAt": "2026-12-11T19:41:31.024Z",
+ "generatedAt": "2026-12-12T13:16:57.323Z",
  "counts": {
-  "works": 1518,
-  "withEntry": 937,
-  "inWorld": 600,
-  "worlds": 312,
-  "chains": 130,
+  "works": 1519,
+  "withEntry": 938,
+  "inWorld": 601,
+  "worlds": 313,
+  "chains": 131,
   "withRelated": 565,
-  "missing": 155,
-  "uncurated": 361,
+  "missing": 156,
+  "uncurated": 362,
   "curatedGaps": 2,
   "collectionGaps": 101,
   "chronoAgree": 27,
@@ -16,9 +16,9 @@
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 68,
-  "infoEntries": 1119,
-  "bytes": 481749,
-  "seconds": 94
+  "infoEntries": 1122,
+  "bytes": 489480,
+  "seconds": 257
  },
  "missing": [
   {
@@ -4998,12 +4998,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
+      "Young Justice",
+      "Green Lantern",
+      "Green Lantern: The Animated Series",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "DC League of Super-Pets",
+      "Creature Commandos"
      ]
     },
     {
@@ -5011,12 +5011,12 @@
      "kind": "universe",
      "size": 6,
      "order": [
-      "Young Justice",
-      "Green Lantern",
-      "Green Lantern: The Animated Series",
-      "Batman vs Teenage Mutant Ninja Turtles",
-      "DC League of Super-Pets",
-      "Creature Commandos"
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -5442,6 +5442,24 @@
      "order": [
       "The Sound of Your Heart",
       "The Sound of Your Heart: Reboot"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t303143",
+   "t": "My Royal Nemesis",
+   "y": 2026,
+   "worlds": [
+    {
+     "name": "No Tail to Tell",
+     "kind": "chain",
+     "size": 4,
+     "order": [
+      "No Tail to Tell",
+      "Phantom Lawyer",
+      "My Royal Nemesis",
+      "Agent Kim Reactivated"
      ]
     }
    ]
@@ -7974,6 +7992,13 @@
    "y": 2016,
    "via": "world",
    "name": "The Sound of Your Heart"
+  },
+  {
+   "k": "t303143",
+   "t": "My Royal Nemesis",
+   "y": 2026,
+   "via": "world",
+   "name": "No Tail to Tell"
   }
  ],
  "chronoAudit": {
@@ -14013,8 +14038,8 @@
     "sibling:How to Train Your Dragon 2"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
