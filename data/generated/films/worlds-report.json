@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T17:53:33.364Z",
+ "generatedAt": "2026-12-14T19:20:08.261Z",
  "counts": {
   "works": 1519,
   "withEntry": 939,
@@ -8,7 +8,7 @@
   "chains": 132,
   "withRelated": 565,
   "missing": 157,
-  "uncurated": 364,
+  "uncurated": 363,
   "curatedGaps": 2,
   "collectionGaps": 101,
   "chronoAgree": 27,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 69,
   "infoEntries": 1123,
-  "bytes": 490466,
-  "seconds": 493
+  "bytes": 490247,
+  "seconds": 211
  },
  "missing": [
   {
@@ -7100,13 +7100,6 @@
    "name": "Coming to America"
   },
   {
-   "k": "m1083381",
-   "t": "Backrooms",
-   "y": 2026,
-   "via": "collection",
-   "name": "Backrooms"
-  },
-  {
    "k": "m1081003",
    "t": "Supergirl",
    "y": 2026,
@@ -12494,8 +12487,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -15623,8 +15616,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -19029,21 +19022,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
