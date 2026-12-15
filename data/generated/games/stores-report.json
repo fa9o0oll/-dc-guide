@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T19:36:21.333Z",
+ "at": "2026-12-15T23:18:54.726Z",
  "failed": [],
  "games": {
   "Limbo": "steam epic gog:gone xbox:pass",
@@ -148,7 +148,7 @@
   "Mitsurugi Kamui Hikae": "steam gog",
   "Hyper Void": "steam",
   "Injustice 2": "steam xbox",
-  "Street Fighter V": "steam:gone",
+  "Street Fighter V": "steam",
   "Teslagrad": "steam gog",
   "Jump Force": "steam:gone",
   "Just Cause 3": "steam",
@@ -208,7 +208,7 @@
  ],
  "steam": {
   "n": 199,
-  "odd": 29
+  "odd": 28
  },
  "gogSearch": [
   "Limbo → —",

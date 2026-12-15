@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-14T19:36:02.360Z",
+ "generatedAt": "2026-12-15T23:18:37.513Z",
  "counts": {
   "works": 1519,
-  "withEntry": 939,
-  "inWorld": 602,
-  "worlds": 314,
-  "chains": 132,
+  "withEntry": 942,
+  "inWorld": 614,
+  "worlds": 323,
+  "chains": 133,
   "withRelated": 565,
-  "missing": 157,
-  "uncurated": 363,
-  "curatedGaps": 2,
+  "missing": 166,
+  "uncurated": 372,
+  "curatedGaps": 6,
   "collectionGaps": 101,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
-  "chronoAuto": 69,
-  "infoEntries": 1123,
-  "bytes": 490741,
-  "seconds": 268
+  "chronoAuto": 71,
+  "infoEntries": 1169,
+  "bytes": 503501,
+  "seconds": 482
  },
  "missing": [
   {
@@ -513,16 +513,19 @@
    "y": 2021,
    "worlds": [
     {
-     "name": "The Witcher universe",
-     "kind": "universe",
-     "size": 6,
+     "name": "The Witcher",
+     "kind": "franchise",
+     "size": 9,
      "order": [
       "The Hexer",
       "The Witcher",
       "The Witcher",
+      "Making The Witcher",
       "The Witcher: Nightmare of the Wolf",
       "The Witcher: Blood Origin",
-      "The Witcher: Sirens of the Deep"
+      "Making The Witcher: Season 3",
+      "The Witcher: Sirens of the Deep",
+      "The Rats: A Witcher Tale"
      ]
     }
    ]
@@ -884,11 +887,12 @@
    "y": 2019,
    "worlds": [
     {
-     "name": "Gilliverse",
-     "kind": "universe",
-     "size": 4,
+     "name": "Breaking Bad",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Breaking Bad",
+      "Talking Bad",
       "Better Call Saul",
       "El Camino: A Breaking Bad Movie",
       "Better Call Saul Presents: Slippin' Jimmy"
@@ -1417,11 +1421,12 @@
    "y": 2008,
    "worlds": [
     {
-     "name": "Gilliverse",
-     "kind": "universe",
-     "size": 4,
+     "name": "Breaking Bad",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Breaking Bad",
+      "Talking Bad",
       "Better Call Saul",
       "El Camino: A Breaking Bad Movie",
       "Better Call Saul Presents: Slippin' Jimmy"
@@ -1435,13 +1440,15 @@
    "y": 2011,
    "worlds": [
     {
-     "name": "World of Ice and Fire",
-     "kind": "universe",
-     "size": 3,
+     "name": "Game of Thrones",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Game of Thrones",
+      "Game of Thrones: The Last Watch",
       "House of the Dragon",
-      "A Knight of the Seven Kingdoms"
+      "A Knight of the Seven Kingdoms",
+      "Game of Thrones: Aegon's Conquest"
      ]
     }
    ]
@@ -1563,14 +1570,15 @@
    "y": 2006,
    "worlds": [
     {
-     "name": "Dexter universe",
-     "kind": "universe",
-     "size": 4,
+     "name": "Dexter",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Dexter",
       "Dexter: Early Cuts",
       "Dexter: New Blood",
-      "Dexter: Original Sin"
+      "Dexter: Original Sin",
+      "Dexter: Resurrection"
      ]
     }
    ]
@@ -1794,6 +1802,93 @@
       "Batman and Harley Quinn",
       "Justice League vs. the Fatal Five"
      ]
+    },
+    {
+     "name": "Batman",
+     "kind": "franchise",
+     "size": 58,
+     "order": [
+      "Batman and Robin",
+      "The Adventures of Batman",
+      "The New Adventures of Batman",
+      "Batman Returns",
+      "Batman: The Animated Series",
+      "Batman: Mask of the Phantasm",
+      "Batman Forever",
+      "Batman & Robin",
+      "The New Batman Adventures",
+      "Batman & Mr. Freeze: SubZero",
+      "Batman Beyond",
+      "Gotham Girls",
+      "Batman Beyond: Return of the Joker",
+      "Birds of Prey",
+      "Batman: Mystery of the Batwoman",
+      "Batman Begins",
+      "The Batman vs. Dracula",
+      "Batman: Gotham Knight",
+      "Batman: The Brave and the Bold",
+      "Superman/Batman: Public Enemies",
+      "Batman: Under the Red Hood",
+      "Superman/Batman: Apocalypse",
+      "Batman: Year One",
+      "The Dark Knight Rises",
+      "Batman: The Dark Knight Returns, Part 1",
+      "Batman: The Dark Knight Returns, Part 2",
+      "Beware the Batman",
+      "Son of Batman",
+      "Batman: Assault on Arkham",
+      "Gotham",
+      "Batman vs. Robin",
+      "Batman Unlimited: Animal Instincts",
+      "Batman Unlimited: Monster Mayhem",
+      "Batman: Bad Blood",
+      "Batman v Superman: Dawn of Justice",
+      "Batman: The Killing Joke",
+      "Batman Unlimited: Mechs vs. Mutants",
+      "Batman: Return of the Caped Crusaders",
+      "The Lego Batman Movie",
+      "Batman and Harley Quinn",
+      "Batman vs. Two-Face",
+      "Batman: Gotham by Gaslight",
+      "Batman Ninja",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "Batman: Hush",
+      "DC Showcase - Batman: Death in the Family",
+      "Batman: Soul of the Dragon",
+      "Batwheels",
+      "Batman and Superman: Battle of the Super Sons",
+      "Batman: The Doom That Came to Gotham",
+      "Gotham Knights",
+      "Merry Little Batman",
+      "Batman: Caped Crusader",
+      "Batman Ninja vs. Yakuza League",
+      "Aztec Batman: Clash of Empires",
+      "BAT-FAM",
+      "Batman: Knightfall Part 1: Knightfall",
+      "Batman: Knightfall Part 2: Knightquest"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t2316",
+   "t": "The Office",
+   "y": 2005,
+   "worlds": [
+    {
+     "name": "The Office",
+     "kind": "franchise",
+     "size": 8,
+     "order": [
+      "Stromberg",
+      "The Office",
+      "La Job",
+      "Stromberg – The Movie",
+      "David Brent: Life on the Road",
+      "The Office PL",
+      "The Paper",
+      "La oficina"
+     ]
     }
    ]
   },
@@ -2010,6 +2105,27 @@
    ]
   },
   {
+   "k": "t40008",
+   "t": "Hannibal",
+   "y": 2013,
+   "worlds": [
+    {
+     "name": "Hannibal Lecter",
+     "kind": "franchise",
+     "size": 7,
+     "order": [
+      "Manhunter",
+      "The Silence of the Lambs",
+      "Hannibal",
+      "Red Dragon",
+      "Hannibal Rising",
+      "Hannibal",
+      "Clarice"
+     ]
+    }
+   ]
+  },
+  {
    "k": "t44217",
    "t": "Vikings",
    "y": 2013,
@@ -2083,14 +2199,31 @@
    "y": 2015,
    "worlds": [
     {
-     "name": "Gilliverse",
-     "kind": "universe",
-     "size": 4,
+     "name": "Breaking Bad",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Breaking Bad",
+      "Talking Bad",
       "Better Call Saul",
       "El Camino: A Breaking Bad Movie",
       "Better Call Saul Presents: Slippin' Jimmy"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t60574",
+   "t": "Peaky Blinders",
+   "y": 2013,
+   "worlds": [
+    {
+     "name": "Peaky Blinders",
+     "kind": "franchise",
+     "size": 2,
+     "order": [
+      "Peaky Blinders",
+      "Peaky Blinders: The Immortal Man"
      ]
     }
    ]
@@ -2107,6 +2240,78 @@
      "order": [
       "Fargo",
       "Fargo"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t60708",
+   "t": "Gotham",
+   "y": 2014,
+   "worlds": [
+    {
+     "name": "Batman",
+     "kind": "franchise",
+     "size": 58,
+     "order": [
+      "Batman and Robin",
+      "The Adventures of Batman",
+      "The New Adventures of Batman",
+      "Batman Returns",
+      "Batman: The Animated Series",
+      "Batman: Mask of the Phantasm",
+      "Batman Forever",
+      "Batman & Robin",
+      "The New Batman Adventures",
+      "Batman & Mr. Freeze: SubZero",
+      "Batman Beyond",
+      "Gotham Girls",
+      "Batman Beyond: Return of the Joker",
+      "Birds of Prey",
+      "Batman: Mystery of the Batwoman",
+      "Batman Begins",
+      "The Batman vs. Dracula",
+      "Batman: Gotham Knight",
+      "Batman: The Brave and the Bold",
+      "Superman/Batman: Public Enemies",
+      "Batman: Under the Red Hood",
+      "Superman/Batman: Apocalypse",
+      "Batman: Year One",
+      "The Dark Knight Rises",
+      "Batman: The Dark Knight Returns, Part 1",
+      "Batman: The Dark Knight Returns, Part 2",
+      "Beware the Batman",
+      "Son of Batman",
+      "Batman: Assault on Arkham",
+      "Gotham",
+      "Batman vs. Robin",
+      "Batman Unlimited: Animal Instincts",
+      "Batman Unlimited: Monster Mayhem",
+      "Batman: Bad Blood",
+      "Batman v Superman: Dawn of Justice",
+      "Batman: The Killing Joke",
+      "Batman Unlimited: Mechs vs. Mutants",
+      "Batman: Return of the Caped Crusaders",
+      "The Lego Batman Movie",
+      "Batman and Harley Quinn",
+      "Batman vs. Two-Face",
+      "Batman: Gotham by Gaslight",
+      "Batman Ninja",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "Batman: Hush",
+      "DC Showcase - Batman: Death in the Family",
+      "Batman: Soul of the Dragon",
+      "Batwheels",
+      "Batman and Superman: Battle of the Super Sons",
+      "Batman: The Doom That Came to Gotham",
+      "Gotham Knights",
+      "Merry Little Batman",
+      "Batman: Caped Crusader",
+      "Batman Ninja vs. Yakuza League",
+      "Aztec Batman: Clash of Empires",
+      "BAT-FAM",
+      "Batman: Knightfall Part 1: Knightfall",
+      "Batman: Knightfall Part 2: Knightquest"
      ]
     }
    ]
@@ -2875,12 +3080,14 @@
    "y": 2016,
    "worlds": [
     {
-     "name": "Stranger Things universe",
-     "kind": "universe",
-     "size": 2,
+     "name": "Stranger Things",
+     "kind": "franchise",
+     "size": 4,
      "order": [
       "Stranger Things",
-      "Stranger Things: Tales from '85"
+      "Beyond Stranger Things",
+      "Stranger Things: Tales from '85",
+      "Other Worlds: A Stranger Things Adventure"
      ]
     }
    ]
@@ -3280,16 +3487,19 @@
    "y": 2019,
    "worlds": [
     {
-     "name": "The Witcher universe",
-     "kind": "universe",
-     "size": 6,
+     "name": "The Witcher",
+     "kind": "franchise",
+     "size": 9,
      "order": [
       "The Hexer",
       "The Witcher",
       "The Witcher",
+      "Making The Witcher",
       "The Witcher: Nightmare of the Wolf",
       "The Witcher: Blood Origin",
-      "The Witcher: Sirens of the Deep"
+      "Making The Witcher: Season 3",
+      "The Witcher: Sirens of the Deep",
+      "The Rats: A Witcher Tale"
      ]
     }
    ]
@@ -3339,6 +3549,24 @@
      "order": [
       "Titans",
       "Doom Patrol"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t76479",
+   "t": "The Boys",
+   "y": 2019,
+   "worlds": [
+    {
+     "name": "The Boys",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "The Boys",
+      "The Boys Presents: Diabolical",
+      "Gen V",
+      "Vought Rising"
      ]
     }
    ]
@@ -4300,6 +4528,22 @@
    ]
   },
   {
+   "k": "t93405",
+   "t": "Squid Game",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "Squid Game",
+     "kind": "franchise",
+     "size": 2,
+     "order": [
+      "Squid Game",
+      "Squid Game: The Challenge"
+     ]
+    }
+   ]
+  },
+  {
    "k": "t94305",
    "t": "The Walking Dead: World Beyond",
    "y": 2020,
@@ -4343,13 +4587,15 @@
    "y": 2022,
    "worlds": [
     {
-     "name": "World of Ice and Fire",
-     "kind": "universe",
-     "size": 3,
+     "name": "Game of Thrones",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Game of Thrones",
+      "Game of Thrones: The Last Watch",
       "House of the Dragon",
-      "A Knight of the Seven Kingdoms"
+      "A Knight of the Seven Kingdoms",
+      "Game of Thrones: Aegon's Conquest"
      ]
     }
    ]
@@ -4386,16 +4632,19 @@
    "y": 2022,
    "worlds": [
     {
-     "name": "The Witcher universe",
-     "kind": "universe",
-     "size": 6,
+     "name": "The Witcher",
+     "kind": "franchise",
+     "size": 9,
      "order": [
       "The Hexer",
       "The Witcher",
       "The Witcher",
+      "Making The Witcher",
       "The Witcher: Nightmare of the Wolf",
       "The Witcher: Blood Origin",
-      "The Witcher: Sirens of the Deep"
+      "Making The Witcher: Season 3",
+      "The Witcher: Sirens of the Deep",
+      "The Rats: A Witcher Tale"
      ]
     }
    ]
@@ -4834,14 +5083,15 @@
    "y": 2021,
    "worlds": [
     {
-     "name": "Dexter universe",
-     "kind": "universe",
-     "size": 4,
+     "name": "Dexter",
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Dexter",
       "Dexter: Early Cuts",
       "Dexter: New Blood",
-      "Dexter: Original Sin"
+      "Dexter: Original Sin",
+      "Dexter: Resurrection"
      ]
     }
    ]
@@ -4967,6 +5217,24 @@
    ]
   },
   {
+   "k": "t152483",
+   "t": "The Boys Presents: Diabolical",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "The Boys",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "The Boys",
+      "The Boys Presents: Diabolical",
+      "Gen V",
+      "Vought Rising"
+     ]
+    }
+   ]
+  },
+  {
    "k": "t157744",
    "t": "1923",
    "y": 2022,
@@ -4979,6 +5247,78 @@
       "Yellowstone",
       "1883",
       "1923"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t195868",
+   "t": "Gotham Knights",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "Batman",
+     "kind": "franchise",
+     "size": 58,
+     "order": [
+      "Batman and Robin",
+      "The Adventures of Batman",
+      "The New Adventures of Batman",
+      "Batman Returns",
+      "Batman: The Animated Series",
+      "Batman: Mask of the Phantasm",
+      "Batman Forever",
+      "Batman & Robin",
+      "The New Batman Adventures",
+      "Batman & Mr. Freeze: SubZero",
+      "Batman Beyond",
+      "Gotham Girls",
+      "Batman Beyond: Return of the Joker",
+      "Birds of Prey",
+      "Batman: Mystery of the Batwoman",
+      "Batman Begins",
+      "The Batman vs. Dracula",
+      "Batman: Gotham Knight",
+      "Batman: The Brave and the Bold",
+      "Superman/Batman: Public Enemies",
+      "Batman: Under the Red Hood",
+      "Superman/Batman: Apocalypse",
+      "Batman: Year One",
+      "The Dark Knight Rises",
+      "Batman: The Dark Knight Returns, Part 1",
+      "Batman: The Dark Knight Returns, Part 2",
+      "Beware the Batman",
+      "Son of Batman",
+      "Batman: Assault on Arkham",
+      "Gotham",
+      "Batman vs. Robin",
+      "Batman Unlimited: Animal Instincts",
+      "Batman Unlimited: Monster Mayhem",
+      "Batman: Bad Blood",
+      "Batman v Superman: Dawn of Justice",
+      "Batman: The Killing Joke",
+      "Batman Unlimited: Mechs vs. Mutants",
+      "Batman: Return of the Caped Crusaders",
+      "The Lego Batman Movie",
+      "Batman and Harley Quinn",
+      "Batman vs. Two-Face",
+      "Batman: Gotham by Gaslight",
+      "Batman Ninja",
+      "Batman vs Teenage Mutant Ninja Turtles",
+      "Batman: Hush",
+      "DC Showcase - Batman: Death in the Family",
+      "Batman: Soul of the Dragon",
+      "Batwheels",
+      "Batman and Superman: Battle of the Super Sons",
+      "Batman: The Doom That Came to Gotham",
+      "Gotham Knights",
+      "Merry Little Batman",
+      "Batman: Caped Crusader",
+      "Batman Ninja vs. Yakuza League",
+      "Aztec Batman: Clash of Empires",
+      "BAT-FAM",
+      "Batman: Knightfall Part 1: Knightfall",
+      "Batman: Knightfall Part 2: Knightquest"
      ]
     }
    ]
@@ -5005,23 +5345,28 @@
    ]
   },
   {
+   "k": "t205715",
+   "t": "Gen V",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "The Boys",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "The Boys",
+      "The Boys Presents: Diabolical",
+      "Gen V",
+      "Vought Rising"
+     ]
+    }
+   ]
+  },
+  {
    "k": "t219543",
    "t": "Creature Commandos",
    "y": 2024,
    "worlds": [
-    {
-     "name": "DC Universe",
-     "kind": "universe",
-     "size": 6,
-     "order": [
-      "Peacemaker",
-      "Creature Commandos",
-      "Superman",
-      "Supergirl",
-      "Clayface",
-      "The People v. Gorilla Grodd"
-     ]
-    },
     {
      "name": "DC Universe",
      "kind": "universe",
@@ -5033,6 +5378,19 @@
       "Batman vs Teenage Mutant Ninja Turtles",
       "DC League of Super-Pets",
       "Creature Commandos"
+     ]
+    },
+    {
+     "name": "DC Universe",
+     "kind": "universe",
+     "size": 6,
+     "order": [
+      "Peacemaker",
+      "Creature Commandos",
+      "Superman",
+      "Supergirl",
+      "Clayface",
+      "The People v. Gorilla Grodd"
      ]
     }
    ]
@@ -6544,7 +6902,7 @@
    "t": "The Witcher: Nightmare of the Wolf",
    "y": 2021,
    "via": "world",
-   "name": "The Witcher universe"
+   "name": "The Witcher"
   },
   {
    "k": "m9502",
@@ -6803,7 +7161,7 @@
    "t": "El Camino: A Breaking Bad Movie",
    "y": 2019,
    "via": "world",
-   "name": "Gilliverse"
+   "name": "Breaking Bad"
   },
   {
    "k": "m697843",
@@ -7181,14 +7539,14 @@
    "t": "Breaking Bad",
    "y": 2008,
    "via": "world",
-   "name": "Gilliverse"
+   "name": "Breaking Bad"
   },
   {
    "k": "t1399",
    "t": "Game of Thrones",
    "y": 2011,
    "via": "world",
-   "name": "World of Ice and Fire"
+   "name": "Game of Thrones"
   },
   {
    "k": "t1402",
@@ -7209,7 +7567,7 @@
    "t": "Dexter",
    "y": 2006,
    "via": "world",
-   "name": "Dexter universe"
+   "name": "Dexter"
   },
   {
    "k": "t1409",
@@ -7289,6 +7647,13 @@
    "name": "DC Animated Universe"
   },
   {
+   "k": "t2316",
+   "t": "The Office",
+   "y": 2005,
+   "via": "world",
+   "name": "The Office"
+  },
+  {
    "k": "t4556",
    "t": "Scrubs",
    "y": 2001,
@@ -7345,6 +7710,13 @@
    "name": "Marvel Cinematic Universe"
   },
   {
+   "k": "t40008",
+   "t": "Hannibal",
+   "y": 2013,
+   "via": "world",
+   "name": "Hannibal Lecter"
+  },
+  {
    "k": "t44217",
    "t": "Vikings",
    "y": 2013,
@@ -7370,7 +7742,14 @@
    "t": "Better Call Saul",
    "y": 2015,
    "via": "world",
-   "name": "Gilliverse"
+   "name": "Breaking Bad"
+  },
+  {
+   "k": "t60574",
+   "t": "Peaky Blinders",
+   "y": 2013,
+   "via": "world",
+   "name": "Peaky Blinders"
   },
   {
    "k": "t60622",
@@ -7378,6 +7757,13 @@
    "y": 2014,
    "via": "world",
    "name": "Fargo universe"
+  },
+  {
+   "k": "t60708",
+   "t": "Gotham",
+   "y": 2014,
+   "via": "world",
+   "name": "Batman"
   },
   {
    "k": "t60735",
@@ -7482,7 +7868,7 @@
    "t": "Stranger Things",
    "y": 2016,
    "via": "world",
-   "name": "Stranger Things universe"
+   "name": "Stranger Things"
   },
   {
    "k": "t67178",
@@ -7559,7 +7945,7 @@
    "t": "The Witcher",
    "y": 2019,
    "via": "world",
-   "name": "The Witcher universe"
+   "name": "The Witcher"
   },
   {
    "k": "t72750",
@@ -7581,6 +7967,13 @@
    "y": 2018,
    "via": "world",
    "name": "Titansverse"
+  },
+  {
+   "k": "t76479",
+   "t": "The Boys",
+   "y": 2019,
+   "via": "world",
+   "name": "The Boys"
   },
   {
    "k": "t77169",
@@ -7702,6 +8095,13 @@
    "name": "Star Wars"
   },
   {
+   "k": "t93405",
+   "t": "Squid Game",
+   "y": 2021,
+   "via": "world",
+   "name": "Squid Game"
+  },
+  {
    "k": "t94305",
    "t": "The Walking Dead: World Beyond",
    "y": 2020,
@@ -7713,7 +8113,7 @@
    "t": "House of the Dragon",
    "y": 2022,
    "via": "world",
-   "name": "World of Ice and Fire"
+   "name": "Game of Thrones"
   },
   {
    "k": "t95057",
@@ -7727,7 +8127,7 @@
    "t": "The Witcher: Blood Origin",
    "y": 2022,
    "via": "world",
-   "name": "The Witcher universe"
+   "name": "The Witcher"
   },
   {
    "k": "t110492",
@@ -7804,7 +8204,7 @@
    "t": "Dexter: New Blood",
    "y": 2021,
    "via": "world",
-   "name": "Dexter universe"
+   "name": "Dexter"
   },
   {
    "k": "t133903",
@@ -7828,6 +8228,13 @@
    "name": "Marvel Cinematic Universe"
   },
   {
+   "k": "t152483",
+   "t": "The Boys Presents: Diabolical",
+   "y": 2022,
+   "via": "world",
+   "name": "The Boys"
+  },
+  {
    "k": "t157744",
    "t": "1923",
    "y": 2022,
@@ -7835,11 +8242,25 @@
    "name": "Yellowstone"
   },
   {
+   "k": "t195868",
+   "t": "Gotham Knights",
+   "y": 2023,
+   "via": "world",
+   "name": "Batman"
+  },
+  {
    "k": "t202411",
    "t": "Monarch: Legacy of Monsters",
    "y": 2023,
    "via": "world",
    "name": "MonsterVerse"
+  },
+  {
+   "k": "t205715",
+   "t": "Gen V",
+   "y": 2023,
+   "via": "world",
+   "name": "The Boys"
   },
   {
    "k": "t219543",
@@ -8719,7 +9140,8 @@
      "The Lion Guard",
      "The Lion Guard: Return of the Roar",
      "Mufasa: The Lion King",
-     "The Lion King"
+     "The Lion King",
+     "Black Is King"
     ],
     "moved": [
      "Mufasa: The Lion King ← prequel The Lion King [wikipedia,tmdb]"
@@ -8973,7 +9395,8 @@
      "Battle at Big Rock",
      "Jurassic World Camp Cretaceous",
      "Jurassic World Dominion",
-     "Jurassic World: Chaos Theory"
+     "Jurassic World: Chaos Theory",
+     "Jurassic World Rebirth"
     ],
     "moved": [
      "LEGO Jurassic World: The Secret Exhibit ← prequel Jurassic World [wikipedia]",
@@ -9049,17 +9472,21 @@
     ]
    },
    {
-    "group": "The Witcher universe",
+    "group": "The Witcher",
     "order": [
      "The Hexer",
      "The Witcher",
      "The Witcher: Blood Origin",
+     "The Rats: A Witcher Tale",
      "The Witcher",
+     "Making The Witcher",
      "The Witcher: Nightmare of the Wolf",
+     "Making The Witcher: Season 3",
      "The Witcher: Sirens of the Deep"
     ],
     "moved": [
-     "The Witcher: Blood Origin ← prequel The Witcher [wikipedia]"
+     "The Witcher: Blood Origin ← prequel The Witcher [wikipedia]",
+     "The Rats: A Witcher Tale ← prequel The Witcher [wikipedia,tmdb]"
     ]
    },
    {
@@ -9122,10 +9549,11 @@
     ]
    },
    {
-    "group": "Gilliverse",
+    "group": "Breaking Bad",
     "order": [
      "Better Call Saul",
      "Breaking Bad",
+     "Talking Bad",
      "El Camino: A Breaking Bad Movie",
      "Better Call Saul Presents: Slippin' Jimmy"
     ],
@@ -9193,24 +9621,27 @@
     ]
    },
    {
-    "group": "World of Ice and Fire",
+    "group": "Game of Thrones",
     "order": [
      "House of the Dragon",
      "A Knight of the Seven Kingdoms",
-     "Game of Thrones"
+     "Game of Thrones",
+     "Game of Thrones: The Last Watch",
+     "Game of Thrones: Aegon's Conquest"
     ],
     "moved": [
-     "House of the Dragon ← prequel Game of Thrones [wikipedia,tmdb]",
-     "A Knight of the Seven Kingdoms ← prequel Game of Thrones [wikipedia,tmdb]"
+     "House of the Dragon ← prequel Game of Thrones / Game of Thrones: The Last Watch [wikipedia,tmdb]",
+     "A Knight of the Seven Kingdoms ← prequel Game of Thrones / Game of Thrones: The Last Watch [wikipedia,tmdb]"
     ]
    },
    {
-    "group": "Dexter universe",
+    "group": "Dexter",
     "order": [
      "Dexter: Original Sin",
      "Dexter",
      "Dexter: Early Cuts",
-     "Dexter: New Blood"
+     "Dexter: New Blood",
+     "Dexter: Resurrection"
     ],
     "moved": [
      "Dexter: Original Sin ← prequel Dexter / Dexter: Early Cuts [wikipedia,tmdb]"
@@ -9277,6 +9708,22 @@
     ]
    },
    {
+    "group": "Hannibal Lecter",
+    "order": [
+     "Manhunter",
+     "Hannibal Rising",
+     "Red Dragon",
+     "The Silence of the Lambs",
+     "Hannibal",
+     "Hannibal",
+     "Clarice"
+    ],
+    "moved": [
+     "Red Dragon ← prequel The Silence of the Lambs / Hannibal [wikipedia,wikidata]",
+     "Hannibal Rising ← prequel The Silence of the Lambs / Hannibal / Red Dragon [wikipedia]"
+    ]
+   },
+   {
     "group": "Money Heist",
     "order": [
      "Berlin",
@@ -9309,6 +9756,18 @@
     "moved": [
      "1883 ← prequel Yellowstone [wikipedia,wikidata,title,tmdb]",
      "1923 ← prequel Yellowstone [wikipedia,tmdb,wikidata,title]"
+    ]
+   },
+   {
+    "group": "The Boys",
+    "order": [
+     "The Boys",
+     "The Boys Presents: Diabolical",
+     "Vought Rising",
+     "Gen V"
+    ],
+    "moved": [
+     "Vought Rising ← prequel Gen V [wikipedia,tmdb]"
     ]
    },
    {
@@ -9593,6 +10052,36 @@
  },
  "curatedGaps": [
   {
+   "cur": "lion-king",
+   "k": "m420818",
+   "t": "The Lion King",
+   "world": "The Lion King",
+   "kind": "franchise",
+   "gap": [
+    "m719643 Black Is King"
+   ]
+  },
+  {
+   "cur": "middle-earth",
+   "k": "m1090869",
+   "t": "The Lord of the Rings: The Hunt for Gollum",
+   "world": "Middle-earth",
+   "kind": "franchise",
+   "gap": [
+    "m1361 The Return of the King"
+   ]
+  },
+  {
+   "cur": "kill-bill",
+   "k": "m24",
+   "t": "Kill Bill: Vol. 1",
+   "world": "Kill Bill",
+   "kind": "series",
+   "gap": [
+    "m1588237 The Lost Chapter: Yuki's Revenge"
+   ]
+  },
+  {
    "cur": "blade-runner",
    "k": "m335984",
    "t": "Blade Runner 2049",
@@ -9600,6 +10089,16 @@
    "kind": "franchise",
    "gap": [
     "t171802 Blade Runner 2099"
+   ]
+  },
+  {
+   "cur": "fantastic-four",
+   "k": "m617126",
+   "t": "The Fantastic 4: First Steps",
+   "world": "Marvel Cinematic Universe Phase Six",
+   "kind": "franchise",
+   "gap": [
+    "m1003596 Avengers: Doomsday"
    ]
   },
   {
@@ -10373,12 +10872,13 @@
    "k": "m301528",
    "t": "Toy Story 4",
    "col": "Toy Story",
-   "world": "Toy Story",
+   "world": "Toy Story universe",
    "extra": [
-    "m16187 Buzz Lightyear of Star Command: The Adventure Begins",
-    "t3744 Buzz Lightyear of Star Command",
-    "m594530 Lamp Life",
-    "m718789 Lightyear"
+    "m77887 Hawaiian Vacation",
+    "m82424 Small Fry",
+    "m130925 Partysaurus Rex",
+    "m213121 Toy Story of Terror!",
+    "m256835 Toy Story That Time Forgot"
    ],
    "lack": []
   },
@@ -10386,12 +10886,13 @@
    "k": "m863",
    "t": "Toy Story 2",
    "col": "Toy Story",
-   "world": "Toy Story",
+   "world": "Toy Story universe",
    "extra": [
-    "m16187 Buzz Lightyear of Star Command: The Adventure Begins",
-    "t3744 Buzz Lightyear of Star Command",
-    "m594530 Lamp Life",
-    "m718789 Lightyear"
+    "m77887 Hawaiian Vacation",
+    "m82424 Small Fry",
+    "m130925 Partysaurus Rex",
+    "m213121 Toy Story of Terror!",
+    "m256835 Toy Story That Time Forgot"
    ],
    "lack": []
   },
@@ -10399,12 +10900,13 @@
    "k": "m10193",
    "t": "Toy Story 3",
    "col": "Toy Story",
-   "world": "Toy Story",
+   "world": "Toy Story universe",
    "extra": [
-    "m16187 Buzz Lightyear of Star Command: The Adventure Begins",
-    "t3744 Buzz Lightyear of Star Command",
-    "m594530 Lamp Life",
-    "m718789 Lightyear"
+    "m77887 Hawaiian Vacation",
+    "m82424 Small Fry",
+    "m130925 Partysaurus Rex",
+    "m213121 Toy Story of Terror!",
+    "m256835 Toy Story That Time Forgot"
    ],
    "lack": []
   },
@@ -10412,12 +10914,13 @@
    "k": "m862",
    "t": "Toy Story",
    "col": "Toy Story",
-   "world": "Toy Story",
+   "world": "Toy Story universe",
    "extra": [
-    "m16187 Buzz Lightyear of Star Command: The Adventure Begins",
-    "t3744 Buzz Lightyear of Star Command",
-    "m594530 Lamp Life",
-    "m718789 Lightyear"
+    "m77887 Hawaiian Vacation",
+    "m82424 Small Fry",
+    "m130925 Partysaurus Rex",
+    "m213121 Toy Story of Terror!",
+    "m256835 Toy Story That Time Forgot"
    ],
    "lack": []
   },
@@ -10999,12 +11502,13 @@
    "k": "m1084244",
    "t": "Toy Story 5",
    "col": "Toy Story",
-   "world": "Toy Story",
+   "world": "Toy Story universe",
    "extra": [
-    "m16187 Buzz Lightyear of Star Command: The Adventure Begins",
-    "t3744 Buzz Lightyear of Star Command",
-    "m594530 Lamp Life",
-    "m718789 Lightyear"
+    "m77887 Hawaiian Vacation",
+    "m82424 Small Fry",
+    "m130925 Partysaurus Rex",
+    "m213121 Toy Story of Terror!",
+    "m256835 Toy Story That Time Forgot"
    ],
    "lack": []
   },
@@ -11151,8 +11655,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -11639,8 +12143,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "story:Quantum of Solace",
-    "novels:James Bond"
+    "novels:James Bond",
+    "story:Quantum of Solace"
    ]
   },
   {
@@ -13730,9 +14234,7 @@
   {
    "k": "m238",
    "t": "The Godfather",
-   "rel": [
-    "sibling:Mario Puzo's The Godfather: The Complete Novel for Television"
-   ],
+   "rel": [],
    "src": [
     "novel:The Godfather"
    ]
@@ -13740,9 +14242,7 @@
   {
    "k": "m240",
    "t": "The Godfather Part II",
-   "rel": [
-    "sibling:Mario Puzo's The Godfather: The Complete Novel for Television"
-   ],
+   "rel": [],
    "src": [
     "novel:The Godfather"
    ]
@@ -13750,9 +14250,7 @@
   {
    "k": "m242",
    "t": "The Godfather Part III",
-   "rel": [
-    "sibling:Mario Puzo's The Godfather: The Complete Novel for Television"
-   ],
+   "rel": [],
    "src": [
     "novel:The Godfather"
    ]
@@ -14766,12 +15264,7 @@
   {
    "k": "t40008",
    "t": "Hannibal",
-   "rel": [
-    "sibling:Hannibal",
-    "sibling:Red Dragon",
-    "sibling:Hannibal Rising",
-    "sibling:Manhunter"
-   ],
+   "rel": [],
    "src": [
     "novel:Hannibal Rising",
     "novel:Hannibal",
@@ -15883,8 +16376,7 @@
    "k": "t205715",
    "t": "Gen V",
    "rel": [
-    "original:The Boys*",
-    "sibling:Vought Rising"
+    "original:The Boys*"
    ],
    "src": [
     "comic:The Boys"
@@ -17022,11 +17514,6 @@
    "y": 2022
   },
   {
-   "k": "m899112",
-   "t": "Violent Night",
-   "y": 2022
-  },
-  {
    "k": "m2179",
    "t": "Tenacious D in The Pick of Destiny",
    "y": 2006
@@ -17340,11 +17827,6 @@
    "k": "m1670528",
    "t": "Paddington 4",
    "y": null
-  },
-  {
-   "k": "m414419",
-   "t": "Kill Bill: The Whole Bloody Affair",
-   "y": 2011
   },
   {
    "k": "m450001",
@@ -18075,11 +18557,6 @@
    "k": "t52814",
    "t": "Halo",
    "y": 2022
-  },
-  {
-   "k": "t60574",
-   "t": "Peaky Blinders",
-   "y": 2013
   },
   {
    "k": "t60625",
@@ -19022,21 +19499,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
@@ -19058,21 +19535,21 @@
    ]
   },
   {
-   "g": "Q65071834",
-   "name": "list of Sony Pictures Animation productions",
-   "why": "list",
-   "size": 24,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q26196748",
    "name": "DreamWorks Animation feature films",
    "why": "catalog",
    "size": 46,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q65071834",
+   "name": "list of Sony Pictures Animation productions",
+   "why": "list",
+   "size": 24,
+   "types": [
+    "Wikimedia list article"
    ]
   }
  ],
