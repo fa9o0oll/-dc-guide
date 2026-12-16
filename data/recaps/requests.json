@@ -73,6 +73,120 @@
    "title": "Wednesday",
    "p": "films",
    "at": "2026-12-16T11:37:14.476Z"
+  },
+  {
+   "k": "a54789",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia 7th Season",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a60098",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a54789"
+   ],
+   "title": "Boku no Hero Academia: Final Season",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a22297",
+   "need": [
+    "s"
+   ],
+   "title": "Fate/stay night: Unlimited Blade Works",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a28701",
+   "need": [
+    "s"
+   ],
+   "title": "Fate/stay night: Unlimited Blade Works 2nd Season",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a25537",
+   "need": [
+    "s"
+   ],
+   "title": "Fate/stay night Movie: Heaven's Feel - I. Presage Flower",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a33049",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a22297",
+    "a28701",
+    "a25537"
+   ],
+   "title": "Fate/stay night Movie: Heaven's Feel - II. Lost Butterfly",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a45576",
+   "need": [
+    "s"
+   ],
+   "title": "Mushoku Tensei: Isekai Ittara Honki Dasu Part 2",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a51179",
+   "need": [
+    "s"
+   ],
+   "title": "Mushoku Tensei II: Isekai Ittara Honki Dasu",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a55888",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a45576",
+    "a51179"
+   ],
+   "title": "Mushoku Tensei II: Isekai Ittara Honki Dasu Part 2",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a35333",
+   "need": [
+    "s"
+   ],
+   "title": "Yi Ren Zhi Xia 2",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "a38536",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a35333"
+   ],
+   "title": "Yi Ren Zhi Xia 3: Rushi Pian",
+   "p": "anime",
+   "at": "2026-12-16T11:41:16.260Z"
   }
  ]
 }
