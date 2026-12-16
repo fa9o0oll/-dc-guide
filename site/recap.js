@@ -51,7 +51,7 @@ const nkey = n => String(n || '').toLowerCase().normalize('NFKD').replace(/[\u03
 const ASKED = 'recap.asked', AGAIN = 3 * 864e5;
 const asked = () => { try { return JSON.parse(localStorage.getItem(ASKED) || '{}') || {}; } catch { return {}; } };
 function needs(items) { const by = new Map(), add = (src, t, it, after, title) => { if (!src || has(src, t)) return; const e = by.get(src) || by.set(src, { k: src, need: new Set(), title: title || it.title, ad: it.ad, after: null }).get(src); e.need.add(t); if (after) e.after = after; };
-  for (const it of items) { const ps = it.parts.filter(p => !p.part && p.src); for (const p of it.askLast ? ps.slice(-it.askLast) : ps) add(p.src, p.sk, it, null, p.t); if (it.next?.src && it.next.pk) add(it.next.src, it.next.pk, it, it.next.after, it.next.t); }
+  for (const it of items) { const ps = it.parts.filter(p => p.src); for (const p of it.askLast ? ps.slice(-it.askLast) : ps) add(p.src, p.sk, it, null, p.t); if (it.next?.src && it.next.pk) add(it.next.src, it.next.pk, it, it.next.after, it.next.t); }
   return [...by.values()]; }
 let asking = null;
 async function ask(items, now = false) { const pw = C?.pass?.(); if (!pw || asking) return; const A = asked(), t = Date.now();
@@ -167,12 +167,17 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
     for (const [n, u] of Object.entries(m.ch || {})) chars.set(nkey(n), u);
     if (m.po) li.querySelector('.rc-po').innerHTML = `<img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, m.po, 'w154'))}">`;
     if (anth) { pb.innerHTML = i === it.parts.length - 1 ? '<p class="rc-note">حلقاته مستقلة، كل حلقة قصة قائمة بذاتها: أكمل من حيث شئت ولن يفوتك شيء.</p>' : ''; if (!pb.innerHTML) li.remove(); continue; }
-    const t = p.part ? null : bit(d, p.src, p.sk);
-    if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it); total += r.words; pb.innerHTML = r.html + vids(m.v, p); continue; }
-    if (!p.part) missing++;
+    // الجزء الذي توقفت في منتصفه: مشاهد ملخصه التي حلقاتها كلها مما شاهدته وحدها (ولا مقطع له: إعلان الموسم يكشف ما بعد)، وما بعد آخرها حتى حيث توقفت حلقاتٍ
+    const t0 = bit(d, p.src, p.sk), t = p.part ? cut(t0, p.part) : t0;
+    if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it); total += r.words; pb.innerHTML = r.html + (p.part ? '' : vids(m.v, p));
+      const got = p.part ? Math.max(0, ...t.flatMap(b => b.e || [])) : 0;
+      if (p.part && got < p.part.upto && C.eps) C.eps(it, p).then(list => { const rest = (list || []).filter(e => e.n > got && e.n <= p.part.upto); if (mode !== 'r:' + key || !rest.length) return;
+        pb.insertAdjacentHTML('beforeend', `<p class="rc-note sm">وما بعدها حتى حيث توقفت:</p>${epsList(rest)}`); }).catch(() => {});
+      continue; }
+    if (!t0) missing++;
     pb.innerHTML = p.part ? '<p class="rc-note">شاهدت جزءاً منه، وهذه حلقاته حتى حيث توقفت:</p>' : `<p class="rc-note">${C.pass?.() ? 'ملخص هذا الجزء يُكتب الآن، ويظهر هنا خلال ساعات.' : 'لم يُكتب ملخص هذا الجزء بعد.'}</p>`;
-    if (C.eps) C.eps(it, p).then(list => { if (mode !== 'r:' + key || !list?.length) return; const shown = list.slice(-60);
-      pb.insertAdjacentHTML('beforeend', `${p.part ? '' : '<p class="rc-note sm">وإلى أن يجهز، هذه حلقاته كما شاهدتها:</p>'}<ol class="rc-eps">${shown.map(e => `<li>${e.still ? `<button type="button" class="rc-es" data-zoom data-zoom-title="${esc(e.t || 'الحلقة ' + e.n)}"><img alt="" loading="lazy" decoding="async" src="${esc(TM + 'w300' + e.still)}"></button>` : ''}<b>${esc(e.n)}</b><span><em dir="auto">${esc(e.t || '')}</em>${e.ov ? ar(e.ov) : '<i>بلا ملخص</i>'}</span></li>`).join('')}</ol>`); }).catch(() => {}); }
+    if (C.eps) C.eps(it, p).then(list => { if (mode !== 'r:' + key || !list?.length) return;
+      pb.insertAdjacentHTML('beforeend', `${p.part ? '' : '<p class="rc-note sm">وإلى أن يجهز، هذه حلقاته كما شاهدتها:</p>'}${epsList(list.slice(-60))}`); }).catch(() => {}); }
   const nd = it.next ? docs.get(it.next.src) : null, pre = it.next?.pk && !anth ? bit(nd, it.next.src, it.next.pk) : null, ps = box.querySelector('.rc-pre');
   for (const [n, u] of Object.entries(media(nd, it.next?.src || 't', it.next?.pk || 'p0').ch || {})) chars.set(nkey(n), u);
   const preBody = (h) => `<h3 id="rc-pre-h">${h}</h3><h4>أين توقفت القصة</h4>${paras(pre.at)}
@@ -189,6 +194,9 @@ ${pre.open?.length ? `<h4>ما زال معلّقاً</h4><ul class="rc-open">${p
   if (it.parts.length > 2) box.querySelector('.rc-tl').insertAdjacentHTML('beforebegin', '<button type="button" class="rc-every" data-rc-every>افتح الأجزاء كلها</button>');
   box.querySelector('.rc-src').innerHTML = sources.size ? `<b>المصادر</b> ${[...sources].map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><bdi dir="ltr">${esc(host(u))}</bdi></a>`).join('')}` : '';
   if (missing) ask([it]); }   // ما لم يُطلب بعد (عمل خارج أول الرف مثلاً)، ولا يُعاد ما طُلب قريباً
+// ما شاهدته من جزء توقفت في منتصفه: المشاهد التي حلقاتها كلها حتى آخر ما شاهدته (ومشهد بلا أرقام حلقات لا يُعرف موضعه فلا يُعرض)، أو لا شيء
+const cut = (t, part) => { const l = Array.isArray(t) ? t.filter(b => b.e?.length && b.e.every(e => e <= part.upto)) : []; return l.length ? l : null; };
+const epsList = list => `<ol class="rc-eps">${list.map(e => `<li>${e.still ? `<button type="button" class="rc-es" data-zoom data-zoom-title="${esc(e.t || 'الحلقة ' + e.n)}"><img alt="" loading="lazy" decoding="async" src="${esc(TM + 'w300' + e.still)}"></button>` : ''}<b>${esc(e.n)}</b><span><em dir="auto">${esc(e.t || '')}</em>${e.ov ? ar(e.ov) : '<i>بلا ملخص</i>'}</span></li>`).join('')}</ol>`;
 // مشاهد جزء: كل مشهد بعنوانه وحلقاته ولقطتها (ولقطات حلقاته الأخرى صغيرة تحتها)، وللأفلام (وأفلام الأنمي) والألعاب صور العمل بترتيبها
 function beats(t, p, m, it) { const list = typeof t === 'string' ? [{ p: t }] : t, st = m.st || {}, img = m.img || []; let w = 0, k = 0, html = '';
   const ep = e => p.src[0] === 't' ? `الحلقة ${e}` : `الحلقة ${e}`;

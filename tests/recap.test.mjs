@@ -124,7 +124,8 @@ console.log('== «قائمة أفلامي»: رف «لم تكتمل»');
   check('بطاقته: أين توقفت وما ينتظره ومتى آخر مشاهدة', /توقفت بعد الموسم الثاني/.test(bc?.t) && /الموسم الثالث ينتظرك/.test(bc?.t) && /آخر مشاهدة قبل سنة/.test(bc?.t) && /توقفت عند الحلقة 5 من الموسم الأول/.test(rc?.t), [bc, rc]);
   check('الأقرب مشاهدةً أولاً', cards.findIndex(c => c.k === 't1891') < cards.findIndex(c => c.k === 't41727'), cards.map(c => c.k));
   await page.waitForTimeout(600);
-  check('ما ينقص يُطلب دفعة واحدة: موسم Banshee الثاني وحده', asks.length === 1 && asks[0].portal === 'films' && asks[0].password === 'pw' && JSON.stringify(asks[0].ask) === JSON.stringify([{ k: 't41727', need: ['s2'], title: 'Banshee' }]), asks);
+  // والموسم الذي توقفت في منتصفه يُطلب ملخصه أيضاً (يُكتب كاملاً، والقارئ يقطعه عند آخر حلقة شاهدتها)
+  check('ما ينقص يُطلب دفعة واحدة: موسم Rome الذي توقفت في منتصفه، وموسم Banshee الثاني', asks.length === 1 && asks[0].portal === 'films' && asks[0].password === 'pw' && JSON.stringify(asks[0].ask) === JSON.stringify([{ k: 't1891', need: ['s1'], title: 'Rome' }, { k: 't41727', need: ['s2'], title: 'Banshee' }]), asks);
   await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(900);
   const rd = await page.evaluate(() => { const d = document.querySelector('.rc-d'), b = d?.querySelector('.rc-in'); return { open: !!d?.open, skin: d?.dataset.skin, text: b?.innerText || '', parts: [...b.querySelectorAll('.rc-p')].map(x => x.querySelector('.rc-pn').innerText), beats: b.querySelectorAll('.rc-beat').length, shots: [...b.querySelectorAll('.rc-shot img')].map(i => i.getAttribute('src')),
     thumbs: b.querySelectorAll('.rc-th').length, vid: b.querySelector('.rc-vid')?.dataset.rcYt, who: [...b.querySelectorAll('.rc-who b')].map(x => x.innerText), open: b.querySelectorAll('.rc-open li').length, src: [...b.querySelectorAll('.rc-src a')].map(a => a.innerText), eps: b.querySelectorAll('.rc-p[data-i="1"] .rc-eps li').length, state: history.state?.rc }; });
@@ -144,6 +145,12 @@ console.log('== «قائمة أفلامي»: رف «لم تكتمل»');
   const mid = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { parts: [...b.querySelectorAll('.rc-pn')].map(x => x.innerText), eps: b.querySelectorAll('.rc-eps li').length, pre: !!b.querySelector('.rc-pre'), go: b.querySelector('.rc-go')?.innerText }; });
   check('منتصف الموسم: «الموسم الأول حتى الحلقة 5» بحلقاته الخمس، و«أكمل من الحلقة 6»', mid.parts.join() === 'الموسم الأول حتى الحلقة 5' && mid.eps === 5 && !mid.pre && /أكمل من الحلقة 6/.test(mid.go), mid);
   await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400);
+  // وحين يُكتب ملخص الموسم كله: مشاهده حتى آخر حلقة شاهدتها وحدها (مشهد يمتد إلى ما بعدها لا يظهر)، ثم ما بعدها حتى حيث توقفت حلقاتٍ، ولا مقطع للموسم
+  RC.films.t1891 = 's1'; DOCS.t1891 = { t: 'Rome', s: { 1: { sum: [beat('الفيلق الثالث عشر', [1]), beat('الذهب والنسر', [2]), beat('عبور النهر', [3]), { h: 'حرق', e: [4, 6], p: 'SPOIL-ROME ' + AR }, { h: 'بلا رقم', p: 'NO-EP ' + AR }], src: ['https://en.wikipedia.org/wiki/Rome_(TV_series)'], st: { 1: ['/st-r1.jpg', 'Stolen Eagle'], 2: ['/st-r2.jpg', 'How Titus Pullo Brought Down the Republic'], 3: ['/st-r3.jpg', 'An Owl in a Thornbush'] }, v: [{ k: 'RomeTrailer1', n: 'Rome Season 1', y: 'Trailer' }] } } };
+  await page.reload(); await page.waitForTimeout(1600); await page.click('#unf .rc-c[data-rc-open="t1891"]'); await page.waitForTimeout(900);
+  const cut = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { beats: b.querySelectorAll('.rc-beat').length, eps: [...b.querySelectorAll('.rc-eps li b')].map(x => x.innerText), text: b.innerText, vid: !!b.querySelector('.rc-vid'), shots: b.querySelectorAll('.rc-shot img').length }; });
+  check('منتصف الموسم بملخص: مشاهد الحلقات 1–3، ثم الحلقتان 4 و5 كما شاهدهما، بلا حرق ولا مقطع', cut.beats === 3 && cut.shots === 3 && cut.eps.join() === '4,5' && !cut.text.includes('SPOIL-ROME') && !cut.text.includes('NO-EP') && cut.text.includes('وما بعدها حتى حيث توقفت') && !cut.vid, { ...cut, text: cut.text.slice(0, 80) });
+  await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400); delete RC.films.t1891; delete DOCS.t1891;
   await page.click('#unf .rc-c[data-rc-open="t86831"]'); await page.waitForTimeout(800);
   check('مسلسل مستقل الحلقات: يقول إنه لا يحتاج ملخصاً', /حلقاته مستقلة/.test(await page.$eval('.rc-d .rc-in', b => b.innerText)), '');
   await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400);
