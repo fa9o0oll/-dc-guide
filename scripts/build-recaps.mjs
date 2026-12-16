@@ -29,6 +29,11 @@ const ORDER = ['Recap', 'Trailer', 'Teaser', 'Clip', 'Featurette', 'Opening Cred
 const pickVids = list => (list || []).filter(v => v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key || '') && ORDER.includes(v.type))
   .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || (b.official ? 1 : 0) - (a.official ? 1 : 0) || String(b.published_at || '').localeCompare(String(a.published_at || '')))
   .slice(0, 2).map(v => ({ k: v.key, n: String(v.name || v.type).slice(0, 90), y: v.type }));
+// AniList بأرقام MyAnimeList حين يتعطل Jikan (تعطل يوم 16 ديسمبر 2026 فلم يصل إعلان ولا رسم شخصية): الإعلان والشخصيات الرئيسية والمساندة
+async function anilist(id) { const query = 'query($id:Int){Media(idMal:$id,type:ANIME){trailer{id site}characters(sort:[ROLE,RELEVANCE],perPage:50){edges{role node{name{full}image{large}}}}}}';
+  const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { ...UA, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, variables: { id } }), signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('anilist ' + r.status); await wait(700); return (await r.json())?.data?.Media || null; }
+const AL = new Map(), alOf = id => { if (!AL.has(id)) AL.set(id, anilist(id).catch(() => null)); return AL.get(id); };
 async function jikan(p) { for (let i = 0; i < 3; i++) { const r = await fetch(`https://api.jikan.moe/v4${p}`, { headers: UA, signal: AbortSignal.timeout(15000) });
     if (r.status === 429) { await wait(1500 * (i + 1)); continue; } if (!r.ok) throw new Error('jikan ' + r.status); await wait(400); return r.json(); } throw new Error('jikan 429'); }
 const tm = (p, q) => hasKey() ? tmdb(p, q) : Promise.reject(new Error('no key'));
@@ -57,9 +62,13 @@ async function movieMedia(r) { const id = r.id, m = {};
 const ANIME = read('site/anime/data/catalog.json'), ABY = new Map((ANIME?.anime || []).map(a => [a.id, a]));
 async function animeMedia(r) { const id = r.id, m = {}, e = read(`site/anime/data/eps/${id}.json`);
   if (e?.eps?.length) { m.st = {}; for (const x of e.eps) if (x.st) m.st[x.n] = [x.st, x.ta || x.t || '']; if (!Object.keys(m.st).length) delete m.st; }
-  if (r.doc.sum) { const t = await net(`a${id}/v`, async () => { const j = await jikan(`/anime/${id}`); const k = j?.data?.trailer?.youtube_id; return k ? [{ k, n: 'Trailer', y: 'Trailer' }] : []; }); if (t?.length) m.v = t; }
-  if (r.doc.pre?.who?.length || r.doc.sum) { const ch = await net(`a${id}/ch`, async () => { const j = await jikan(`/anime/${id}/characters`);
-      return Object.fromEntries((j?.data || []).filter(c => c.role === 'Main' || c.role === 'Supporting').slice(0, 60).map(c => [c.character?.name || '', c.character?.images?.webp?.image_url || c.character?.images?.jpg?.image_url || '']).filter(([n, u]) => n && /^https:\/\/cdn\.myanimelist\.net\//.test(u) && !/questionmark/.test(u))); });
+  if (r.doc.sum) { const t = await net(`a${id}/v`, async () => { let k = null;
+      try { k = (await jikan(`/anime/${id}`))?.data?.trailer?.youtube_id || null; } catch { const a = await alOf(id); if (!a) throw new Error('no source'); k = a.trailer?.site === 'youtube' ? a.trailer.id : null; }
+      return k && /^[\w-]{6,20}$/.test(k) ? [{ k, n: 'Trailer', y: 'Trailer' }] : []; }); if (t?.length) m.v = t; }
+  if (r.doc.pre?.who?.length || r.doc.sum) { const ch = await net(`a${id}/ch`, async () => { let l;
+      try { l = ((await jikan(`/anime/${id}/characters`))?.data || []).filter(c => c.role === 'Main' || c.role === 'Supporting').map(c => [c.character?.name || '', c.character?.images?.webp?.image_url || c.character?.images?.jpg?.image_url || '']); }
+      catch { const a = await alOf(id); if (!a) throw new Error('no source'); l = (a.characters?.edges || []).filter(e => e.role === 'MAIN' || e.role === 'SUPPORTING').map(e => [e.node?.name?.full || '', e.node?.image?.large || '']); }
+      return Object.fromEntries(l.slice(0, 60).filter(([n, u]) => n && /^https:\/\/(cdn\.myanimelist\.net|s4\.anilist\.co)\//.test(u) && !/questionmark|default\.jpg/.test(u))); });
     if (ch && Object.keys(ch).length) m.ch = ch; }
   const a = ABY.get(id); if (a?.tm?.k === 'tv') m.tv = [a.tm.id, a.tm.s || 1, a.tm.o || 0];   // مسلسله في TMDB ومن أين تبدأ حلقاته فيه (للقطات المزيد)
   // فيلم الأنمي بلا حلقات: صوره في TMDB لمشاهده بترتيبها، كالأفلام (بلا كتابة عليها أولاً)، ثم خلفيته في الكتالوج

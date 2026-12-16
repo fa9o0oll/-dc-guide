@@ -45,7 +45,8 @@ const ready = () => Promise.all([...new Set(Object.values(DIRS))].map(index));
 const media = (d, src, t) => !d ? {} : src[0] === 't' ? (d.s?.[t.slice(1)] || {}) : d;
 const TM = 'https://image.tmdb.org/t/p/', pic = (src, x, size = 'w780') => !x ? '' : src[0] === 'g' ? `https://images.igdb.com/igdb/image/upload/t_${size === 'w300' ? 'screenshot_med' : '720p'}/${x}.jpg` : TM + size + x;
 // اسم الشخصية كما كُتب («Rudeus Greyrat») وكما في MyAnimeList («Greyrat, Rudeus»): حروفه بلا ترتيب
-const nkey = n => String(n || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[\s,.'’-]+/).filter(Boolean).sort().join(' ');
+// اسم الشخصية مفتاحاً للمطابقة بين ما كتبناه وما في MyAnimeList وAniList: بلا ترتيب الاسم ولا علامات، وحروف المد في الرومنة اليابانية واحدة (Tanjirou = Tanjiro، Giyuu = Giyu)
+const nkey = n => String(n || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ou\b|ou(?=[^aeiou])/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o').split(/[\s,.'’-]+/).filter(Boolean).sort().join(' ');
 
 // ---------- الطلب: ما ينقص الأعمال الأولى في الرف دفعة واحدة، ولا يُعاد طلب جزء خلال ثلاثة أيام
 const ASKED = 'recap.asked', AGAIN = 3 * 864e5;
