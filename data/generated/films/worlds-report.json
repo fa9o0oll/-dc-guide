@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-15T23:18:37.513Z",
+ "generatedAt": "2026-12-16T11:29:46.167Z",
  "counts": {
   "works": 1519,
   "withEntry": 942,
   "inWorld": 614,
-  "worlds": 323,
-  "chains": 133,
+  "worlds": 322,
+  "chains": 132,
   "withRelated": 565,
   "missing": 166,
   "uncurated": 372,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 71,
   "infoEntries": 1169,
-  "bytes": 503501,
-  "seconds": 482
+  "bytes": 504432,
+  "seconds": 59
  },
  "missing": [
   {
@@ -11655,8 +11655,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: Legacy",
+    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -12991,8 +12991,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -16109,8 +16109,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {

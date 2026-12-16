@@ -1,20 +1,20 @@
 {
- "at": "2026-12-15T23:19:34.803Z",
+ "at": "2026-12-16T11:30:35.891Z",
  "failed": [],
  "lists": {
-  "gp.console": "All Console Games (587)",
-  "gp.pc": "All PC Games (510)",
-  "gp.pc2": "All PC Games (592)",
-  "gp.all": "All games (855)",
+  "gp.console": "All Console Games (581)",
+  "gp.pc": "All PC Games (504)",
+  "gp.pc2": "All PC Games (586)",
+  "gp.all": "All games (848)",
   "gp.eaA": "EA Play Games (81)",
   "gp.eaB": "EA Play Games (82)",
-  "gp.leaving": "Leaving soon (6)",
-  "gp.leavingPc": "Leaving soon (6)",
+  "gp.leaving": "Leaving soon (0)",
+  "gp.leavingPc": "Leaving soon (0)",
   "gp.coming": "Coming to Game Pass (12)",
   "gp.comingPc": "Coming to Game Pass (12)",
   "ps.extra": "411",
   "ps.ubi": "64",
-  "ps.deluxe": "161",
+  "ps.deluxe": "163",
   "ps.month": "3"
  },
  "games": {
