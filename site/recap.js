@@ -152,7 +152,7 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
   const head = `<div class="rc-read"><i aria-hidden="true"></i><button type="button" class="rc-x" data-rc-x aria-label="إغلاق">${IC.x}</button>${stack.length > 1 ? `<button type="button" class="rc-x rc-bk" data-rc-back aria-label="رجوع إلى «لم تكتمل»">${IC.back}</button>` : ''}</div>`;
   const hd = `<header class="rc-hd">${it.bd || it.img ? `<span class="rc-bd"><img alt="" decoding="async" src="${esc(it.bd || it.img)}"></span>` : ''}<span class="rc-wipe" aria-hidden="true"></span>
 <p class="rc-k">${esc(kicker)}</p><h2 id="rc-t"><bdi dir="auto">${esc(it.title)}</bdi></h2><p class="rc-m">${[it.where, it.idle != null ? 'آخر مشاهدة ' + ago(it.idle) : ''].filter(Boolean).map(ar).join(' · ')}</p>
-<p class="rc-safe">حتى آخر ما شاهدته، ولا شيء مما بعده<span class="rc-rt"></span></p><div class="rc-bar" style="--p:${(it.prog || 0).toFixed(3)}"><i></i></div></header>`;
+<p class="rc-safe">كل ما شاهدته بلا تحفظ، ولا شيء مما بعده<span class="rc-rt"></span></p><div class="rc-bar" style="--p:${(it.prog || 0).toFixed(3)}"><i></i></div></header>`;
   const box = D.querySelector('.rc-in') || Object.assign(document.createElement('div'), { className: 'rc-in' }); if (!box.parentNode) D.append(box);
   if (it.vars) box.setAttribute('style', it.vars); else box.removeAttribute('style');
   box.toggleAttribute('data-ad', /data-ad\b/.test(it.attrs || '')); box.toggleAttribute('data-r18-bare', /data-r18-bare/.test(it.attrs || ''));
@@ -176,7 +176,7 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
         pb.insertAdjacentHTML('beforeend', `<p class="rc-note sm">وما بعدها حتى حيث توقفت:</p>${epsList(rest)}`); }).catch(() => {});
       continue; }
     if (!t0) missing++;
-    pb.innerHTML = p.part ? '<p class="rc-note">شاهدت جزءاً منه، وهذه حلقاته حتى حيث توقفت:</p>' : `<p class="rc-note">${C.pass?.() ? 'ملخص هذا الجزء يُكتب الآن، ويظهر هنا خلال ساعات.' : 'لم يُكتب ملخص هذا الجزء بعد.'}</p>`;
+    pb.innerHTML = p.part ? '<p class="rc-note">شاهدت جزءاً منه، وهذه حلقاته حتى حيث توقفت:</p>' : `<p class="rc-note">${C.pass?.() ? 'ملخص هذا الجزء يُكتب الآن، ويظهر هنا خلال يوم.' : 'لم يُكتب ملخص هذا الجزء بعد.'}</p>`;
     if (C.eps) C.eps(it, p).then(list => { if (mode !== 'r:' + key || !list?.length) return;
       pb.insertAdjacentHTML('beforeend', `${p.part ? '' : '<p class="rc-note sm">وإلى أن يجهز، هذه حلقاته كما شاهدتها:</p>'}${epsList(list.slice(-60))}`); }).catch(() => {}); }
   const nd = it.next ? docs.get(it.next.src) : null, pre = it.next?.pk && !anth ? bit(nd, it.next.src, it.next.pk) : null, ps = box.querySelector('.rc-pre');
@@ -189,7 +189,7 @@ ${pre.open?.length ? `<h4>ما زال معلّقاً</h4><ul class="rc-open">${p
   if (pre) { total += words(pre.at) + words((pre.who || []).flat().join(' ')) + words((pre.open || []).join(' ')); for (const u of srcs(nd, it.next.src, it.next.pk)) sources.add(u);
     if (midPart) { midPart.insertAdjacentHTML('afterbegin', `<div class="rc-pre rc-pre-in">${preBody(`حيث بدأ <span>${ar(it.parts[it.parts.length - 1].short || '')}</span>`)}</div>`); ps.remove(); }
     else ps.innerHTML = preBody(`قبل أن تكمل <span>${ar(it.next.n)}</span>`); }
-  else if (it.next?.pk && !anth && !midPart) { missing++; ps.innerHTML = `<h3 id="rc-pre-h">قبل أن تكمل <span>${ar(it.next.n)}</span></h3><p class="rc-note">${C.pass?.() ? 'ما تحتاج أن تتذكره قبله يُكتب الآن، ويظهر هنا خلال ساعات.' : 'لم يُكتب بعد ما تحتاج أن تتذكره قبله.'}</p>`; }
+  else if (it.next?.pk && !anth && !midPart) { missing++; ps.innerHTML = `<h3 id="rc-pre-h">قبل أن تكمل <span>${ar(it.next.n)}</span></h3><p class="rc-note">${C.pass?.() ? 'ما تحتاج أن تتذكره قبله يُكتب الآن، ويظهر هنا خلال يوم.' : 'لم يُكتب بعد ما تحتاج أن تتذكره قبله.'}</p>`; }
   else { if (midPart && it.next.pk) missing++; ps.remove(); }
   const rt = box.querySelector('.rc-rt'); if (total > 60) rt.textContent = ` · يُقرأ في ${count(Math.max(1, Math.round(total / 170)), ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])}`;
   if (it.parts.length > 2) box.querySelector('.rc-tl').insertAdjacentHTML('beforebegin', '<button type="button" class="rc-every" data-rc-every>افتح الأجزاء كلها</button>');
