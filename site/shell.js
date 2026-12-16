@@ -51,6 +51,7 @@ export const shell = (G, H = G.home || { href: '../', label: 'البوابات',
   <select id="fType" aria-label="النوع">${G.typeFilter.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
   <select id="fStatus" aria-label="حالة المشاهدة"><option value="">كل الحالات</option><option value="none">لم أشاهده</option><option value="watched">شاهدته</option><option value="watching">أشاهده</option><option value="list">قائمتي</option><option value="skip">تجاوزته</option><option value="upcoming">قادم</option></select>
 </div>
+<section id="unf" hidden aria-label="لم تكتمل"></section>
 <main id="main" tabindex="-1"></main>
 <footer class="foot">
   <p>${G.credit}</p>

@@ -11,6 +11,7 @@ import { portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين البوابات: التكبير والقرص بإصبعين والميلان مع الجوال (data-zoom وdata-zoom-pinch)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من عالمه» والعدد الترتيبي
+import { recapCtx, drawShelf } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«في الأعداد السابقة» (E120)
 import './rail.js?v=__BUILD__'; // شريط المزاج في «اقتراح الليلة»: السحب بالماوس والسهمان
 import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة يُرفع بحركة عالمه بعد الرسم، والصفحة المجهَّزة في الخلفية لا تزامن حتى تُفتح (E100)
 const BUILD = '__BUILD__'; // يُستبدل برقم النشر حتى لا يعرض المتصفح نسخة قديمة من الملفات
@@ -402,9 +403,52 @@ const stepHTML = (s, shown) => s.kind === 'crossover' ? `<div class="step cross$
 
 // إعادة الرسم في المكان نفسه (keepScroll): أقسام العوالم البعيدة عن الشاشة لا تُرسم (content-visibility في styles.css) وحجمها
 // المحجوز تقدير، والأقسام الجديدة لا تتذكر حجم سابقاتها؛ فيأخذ كل قسم حجم سابقه كما كان، فتبقى الصفحة بطولها نفسه ونعود إلى موضعنا (E100)
+// ---------- «لم تكتمل» (E120): مسلسل في الدليل شاهدت حلقات منه وتوقفت عنه أسبوعين فأكثر، وعالم متسلسل شاهدت منه وينتظرك ما بعده بترتيبه.
+// ولكلٍّ «ما فات» (site/recap.js، بمربعات تعليق القصص المصورة في دي سي ومارفل ودائرة السحر في Fate). والملخصات بأرقام TMDB كقائمة أفلامي
+// (t للمسلسل بمواسمه وm للفيلم)، فما كُتب لمسلسل هنا يُقرأ هناك. «لن أكمله» يجعله «تجاوزته» كما في الخط الزمني
+// عالم أخرجته من «لم تكتمل» يُحفظ على هذا الجهاز (لا مكان له في سجل الأعمال)
+const NOUNF = KEY + '.unf', noUnf = () => { try { return JSON.parse(localStorage.getItem(NOUNF) || '[]'); } catch { return []; } }, setNoUnf = l => { try { localStorage.setItem(NOUNF, JSON.stringify(l)); } catch {} };
+const UNF_IDLE = 14, SKIN_G = G.id === 'fate' ? 'fate' : G.id === 'marvel' ? 'marvel' : 'dc';
+const lastMark = id => { let t = 0; for (const [k, v] of Object.entries(stamps(G.id))) if (v?.[0] && (k.startsWith(`e|${id}|`) || k === `w|${id}`)) t = Math.max(t, +v[1] || 0);
+  try { const f = JSON.parse(localStorage.getItem('filmsg.progress') || '{}'), w = D.works.get(id); if (w?.tmdb) t = Math.max(t, +f.lw?.['t' + w.tmdb] || 0); } catch {} return t; };
+const sOrd = n => `الموسم ${ord(n)}`, nEpsG = n => cnt(n, 'ep');
+function tvUnf(w, any) { if (!w?.seasons?.length || !w.tmdb) return null; const e = store.eps[w.id]; if (!e || !Object.keys(e).length || (!any && store.works[w.id] === 'skip')) return null;
+  const ne = w.nextEpisode, keys = [];
+  for (const s of w.seasons) { if (!s.n || !s.date || s.date > TODAY) continue; let c = s.episodes || 0; if (ne && ne.season === s.n && ne.date > TODAY) c = Math.min(c, ne.episode - 1); for (let i = 1; i <= c; i++) keys.push([s.n, i]); }
+  const seen = k => !!e[`${k[0]}-${k[1]}`], last = keys.findLastIndex(seen); if (last < 0) return null; const nx = keys.slice(last + 1).find(k => !seen(k)); if (!nx) return null;
+  const t = lastMark(w.id), idle = t ? (Date.now() - t) / 864e5 : null; if (!any && idle != null && idle < UNF_IDLE) return null;
+  const [N, E] = nx, mid = E > 1, src = 't' + w.tmdb, rows = w.seasons.filter(s => s.n >= 1);
+  const parts = rows.filter(s => s.n < N).map(s => ({ n: sOrd(s.n), short: `الموسم ${s.n}`, meta: nEpsG(s.episodes || 0), src, sk: 's' + s.n }));
+  if (mid) parts.push({ n: `${sOrd(N)} حتى الحلقة ${E - 1}`, short: `الموسم ${N}`, meta: nEpsG(E - 1), src, sk: 's' + N, part: { upto: E - 1 } });
+  if (!parts.length) return null; const nrow = rows.find(s => s.n === N), lastS = rows.filter(s => s.n < N).pop();
+  return { key: 'w:' + w.id, w, season: N, title: w.title, img: w.poster ? img(w.poster, 'w342') : null, bd: w.backdrop ? img(w.backdrop, 'w1280') : null, idle, prog: keys.length ? keys.filter(seen).length / keys.length : 0, parts,
+    where: mid ? `توقفت عند الحلقة ${E - 1} من ${sOrd(N)}` : `توقفت بعد ${sOrd(lastS?.n || N - 1)}`,
+    next: { n: mid ? `الحلقة ${E} من ${sOrd(N)}` : sOrd(N), short: mid ? `الحلقة ${E}` : `الموسم ${N}`, meta: nrow ? nEpsG(nrow.episodes || 0) : '', src, pk: N > 1 ? 'p' + N : '', mid, cta: mid ? `أكمل من الحلقة ${E}` : `أكمل من ${sOrd(N)}` } }; }
+// عالم متسلسل: ما شاهدته منه بترتيبه (الفيلم جزء، والمسلسل مواسمه)، ثم ما ينتظرك. ويُطلب ملخص آخر ستة أجزاء وحدها (العوالم الكبيرة تطول)
+function uniUnf(u) { if (!u.serial) return null; const steps = D.placements.filter(p => p.universe === u.id).sort((a, b) => a.position - b.position), n = nextIn(u.id);
+  if (!n.started || !['next', 'gap'].includes(n.how) || !n.x || noUnf().includes(u.id)) return null;
+  const at = steps.indexOf(n.x.p), parts = [], after = [];
+  for (const p of steps.slice(0, at)) { if (statusOf(p) !== 'watched') continue; const w = D.works.get(p.work); if (!w?.tmdb) continue;
+    if (w.kind === 'film') { parts.push({ n: w.title, short: w.title, t: w.title, meta: [w.year, w.titleAr].filter(Boolean).join(' · '), src: 'm' + w.tmdb, sk: 's' }); after.push('m' + w.tmdb); }
+    else for (const s of (w.seasons || []).filter(s => s.n >= 1 && (!p.season || s.n === p.season) && s.date && s.date <= TODAY)) parts.push({ n: `${w.title}: ${sOrd(s.n)}`, short: `${w.title} ${s.n}`, t: w.title, meta: nEpsG(s.episodes || 0), src: 't' + w.tmdb, sk: 's' + s.n }); }
+  if (!parts.length) return null; const xw = D.works.get(n.x.p.work); if (!xw) return null;
+  const film = xw.kind === 'film', t = Math.max(0, ...steps.slice(0, at).map(p => lastMark(p.work)));
+  return { key: 'u:' + u.id, u, x: n.x, title: u.name, kicker: SKIN_G === 'fate' ? 'ما سبق' : 'في الأعداد السابقة', img: xw.poster ? img(xw.poster, 'w342') : null, bd: xw.backdrop ? img(xw.backdrop, 'w1280') : null,
+    vars: themeVars(u.id), idle: t ? (Date.now() - t) / 864e5 : null, prog: n.total ? n.done / n.total : 0, parts, askLast: 6, where: `شاهدت ${cnt(n.done, 'work')} من ${u.name}`,
+    next: { n: xw.title, short: xw.title, t: xw.title, meta: xw.year || '', src: (film ? 'm' : 't') + xw.tmdb, pk: film ? 'p' : (n.x.p.season > 1 ? 'p' + n.x.p.season : ''), after: film ? after.slice(-12) : undefined, cta: `افتح بطاقة ${xw.title}` } }; }
+function unfAll() { const out = [], seenW = new Set();
+  for (const u of D.universes) { const it = uniUnf(u); if (it) out.push(it); }
+  for (const w of D.works.values()) { if (seenW.has(w.id)) continue; seenW.add(w.id); const it = tvUnf(w); if (it) out.push(it); }
+  return out; }
+recapCtx({ portal: G.id, skin: SKIN_G, pass: () => accPass() || '', noun: ['عمل واحد', 'عملان', 'أعمال', 'عملاً'],
+  items: unfAll, item: key => key.startsWith('w:') ? tvUnf(D.works.get(key.slice(2)), true) : null,
+  cont: it => it.w ? openWork(it.w.id, it.season) : openWork(it.x.p.work, it.x.p.season || undefined, null, it.u.id),
+  drop: it => { if (!it.w) { setNoUnf([...noUnf(), it.u.id]); drawShelf($('#unf')); toast('لن يظهر هذا العالم في «لم تكتمل»', () => { setNoUnf(noUnf().filter(x => x !== it.u.id)); drawShelf($('#unf')); }); return; }
+    const k = it.w.id, was = store.works[k]; store.works[k] = 'skip'; touched(k); save(); render(true);
+    toast('لن يظهر في «لم تكتمل»', () => { if (was) store.works[k] = was; else delete store.works[k]; save(); render(true); }); } });
 function render(keepScroll) {
   const y = scrollY, was = keepScroll && new Map($$('#main section.uni[id]').map(x => [x.id, x.getBoundingClientRect().height]));
-  ({ cards: renderCards, timeline: renderTimeline, arrow: renderArrow })[ui.view]();
+  ({ cards: renderCards, timeline: renderTimeline, arrow: renderArrow })[ui.view](); drawShelf($('#unf'));
   if (was?.size) { const pad = (x => parseFloat(x.paddingTop) + parseFloat(x.paddingBottom))(getComputedStyle($('#main section.uni') || document.body));
     for (const x of $$('#main section.uni[id]')) { const h = was.get(x.id); if (h) x.style.containIntrinsicSize = `auto ${Math.max(0, Math.round(h - pad))}px`; } }
   syncNav(); stats(); watchTheme(); reveal(keepScroll);

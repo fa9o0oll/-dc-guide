@@ -12,6 +12,7 @@ import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين ا
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
 import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة: الستارة تنفتح بعد الرسم (E100)
 import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاج السهرة» (E97)
+import { recapCtx, drawShelf, recapBtn, recapRefresh } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«ما فات» (E120)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من سلسلته» والعدد الترتيبي
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
 import { parseMdl, splitMdl, seasonOf } from './mdl.js?v=__BUILD__'; // قائمة MyDramaList المنسوخة («دراماتي»، E116)
@@ -141,6 +142,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <div class="acts"><button class="btn pri" data-act="open-tonight">افتح بطاقته</button><button class="btn sec" data-act="reroll">${ic('roll')}اقتراح آخر</button></div>
   <div class="mood" role="group" aria-labelledby="mood-l"><span class="mood-l" id="mood-l">مزاج السهرة</span>${guideBtn('mood')}<div class="gt-rail">${listBtn('mood')}<div class="mood-c" id="mood" data-drag></div></div></div><p class="mood-hint" id="mood-hint" hidden></p></section>
 <section class="tonight nexteps" id="nexteps" hidden aria-labelledby="ne-h"><div class="bd"></div><div class="ne-in" id="ne-in"></div></section>
+<section id="unf" hidden aria-label="لم تكتمل"></section>
 <nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a><label class="search">${ic('search')}<span class="sr">ابحث في القائمة</span><input id="q" type="search" placeholder="${DRAMA ? 'ابحث: اسم الدراما أو سنتها' : 'ابحث: فيلم، مخرج، سنة'}" autocomplete="off" enterkeyhint="search"></label>
   <div class="tabs" role="group" aria-label="القاعة وطريقة العرض">${DRAMA ? '' : `<button data-act="view" data-v="grid" aria-pressed="true" title="الأفلام">${ic('film')}<span class="tl">الأفلام</span></button>`}<button data-act="view" data-v="tv" aria-pressed="${DRAMA}" title="${DRAMA ? 'الدرامات' : 'المسلسلات'}">${ic('tv')}<span class="tl">${DRAMA ? 'الدرامات' : 'المسلسلات'}</span></button><button data-act="view" data-v="series" aria-pressed="false" title="السلاسل">${ic('chain')}<span class="tl">السلاسل</span></button></div><button class="cp-bar" id="cp" data-act="cp" hidden></button>${eyeBtn(true)}</div>
   <div class="chips" id="chips"></div></nav>
@@ -377,7 +379,7 @@ function heroPick() { const L = D.films.filter(isTv), w = L.filter(f => tvState(
   const fresh = L.filter(f => !tvState(f) || tvState(f) === 'next'), nx = fresh.filter(f => tvState(f) === 'next'), from = nx.length ? nx : fresh;
   return from.length ? { mode: 'start', f: from.find(x => x.id === heroId) || from[Math.floor(Math.random() * from.length)], w: [] } : null; }
 const progShort = f => { const p = tvProg(f); return p.next ? `م${p.next[0]} · ح${p.next[1]}` : p.state === 'caught' && f.next ? `بعد ${nDays(Math.max(0, daysTo(f.next.date)))}` : ''; };
-async function drawHero(swap) { const box = $('#nexteps'), seq = ++heroSeq; if (hall !== 'tv') { box.hidden = true; return; }
+async function drawHero(swap) { const box = $('#nexteps'), seq = ++heroSeq; drawUnf(); if (hall !== 'tv') { box.hidden = true; return; }
   const h = heroPick(); if (!h) { box.hidden = true; return; } const { mode, f, w } = h, p = tvProg(f); heroId = f.id; box.hidden = false; box.dataset.mode = mode;
   const [s, e] = mode === 'soon' ? [f.next.s, f.next.e] : p.next || [p.season, (f.sa || []).find(x => x[0] === p.season)?.[3] || 1];
   const paint = (file, first) => { if (seq !== heroSeq) return; const ep = epOf(file, s, e), t = epTitle(ep);
@@ -393,6 +395,42 @@ async function drawHero(swap) { const box = $('#nexteps'), seq = ++heroSeq; if (
     if (!bdp) { bd.replaceChildren(); return; } if (bd.querySelector('img')?.src === bdp) return;
     const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = bdp; img.onload = () => { if (seq !== heroSeq) return; bd.replaceChildren(img); requestAnimationFrame(() => img.classList.add('in')); }; };
   paint(null, true); paint(await getEps(f.id), false); }
+
+// ---------- «لم تكتمل» (E120): مسلسل شاهدت منه ولم تلحق عليه وتوقفت عنه أسبوعين فأكثر، وسلسلة أفلام أكملت منها ما قبل الذي ينتظرك.
+// ولكلٍّ «ما فات» (site/recap.js): ملخص كل موسم شاهدته، وما تحتاج أن تتذكره قبل الذي ينتظرك. «لن أكمله» يُخرجه منها (P.skip، يُزامَن كالتجاوز)
+const UNF_IDLE = 14;
+function tvItem(f, any) { if (!f || !isTv(f) || hides(f)) return null; const p = tvProg(f); if (!p.seen || !p.next || (!any && P.skip?.[f.id])) return null;
+  const idle = lw(f) ? (Date.now() - lw(f)) / 864e5 : null; if (!any && idle != null && idle < UNF_IDLE) return null;
+  const [N, E] = p.next, rows = (f.sa || []).filter(x => x[0] >= 1), first = rows.find(x => x[0] === N)?.[3] || 1, mid = E > first, y = f.year;
+  const parts = rows.filter(x => x[0] < N).map(x => ({ n: `الموسم ${ord(x[0])}`, short: `الموسم ${x[0]}`, meta: nEps(x[1]), src: f.id, sk: 's' + x[0] }));
+  if (mid) parts.push({ n: `الموسم ${ord(N)} حتى الحلقة ${E - 1}`, short: `الموسم ${N}`, meta: `${nEps(E - first)} من ${rows.find(x => x[0] === N)?.[1] || '؟'}`, src: f.id, sk: 's' + N, part: { upto: E - 1, from: first } });
+  if (!parts.length) return null;
+  const nrow = rows.find(x => x[0] === N), last = rows.filter(x => x[0] < N).pop();
+  return { key: f.id, f, title: f.title, img: f.poster && !hid(f) ? IMG + 'w342' + f.poster : null, bd: f.backdrop && !(f.adult && covered(f.id)) ? IMG + (innerWidth * devicePixelRatio > 1000 ? 'w1280' : 'w780') + f.backdrop : null,
+    attrs: marks(f.id, f.adult), ad: !!f.adult, idle, prog: p.aired ? p.seen / p.aired : 0, parts,
+    where: mid ? `توقفت عند الحلقة ${E - 1} من الموسم ${ord(N)}` : last ? `توقفت بعد الموسم ${ord(last[0])}` : `توقفت قبل الموسم ${ord(N)}`,
+    next: { n: mid ? `الحلقة ${E} من الموسم ${ord(N)}` : `الموسم ${ord(N)}`, short: mid ? `الحلقة ${E}` : `الموسم ${N}`, meta: nrow ? nEps(nrow[1]) : '', src: f.id, pk: N > 1 ? 'p' + N : '', mid, cta: mid ? `أكمل من الحلقة ${E}` : `أكمل من الموسم ${ord(N)}` } }; }
+function sagaItem(g) { const n = frNext(g); if (!n.started || !['next', 'gap'].includes(n.how) || !n.x?.s?.m) return null;
+  const at = g.order.indexOf(n.x.s), done = g.order.slice(0, at).filter(s => s.m && listedOf(s) && doneF(listedOf(s)) && !passed(s));
+  if (!done.length) return null; const o = infoOf(n.x.s), when = Math.max(0, ...done.map(s => +stamps('films')[`f|${listedOf(s).id}`]?.[1] || 0));
+  const lastF = listedOf(done[done.length - 1]);
+  return { key: 'g:' + g.key, g, x: n.x, title: g.name, kicker: 'في الأجزاء السابقة', img: o.poster ? IMG + 'w342' + o.poster : lastF?.poster ? IMG + 'w342' + lastF.poster : null,
+    bd: (lastF?.backdrop || o.backdrop) ? IMG + 'w1280' + (lastF?.backdrop || o.backdrop) : null, idle: when ? (Date.now() - when) / 864e5 : null, prog: n.total ? n.done / n.total : 0,
+    parts: done.map(s => { const f = listedOf(s); return { n: f.title, short: f.title, t: f.title, meta: [f.year, f.runtime ? rt(f.runtime) : ''].filter(Boolean).join(' · '), src: 'm' + s.m, sk: 's' }; }),
+    where: `شاهدت ${count(done.length, ['جزءاً واحداً', 'جزأين', 'أجزاء', 'جزءاً'])} منها`,
+    next: { n: o.title || 'الجزء التالي', short: o.title || 'التالي', t: o.title, meta: o.year || '', src: 'm' + n.x.s.m, pk: 'p', after: done.map(s => 'm' + s.m), cta: `افتح بطاقة ${o.title || 'الجزء التالي'}` } }; }
+const unfTv = () => D.films.map(f => tvItem(f)).filter(Boolean);
+const unfSagas = () => DRAMA ? [] : grs().map(sagaItem).filter(Boolean);
+const drawUnf = () => drawShelf($('#unf'));
+recapCtx({ portal: PORTAL, skin: DRAMA ? 'drama' : 'films', pass: () => pass(),
+  items: () => hall === 'tv' ? unfTv() : unfSagas(),
+  item: key => key.startsWith('g:') ? null : tvItem(D.byId.get(key), true),
+  noun: () => hall !== 'tv' ? ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة'] : DRAMA ? ['دراما واحدة', 'درامتان', 'درامات', 'دراما'] : ['مسلسل واحد', 'مسلسلان', 'مسلسلات', 'مسلسلاً'],
+  cont: it => { if (it.f) openFilm(it.f.id); else if (it.x) { const l = listedOf(it.x.s); if (l) openFilm(l.id); else openPreview(it.x.s.m, 'movie'); } },
+  drop: it => { const steps = it.f ? [{ t: it.f.tmdb }] : it.g.order.slice(it.g.order.indexOf(it.x.s)).filter(s => !(listedOf(s) && doneF(listedOf(s))));
+    setPass(steps, true); drawUnf(); toast(`لن ${it.f ? 'يظهر' : 'تظهر'} في «لم تكتمل»`, () => { setPass(steps, false); drawUnf(); }); },
+  eps: async (it, p) => { if (!it.f) return []; const file = await getEps(it.f.id), se = file?.seasons?.find(x => x.n === +p.sk.slice(1)); if (!se) return [];
+    return se.episodes.filter(e => !p.part || e.n <= p.part.upto).filter(e => epsOf(it.f.id)[`${se.n}-${e.n}`] || !p.part).map(e => ({ n: e.n, t: e.nameAr || e.name, ov: e.overviewAr || e.overviewEn, still: e.still })); } });
 
 // ---------- السلاسل والعوالم ----------
 // مجموعة العرض بالأولوية: ترتيب مراجَع يدوياً (توصيات ومسلسلات مرتبطة ومصادر)، ثم عالم من «خريطة العوالم» (Wikidata) إن ضمّ أجزاء مجموعة TMDB كلها،
@@ -758,7 +796,7 @@ function tvNextHTML(f, file) { const p = tvProg(f), all = (f.sa || []).filter(x 
   const ov = ep && (ep.overviewAr || ep.overviewEn) ? `<div class="tn-ov shield" data-act="unshield" title="المسه للكشف">${ovHTML(ep)}<span class="lbl">الملخص مخفي لتفادي الحرق. المسه للكشف.</span></div>` : '';
   return `<section class="sec tn"><h3>${p.seen || p.state === 'watching' ? 'حلقتك التالية' : 'ابدأ من أوله'}</h3><div class="tn-b">${img}<div class="tn-t"><b>الموسم ${s} · الحلقة ${e}</b>${epTitle(ep) ? `<span class="tn-n">${epTitle(ep)}</span>` : file ? '' : '<span class="tn-n sk" aria-hidden="true"></span>'}
 <small>${[ep ? whenEp(ep) : '', ep?.runtime ? rt(ep.runtime) : '', ep?.rating ? `<span class="rate">★ <bdi dir="ltr">${ep.rating.toFixed(1)}</bdi></span>` : ''].filter(Boolean).join(' · ')}</small>${ov}</div></div>
-<div class="tn-a"><button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${p.seen ? 'شاهدتها' : 'شاهدت الحلقة الأولى'}</button>${p.seen && row ? `<span class="tn-p">شاهدت ${seenS} من ${row[1]} في الموسم ${s}${all}</span>` : ''}</div></section>`; }
+<div class="tn-a"><button class="btn pri" data-act="punch" data-id="${f.id}">${ic('plus')}${p.seen ? 'شاهدتها' : 'شاهدت الحلقة الأولى'}</button>${tvItem(f, true) ? recapBtn(f.id) : ''}${p.seen && row ? `<span class="tn-p">شاهدت ${seenS} من ${row[1]} في الموسم ${s}${all}</span>` : ''}</div></section>`; }
 // الحلقات: تبويب لكل موسم (والخاصة آخراً، لا تدخل العدّ)، والموسم المختار يبقى ما دامت البطاقة مفتوحة
 function tvxHTML(f, file) { if (!file) return `<section class="sec tvx"><h3>الحلقات</h3><p class="tvx-load"${(f.sa || []).length ? ' aria-busy="true"' : ''}>${(f.sa || []).length ? 'تُحمَّل الحلقات…' : airedTv(f) ? 'حلقاته لم تُبنَ بعد، وتظهر بعد تحديث الموقع القادم.' : 'لم تُعلن حلقاته بعد.'}</p></section>`;
   const p = tvProg(f), ss = file.seasons, e0 = epsOf(f.id); if (TX.id !== f.id) Object.assign(TX, { id: f.id, s: null, open: null, ask: null, all: null });

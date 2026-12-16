@@ -17,6 +17,7 @@ import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول م
 import { genreCtx, listBtn as gtList, guideBtn } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاجك الليلة» (E97)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعها من سلسلتها» والعدد الترتيبي
 import { cardStack } from './stack.js?v=__BUILD__'; // البطاقة المفتوحة من بطاقة خطوة فوقها، والرجوع إلى التي قبلها (E89)
+import { recapCtx, drawShelf } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«القصة حتى الآن» (E120)
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
 const BUILD = '__BUILD__', KEY = 'gamesg.progress', PEND = 'gamesg.pending', PASS = 'gamesg.pass', IGN = 'gamesg.ignored', STEAM = 'gamesg.steam', REM = 'gamesg.removed', ASK = 'gamesg.asked';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -141,6 +142,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 <div class="dupw" id="dup" hidden></div>
 <section class="mm" id="mm" aria-label="القائمة الرئيسية"><div class="mm-art" id="mm-art" aria-hidden="true"></div>
   <nav class="mm-menu" id="mm-menu" aria-label="قوائمي"></nav><div class="mm-slot" id="slot"></div></section>
+<section id="unf" hidden aria-label="لم تكتمل"></section>
 <section class="soon shut" id="soon" hidden aria-label="قادم في سلاسلك"><h2><button type="button" class="soon-b" id="soon-b" data-act="soon" aria-expanded="false" aria-controls="soon-reel"></button></h2><div class="reel" id="soon-reel" hidden></div></section>
 <nav class="bar" aria-label="البحث والتصفية"><div class="row"><a class="gate" href="../" aria-label="العودة إلى البوابات" aria-hidden="true" tabindex="-1"><span class="gate-em">${miniDoor}</span><span class="gate-t">البوابات</span></a>
   <label class="search">${ic('search')}<span class="sr">ابحث في ألعابي</span><input id="q" type="search" placeholder="ابحث: لعبة، مطوّر، سلسلة، سنة" autocomplete="off" enterkeyhint="search"></label>
@@ -336,7 +338,7 @@ function slotHTML(g) { const k = ui.list, r = g ? rec(g.id) : {};
   return `<p class="lbl">${lbl}</p><h2 dir="ltr">${esc(g.title)}</h2>${g.titleAr ? `<p class="ar">${esc(g.titleAr)}</p>` : ''}<p class="meta">${line.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p>${stats}
 <div class="acts"><button class="btn pri" data-act="open" data-id="${g.id}">افتح بطاقتها</button>${acts}</div>${k === 'new' ? moodHTML() : ''}`; }
 let artFor = null;
-function renderMenu(swap) { $('#mm-menu').innerHTML = menuHTML(); const g = featured(); slotId = g?.id ?? null; const slot = $('#slot'); slot.innerHTML = slotHTML(g);
+function renderMenu(swap) { drawShelf($('#unf')); $('#mm-menu').innerHTML = menuHTML(); const g = featured(); slotId = g?.id ?? null; const slot = $('#slot'); slot.innerHTML = slotHTML(g);
   $('#mm').dataset.list = ui.list;
   if (swap && !calm) { slot.classList.remove('swap'); void slot.offsetWidth; slot.classList.add('swap'); }
   const src = g && !(g.adult && covered(g.id)) ? (g.art ? img(g.art, innerWidth * devicePixelRatio > 1400 ? '1080p' : '720p') : g.shots?.[0] ? img(g.shots[0], '720p') : g.cover ? img(g.cover, 'cover_big_2x') : null) : null;
@@ -388,6 +390,21 @@ const cpSoon = () => { cancelAnimationFrame(cpT); cpT = requestAnimationFrame(cp
 const seriesOf = id => (D.byId.get(id)?.series || []).find(s => D.series[s]) || D.byId.get(id)?.series?.[0];
 function touched(id) { const k = seriesOf(+id || id); if (k) store.set(GHERE, JSON.stringify({ k: String(k), t: Date.now() })); }
 const passed = id => !!P.skip?.[id];
+// «لم تكتمل» (E120): سلسلة ختمت منها لعبة فأكثر وتنتظرك التي بعدها بترتيب قصتها، ولا تلعب منها شيئاً الآن. الرف «ملفات حفظ»، و«القصة حتى الآن»
+// ملخص كل لعبة ختمتها (أو شاهدتها) وما تحتاجه قبل التي تنتظرك (site/recap.js). «لن أكمله» يتجاوز ما بقي منها (P.skip كالتجاوز)
+function unfSeries(s, any) { const n = grNext(s); if (!n.started || !['next', 'gap'].includes(n.how) || !n.x) return null;
+  const ord_ = s.story?.order?.length ? s.story.order.map(id => s.members.find(m => m.id === id)).filter(Boolean) : s.members, at = ord_.indexOf(n.x.m);
+  const done = ord_.slice(0, at).filter(m => D.byId.has(m.id) && ['done', 'seen'].includes(lst(m.id)) && (isOpen() || !m.adult)); if (!done.length) return null;
+  const g = D.byId.get(n.x.m.id) || n.x.m, last = D.byId.get(done[done.length - 1].id), at2 = Math.max(0, ...done.map(m => Date.parse(rec(m.id).at || '') || 0));
+  return { key: 's' + s.id, s, x: n.x.m, title: s.name, img: g.cover && !(g.adult && covered(g.id)) ? img(g.cover, 'cover_big') : null, bd: (last?.art || last?.shots?.[0]) && !(last.adult && covered(last.id)) ? img(last.art || last.shots[0], '720p') : null,
+    attrs: marks(g.id, g.adult), ad: !!g.adult, idle: at2 ? (Date.now() - at2) / 864e5 : null, prog: n.total ? n.done / n.total : 0,
+    parts: done.map(m => { const x = D.byId.get(m.id) || m; return { n: x.title, short: x.title, t: x.adult ? '' : x.title, meta: [x.year, lst(m.id) === 'seen' ? 'شاهدتها' : 'ختمتها'].filter(Boolean).join(' · '), src: 'g' + m.id, sk: 's' }; }),
+    where: `آخر ما ختمته: ${last?.title || ''}`, next: { n: g.title, short: g.title, t: g.adult ? '' : g.title, meta: g.year || '', src: 'g' + g.id, pk: 'p', after: done.map(m => 'g' + m.id), cta: `افتح بطاقة ${g.title}` } }; }
+recapCtx({ portal: 'games', skin: 'games', pass: () => pass(), noun: ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة'],
+  items: () => groups().map(s => unfSeries(s)).filter(Boolean),
+  cont: it => { if (D.byId.has(it.x.id)) openGame(it.x.id); },
+  drop: it => { const ids = (it.s.story?.order?.length ? it.s.story.order : it.s.members.map(m => m.id)).filter(id => !['done', 'seen'].includes(lst(id))); setPass(ids, true); drawShelf($('#unf'));
+    toast('لن تظهر في «لم تكتمل»', () => { setPass(ids, false); drawShelf($('#unf')); }); } });
 function setPass(ids, on) { for (const id of ids) { if (on) (P.skip ||= {})[id] = 1; else if (P.skip) delete P.skip[id]; } if (P.skip && !Object.keys(P.skip).length) delete P.skip; save(); }
 function grNext(s) { const ord = s.story?.order?.length ? s.story.order.map(id => s.members.find(m => m.id === id)).filter(Boolean) : s.members;
   // ما في قائمتك من السلسلة وحده: فيها نسخ «لعبة العام» وألعاب جوال لم تقصدها

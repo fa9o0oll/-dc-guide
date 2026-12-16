@@ -14,7 +14,8 @@ import { miniDoor, portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
 import { clock, spoken } from './count.js?v=__BUILD__';
 import { readMalFile } from './anime-mal.js?v=__BUILD__';
-import { describe, noun, model, nextOf, WNAME } from './anime-pos.js?v=__BUILD__';
+import { describe, noun, model, nextOf, WNAME, ord, released } from './anime-pos.js?v=__BUILD__';
+import { recapCtx, drawShelf } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«ما فات» (E120)
 import { themeOf } from './anime-theme.js?v=__BUILD__';
 import { GENRE, ABOUT, FAMS, famOf } from './anime-genres.js?v=__BUILD__';
 import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة التصنيفات ودليلها بجانب شريطيها (E97)
@@ -158,7 +159,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
 <section class="sky" id="sky"><div class="sky-art" aria-hidden="true"><i></i><i></i><b></b></div>
   <header class="top"><a class="home" href="../" aria-label="العودة إلى البوابات">${miniDoor}<span>البوابات</span></a><h1>أنمياتي</h1>
     ${eyeBtn()}<button class="btn ghost" data-act="import">${ic('in')}<span>قائمتي وحساباتي</span></button><button class="btn pri" data-act="add">${ic('plus')}<span>أضف أنمي</span></button></header>
-  <p class="tally" id="tally"></p><div id="now"></div><div id="tonight"></div>
+  <p class="tally" id="tally"></p><div id="now"></div><section id="unf" hidden aria-label="لم تكتمل"></section><div id="tonight"></div>
   <svg class="sky-line" viewBox="0 0 1200 96" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 96V70l60-3 40 4 70-9 50 6 90-4 60 5 80-8 70 6 110-5 60 4 90-7 70 6 120-4 80 5 150-6v36z"/>
     <g fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"><path d="M0 34q150 26 300 2t300 0 300 2 300-4"/><path d="M0 44q150 24 300 2t300 0 300 2 300-4"/><path d="M0 26q150 22 300 0"/></g>
     <g fill="currentColor"><path d="M297 14h6v70h-6zM282 22h36v3h-36zM286 34h28v3h-28zM597 18h6v62h-6zM584 26h32v3h-32zM897 12h6v72h-6zM880 20h40v3h-40zM886 32h28v3h-28z"/></g></svg></section>
@@ -217,7 +218,34 @@ function nowHTML() { if (!hasLog()) return D.list.length ? `<div class="invite">
     <button class="btn pri" data-act="import">${ic('in')}<span>استورد سجلّي</span></button></div>` : '';
   const l = nowList(); if (!l.length) return '';
   return `<div class="now"><h2>أكمل المشاهدة<small>${nWorks(l.length)}</small></h2><div class="rail" id="rail">${l.slice(0, 14).map((a, i) => celHTML(a, 'rail', i)).join('')}${l.length > 14 ? `<button class="rail-more" data-act="list" data-l="watching">كل ما أشاهده (${l.length})</button>` : ''}</div></div>`; }
-function renderSky() { $('#tally').innerHTML = tallyHTML(); $('#now').innerHTML = nowHTML(); renderTonight(); }
+function renderSky() { $('#tally').innerHTML = tallyHTML(); $('#now').innerHTML = nowHTML(); drawShelf($('#unf')); renderTonight(); }
+// ---------- «لم تكتمل» (E120): سلسلة أكملت فيها جزءاً من قصتها الرئيسية وينتظرك بعده موسم أو فيلم منها لم تكمله ولم تتركه، وما وضعته «معلّقاً»
+// بعد حلقات منه. وما تشاهده الآن من السلسلة مكانه «أكمل المشاهدة». ولكلٍّ «ما فات» (site/recap.js): ملخص كل جزء أكملته، وما تحتاجه قبل الذي ينتظرك
+const UNF_T = new Set(['TV', 'ONA', 'Movie']);
+const labOf = (M, a) => { const s = M.season.get(a.id); return s ? (s.part ? `الجزء ${ord(s.part)} من الموسم ${ord(s.s)}` : `الموسم ${ord(s.s)}`) : noun(a)[0]; };
+const partMeta = a => [title(a), a.eps > 1 ? nEps(a.eps) : '', a.y].filter(Boolean).join(' · ');
+function unfWorld(w, any) { const M = model(w, D.by), main = (M.lines[0]?.ids || []).filter(id => D.by.has(id)); if (main.length < 2) return null;
+  if (!any && (w.story || w.ids).some(id => D.by.has(id) && me(id)?.s === 'watching')) return null;
+  const done = id => me(id)?.s === 'completed', last = main.reduce((k, id, i) => done(id) ? i : k, -1); if (last < 0) return null;
+  let nx = 0, held = 0;
+  for (const id of main.slice(last + 1)) { const a = D.by.get(id), m = me(id); if (!released(a) || !a.y || m?.s === 'dropped') continue;
+    if (m?.s === 'hold' && (m.p || 0) > 0) { nx = held = id; break; }
+    if (UNF_T.has(a.type) && (a.type !== 'ONA' || (a.eps || 0) > 1)) { nx = id; break; } }
+  if (!nx) return null;
+  const A = D.by.get(nx), before = main.slice(0, main.indexOf(nx)).filter(done), lastA = D.by.get(before[before.length - 1]), hm = held ? me(held) : null;
+  const parts = before.map(id => { const a = D.by.get(id); return { n: labOf(M, a), short: labOf(M, a), t: a.ad ? '' : a.t, meta: partMeta(a), src: 'a' + id, sk: 's' }; });
+  if (held) parts.push({ n: `${labOf(M, A)} حتى الحلقة ${hm.p}`, short: labOf(M, A), meta: partMeta(A), src: 'a' + held, sk: 's', part: { upto: hm.p } });
+  const end = me(lastA.id)?.e, idle = end && /^\d{4}-\d{2}-\d{2}$/.test(end) ? (Date.now() - Date.parse(end)) / 864e5 : null;
+  const from = A.from && Date.parse(A.from), fresh = !!from && Date.now() - from < 120 * 864e5;
+  return { key: 'w' + w.id, w, nx, title: wname(w), img: hid(A) ? null : poster(A) || poster(lastA) || null, bd: hid(A) ? null : poster(lastA, true) || null, attrs: marks(nx, A.ad), ad: !!A.ad, idle, fresh,
+    prog: before.length / main.length, parts, where: held ? `توقفت عند الحلقة ${hm.p} من ${labOf(M, A)}` : `توقفت بعد ${labOf(M, lastA)}`,
+    next: { n: held ? `الحلقة ${hm.p + 1} من ${labOf(M, A)}` : labOf(M, A), short: labOf(M, A), t: A.ad ? '' : A.t, meta: partMeta(A), src: 'a' + nx, pk: 'p', mid: !!held, after: before.map(id => 'a' + id), cta: held ? `أكمل من الحلقة ${hm.p + 1}` : `افتح ${labOf(M, A)}` } }; }
+recapCtx({ portal: 'anime', skin: 'anime', pass: () => pass(), noun: ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة'],
+  items: () => hasLog() ? D.worlds.map(w => unfWorld(w)).filter(Boolean) : [],
+  item: key => key[0] === 'w' && D.wby.get(+key.slice(1)) ? unfWorld(D.wby.get(+key.slice(1)), true) : null,
+  cont: it => openWork(it.nx), drop: it => setStatus(it.nx, 'dropped'),
+  eps: async (it, p) => { const id = +p.src.slice(1), j = D.epc.get(id) || await get(`eps/${id}.json`).catch(() => null); if (!j?.eps) return [];
+    return j.eps.filter(e => !p.part || e.n <= p.part.upto).map(e => ({ n: e.n, t: e.ta || e.t, ov: e.oa || e.ov, still: e.st })); } });
 // ---------- «اقتراح الليلة»: عمل تبدأه من «سأشاهده»، مما عُرض ويصلح بدايةً: أول أجزاء خطه، أو ما أكملت الجزء الذي قبله فيه (لا يُقترح موسم ثالث
 // قبل الثاني). الأعلى تقييماً في MyAnimeList أولاً، و«اقتراح آخر» يأتي بغيره. ومزاجه تصنيفات تختار منها ما تشاء: لمسة تضيف ولمسة ترفع،
 // ويُقدَّم ما يجمعها كلها ثم ما يجمع أكثرها، كما في الأفلام والألعاب

@@ -1,0 +1,194 @@
+// يفحص «لم تكتمل» و«ما فات» (E120): صيغة الملخصات وبناءها بصورها (بلا شبكة)، ودالة الطلب (/api/recap-ask، GitHub مُحاكى)،
+// ثم الصفحات: رف «قائمة أفلامي» من سجل مسلسلات مُحاكى (مواسم tests/fixtures/films-tv.mjs)، والقارئ (مشاهد بلقطات حلقاتها، و«قبل أن تكمل»،
+// وبلا حرق، والجزء الذي لم يُكتب يُطلب مرة وتُعرض حلقاته، ومنتصف الموسم، والمسلسل المستقل الحلقات)، و«لن أكمله» وتراجعه، والرجوع،
+// وزر «ذكّرني بما فات» في بطاقة المسلسل، ورف «أنمياتي» ودليل مارفل بهويتيهما.
+//   node tests/recap.test.mjs
+import { createRequire } from 'node:module';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { tvFixture } from './fixtures/films-tv.mjs';
+import { checkRecap } from '../scripts/lib-recaps.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
+const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
+const AR = 'يكتشف البطل أن المدينة التي عاد إليها ليست كما تركها، فالعصابة التي هرب منها تبحث عنه، والمرأة التي أحبها تعيش باسم جديد وتخفي عن زوجها كل شيء.';
+const beat = (h, e) => ({ h, e, p: `${AR}\n\n${AR}` });
+
+// ---------- الصيغة
+console.log('== صيغة الملخصات (scripts/lib-recaps.mjs)');
+const good = { t: 'Banshee', s: { 1: { sum: [beat('العودة', [1]), beat('الشريف الجديد', [2, 3])], src: ['https://en.wikipedia.org/wiki/Banshee_(TV_series)'] }, 3: { pre: { at: AR + AR, who: [['Lucas Hood', 'لص خرج من السجن وانتحل شخصية شريف البلدة.']], open: ['من أرسل القاتل؟'] }, src: ['https://banshee.fandom.com/wiki/Banshee'] } } };
+let r = checkRecap('tv', 41727, good); check('مسلسل بمشاهد و«قبل أن تكمل» صالح، وفهرسه s1 p3', !r.errs.length && r.tokens.join(' ') === 's1 p3', r);
+r = checkRecap('tv', 1, { t: 'X', s: { 1: { pre: good.s[3].pre, src: good.s[3].src } } }); check('لا «قبل» للموسم الأول', r.errs.some(e => /الموسم الأول/.test(e)), r.errs);
+r = checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [beat('أ', [1])] } } }); check('ملخص بلا مصادر مرفوض', r.errs.some(e => /src/.test(e)), r.errs);
+r = checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [{ h: 'A', e: [1], p: 'Only English text here, long enough to pass the length check of a beat.' }], src: good.s[1].src } } }); check('نص بلا عربية مرفوض', r.errs.some(e => /عربي/.test(e)), r.errs);
+r = checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [beat('أ', [1])], src: good.s[1].src, img: 'x' } } }); check('حقل غير معروف (رابط صورة) مرفوض', r.errs.some(e => /غير معروفة/.test(e)), r.errs);
+r = checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [{ h: 'أ', e: ['1'], p: AR }], src: good.s[1].src } } }); check('أرقام الحلقات أعداد', r.errs.some(e => /\.e:/.test(e)), r.errs);
+r = checkRecap('anime', 5114, { t: 'FMA', sum: AR + AR, pre: good.s[3].pre, src: good.s[1].src }); check('جزء أنمي: s وp', !r.errs.length && r.tokens.join(' ') === 's p', r);
+r = checkRecap('tv', 42009, { t: 'Black Mirror', anth: 1 }); check('مسلسل مستقل الحلقات: x وحده', !r.errs.length && r.tokens.join() === 'x', r);
+
+// ---------- البناء بصوره، بلا شبكة
+console.log('== البناء (scripts/build-recaps.mjs)');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'recaps-')), W = (f, o) => { fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); fs.writeFileSync(path.join(tmp, f), typeof o === 'string' ? o : JSON.stringify(o)); };
+W('data/recaps/tv/41727.json', good); W('data/recaps/tv/42009.json', { t: 'Black Mirror', anth: 1 });
+W('data/recaps/tv/9.json', { t: 'Broken', s: { 1: { sum: 'قصير', src: [] } } });
+W('data/recaps/anime/5114.json', { t: 'FMA', sum: [beat('الأخوان', [1, 2])], src: good.s[1].src });
+W('data/recaps/game/1020.json', { t: 'GTA', sum: [beat('ليبرتي', null), beat('الخيانة', null)].map(b => ({ h: b.h, p: b.p })), src: good.s[1].src });
+W('site/films/data/episodes/t41727.json', { id: 't41727', seasons: [{ n: 1, poster: '/po1.jpg', episodes: [{ n: 1, name: 'Pilot', nameAr: 'البداية', still: '/st1.jpg' }, { n: 2, name: 'Meet the New Boss', still: '/st2.jpg' }, { n: 3, name: 'The Rave', still: '' }] }] });
+W('site/anime/data/eps/5114.json', { id: 5114, eps: [{ n: 1, t: 'Two Who Challenge the Sun', st: '/a1.jpg', ta: 'اللذان تحدّيا الشمس' }, { n: 2, t: 'The First Day', st: '/a2.jpg' }] });
+W('site/anime/data/catalog.json', { anime: [{ id: 5114, t: 'FMA', tm: { k: 'tv', id: 31911, s: 1 } }] });
+W('site/games/data/games.json', [{ id: 1020, title: 'GTA', art: 'ar1', shots: ['sc1', 'sc2'], videos: [{ id: 'abcdefghijk', name: 'Trailer' }] }]);
+W('site/films/data/films.json', { films: [] });
+W('data/generated/recaps/media.json', { 't41727/s1/v': [{ k: 'XyzRecap123', n: 'Season 1 Recap', y: 'Recap' }], 'a5114/ch': { 'Elric, Edward': 'https://cdn.myanimelist.net/images/characters/9/72533.webp' } });
+const out = execFileSync('node', [path.join(root, 'scripts/build-recaps.mjs')], { env: { ...process.env, RECAPS_ROOT: tmp, RECAPS_OFFLINE: '1' }, encoding: 'utf8' });
+const R = f => JSON.parse(fs.readFileSync(path.join(tmp, f), 'utf8'));
+check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RECAPS 4 مكتوبة/.test(out) && /RECAP ✗ tv\/9/.test(out), out);
+check('الفهرس في بيانات كل بوابة', R('site/films/data/recaps.json').t41727 === 's1 p3' && R('site/films/data/recaps.json').t42009 === 'x' && !R('site/films/data/recaps.json').t9 && R('site/anime/data/recaps.json').a5114 === 's' && R('site/games/data/recaps.json').g1020 === 's', [R('site/films/data/recaps.json'), R('site/anime/data/recaps.json')]);
+const t1 = R('site/films/data/recaps/t41727.json');
+check('لقطات حلقات الموسم وملصقه من ملف الحلقات المبني (وما لا لقطة له يسقط)', t1.s[1].st?.[1]?.[0] === '/st1.jpg' && t1.s[1].st[1][1] === 'البداية' && t1.s[1].st[2][1] === 'Meet the New Boss' && !t1.s[1].st[3] && t1.s[1].po === '/po1.jpg', t1.s[1]);
+check('مقطع الموسم من المحفوظ، ولا مقطع للموسم الذي ينتظره (لا ملخص له)', t1.s[1].v?.[0]?.k === 'XyzRecap123' && !t1.s[3].v && !t1.s[3].st, t1.s);
+const a1 = R('site/anime/data/recaps/a5114.json');
+check('الأنمي: لقطات حلقاته ورسوم شخصياته ومسلسله في TMDB', a1.st?.[1]?.[0] === '/a1.jpg' && a1.st[1][1] === 'اللذان تحدّيا الشمس' && a1.ch?.['Elric, Edward'] && a1.tv?.[0] === 31911, a1);
+const g1 = R('site/games/data/recaps/g1020.json'); check('اللعبة: فنها ولقطاتها ومقطعها من ملف «ألعابي»', g1.img?.join() === 'ar1,sc1,sc2' && g1.v?.[0]?.k === 'abcdefghijk', g1);
+check('المستقل الحلقات بلا صور', JSON.stringify(R('site/films/data/recaps/t42009.json')) === '{"t":"Black Mirror","anth":1,"s":{}}', R('site/films/data/recaps/t42009.json'));
+fs.rmSync(tmp, { recursive: true, force: true });
+
+// ---------- دالة الطلب
+console.log('== دالة الطلب (/api/recap-ask)');
+process.env.GH_TOKEN = 'test-token'; process.env.ADD_FILM_PASSWORD = 'open-sesame-42'; delete process.env.ADD_GAME_PASSWORD;
+const res = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const GH = { branch: true, file: null, sha: 0, puts: [] };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, opt = {}) => { const u = new URL(url), m = opt.method || 'GET'; if (u.hostname !== 'api.github.com') return realFetch(url, opt);
+  if (opt.headers?.Authorization !== 'Bearer test-token') return res(401, {});
+  if (m === 'GET' && u.pathname.endsWith('/contents/data/recaps/requests.json')) return GH.file ? res(200, { sha: 's' + GH.sha, content: Buffer.from(GH.file).toString('base64') }) : res(404, {});
+  if (m === 'GET' && u.pathname.endsWith('/git/ref/heads/requests')) return res(200, { object: { sha: 'r1' } });
+  if (m === 'PUT' && u.pathname.endsWith('/contents/data/recaps/requests.json')) { const b = JSON.parse(opt.body); if (b.branch !== 'requests' || (GH.file ? 's' + GH.sha : undefined) !== b.sha) return res(409, {}); GH.file = Buffer.from(b.content, 'base64').toString('utf8'); GH.sha++; GH.puts.push(b.message); return res(200, {}); }
+  return res(404, {}); };
+const { default: ask, config: askCfg } = await import('../netlify/functions/recap-ask.mjs');
+const post = async b => { const x = await ask(new Request('https://x/api/recap-ask', { method: 'POST', body: JSON.stringify(b) })); return { status: x.status, ...(await x.json()) }; };
+check('المسار /api/recap-ask', askCfg.path === '/api/recap-ask');
+let p = await post({ password: 'nope', portal: 'films', ask: [{ k: 't1', need: ['s1'] }] }); check('كلمة سر خاطئة: 401 ولا كتابة', p.status === 401 && !GH.puts.length, p);
+p = await post({ password: 'open-sesame-42', portal: 'evil', ask: [{ k: 't1', need: ['s1'] }] }); check('بوابة غير معروفة مرفوضة', p.status === 400, p);
+p = await post({ password: 'open-sesame-42', portal: 'films', ask: [{ k: 'x1', need: ['s1'] }, { k: 't2', need: ['q'] }] }); check('مفتاح أو جزء غير صالح: لا شيء يُطلب', p.status === 400 && !GH.puts.length, p);
+p = await post({ password: 'open-sesame-42', portal: 'films', ask: [{ k: 't41727', need: ['s2', 'p3', 's2', 'bad'], title: 'Banshee<script>' }, { k: 'a5114', need: ['p'], after: ['a1', 'a2', 't9', 'a5114'], title: 'FMA' }, { k: 'm1', need: ['s'], ad: 1, title: 'Secret' }] });
+let doc = JSON.parse(GH.file || '{"ar":[]}'), b1 = doc.ar.find(x => x.k === 't41727'), b2 = doc.ar.find(x => x.k === 'a5114'), b3 = doc.ar.find(x => x.k === 'm1');
+check('دفعة واحدة بإيداع واحد على فرع requests', p.status === 200 && p.state === 'asked' && GH.puts.length === 1 && doc.ar.length === 3 && /^recaps: 3 works/.test(GH.puts[0]), [p, GH.puts]);
+check('الأجزاء منظّفة، والاسم بلا رموز، وما قبله من نوعه وحده', b1.need.join() === 'p3,s2' && /^Banshee/.test(b1.title) && !/[<>]/.test(b1.title) && b1.p === 'films' && b2.after.join() === 'a1,a2' && b2.need.join() === 'p', [b1, b2]);
+check('عمل +18 بمفتاحه وحده بلا اسم', b3.ad === 1 && !('title' in b3) && !GH.puts[0].includes('Secret'), [b3, GH.puts[0]]);
+p = await post({ password: 'open-sesame-42', portal: 'films', ask: [{ k: 't41727', need: ['s2'], title: 'Banshee' }] }); check('المطلوب من قبل: موجود ولا إيداع', p.state === 'exists' && GH.puts.length === 1, p);
+p = await post({ password: 'open-sesame-42', portal: 'anime', ask: [{ k: 't41727', need: ['s1'], title: 'Banshee' }] }); doc = JSON.parse(GH.file);
+check('جزء جديد لعمل مطلوب يُضاف إلى طلبه', p.state === 'asked' && doc.ar.find(x => x.k === 't41727').need.join() === 'p3,s1,s2' && GH.puts.length === 2, doc.ar);
+globalThis.fetch = realFetch;
+
+// ---------- الصفحات
+const { films, eps } = tvFixture(JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/films.json'), 'utf8')));
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+// ملخصات المسلسلات المُحاكاة: Banshee كُتب موسمه الأول وما قبل الثالث (الثاني لم يُكتب)، وفي ملفه ملخص للثالث لا يجوز أن يظهر
+const RC = { films: { t41727: 's1 p3 s3', t86831: 'x' }, anime: { a59193: 'p' } };
+const DOCS = { t41727: { t: 'Banshee', s: { 1: { sum: [beat('العودة إلى البلدة', [1]), beat('الشريف الجديد', [2, 3])], src: ['https://en.wikipedia.org/wiki/Banshee_(season_1)'], st: { 1: ['/st-t41727-1-1.jpg', 'The Pilot'], 2: ['/st-t41727-1-2.jpg', 'A Gathering Storm'], 3: ['/st-t41727-1-3.jpg', 'Ashes and Silk'] }, po: '/s1.jpg', v: [{ k: 'XyzRecap123', n: 'Banshee Season 1 Recap', y: 'Recap' }] },
+  3: { sum: [{ h: 'حرق', e: [1], p: 'SPOILER-S3 ' + AR }], pre: { at: `انتهى الموسم الثاني والبلدة على حافة الحرب. ${AR}`, who: [['Lucas Hood', 'لص انتحل شخصية الشريف، وما زال سره مهدداً.'], ['Carrie Hopewell', 'شريكته القديمة، تعيش باسم جديد.']], open: ['هل يكشف أحد هوية لوكاس؟', 'ماذا سيفعل رابيت بعد نجاته؟'] }, src: ['https://banshee.fandom.com/wiki/Season_2'] } } },
+  t86831: { t: 'Love, Death & Robots', anth: 1, s: {} },
+  a59193: { t: 'Mushoku Tensei III', pre: { at: `عاد روديوس إلى بيته بعد المتاهة. ${AR}`, who: [['Rudeus Greyrat', 'بطل القصة.'], ['Sylphiette', 'زوجته الأولى.']], open: ['أين إيريس؟'] }, src: ['https://en.wikipedia.org/wiki/Mushoku_Tensei'], ch: { 'Greyrat, Rudeus': 'https://cdn.myanimelist.net/images/characters/1/1.webp' } } };
+const server = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]);
+  const J = o => { s.writeHead(200, { 'content-type': MIME['.json'] }); s.end(JSON.stringify(o)); };
+  if (u === '/films/data/films.json') return J(films);
+  let m = /^\/films\/data\/episodes\/(t\d+)\.json$/.exec(u); if (m) { if (!eps[m[1]]) { s.writeHead(404); return s.end(); } return J(eps[m[1]]); }
+  m = /^\/(films|anime|games)\/data\/recaps\.json$/.exec(u); if (m) return J(RC[m[1]] || {});
+  m = /\/data\/recaps\/([tmag]\d+)\.json$/.exec(u); if (m) { if (!DOCS[m[1]]) { s.writeHead(404); return s.end(); } return J(DOCS[m[1]]); }
+  let f = path.join(siteDir, u); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } let b = fs.readFileSync(f); if (/\.(html|js)$/.test(f)) b = Buffer.from(b.toString('utf8').replaceAll('__BUILD__', 'v1'));
+  s.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(b); }).listen(0);
+const base = `http://127.0.0.1:${server.address().port}`;
+const svg = (w, h, c) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="${c}"/></svg>`;
+const browser = await chromium.launch();
+const range = (s, a, b) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [`${s}-${a + i}`, 1]));
+const DAY = 864e5, now = Date.now();
+const LOG = { films: {}, eps: { t41727: { ...range(1, 1, 10), ...range(2, 1, 10) }, t1891: range(1, 1, 5), t225180: range(1, 1, 4), t86831: range(1, 1, 18) },
+  lw: { t41727: now - 400 * DAY, t1891: now - 30 * DAY, t225180: now - 3600e3, t86831: now - 90 * DAY } };
+async function open(portal, seed, { w = 390, h = 860, hash = '' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 700, hasTouch: w < 700, locale: 'ar-SA' }), asks = [];
+  await ctx.route(/image\.tmdb\.org|ytimg|myanimelist|igdb/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(342, 513, '#5b3b2b') }));
+  await ctx.route(u => !u.href.startsWith(base) && !/image\.tmdb\.org|ytimg|myanimelist|igdb|youtube/.test(u.href), r => r.abort());
+  await ctx.route(/\/api\/recap-ask/, async r => { asks.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', body: '{"state":"asked","n":1}' }); });
+  await ctx.route(/\/api\/(?!recap-ask)/, r => r.abort());
+  await ctx.addInitScript(sd => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('adult.auto', '0'); for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} }, seed);
+  const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
+  await page.goto(`${base}/${portal}/${hash}`); await page.waitForTimeout(1600);
+  return { ctx, page, errs, asks }; }
+
+console.log('== «قائمة أفلامي»: رف «لم تكتمل»');
+{ const { ctx, page, errs, asks } = await open('films', { 'filmsg.progress': LOG, 'filmsg.pass': 'pw', 'films.hall': 'tv' });
+  const cards = await page.$$eval('#unf .rc-c', l => l.map(c => ({ k: c.dataset.rcOpen, t: c.innerText.replace(/\s+/g, ' ') })));
+  check('الرف بهوية أفلامي، وفيه ما توقفت عنه وحده (لا ما شاهدت منه قبل ساعة)', await page.$eval('#unf', e => !e.hidden && e.dataset.skin === 'films') && cards.some(c => c.k === 't41727') && cards.some(c => c.k === 't1891') && cards.some(c => c.k === 't86831') && !cards.some(c => c.k === 't225180'), cards);
+  const bc = cards.find(c => c.k === 't41727'), rc = cards.find(c => c.k === 't1891');
+  check('بطاقته: أين توقفت وما ينتظره ومتى آخر مشاهدة', /توقفت بعد الموسم الثاني/.test(bc?.t) && /الموسم الثالث ينتظرك/.test(bc?.t) && /آخر مشاهدة قبل سنة/.test(bc?.t) && /توقفت عند الحلقة 5 من الموسم الأول/.test(rc?.t), [bc, rc]);
+  check('الأقرب مشاهدةً أولاً', cards.findIndex(c => c.k === 't1891') < cards.findIndex(c => c.k === 't41727'), cards.map(c => c.k));
+  await page.waitForTimeout(600);
+  check('ما ينقص يُطلب دفعة واحدة: موسم Banshee الثاني وحده', asks.length === 1 && asks[0].portal === 'films' && asks[0].password === 'pw' && JSON.stringify(asks[0].ask) === JSON.stringify([{ k: 't41727', need: ['s2'], title: 'Banshee' }]), asks);
+  await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(900);
+  const rd = await page.evaluate(() => { const d = document.querySelector('.rc-d'), b = d?.querySelector('.rc-in'); return { open: !!d?.open, skin: d?.dataset.skin, text: b?.innerText || '', parts: [...b.querySelectorAll('.rc-p')].map(x => x.querySelector('.rc-pn').innerText), beats: b.querySelectorAll('.rc-beat').length, shots: [...b.querySelectorAll('.rc-shot img')].map(i => i.getAttribute('src')),
+    thumbs: b.querySelectorAll('.rc-th').length, vid: b.querySelector('.rc-vid')?.dataset.rcYt, who: [...b.querySelectorAll('.rc-who b')].map(x => x.innerText), open: b.querySelectorAll('.rc-open li').length, src: [...b.querySelectorAll('.rc-src a')].map(a => a.innerText), eps: b.querySelectorAll('.rc-p[data-i="1"] .rc-eps li').length, state: history.state?.rc }; });
+  check('القارئ مفتوح بخطوة في السجل، وكاشفه «في الحلقات السابقة»', rd.open && rd.skin === 'films' && rd.state === 'r:t41727' && rd.text.includes('في الحلقات السابقة') && rd.text.includes('Banshee'), rd.state);
+  check('الأجزاء كما شاهدها: الموسمان الأول والثاني', rd.parts.join('|') === 'الموسم الأول|الموسم الثاني', rd.parts);
+  check('مشاهد الموسم الأول بلقطات حلقاتها (ولقطة حلقة ثانية في مشهد الحلقتين)', rd.beats === 2 && rd.shots.length === 2 && /w780\/st-t41727-1-1\.jpg$/.test(rd.shots[0]) && rd.thumbs === 1 && rd.text.includes('العودة إلى البلدة'), rd);
+  check('مقطع الموسم الرسمي: صورته وزر تشغيل (لا مشغّل قبل الضغط)', rd.vid === 'XyzRecap123' && !(await page.$('.rc-d iframe')), rd.vid);
+  check('الموسم الثاني لم يُكتب: «يُكتب الآن» وحلقاته العشر كما شاهدها', rd.text.includes('ملخص هذا الجزء يُكتب الآن') && rd.eps === 10, rd.eps);
+  check('«قبل أن تكمل الموسم الثالث»: أين توقفت ومن تتذكر وما زال معلّقاً', rd.text.includes('قبل أن تكمل') && rd.text.includes('أين توقفت القصة') && rd.who.join() === 'Lucas Hood,Carrie Hopewell' && rd.open === 2, rd.who);
+  check('بلا حرق: ملخص الموسم الثالث لا يظهر', !rd.text.includes('SPOILER-S3'), '');
+  check('المصادر بأسماء صفحاتها، ووقت القراءة', rd.src.includes('Banshee (season 1)') && rd.src.includes('banshee: Season 2') && /يُقرأ في/.test(rd.text), rd.src);
+  await page.click('.rc-d [data-rc-yt]'); await page.waitForTimeout(300);
+  check('الضغط يشغّل المقطع في مكانه (youtube-nocookie)', /youtube-nocookie\.com\/embed\/XyzRecap123/.test(await page.$eval('.rc-d iframe', f => f.src).catch(() => '')), '');
+  await page.goBack(); await page.waitForTimeout(400);
+  check('الرجوع يغلق القارئ وحده', !(await page.evaluate(() => document.querySelector('.rc-d')?.open)) && !(await page.evaluate(() => document.getElementById('sheet')?.open)), '');
+  await page.click('#unf .rc-c[data-rc-open="t1891"]'); await page.waitForTimeout(800);
+  const mid = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { parts: [...b.querySelectorAll('.rc-pn')].map(x => x.innerText), eps: b.querySelectorAll('.rc-eps li').length, pre: !!b.querySelector('.rc-pre'), go: b.querySelector('.rc-go')?.innerText }; });
+  check('منتصف الموسم: «الموسم الأول حتى الحلقة 5» بحلقاته الخمس، و«أكمل من الحلقة 6»', mid.parts.join() === 'الموسم الأول حتى الحلقة 5' && mid.eps === 5 && !mid.pre && /أكمل من الحلقة 6/.test(mid.go), mid);
+  await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400);
+  await page.click('#unf .rc-c[data-rc-open="t86831"]'); await page.waitForTimeout(800);
+  check('مسلسل مستقل الحلقات: يقول إنه لا يحتاج ملخصاً', /حلقاته مستقلة/.test(await page.$eval('.rc-d .rc-in', b => b.innerText)), '');
+  await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400);
+  // «لن أكمله»: يخرج من الرف (P.skip يُزامَن) والتراجع يعيده
+  await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(700); await page.click('.rc-d [data-rc-drop]'); await page.waitForTimeout(700);
+  const gone = await page.evaluate(() => ({ card: !!document.querySelector('#unf .rc-c[data-rc-open="t41727"]'), skip: JSON.parse(localStorage.getItem('filmsg.progress')).skip?.t41727, open: document.querySelector('.rc-d')?.open }));
+  check('«لن أكمله» يغلق القارئ ويخرجه من الرف', !gone.card && gone.skip === 1 && !gone.open, gone);
+  await page.click('#toast button'); await page.waitForTimeout(400);
+  check('والتراجع يعيده', !!(await page.$('#unf .rc-c[data-rc-open="t41727"]')) && !(await page.evaluate(() => JSON.parse(localStorage.getItem('filmsg.progress')).skip?.t41727)), '');
+  // زر «ذكّرني بما فات» في بطاقة المسلسل: القارئ فوق البطاقة، والرجوع إليها
+  await page.evaluate(() => { location.hash = '#t41727'; }); await page.waitForTimeout(1200);
+  const btn = await page.$('#sheet[open] .rc-open'); check('في بطاقة المسلسل زر «ذكّرني بما فات»', !!btn, '');
+  if (btn) { await btn.click(); await page.waitForTimeout(700); const both = await page.evaluate(() => [document.querySelector('.rc-d')?.open, document.getElementById('sheet')?.open]);
+    await page.goBack(); await page.waitForTimeout(500); const after = await page.evaluate(() => [document.querySelector('.rc-d')?.open, document.getElementById('sheet')?.open]);
+    check('يفتح القارئ فوق البطاقة، والرجوع يعيد البطاقة', both[0] && both[1] && !after[0] && after[1], [both, after]); }
+  await page.reload(); await page.waitForTimeout(1600);
+  check('لا يُعاد الطلب نفسه في الزيارة التالية', asks.length === 1, asks.length);
+  check('بلا أخطاء في الصفحة', !errs.length, errs);
+  await ctx.close(); }
+
+console.log('== زائر بلا كلمة السر');
+{ const { ctx, page, asks } = await open('films', { 'filmsg.progress': LOG, 'films.hall': 'tv' });
+  await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(800);
+  check('لا طلب، والجزء الناقص «لم يُكتب بعد»', !asks.length && /لم يُكتب ملخص هذا الجزء بعد/.test(await page.$eval('.rc-d .rc-in', b => b.innerText)), asks);
+  await ctx.close(); }
+
+console.log('== «أنمياتي» ودليل مارفل');
+{ const rec = { v: 1, a: { 39535: { s: 'completed', p: 11, e: '2021-03-22' }, 45576: { s: 'completed', p: 12, e: '2021-12-20' }, 51179: { s: 'completed', p: 12, e: '2023-09-25' }, 55888: { s: 'completed', p: 12, e: '2025-08-17' } } };
+  const { ctx, page, errs } = await open('anime', { 'animeg.progress': rec, 'animeg.pass': 'pw' });
+  const c = await page.$eval('#unf', e => ({ hidden: e.hidden, skin: e.dataset.skin, cards: [...e.querySelectorAll('.rc-c')].map(x => x.innerText.replace(/\s+/g, ' ')), ribbon: !!e.querySelector('.rc-ribbon') })).catch(() => null);
+  check('رف «يُتبع»: السلسلة التي أكملت مواسمها الأولى وينتظرك ما بعدها', c && !c.hidden && c.skin === 'anime' && c.ribbon && c.cards.some(t => /Mushoku Tensei/.test(t) && /الموسم الثالث ينتظرك/.test(t)), c);
+  await page.click('#unf .rc-c'); await page.waitForTimeout(900);
+  const a = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { k: b.querySelector('.rc-k')?.innerText, parts: b.querySelectorAll('.rc-p').length, av: !!b.querySelector('.rc-who .rc-av img'), mono: b.querySelector('.rc-who li:nth-child(2) .rc-av')?.dataset.l }; });
+  check('«ما سبق» بأجزائه الأربعة، ورسم الشخصية في «تذكّر» وحرف من لا رسم له', a.k === 'ما سبق' && a.parts === 4 && a.av && a.mono === 'S', a);
+  check('بلا أخطاء في الصفحة', !errs.length, errs);
+  await ctx.close(); }
+{ const eps2 = { ...range(1, 1, 9), ...range(2, 1, 9) };
+  const { ctx, page, errs } = await open('marvel', { 'marvelg.progress': { v: 1, works: {}, eps: { 'what-if-2021': eps2 }, shield: {} } });
+  const c = await page.$eval('#unf', e => ({ skin: e.dataset.skin, cards: [...e.querySelectorAll('.rc-c')].map(x => x.innerText.replace(/\s+/g, ' ')), cap: !!e.querySelector('.rc-cap') })).catch(() => null);
+  check('دليل مارفل: What If…? بعد موسمين، بمربع تعليق «يُتبع…»', c && c.skin === 'marvel' && c.cap && c.cards.some(t => /What If/.test(t) && /الموسم الثالث ينتظرك/.test(t)), c);
+  await page.click('#unf .rc-c'); await page.waitForTimeout(700);
+  check('«في الأعداد السابقة»', (await page.$eval('.rc-d .rc-k', k => k.innerText)) === 'في الأعداد السابقة', '');
+  check('بلا أخطاء في الصفحة', !errs.length, errs);
+  await ctx.close(); }
+
+await browser.close(); server.close();
+console.log(fails.length ? `\n❌ ${fails.length} فشل` : '\n✅ «لم تكتمل» و«ما فات» سليمان');
+process.exit(fails.length ? 1 : 0);
