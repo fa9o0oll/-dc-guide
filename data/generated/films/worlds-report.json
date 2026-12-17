@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-17T09:50:51.315Z",
+ "generatedAt": "2026-12-17T11:38:42.820Z",
  "counts": {
   "works": 1519,
-  "withEntry": 943,
-  "inWorld": 615,
-  "worlds": 323,
+  "withEntry": 944,
+  "inWorld": 616,
+  "worlds": 324,
   "chains": 130,
   "withRelated": 566,
-  "missing": 167,
-  "uncurated": 373,
+  "missing": 168,
+  "uncurated": 374,
   "curatedGaps": 13,
   "collectionGaps": 101,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
-  "chronoAuto": 72,
-  "infoEntries": 1198,
-  "bytes": 513280,
-  "seconds": 35
+  "chronoAuto": 71,
+  "infoEntries": 1202,
+  "bytes": 514235,
+  "seconds": 31
  },
  "missing": [
   {
@@ -2081,24 +2081,6 @@
    "worlds": [
     {
      "name": "Arrowverse",
-     "kind": "franchise",
-     "size": 11,
-     "order": [
-      "Black Lightning",
-      "Arrow",
-      "The Flash",
-      "Vixen",
-      "Supergirl",
-      "DC's Legends of Tomorrow",
-      "The Flash: Chronicles of Cisco",
-      "Freedom Fighters: The Ray",
-      "Black Lightning",
-      "Batwoman",
-      "Crisis Aftermath"
-     ]
-    },
-    {
-     "name": "Arrowverse",
      "kind": "universe",
      "size": 12,
      "order": [
@@ -2113,6 +2095,25 @@
       "Batwoman",
       "Crisis Aftermath",
       "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 12,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath",
       "Superman & Lois"
      ]
     }
@@ -2658,7 +2659,7 @@
     {
      "name": "Doctor Who",
      "kind": "franchise",
-     "size": 22,
+     "size": 23,
      "order": [
       "Doctor Who",
       "Dr. Who and the Daleks",
@@ -2681,7 +2682,8 @@
       "Doctor Who: The Day of the Doctor",
       "Class",
       "Doctor Who: Shada",
-      "Doctor Who"
+      "Doctor Who",
+      "The War Between the Land and the Sea"
      ]
     }
    ]
@@ -2816,24 +2818,6 @@
    "worlds": [
     {
      "name": "Arrowverse",
-     "kind": "franchise",
-     "size": 11,
-     "order": [
-      "Black Lightning",
-      "Arrow",
-      "The Flash",
-      "Vixen",
-      "Supergirl",
-      "DC's Legends of Tomorrow",
-      "The Flash: Chronicles of Cisco",
-      "Freedom Fighters: The Ray",
-      "Black Lightning",
-      "Batwoman",
-      "Crisis Aftermath"
-     ]
-    },
-    {
-     "name": "Arrowverse",
      "kind": "universe",
      "size": 12,
      "order": [
@@ -2848,6 +2832,25 @@
       "Batwoman",
       "Crisis Aftermath",
       "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 12,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath",
       "Superman & Lois"
      ]
     }
@@ -3363,24 +3366,6 @@
    "worlds": [
     {
      "name": "Arrowverse",
-     "kind": "franchise",
-     "size": 11,
-     "order": [
-      "Black Lightning",
-      "Arrow",
-      "The Flash",
-      "Vixen",
-      "Supergirl",
-      "DC's Legends of Tomorrow",
-      "The Flash: Chronicles of Cisco",
-      "Freedom Fighters: The Ray",
-      "Black Lightning",
-      "Batwoman",
-      "Crisis Aftermath"
-     ]
-    },
-    {
-     "name": "Arrowverse",
      "kind": "universe",
      "size": 12,
      "order": [
@@ -3395,6 +3380,25 @@
       "Batwoman",
       "Crisis Aftermath",
       "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 12,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath",
       "Superman & Lois"
      ]
     }
@@ -3423,24 +3427,6 @@
    "worlds": [
     {
      "name": "Arrowverse",
-     "kind": "franchise",
-     "size": 11,
-     "order": [
-      "Black Lightning",
-      "Arrow",
-      "The Flash",
-      "Vixen",
-      "Supergirl",
-      "DC's Legends of Tomorrow",
-      "The Flash: Chronicles of Cisco",
-      "Freedom Fighters: The Ray",
-      "Black Lightning",
-      "Batwoman",
-      "Crisis Aftermath"
-     ]
-    },
-    {
-     "name": "Arrowverse",
      "kind": "universe",
      "size": 12,
      "order": [
@@ -3455,6 +3441,25 @@
       "Batwoman",
       "Crisis Aftermath",
       "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 12,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath",
       "Superman & Lois"
      ]
     }
@@ -4011,7 +4016,7 @@
     {
      "name": "Arrowverse",
      "kind": "franchise",
-     "size": 11,
+     "size": 12,
      "order": [
       "Black Lightning",
       "Arrow",
@@ -4023,7 +4028,8 @@
       "Freedom Fighters: The Ray",
       "Black Lightning",
       "Batwoman",
-      "Crisis Aftermath"
+      "Crisis Aftermath",
+      "Superman & Lois"
      ]
     }
    ]
@@ -4204,7 +4210,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 51,
+     "size": 53,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -4252,6 +4258,8 @@
       "Ahsoka",
       "Star Wars: Tales of the Empire",
       "The Acolyte",
+      "LEGO Star Wars: Rebuild the Galaxy",
+      "Star Wars: Skeleton Crew",
       "Star Wars: Tales of the Underworld",
       "Star Wars: Maul - Shadow Lord",
       "The Mandalorian and Grogu",
@@ -4269,7 +4277,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 51,
+     "size": 53,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -4317,6 +4325,8 @@
       "Ahsoka",
       "Star Wars: Tales of the Empire",
       "The Acolyte",
+      "LEGO Star Wars: Rebuild the Galaxy",
+      "Star Wars: Skeleton Crew",
       "Star Wars: Tales of the Underworld",
       "Star Wars: Maul - Shadow Lord",
       "The Mandalorian and Grogu",
@@ -4738,24 +4748,6 @@
    "worlds": [
     {
      "name": "Arrowverse",
-     "kind": "franchise",
-     "size": 11,
-     "order": [
-      "Black Lightning",
-      "Arrow",
-      "The Flash",
-      "Vixen",
-      "Supergirl",
-      "DC's Legends of Tomorrow",
-      "The Flash: Chronicles of Cisco",
-      "Freedom Fighters: The Ray",
-      "Black Lightning",
-      "Batwoman",
-      "Crisis Aftermath"
-     ]
-    },
-    {
-     "name": "Arrowverse",
      "kind": "universe",
      "size": 12,
      "order": [
@@ -4770,6 +4762,25 @@
       "Batwoman",
       "Crisis Aftermath",
       "DC's Stargirl",
+      "Superman & Lois"
+     ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 12,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath",
       "Superman & Lois"
      ]
     }
@@ -5062,7 +5073,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 51,
+     "size": 53,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -5110,6 +5121,8 @@
       "Ahsoka",
       "Star Wars: Tales of the Empire",
       "The Acolyte",
+      "LEGO Star Wars: Rebuild the Galaxy",
+      "Star Wars: Skeleton Crew",
       "Star Wars: Tales of the Underworld",
       "Star Wars: Maul - Shadow Lord",
       "The Mandalorian and Grogu",
@@ -5215,6 +5228,25 @@
       "DC's Stargirl",
       "Superman & Lois"
      ]
+    },
+    {
+     "name": "Arrowverse",
+     "kind": "franchise",
+     "size": 12,
+     "order": [
+      "Black Lightning",
+      "Arrow",
+      "The Flash",
+      "Vixen",
+      "Supergirl",
+      "DC's Legends of Tomorrow",
+      "The Flash: Chronicles of Cisco",
+      "Freedom Fighters: The Ray",
+      "Black Lightning",
+      "Batwoman",
+      "Crisis Aftermath",
+      "Superman & Lois"
+     ]
     }
    ]
   },
@@ -5236,6 +5268,22 @@
       "Clayface",
       "Man of Tomorrow",
       "The People v. Gorilla Grodd"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t106379",
+   "t": "Fallout",
+   "y": 2024,
+   "worlds": [
+    {
+     "name": "Fallout",
+     "kind": "franchise",
+     "size": 2,
+     "order": [
+      "Fallout",
+      "Fallout Shelter: The Experiment"
      ]
     }
    ]
@@ -8794,6 +8842,13 @@
    "name": "DC Universe"
   },
   {
+   "k": "t106379",
+   "t": "Fallout",
+   "y": 2024,
+   "via": "world",
+   "name": "Fallout"
+  },
+  {
    "k": "t106541",
    "t": "The Witcher: Blood Origin",
    "y": 2022,
@@ -10649,17 +10704,6 @@
     ]
    },
    {
-    "group": "col Wonder Woman",
-    "order": [
-     "Wonder Woman",
-     "Wonder Woman 1984",
-     "Wonder Woman: Bloodlines"
-    ],
-    "moved": [
-     "Wonder Woman 1984 ← year Wonder Woman: Bloodlines [wikipedia,wikidata,title,tmdb]"
-    ]
-   },
-   {
     "group": "col Shaft (Reboot)",
     "order": [
      "Shaft",
@@ -11209,9 +11253,7 @@
     "m791373 Zack Snyder's Justice League",
     "t110492 Peacemaker"
    ],
-   "lack": [
-    "m537055 m537055"
-   ]
+   "lack": []
   },
   {
    "k": "m299537",
@@ -15326,8 +15368,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -19779,11 +19821,6 @@
    "k": "t105306",
    "t": "Dirty Lines",
    "y": 2022
-  },
-  {
-   "k": "t106379",
-   "t": "Fallout",
-   "y": 2024
   },
   {
    "k": "t107485",
