@@ -63,7 +63,9 @@ const CONFIG = `const firebaseConfig = {\n  apiKey: "test-key",\n  authDomain: "
 
 const browser = await chromium.launch();
 async function device(name, viewport, mobile) {
-  const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: shots ? 2 : 1, locale: 'ar-SA' }), page = await ctx.newPage(), errs = [];
+  const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: shots ? 2 : 1, locale: 'ar-SA' }), errs = [];
+  await ctx.addInitScript(() => { try { if (localStorage.getItem('rate.ask') == null) localStorage.setItem('rate.ask', '0'); } catch {} });   // سؤال التقييم (E122) لا يظهر هنا
+  const page = await ctx.newPage();
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|\[sync\]/.test(m.text())) errs.push(m.text()); });
   await ctx.route(/image\.tmdb\.org|images\.igdb\.com|store-images\.s-microsoft\.com|cdn\.myanimelist\.net/, r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><rect width="100%" height="100%" fill="#234"/></svg>' }));
   await ctx.route(/gstatic\.com\/firebasejs\/.*firebase-(app|auth|database)\.js/, r => r.fulfill({ contentType: 'text/javascript', headers: cors, body: FAKE[r.request().url().match(/firebase-(\w+)\.js/)[1]] }));
@@ -134,6 +136,11 @@ await A.tap('#c-nolan-the-dark-knight-rises-2012 ' + W); await new Promise(r => 
 await B.open('/dc/');
 await B.page.waitForFunction(() => document.querySelector('#c-nolan-the-dark-knight-rises-2012 [data-s=watched]')?.getAttribute('aria-pressed') === 'true');
 check('الجوال فُتح بعد إغلاق فأخذ ما فاته دون أي ضغط', true);
+// تقييمك للفيلم (E122): v|العمل وy|العمل علامتان مستقلتان، فما قيّمته على جهاز يصل الآخر
+await A.tap('#c-nolan-the-dark-knight-rises-2012 .myrate .rt-chip'); await A.page.waitForSelector('.rt-d[open]'); await A.page.focus('.rt-d .rt-in');
+for (let i = 0; i < 8; i++) await A.page.keyboard.press('ArrowUp'); await A.page.$eval('.rt-d .rt-day input', i => { if (i.checked) i.click(); }); await A.tap('.rt-d .rt-ok');
+await B.page.waitForFunction(() => JSON.parse(localStorage.getItem('dcg.progress')).rate?.['the-dark-knight-rises-2012']?.r === 8, null, { timeout: 8000 }).catch(() => {});
+check('E122: تقييم فيلم على الكمبيوتر (4 من 5) يصل الجوال ويظهر في بطاقته', tree[R + '/dc']?.['v|the-dark-knight-rises-2012']?.v === '8' && (await B.local('dcg.progress')).rate?.['the-dark-knight-rises-2012']?.r === 8 && /4/.test(await B.page.$eval('#c-nolan-the-dark-knight-rises-2012 .myrate .rt-chip .rt-n', b => b.textContent).catch(() => '')), JSON.stringify([tree[R + '/dc']?.['v|the-dark-knight-rises-2012'], (await B.local('dcg.progress')).rate]));
 await B.ctx.route(dbUrl + '/**', r => r.abort()); await B.ctx.route(/gstatic\.com\/firebasejs/, r => r.abort());
 await B.page.reload(); await B.page.waitForSelector('.card'); await B.tap(X + ' ' + W); await new Promise(r => setTimeout(r, 300));
 check('بلا اتصال: العلامة تُحفظ محلياً ولا تصل القاعدة بعد', (await B.local('dcg.progress')).works['the-dark-knight-2008'] === 'watched' && tree[R + '/dc']['w|the-dark-knight-2008'].v === 0);

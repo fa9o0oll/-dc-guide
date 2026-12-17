@@ -99,7 +99,11 @@ export function drawShelf(host) { if (!host || !C) return; style(); const l = it
 <div class="rc-rail rail" data-drag>${l.slice(0, 24).map(cardHTML).join('')}</div>`;
   ready().then(() => ask(l)); }
 // زر «ما فات» في بطاقة عمل (إن كان في الرف أو تعرفه البوابة)
-export const recapBtn = (key, label = 'ذكّرني بما فات') => `<button type="button" class="btn sec rc-open" data-rc-open="${esc(key)}">${label}</button>`;
+export const recapBtn = (key, label = 'ذكّرني بما فات', at = '') => `<button type="button" class="btn sec rc-open" data-rc-open="${esc(key)}"${at ? ` data-rc-at="${esc(at)}"` : ''}>${label}</button>`;
+// أين ملخص عمل في «ما فات»: أول عمل لم يكتمل فيه جزء منه (src: mرقم الفيلم أو tرقم المسلسل في TMDB، وsk موسمه إن شئت) → { key, at } أو null.
+// «اقرأ ملخصه» في بطاقة العمل نفسه، فلا يُبحث عن ملخصه في الرف (صاحب الموقع: «هذا الفلم انا شفته … وين الملخص؟»)
+export function recapOf(src, sk = '') { if (!C) return null; for (const it of C.items?.() || []) if (it.parts.some(p => p.src === src && (!sk || p.sk === sk))) return { key: it.key, at: sk ? `${src}#${sk}` : src };
+  return null; }
 export function recapCtx(cfg) { C = { kicker: SKIN[cfg.skin]?.k, ...cfg }; }
 export function recapRefresh() { if (D?.open && mode?.startsWith('r:')) { const it = find(mode.slice(2)); if (it) fill(it); else shut(); } else if (D?.open && mode === 'l') fillList(); }
 
@@ -110,7 +114,7 @@ function dlg() { style(); D = document.createElement('dialog'); D.className = 'r
   D.addEventListener('click', e => { if (e.target === D) return shut(); const t = e.target;
     if (t.closest('[data-rc-x]')) return shut();
     if (t.closest('[data-rc-back]')) return history.back();
-    const o = t.closest('[data-rc-open]'); if (o) return openRecap(o.dataset.rcOpen, true);
+    const o = t.closest('[data-rc-open]'); if (o) return openRecap(o.dataset.rcOpen, true, o.dataset.rcAt);
     const h = t.closest('.rc-ph2'); if (h) { const li = h.closest('.rc-p'), on = h.getAttribute('aria-expanded') !== 'true'; h.setAttribute('aria-expanded', String(on)); li.classList.toggle('open', on); return; }
     if (t.closest('[data-rc-every]')) { const on = !D.querySelector('.rc-p:not(.open)') ? false : true; for (const li of D.querySelectorAll('.rc-p')) { li.classList.toggle('open', on); li.querySelector('.rc-ph2')?.setAttribute('aria-expanded', String(on)); } t.closest('[data-rc-every]').textContent = on ? 'اطوِ الأجزاء' : 'افتح الأجزاء كلها'; return; }
     const to = t.closest('[data-rc-to]'); if (to) { const v = to.dataset.rcTo, el = D.querySelector(v === 'pre' ? '#rc-pre' : `#rc-p${v}`); if (el) { if (v !== 'pre' && !el.classList.contains('open')) el.querySelector('.rc-ph2')?.click(); el.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }); } return; }
@@ -121,10 +125,13 @@ function dlg() { style(); D = document.createElement('dialog'); D.className = 'r
 let rafS = 0;
 function readBar() { rafS = 0; const sc = D?.querySelector('.rc-in'), b = D?.querySelector('.rc-read i'); if (!sc || !b) return; const max = sc.scrollHeight - sc.clientHeight; b.style.transform = `scaleX(${max > 0 ? Math.min(1, sc.scrollTop / max) : 1})`; }
 function step(m, push) { const st = { ...(history.state || {}), rc: m }; if (push) history.pushState(st, ''); else history.replaceState(st, ''); }
-export function openRecap(key, inside = false) { if (!C) return; const it = find(key); if (!it) return;
+// at: جزء يُفتح ويُنزل إليه حين يُرسم (src، أو src#sk لموسم بعينه؛ وآخر ما يطابقه إن تعدد: أحدث موسم شاهده)
+export function openRecap(key, inside = false, at = '') { if (!C) return; const it = find(key); if (!it) return;
   if (!D) dlg(); const was = D.open; if (!was) from = document.activeElement;
-  D.dataset.skin = C.skin; mode = 'r:' + key; step(mode, !was || inside); fill(it);
-  if (!was) { D.showModal(); enter(); } }
+  D.dataset.skin = C.skin; mode = 'r:' + key; step(mode, !was || inside); const done = Promise.resolve(fill(it));
+  if (!was) { D.showModal(); enter(); }
+  if (at) { const [src, sk] = String(at).split('#'), i = it.parts.map((p, j) => p.src === src && (!sk || p.sk === sk) ? j : -1).filter(j => j >= 0).pop();
+    if (i != null) done.then(() => { const el = D.querySelector(`#rc-p${i}`); if (!el || mode !== 'r:' + key) return; if (!el.classList.contains('open')) el.querySelector('.rc-ph2')?.click(); setTimeout(() => el.scrollIntoView({ block: 'start', behavior: 'auto' }), 60); }); } }
 function openList(btn) { if (!C) return; if (!D) dlg(); from = btn || document.activeElement; D.dataset.skin = C.skin; mode = 'l'; step('l', true); fillList(); D.showModal(); enter(); }
 function shut(after) { if (!D?.open) { after?.(); return; } if (history.state?.rc) { then = after || null; skip = 'close'; history.go(-depth()); return; } close(); after?.(); }
 // عدد خطوات القارئ فوق الصفحة: القائمة ثم عمل منها خطوتان
@@ -142,7 +149,7 @@ const _push = history.pushState.bind(history);
 // كل خطوة يضيفها القارئ تُحسب، فالإغلاق يرجع بعددها مرة واحدة
 history.pushState = function (st, ...rest) { if (st?.rc) stack.push(st.rc); return _push(st, ...rest); };
 if (history.state?.rc) history.replaceState({ ...history.state, rc: undefined }, '');   // إعادة تحميل والقارئ مفتوح: لا خطوة تعيده
-document.addEventListener('click', e => { const o = e.target.closest?.('[data-rc-open]'); if (o && !D?.contains(o)) { e.preventDefault(); openRecap(o.dataset.rcOpen); return; }
+document.addEventListener('click', e => { const o = e.target.closest?.('[data-rc-open]'); if (o && !D?.contains(o)) { e.preventDefault(); openRecap(o.dataset.rcOpen, false, o.dataset.rcAt); return; }
   const a = e.target.closest?.('[data-rc-all]'); if (a) openList(a); });
 
 function enter() { if (calm.matches) return; const s = C.skin, el = D.querySelector('.rc-in');

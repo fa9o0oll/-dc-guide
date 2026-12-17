@@ -11,7 +11,8 @@ import { portalBack } from './portal.js?v=__BUILD__';
 import { prepare, find, fold } from './find.js?v=__BUILD__';
 import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين البوابات: التكبير والقرص بإصبعين والميلان مع الجوال (data-zoom وdata-zoom-pinch)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من عالمه» والعدد الترتيبي
-import { recapCtx, drawShelf } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«في الأعداد السابقة» (E120)
+import { recapCtx, drawShelf, recapOf } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«في الأعداد السابقة» (E120)
+import { rateAsk, rateChip, rateAuto } from './rate.js?v=__BUILD__'; // تقييمك للفيلم من 5 (E122)
 import './rail.js?v=__BUILD__'; // شريط المزاج في «اقتراح الليلة»: السحب بالماوس والسهمان
 import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة يُرفع بحركة عالمه بعد الرسم، والصفحة المجهَّزة في الخلفية لا تزامن حتى تُفتح (E100)
 const BUILD = '__BUILD__'; // يُستبدل برقم النشر حتى لا يعرض المتصفح نسخة قديمة من الملفات
@@ -70,7 +71,7 @@ async function boot() {
   awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   // Trakt (E87): ما وصل منه يُطبَّق على السجل، والصفحة ترسل إليه سجلّها أول مرة وأرقام مسلسلاتها
   // وأفلامه مع قائمة أفلامي وLetterboxd (E90): mرقم الفيلم في TMDB بحاله { s }، والحلقات و«سأشاهده» على المسلسل { on }
-  if (TRK) accInit({ guide: G.id, svcs: ['trakt', 'letterboxd'], build: BUILD, emptyOk: true, pack: m => m && 's' in m ? { s: m.s || null } : { on: m?.on ? 1 : 0 }, onState: drawTrk, onLinked: trkBack,
+  if (TRK) accInit({ guide: G.id, svcs: ['trakt', 'letterboxd'], build: BUILD, emptyOk: true, pack: m => m && 's' in m ? { s: m.s || null, ...('r' in m ? { r: +m.r || 0, d: m.d || '' } : {}) } : { on: m?.on ? 1 : 0 }, onState: drawTrk, onLinked: trkBack,
     apply: ch => { const fm = ch.filter(c => /^m\d+$/.test(String(c.id))); traktApply(ch.filter(c => !fm.includes(c))); if (fm.length) filmApply(fm); },
     full: () => { const o = {}; for (const id of D.works.keys()) { const f = fmOf(id), fs = f && fState(store.works[id]); if (fs) o['m' + f] = fs;
       const t = tvOf(id); if (!t) continue; const e = Object.keys(store.eps[id] || {}), l = store.works[id] === 'list' ? 1 : 0; if (e.length || l) o['tv' + t] = { e, l }; } return o; },
@@ -292,7 +293,7 @@ function card(p) {
     ${p.order ? `<p class="canon wide">${ar(p.order.note)} <a href="${esc(p.order.source)}" target="_blank" rel="noopener">المصدر</a></p>` : ''}${p.news ? `<p class="canon wide"><b>قادم:</b> ${ar(p.news.note)} ${p.news.sources.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">المصدر${p.news.sources.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(' ')}</p>` : ''}
     ${p.canon ? `<div class="canon wide">يظهر في عالمين: ${ar(p.canon.note)} <a href="${esc(p.canon.source)}" target="_blank" rel="noopener">المصدر</a></div>` : ''}
     ${p.spoiler ? (store.shield ? `<details class="vault wide"><summary>${ic('lock')}<span>معلومة ارتباط فيها حرق</span><b>اكشفها</b></summary><p>${esc(p.spoiler)}</p></details>` : `<p class="note wide">${esc(p.spoiler)}</p>`) : ''}</div>
-    <div class="cfoot">${whereLine(w, p.season)}${xlinks(w, p)}${soon ? '' : `<div class="status wide">${Object.entries(STATUS).map(([k, l]) => `<button data-act="status" data-s="${k}" aria-pressed="${st === k}">${ic(STATUS_IC[k])}<span>${l}</span></button>`).join('')}</div>`}
+    <div class="cfoot">${whereLine(w, p.season)}${xlinks(w, p)}${soon ? '' : `<div class="status wide">${Object.entries(STATUS).map(([k, l]) => `<button data-act="status" data-s="${k}" aria-pressed="${st === k}">${ic(STATUS_IC[k])}<span>${l}</span></button>`).join('')}</div>${rateSlot(w, sKey(p), 'wide')}`}
     <div class="actions wide"><button class="cta" data-act="open" data-id="${w.id}" ${p.season ? `data-season="${p.season}"` : ''} ${tot ? `style="--p:${Math.round(dn / tot * 100)}%"` : ''}>${w.seasons?.length ? `${ic('eps')}<span>الحلقات</span>${tot ? `<span class="epprog" title="شاهدت ${dn} من ${tot}"><bdi>${dn}/${tot}</bdi></span>` : ''}` : '<span>التفاصيل</span>'}</button>
       <button class="alt" data-act="goto" data-to="t" data-target="${domId('t', p)}" data-uni="${p.universe}" aria-label="موقعه في الخط الزمني">${ic('line')}<span>الخط الزمني</span></button></div></div>
   </article>`;
@@ -666,6 +667,8 @@ function chainHTML(pl) { const u = uniOf(pl.universe); if (!u) return '';
     : sameShow ? `يكمل الموسم ${nth(pl.season - 1)}${b ? `، ويليه ${b}` : `، وهو آخر ما في هذا ${where} حتى الآن`}.`
     : i === 0 ? `منه تبدأ مشاهدة هذا ${where}${b ? `، ويليه ${b}` : ''}.` : `يأتي بعد ${a}${b ? ` وقبل ${b}` : `، وهو آخر ما في هذا ${where} حتى الآن`}.`;
   return `<nav class="chain" aria-label="موقعه من عالمه">${head(badge, sub, all.length > 1 ? posMap({ n: all.length, at: i, done: k => statusOf(all[k]) === 'watched' }) : '')}<p class="ch-t">${say}</p><p class="ch-n">${i + 1} من ${all.length} في ${esc(u.name)}، ${u.id === 'arrow' ? 'بترتيب سنة البداية' : 'بترتيب المشاهدة'}</p></nav>`; }
+// «اقرأ ملخصه»: ملخص ما شاهدته من هذا العمل في «ما فات» مفتوحاً عليه (E121)
+const recapLink = w => { const r = w?.tmdb ? recapOf((w.kind === 'film' ? 'm' : 't') + w.tmdb) : null; return r ? `<button type="button" class="cta rc-go" data-rc-open="${esc(r.key)}" data-rc-at="${esc(r.at)}">${ic('book')}<span>اقرأ ملخصه</span></button>` : ''; };
 function openWork(id, season, from, uniHint, o = {}) {
   const w = D.works.get(id), soon = isSoon(w);
   const places = D.placements.filter(p => p.work === id);
@@ -678,9 +681,9 @@ function openWork(id, season, from, uniHint, o = {}) {
       <div class="meta bits">${bits([typeOf(w), w.date ? fmtDate(w.date) : w.year, w.runtime ? cnt(w.runtime, 'min') : '', ...(w.episodeCount ? [cnt(w.seasons.length, 'season'), cnt(w.episodeCount, 'ep')] : [])])}</div>
       ${soon ? `<div class="tags"><span class="tag soon">${pl.upcoming?.stage === 'development' ? 'معلن' : 'قادم'}</span></div>` : ''}</div></div>
     ${chainHTML(pl)}${w.overviewAr ? `<p class="ov">${ar(w.overviewAr)}</p>` : w.overviewEn ? `<div><span class="lbl">النبذة بالإنجليزية (الترجمة العربية قيد الإعداد)</span><p class="ov en">${esc(w.overviewEn)}</p></div>` : ''}
-    <div class="actions">${places.map(p => `<button data-act="goto" data-to="c" data-target="${domId('c', p)}" data-uni="${p.universe}" data-force="1">البطاقة في ${esc(uniOf(p.universe).name)}${p.season ? `، الموسم ${p.season}` : ''}</button>`).join('')}</div>
+    <div class="actions">${places.map(p => `<button data-act="goto" data-to="c" data-target="${domId('c', p)}" data-uni="${p.universe}" data-force="1">البطاقة في ${esc(uniOf(p.universe).name)}${p.season ? `، الموسم ${p.season}` : ''}</button>`).join('')}${recapLink(w)}</div>
     ${soon ? soonBlock(w, uni, pl.upcoming) : ''}
-    ${rateBlock(w, pl)}
+    ${rateBlock(w, pl)}${soon ? '' : rateSlot(w, id)}
     ${whereBlock(w, season)}
     ${nextBlock(w, '', uni)}
     ${series ? `<div class="seasons" id="seasonTabs">${tabs.map(s => `<button data-act="season" data-id="${id}" data-season="${s.n}">${s.n ? 'الموسم ' + s.n : 'خاصة'}</button>`).join('')}</div><div id="eps" class="dw" style="padding:0" aria-busy="true">${'<div class="ep skel"><span class="epthumb"><span class="ph"></span></span><div><i></i><i></i></div></div>'.repeat(4)}</div>` : ''}</div>`, 'work', { uni, tall: series, from: from?.querySelector('img'), push: o.push, state: { w: id, s: season ?? null, u: uni } });
@@ -767,14 +770,27 @@ const fmOf = id => { const w = TRK && D.works.get(id); return w?.kind === 'film'
 const fState = s => s === 'watched' ? 'watched' : s === 'list' || s === 'watching' ? 'next' : null;
 const filmMark = (k, was) => { const f = !k.includes('#') && fmOf(k), to = fState(store.works[k]); if (f && to !== fState(was)) accMark('m' + f, { s: to }); };
 const FSRC = { letterboxd: 'يومياتك في Letterboxd', site: 'قائمة أفلامي', dc: 'دليل DC', marvel: 'دليل مارفل' };
-function filmApply(changes) { const by = new Map([...D.works.keys()].map(id => [fmOf(id), id]).filter(([f]) => f)), set = [], gone = [];
+// ---------- تقييمك للفيلم من 5 بأنصاف النجوم (E122، site/rate.js): يُسأل عنه حين تضغط «شاهدته» على فيلم، ويُغيَّر من زره في بطاقته وتفاصيله.
+// في السجل rate[العمل] = { r: 1..10، d: يوم المشاهدة }، ويُرسل مع حال الفيلم إلى محور الأفلام فيصل قائمة أفلامي وملف الاستيراد إلى Letterboxd
+const rateOf = k => store.rate?.[k] || null;
+const canRate = (w, k) => TRK && w?.kind === 'film' && !k.includes('#') && store.works[k] === 'watched';
+function askRate(k, auto) { const w = D.works.get(k); if (!canRate(w, k) || (auto && !rateAuto())) return; const o = rateOf(k) || {};
+  rateAsk({ title: w.title, r: o.r || 0, d: o.d || '', save: v => setRate(k, v) }); }
+function setRate(k, v, quiet) { const r = Math.max(0, Math.min(10, (v?.r || 0) | 0)), d = /^\d{4}-\d{2}-\d{2}$/.test(v?.d || '') ? v.d : '';
+  if (r || d) (store.rate ||= {})[k] = { ...(r ? { r } : {}), ...(d ? { d } : {}) }; else if (store.rate) delete store.rate[k];
+  if (quiet) return; touched(k); save(); const f = fmOf(k); if (f) accMark('m' + f, { s: fState(store.works[k]), r, d }); drawRate(k); }
+const rateSlot = (w, k, cls = '') => `<div class="myrate ${cls}" data-myrate="${esc(k)}">${canRate(w, k) ? rateChip(rateOf(k)?.r || 0, `data-act="rate" data-id="${esc(k)}"`) : ''}</div>`;
+function drawRate(k) { const w = D.works.get(k); for (const el of $$(`[data-myrate="${CSS.escape(k)}"]`)) el.innerHTML = canRate(w, k) ? rateChip(rateOf(k)?.r || 0, `data-act="rate" data-id="${esc(k)}"`) : ''; }
+function filmApply(changes) { const by = new Map([...D.works.keys()].map(id => [fmOf(id), id]).filter(([f]) => f)), set = [], gone = [], rated = [];
   for (const c of changes) { const id = by.get(+String(c.id).slice(1)), cur = id && (store.works[id] || ''); if (!id) continue;
     if (c.s === 'watched' && cur !== 'watched') set.push([id, 'watched', c.src]); else if (c.s === 'next' && !cur) set.push([id, 'list', c.src]);
-    else if (!c.s && (cur === 'watched' || cur === 'list')) gone.push([id, null, c.src]); }
-  const all = [...set, ...(gone.length <= 3 ? gone : [])]; if (!all.length) return;
+    else if (!c.s && (cur === 'watched' || cur === 'list')) gone.push([id, null, c.src]);
+    // تقييمك (E122): ما قيّمته في بوابة أخرى أو في يومياتك في Letterboxd
+    if ('r' in c) { const o = rateOf(id) || {}, r = +c.r || 0, d = c.d || ''; if ((o.r || 0) !== r || (o.d || '') !== d) { setRate(id, { r, d }, true); rated.push([id, c.src]); } } }
+  const all = [...set, ...(gone.length <= 3 ? gone : [])]; if (!all.length && !rated.length) return;
   for (const [id, v] of all) if (v) store.works[id] = v; else delete store.works[id];
-  save(); render(true); stats(); const from = [...new Set(all.map(x => FSRC[x[2]]).filter(Boolean))];
-  toast(`وصل من ${from.length ? from.join(' و') : 'قائمة أفلامي'} تحديث ${cnt(all.length, 'film')}`); }
+  save(); render(true); stats(); const from = [...new Set([...all, ...rated].map(x => FSRC[x[2]]).filter(Boolean))], n = new Set([...all, ...rated].map(x => x[0])).size;
+  toast(`وصل من ${from.length ? from.join(' و') : 'قائمة أفلامي'} تحديث ${cnt(n, 'film')}`); }
 function traktApply(changes) { const by = new Map([...D.works.keys()].map(id => [tvOf(id), id]).filter(([t]) => t)), got = new Set();
   for (const c of changes) { const id = by.get(+c.id); if (!id) continue; let n = 0;
     for (const k of c.e || []) { const [s, e] = k.split('-').map(Number); if (!epDone(id, s, e)) { setEp(id, s, e, true, true); n++; } }
@@ -967,7 +983,9 @@ document.addEventListener('click', ev => {
     case 'sback': S.back(); break;   // البطاقة السابقة (E89)
     case 'shield': if (ui.sheet) closeSheet(); store.shield = !store.shield; save(); syncShield(); render(true); toast(store.shield ? 'درع الحرق مفعّل' : 'درع الحرق متوقف'); break;
     case 'status': { const k = b.closest('[data-k]').dataset.k, was = store.works[k]; if (store.works[k] === d.s) delete store.works[k]; else store.works[k] = d.s; touched(k); save(); listMark(k, was); filmMark(k, was);
-      if (store.works[k] === 'watched') offerEps(k); else if (ask.fn) { ask.fn = null; $('#toast').hidden = true; }
+      if (was === 'watched' && store.works[k] !== 'watched' && store.rate?.[k]) setRate(k, null);   // لم تعد شاهدته: لا تقييم
+      drawRate(k);
+      if (store.works[k] === 'watched') { offerEps(k); askRate(k, true); } else if (ask.fn) { ask.fn = null; $('#toast').hidden = true; }
       if ($('#fStatus').value) { render(true); break; } // مع تصفية الحالة قد يخرج العمل من القائمة نفسها
       syncStatus(k); stats(); refreshProgress(); refreshPick(); break; }
     case 'goto': { const force = d.force; if (ui.sheet) closeSheet(); if (force) ui.uni = d.uni; setTimeout(() => goTo(d.to === 't' ? 'timeline' : 'cards', d.uni, d.target), force ? 60 : 0); break; }
@@ -976,6 +994,7 @@ document.addEventListener('click', ev => {
       seasonBtn(id, season); stats(); syncEps(id); ui.dirty = true;
       if (on) prevAsk(id, season, +d.ep, row); else prevClose(); break; }
     case 'pvyes': prevYes(d.scope); break;
+    case 'rate': askRate(id); break;
     case 'pvno': prevNo(); break;
     case 'seasonall': { const s = D.episodes.get(id).seasons.find(x => x.n === season), on = !s.episodes.every(e => epDone(id, season, e.n)); s.episodes.filter(e => e.date && e.date <= TODAY).forEach(e => setEp(id, season, e.n, on)); touched(id); save(); showSeason(id, season); stats(); syncEps(id); ui.dirty = true; break; }
     case 'askyes': { const fn = ask.fn; ask.fn = null; $('#toast').hidden = true; fn?.(); break; }

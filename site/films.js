@@ -12,7 +12,8 @@ import './zoom.js?v=__BUILD__'; // البوسترات المشتركة بين ا
 import './rail.js?v=__BUILD__'; // الشرائط الأفقية: السحب بالماوس والسهمان على طرفيها
 import { lift, awake } from './veil.js?v=__BUILD__'; // مشهد الدخول من القاعة: الستارة تنفتح بعد الرسم (E100)
 import { genreCtx, listBtn, guideBtn, listBadge } from './genres.js?v=__BUILD__'; // قائمة الأنواع ودليلها بجانب «مزاج السهرة» (E97)
-import { recapCtx, drawShelf, recapBtn, recapRefresh } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«ما فات» (E120)
+import { recapCtx, drawShelf, recapBtn, recapRefresh, recapOf } from './recap.js?v=__BUILD__'; // «لم تكتمل» و«ما فات» (E120)
+import { rateAsk, rateChip, rateNum, rateAuto } from './rate.js?v=__BUILD__'; // تقييمك للفيلم من 5 (E122)
 import { posMap, ord } from './pos.js?v=__BUILD__'; // خريطة «موقعه من سلسلته» والعدد الترتيبي
 import { isOpen, setOpen, hides, covered, uncover, marks, markEl, showing, setShowing, drawEye, eyeBtn, cover, dockEye } from './adult.js?v=__BUILD__'; // فلتر +18 (E65)
 import { parseMdl, splitMdl, seasonOf } from './mdl.js?v=__BUILD__'; // قائمة MyDramaList المنسوخة («دراماتي»، E116)
@@ -769,7 +770,7 @@ async function sheetHTML(f, pv = null) { await Promise.race([D.worldsReady, new 
 <div id="chslot" data-k="${keyOf(f)}">${chainHTML(f)}</div>${pv ? f.anime ? `<p class="note">هذا أنمي، ومكانه «أنمياتي»، فلا يُضاف هنا.</p><div class="sh-acts"><a class="btn pri" href="${animeAdd(f.adult ? '' : f.title)}">${ic('plus')}أضفه في «أنمياتي»</a></div>` : `<div class="sh-acts"><button class="btn pri" data-act="preview-add" data-tmdb="${f.tmdb}" data-kind="${f.kind}">${ic('plus')}${mine(f) ? 'أضفه إلى قائمتي' : `أضفه إلى «${OTHER.name}»`}</button></div>
 <section class="sec"><p class="ask">ليس في قائمتك. هذه بطاقة للاطلاع، ومعلوماتها آلية من <bdi dir="ltr">TMDB</bdi>.</p></section>`
   : isTv(f) ? `<div id="tvacts">${tvActs(f)}</div><div id="tvnext">${tvNextHTML(f, null)}</div>`
-  : `<div class="sh-acts"><button class="btn sec" data-act="set" data-v="watched" aria-pressed="${s === 'watched'}">${ic('check')}شاهدته</button><button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${s === 'next'}">${ic('mark')}التالي في المشاهدة</button></div>`}
+  : `<div class="sh-acts"><button class="btn sec" data-act="set" data-v="watched" aria-pressed="${s === 'watched'}">${ic('check')}شاهدته</button><button class="btn sec nx" data-act="set" data-v="next" aria-pressed="${s === 'next'}">${ic('mark')}التالي في المشاهدة</button>${filmRecap(f)}</div><div class="myrate" data-myrate="${f.id}">${myRate(f)}</div>`}
 ${f.ask ? `<section class="sec"><p class="ask">${esc(f.ask)}</p></section>` : ''}${f.src === 'added' ? `<section class="sec"><p class="ask">أُضيف بزر «${kdrama(f) ? 'أضف دراما' : isTv(f) ? 'أضف مسلسلاً' : 'أضف فيلماً'}»: معلوماته آلية من <bdi dir="ltr">TMDB</bdi> ولم تُراجَع يدوياً.</p></section>`
   : f.src === 'tknew' ? '<section class="sec"><p class="ask">وصل من مكتبتك في <bdi dir="ltr">Trakt</bdi> للتو: معلوماته آلية من <bdi dir="ltr">TMDB</bdi>، وأسماء حلقاته وصورها تصل مع تحديث الموقع القادم.</p></section>' : ''}
 <section class="sec"><h3>القصة</h3>${ov}</section>${un ? `<section class="sec"><h3>موعد الصدور</h3>${f.date ? leader(f.date, `يصدر في <bdi>${dateAr(f.date)}</bdi> حسب <bdi dir="ltr">TMDB</bdi>، والموعد قابل للتغيير.`) : leader(null, 'معلن، ولم يُحدَّد موعد صدوره بعد.')}</section>` : ''}${nextEp(f) ? (n => `<section class="sec"><h3>${n.e === 1 ? 'الموسم القادم' : 'الحلقة القادمة'}</h3>${leader(n.date, `${n.e === 1 ? `الموسم ${n.s} يبدأ` : `الموسم ${n.s}، الحلقة ${n.e}: تُعرض`} في <bdi>${dateAr(n.date)}</bdi> حسب <bdi dir="ltr">TMDB</bdi>، والموعد قابل للتغيير.`, n.e === 1 ? 'يبدأ اليوم' : 'تُعرض اليوم')}</section>`)(nextEp(f)) : ''}
@@ -875,8 +876,22 @@ sheet.addEventListener('cancel', e => { e.preventDefault(); FS.back(); });
 sheet.addEventListener('click', e => { if (e.target === sheet) closeFilm(); });
 addDlg.addEventListener('click', e => { if (e.target === addDlg) addDlg.close(); });
 
+// ---------- تقييمك للفيلم من 5 بأنصاف النجوم (E122، site/rate.js): يُسأل عنه حين تضغط «شاهدته» على فيلم، ويُغيَّر من زره في بطاقته.
+// في السجل P.rate[mرقم] = { r: 1..10، d: يوم المشاهدة }، ويُرسل مع حاله إلى محور الأفلام، ويحمله ملف الاستيراد إلى Letterboxd (Rating وWatchedDate)
+const canRate = f => f && f.kind === 'movie' && st(f.id) === 'watched';
+const myRate = f => canRate(f) ? rateChip(P.rate?.[f.id]?.r || 0, `data-act="rate" data-id="${f.id}"`) : '';
+function drawMyRate(id) { const f = D.byId.get(id) || D.pool?.get(id); for (const el of $$(`[data-myrate="${id}"]`)) el.innerHTML = myRate(f); }
+function askRate(id, auto) { const f = D.byId.get(id) || D.pool?.get(id); if (!canRate(f) || (auto && !rateAuto())) return; const o = P.rate?.[id] || {};
+  rateAsk({ title: f.title, r: o.r || 0, d: o.d || '', save: v => setRate(id, v) }); }
+function setRate(id, v, quiet) { const r = Math.max(0, Math.min(10, (v?.r || 0) | 0)), d = /^\d{4}-\d{2}-\d{2}$/.test(v?.d || '') ? v.d : '';
+  if (r || d) (P.rate ||= {})[id] = { ...(r ? { r } : {}), ...(d ? { d } : {}) }; else if (P.rate) delete P.rate[id];
+  if (quiet) return; touched(id); save(); accMark(id, { s: st(id) || null, r, d }); drawMyRate(id); }
+// «اقرأ ملخصه»: الفيلم في سلسلة لم تكتمل (E121)
+const filmRecap = f => { const r = f.tmdb ? recapOf('m' + f.tmdb) : null; return r ? recapBtn(r.key, 'اقرأ ملخصه', r.at) : ''; };
 function setStatus(id, v) { const cur = st(id); if (cur === v) delete P.films[id]; else P.films[id] = v; if (st(id) === 'now') (P.lw ||= {})[id] = Date.now();   // «أشاهده»: أحدث ما تشاهده، فإليه «حلقتك التالية» والبوصلة
-  touched(id); save(); accMark(id, { s: st(id) || null }); moodChips();
+  const unrate = cur === 'watched' && st(id) !== 'watched' && P.rate?.[id]; if (unrate) delete P.rate[id];   // لم تعد شاهدته: لا تقييم (E122)
+  touched(id); save(); accMark(id, { s: st(id) || null, ...(unrate ? { r: 0, d: '' } : {}) }); moodChips(); drawMyRate(id);
+  if (st(id) === 'watched') askRate(id, true);
   { const f = D.byId.get(id); if (isTv(f)) { tvRedraw(f); return; } }
   const el = document.getElementById('f-' + id); if (el) { el.classList.add('stamping'); el.classList.toggle('watched', st(id) === 'watched'); el.classList.toggle('next', st(id) === 'next'); $('.seen', el).setAttribute('aria-pressed', st(id) === 'watched'); setTimeout(() => el.classList.remove('stamping'), 400); }
   if (openId === id) $$('.sh-acts [data-act=set]').forEach(b => b.setAttribute('aria-pressed', st(id) === b.dataset.v));
@@ -888,19 +903,21 @@ function setStatus(id, v) { const cur = st(id); if (cur === v) delete P.films[id
 const LB = { msg: '', imp: null };
 // أعمال +18 (موسومة للبالغين في TMDB) لا تدخل الملف ولا عدّه في أي حال: Letterboxd يرفض استيرادها («marked as adult content and was not imported»)،
 // فلا فائدة من ظهور أسمائها في ملفك وصفحة الاستيراد، والفلتر قائم لا تظهر في عدّاد
-const lbPending = () => { const lb = accState().lb, known = new Set(lb?.known || []), wl = new Set(lb?.wl || []), o = { watched: [], next: [] };
-  for (const [k, v] of Object.entries(P.films)) { const m = /^m(\d+)$/.exec(k); if (!m || D.pool.get(k)?.adult) continue; if (v === 'watched' && !known.has(+m[1])) o.watched.push(+m[1]); if (v === 'next' && !wl.has(+m[1]) && !known.has(+m[1])) o.next.push(+m[1]); }
+// وما قيّمته هنا ولا يعرف Letterboxd تقييمك له (lb.r: ما في يومياتك هناك وما نزّلته في ملف، E122) يعود في الملف بتقييمه
+const lbPending = () => { const lb = accState().lb, known = new Set(lb?.known || []), wl = new Set(lb?.wl || []), lr = lb?.r || {}, o = { watched: [], next: [] };
+  for (const [k, v] of Object.entries(P.films)) { const m = /^m(\d+)$/.exec(k); if (!m || D.pool.get(k)?.adult) continue; const rr = P.rate?.[k]?.r || 0;
+    if (v === 'watched' && (!known.has(+m[1]) || (rr && +lr[m[1]] !== rr))) o.watched.push(+m[1]); if (v === 'next' && !wl.has(+m[1]) && !known.has(+m[1])) o.next.push(+m[1]); }
   return o; };
 function lbxHTML() { const st = accState(), l = st.links?.letterboxd, on = !!l?.on, pend = on ? lbPending() : null, user = l?.user || '';
   const passF = st.pass || !accPass() ? `<form class="lbx-pass"><label>كلمة سر الموقع مرة واحدة في هذا المتصفح (نفسها في «أضف فيلماً»)<input type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">تم</button></form>` : '';
   const err = on && l.err ? `<p class="msg">${l.err === 'gone' ? 'لم تعد صفحتك في Letterboxd بهذا الاسم: افصله واربطه باسمك الجديد.' : 'تعذّر الوصول إلى يومياتك في آخر قراءة، ويُعاد وحده.'}</p>` : '';
   const file = (k, n, label, open, href) => `<div class="lbx-row lbx-due"><p><b>${n ? nFilms(n) : 'لا شيء'}</b> ${label}</p>${n ? `<button class="btn pri" data-act="lbx-file" data-k="${k}">نزّل الملف</button>` : ''}<a class="btn sec" href="${href}" target="_blank" rel="noopener">${open}</a></div>`;
   return `<h2 id="lbx-h"><bdi dir="ltr">Letterboxd</bdi></h2>
-    <p class="hint">ما تسجّله في يومياتك هناك (Log بتاريخ مشاهدة) يصير هنا «شاهدته» وحده، أما علامة «شاهدته» بلا تسجيل فلا يعطيها Letterboxd لأي موقع. ولا يسمح لأي موقع أن يكتب في حسابك، فما تعلّمه هنا يُجهَّز لك في ملف ترفعه إليه بضغطتين.</p>
+    <p class="hint">ما تسجّله في يومياتك هناك (Log بتاريخ مشاهدة) يصير هنا «شاهدته» وحده، وتقييمك فيه يصير تقييمك هنا، أما علامة «شاهدته» بلا تسجيل فلا يعطيها Letterboxd لأي موقع. ولا يسمح لأي موقع أن يكتب في حسابك، فما تعلّمه هنا يُجهَّز لك في ملف ترفعه إليه بضغطتين، ومعه تقييمك ويوم مشاهدتك إن اخترت «شاهدته اليوم» فيدخل يومياتك.</p>
     ${passF || (on ? `<p class="lbx-on">مربوط بصفحتك <bdi dir="ltr">letterboxd.com/${esc(user)}</bdi> ✓${l.at ? ` · آخر قراءة ${ago(l.at)}` : ''}</p>${err}
       <div class="lbx-row lbx-old"><p><b>سجلّك كله هناك</b>: صفحة Watched وقائمة المشاهدة لا يعطيهما Letterboxd لأي موقع إلا في ملف «تصدير بياناتك». نزّله من إعداداته، ثم اختره هنا كما نزل، مرة واحدة.</p>
         <a class="btn sec" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">افتح صفحة التصدير</a>${LB.imp ? `<p class="lbx-imp" role="status">${esc(LB.imp)}</p>` : '<label class="btn pri lbx-pick">اختر الملف<input type="file" class="lbx-file-in" accept=".zip,.csv,application/zip,text/csv"></label>'}</div>
-      ${file('watched', pend.watched.length, 'مما شاهدته هنا ولم يصل Letterboxd', 'افتح صفحة الاستيراد', 'https://letterboxd.com/import/')}
+      ${file('watched', pend.watched.length, 'مما شاهدته أو قيّمته هنا ولم يصل Letterboxd', 'افتح صفحة الاستيراد', 'https://letterboxd.com/import/')}
       ${file('next', pend.next.length, 'مما في «سأشاهده» هنا وليس في قائمة المشاهدة هناك', 'افتح قائمة المشاهدة', `https://letterboxd.com/${encodeURIComponent(user)}/watchlist/`)}
       <p class="hint">بعد أن تنزّل الملف: افتح الصفحة، اختر الملف، ثم «Import». وما في الملف لا يعود في الملف التالي. وأفلام دليلَي <bdi dir="ltr">DC</bdi> ومارفل تدخله أيضاً، وما تعلّمه منها هنا أو في يومياتك يظهر فيهما.</p>
       <div class="acts"><button class="btn sec" data-act="lbx-sync"${st.busy ? ' disabled' : ''}>${st.busy ? 'يقرأ…' : 'اقرأ يومياتي الآن'}</button><button class="btn sec" data-act="lbx-unlink">افصل</button></div>`
@@ -909,17 +926,19 @@ function lbxHTML() { const st = accState(), l = st.links?.letterboxd, on = !!l?.
 function drawLbx() { const b = $('#lbx-body'); if (b) b.innerHTML = lbxHTML(); }
 function openLbx() { LB.msg = ''; drawLbx(); const d = $('#lbx'); if (!d.open) d.showModal(); if (accPass()) accLinks().then(() => { drawLbx(); accSync(); }); }   // رُبط من جهاز آخر؟ تبدأ المزامنة الآن
 // ملف الاستيراد بصيغة Letterboxd: رقم الفيلم في TMDB يطابقه تماماً، والاسم والسنة للقراءة (letterboxd.com/about/importing-data)
-function lbxFile(k) { const ids = lbPending()[k], q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = ids.map(id => { const f = D.byId.get('m' + id) || D.pool?.get('m' + id); return [id, q(f?.title || ''), f?.year || ''].join(','); });
-  const u = URL.createObjectURL(new Blob(['tmdbID,Title,Year\n' + rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }));
+// وفي ملف «شاهدته» تقييمك (Rating من نصف نجمة إلى 5) ويوم مشاهدته (WatchedDate، فيدخل يومياتك) لما لم يعرفه Letterboxd بعد (E122)
+function lbxFile(k) { const ids = lbPending()[k], q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, known = new Set(accState().lb?.known || []), W = k !== 'next';
+  const rows = ids.map(id => { const f = D.byId.get('m' + id) || D.pool?.get('m' + id), x = W ? P.rate?.['m' + id] : null; return [id, q(f?.title || ''), f?.year || '', ...(W ? [x?.r ? rateNum(x.r) : '', x?.d && !known.has(id) ? x.d : ''] : [])].join(','); });
+  const rates = W ? Object.fromEntries(ids.map(id => [id, P.rate?.['m' + id]?.r || 0]).filter(([, r]) => r)) : {};
+  const u = URL.createObjectURL(new Blob([(W ? 'tmdbID,Title,Year,Rating,WatchedDate' : 'tmdbID,Title,Year') + '\n' + rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }));
   Object.assign(document.createElement('a'), { href: u, download: `letterboxd-${k === 'next' ? 'watchlist' : 'watched'}-${new Date().toISOString().slice(0, 10)}.csv` }).click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-  accSent(k, ids).then(() => { LB.msg = `نزل ملف فيه ${nFilms(ids.length)}. ارفعه من صفحة ${k === 'next' ? 'قائمة المشاهدة' : 'الاستيراد'} في Letterboxd.`; drawLbx(); }, e => { LB.msg = esc(e.message); drawLbx(); }); }
+  accSent(k, ids, rates).then(() => { LB.msg = `نزل ملف فيه ${nFilms(ids.length)}. ارفعه من صفحة ${k === 'next' ? 'قائمة المشاهدة' : 'الاستيراد'} في Letterboxd.`; drawLbx(); }, e => { LB.msg = esc(e.message); drawLbx(); }); }
 // ما وصل من يومياتك في Letterboxd: يصير «شاهدته» هنا ولا يُعاد إرساله. ومن Trakt (E87) للمسلسلات (tرقم): ما اكتمل هناك «شاهدته»،
 // وقائمة المشاهدة «سأشاهده» (لا تنزل بمسلسل شاهدته)، والخروج منها يخرجه من «سأشاهده» وحدها
 // ومن دليلَي DC ومارفل (E90) أفلامهما بحالها: «سأشاهده» لا ينزل بـ«شاهدته»، ولا تنتقل منهما إزالة أكثر من ثلاثة أفلام دفعة واحدة
 // tkNew: مسلسلات وصلت من مكتبة Trakt للتو (tkFresh) وقيل ذلك في إشعارها: حلقاتها التي تصل بعدها لا يُنبَّه لها مرة ثانية (quiet)
 const tkNew = new Set();
-function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false; const gs = [], gone = [];
+function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false; const gs = [], gone = [], rated = [];
   for (const c of changes) { const cur = st(c.id);
     if (/^t\d+$/.test(c.id)) { const f = D.pool.get(c.id); let n = 0;
       if (f) { const keys = new Set(f.sa?.length ? airedKeys(f) : []); n += markEps(f, (c.e || []).filter(k => /^\d+-\d+$/.test(k)), true, true).length + markEps(f, (c.x || []).filter(k => /^\d+-\d+$/.test(k)), false, true).length;
@@ -930,12 +949,14 @@ function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false; const gs 
       const seen = Object.keys(epsOf(c.id)).length, to = (c.l === 1 || c.l === 2) && !seen && cur !== 'watched' ? (c.l === 2 ? 'now' : 'next') : c.l === 0 && (cur === 'next' || cur === 'now') ? null : P.films[c.id] || '';
       if ((to || '') !== (P.films[c.id] || '')) { if (to) P.films[c.id] = to; else delete P.films[c.id]; n++; }
       if (n) { if (tkNew.delete(c.id)) quiet++; else tv++; } continue; }
+    if ('r' in c && /^m\d+$/.test(c.id)) { const o = P.rate?.[c.id] || {}, r = +c.r || 0, d = c.d || ''; if ((o.r || 0) !== r || (o.d || '') !== d) { setRate(c.id, { r, d }, true); rated.push(c.id); } }   // تقييمك (E122)
     if (c.s ? cur === c.s : !cur) continue;
     if (c.src === 'dc' || c.src === 'marvel') { if (c.s === 'next' && cur === 'watched') continue; (c.s ? gs : gone).push(c); continue; }
     if (c.s) P.films[c.id] = c.s; else delete P.films[c.id]; n++; }
   for (const c of [...gs, ...(gone.length <= 3 ? gone : [])]) if (c.s) P.films[c.id] = c.s; else delete P.films[c.id];
   const g = gs.length + (gone.length <= 3 ? gone.length : 0), from = [...new Set([...gs, ...gone].map(c => c.src === 'dc' ? 'دليل DC' : 'دليل مارفل'))].join(' و');
-  if (!n && !tv && !g && !quiet) { if (lw) { save(); if (hall === 'tv') { apply(false); drawHero(); } } return; } save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
+  if (rated.length) { save(); for (const id of rated) drawMyRate(id); }
+  if (!n && !tv && !g && !quiet) { if (lw) { save(); if (hall === 'tv') { apply(false); drawHero(); } } if (rated.length && !n) toast(rated.length === 1 ? 'وصل تقييمك لفيلم' : `وصل تقييمك لـ${nFilms(rated.length)}`); return; } save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
   const say = [n ? `وصل من يومياتك في Letterboxd: ${nFilms(n)}` : '', g ? `وصل من ${from}: ${nFilms(g)}` : '', tv ? `وصل من Trakt تحديث ${tv === 1 ? 'مسلسل واحد' : tv === 2 ? 'مسلسلين' : tv <= 10 ? tv + ' مسلسلات' : tv + ' مسلسلاً'}` : ''].filter(Boolean).join('، و');
   if (say) toast(say); }
 // ---------- Trakt للمسلسلات (E87، E106): يُربط مرة من أي بوابة (موافقة في صفحة Trakt ثم الرجوع إلى هنا)، فتتزامن حلقات مسلسلات القائمة بالاتجاهين:
@@ -1269,6 +1290,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act?.startsWith('tv-') || act === 'unshield') tvAct(act, t);
   else if (act === 'seen') { setStatus(id, 'watched'); if (st(id) === 'watched') toast(ui.status === 'todo' && !ui.q ? 'شوهد، وانتقل إلى «شاهدته»' : 'خُتمت التذكرة: شوهد', () => setStatus(id, 'watched')); }
   else if (act === 'set') setStatus(openId, t.dataset.v);
+  else if (act === 'rate') askRate(t.dataset.id);   // تقييمك (E122)
   else if (act === 'close') closeFilm();
   else if (act === 'sback') FS.back();   // البطاقة السابقة (E89)
   else if (act === 'close-add') addDlg.close();
@@ -1338,7 +1360,7 @@ try {
   // onState: النافذة المفتوحة تُرسم من جديد إلا وأنت تكتب في حقل منها (المزامنة تتكرر والمتابعة حيّة، E118)، ونافذة MyDramaList سطر Trakt فيها وحده (لا يُمحى ما لصقته)
   accInit({ guide: 'films', svcs: ['letterboxd', 'trakt'], build: BUILD, apply: accApply, emptyOk: true, onLinked: trkBack, live: 30e3, liveIf: l => !!l?.trakt?.on, grow: true, fresh: tkFresh,
     onState: () => { if ($('#lbx').open && !$('#lbx input:focus')) drawLbx(); if ($('#trk').open && !$('#trk input:focus')) drawTrk(); const row = DRAMA && $('#mdl').open && $('#mdl .md-trk'); if (row) row.outerHTML = mdlTrk(); drawAcct(); impNote(); },
-    pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null },
+    pack: m => m && 'on' in m ? { on: m.on ? 1 : 0 } : { s: m?.s || null, ...('r' in m ? { r: +m.r || 0, d: m.d || '' } : {}) },
     full: () => { const o = Object.fromEntries(Object.entries(P.films).filter(([k, v]) => /^[mt]\d+$/.test(k) && (v === 'watched' || v === 'next' || v === 'now' && k[0] === 't')));
       for (const f of D.pool.values()) if (isTv(f)) { const e = Object.keys(epsOf(f.id)); if (e.length) o['tv' + f.tmdb] = { e, l: P.films[f.id] === 'next' ? 1 : 0 }; } return o; },   // «التالي» وحده يكفيه tرقم
     // known: مسلسلات القائمة (وما أضفته للتو ولم يُبنَ بعد). extra: ما وصل من مكتبة Trakt وتعرضه الصفحة قبل أن يُبنى، فليس من القائمة بعد (E118)

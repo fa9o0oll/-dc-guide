@@ -122,7 +122,7 @@ export async function linkCallback(S, k, code, state, redirect) { const p = awai
   const t = await SVC[k].exchange(code, p, redirect); await S.set('tok/' + k, t); await S.del('pend/' + k); return { from: p.from || '' }; }
 export async function linkPoll(S, k) { const p = await S.get('pend/' + k); if (!p || p.until < now()) return { gone: true };
   const t = await SVC[k].poll(p); if (!t) return { wait: p.every }; await S.set('tok/' + k, t); await S.del('pend/' + k); return { done: true }; }
-export async function unlink(S, k) { await S.del('tok/' + k); await S.del('pend/' + k); if (k === 'letterboxd') { const fl = await S.get('films'); if (fl) { fl.lb = { known: {}, wl: {} }; delete fl.err?.letterboxd; await S.set('films', fl); } return; }
+export async function unlink(S, k) { await S.del('tok/' + k); await S.del('pend/' + k); if (k === 'letterboxd') { const fl = await S.get('films'); if (fl) { fl.lb = { known: {}, wl: {}, r: {} }; delete fl.err?.letterboxd; await S.set('films', fl); } return; }
   // Trakt: يُنسى ظله، فإن رُبط من جديد بدأ بمصالحة تجمع ولا تمحو (والمحور يبقى)
   if (k === 'trakt') { const se = await S.get('series'); if (se) { Object.assign(se, { sh: null, shOk: 0, mark: '', mine: '', part: null, pl: null, okAt: 0, rm: {}, gap: null, pend: {}, nf: {}, err: '', at: 0 }); await S.set('series', se); await S.del('head/series'); } return; } const st = await S.get('anime'); if (st) { delete st.shadow?.[k]; delete st.mark?.[k]; delete st.err?.[k]; await S.set('anime', st); } }
 async function token(S, k) { let t = await S.get('tok/' + k); if (!t) return null;
@@ -199,6 +199,8 @@ export const syncSeries = async (S, o = {}) => { const r = await seriesCore(S, {
 // - ومن الموقع إليه: الصفحة تجهّز ملف استيراد بصيغته (tmdbID) لما شاهدته أو أضفته إلى «سأشاهده» ولم يصله، وترفعه أنت.
 //   والخادم يحفظ ما يعرفه Letterboxd (ما ظهر في يومياتك وما نزّلته في ملف)، فلا يُعاد في الملف التالي.
 // المحور هنا: لكل فيلم (رقمه في TMDB) حالته في الموقع s: watched أو next، ومتى تغيّرت ومن أين، كمحور الأنمي.
+// وتقييمك (E122): r أنصاف النجوم من 1 إلى 10، وd يوم المشاهدة، وrt متى تغيّر (الأحدث يغلب، مستقلاً عن الحال)؛ وما تقيّمه في يومياتك في Letterboxd
+// (letterboxd:memberRating) يصل منها، ويُحفظ ما يعرفه Letterboxd من تقييمك (lb.r) فلا يُعاد في ملف الاستيراد إلا ما تغيّر.
 const LB_UA = 'Mozilla/5.0 (compatible; watch-guide/1.0)';
 export const lbName = s => String(s || '').trim().replace(/^https?:\/\/(www\.)?letterboxd\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '').toLowerCase();
 export function parseLb(xml) { return [...String(xml).matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => { const x = m[1], g = re => (x.match(re) || [])[1] || '';
@@ -211,32 +213,42 @@ async function lbFetch(user) { let r; try { r = await fetch(`https://letterboxd.
 export async function linkLetterboxd(S, name) { const user = lbName(name); if (!/^[a-z0-9_]{2,30}$/.test(user)) throw fail('user', 'اكتب اسمك في Letterboxd كما في رابط صفحتك');
   await lbFetch(user); await S.set('tok/letterboxd', { user, at: now() }); return { done: true, user }; }
 const FILM = new Set(['watched', 'next']), fval = x => x && FILM.has(x.s) ? { s: x.s } : null;
-const filmsBlank = () => ({ rev: 0, items: {}, lb: { known: {}, wl: {} }, err: {}, at: {} });
+const filmsBlank = () => ({ rev: 0, items: {}, lb: { known: {}, wl: {}, r: {} }, err: {}, at: {} });
 // edits/full بمفاتيح الصفحة (m رقم الفيلم في TMDB، والمسلسل t لا يدخل هنا: مكانه Trakt). يعيد ما تغيّر من Letterboxd بعد since، وما يعرفه Letterboxd
 // guide (E90): قائمة أفلامي (films، ومصدر تعديلاتها site) أو دليل DC أو مارفل (أفلامهما). المحور واحد للبوابات الثلاث، فما تعلّمه في بوابة يصل
 // الأخريين، وملف الاستيراد إلى Letterboxd (في قائمة أفلامي) يحمل أفلام الدليلين أيضاً. ولكل تعديل مصدره، فلا يعود إلى البوابة التي جاء منها
 // fresh: لا تُقرأ اليوميات إن قُرئت قبل أقل من ذلك (الدليلان: دقيقتان، فلا يُطلب Letterboxd مع كل تعديل فيهما)
 export async function syncFilms(S, { guide = 'films', edits = [], full = null, since = 0, pull = true, fresh = 0 } = {}) {
   const st = Object.assign(filmsBlank(), await S.get('films') || {}), t = await S.get('tok/letterboxd'), g = guide === 'films' ? 'site' : String(guide);
-  const lbOut = () => t ? { user: t.user, known: Object.keys(st.lb.known).map(Number), wl: Object.keys(st.lb.wl).map(Number), err: st.err.letterboxd || '', at: st.at.letterboxd || 0 } : null;
+  st.lb.r ||= {};
+  const lbOut = () => t ? { user: t.user, known: Object.keys(st.lb.known).map(Number), wl: Object.keys(st.lb.wl).map(Number), r: st.lb.r, err: st.err.letterboxd || '', at: st.at.letterboxd || 0 } : null;
   // يبدأ ولو من سجلّ فارغ: محور الأفلام لا يُرسل إلى Letterboxd شيئاً (الكتابة إليه ملف تنزّله)، فما يصل من يومياتك يُضاف ولا يمحو
   // والدليلان لا ينتظران سجلّهما: كل جهاز يرسله مرة لكل ربط (accounts.full) فيُجمع حين يصل
   if (g === 'site' && !st.boot && !full) return { needFull: true, rev: st.rev, changes: [], lb: lbOut() };
   const put = (id, v, when, src) => { const cur = st.items[id]; if (cur && cur.t > when) return; if (cur && J(fval(cur)) === J(v)) { cur.t = Math.max(cur.t, when); return; }
-    if (!cur && !v) return; st.items[id] = { ...(v || { s: null }), t: when, src, rev: ++st.rev }; };
+    if (!cur && !v) return; st.items[id] = { ...(cur?.rt ? { r: cur.r, d: cur.d, rt: cur.rt } : {}), ...(v || { s: null }), t: when, src, rev: ++st.rev }; };
+  // التقييم وحده: الأحدث يغلب، ولا يمسّ الحال
+  const putR = (id, r0, d0, when, src) => { const r = Math.max(0, Math.min(10, Math.round(+r0 || 0))), d = /^\d{4}-\d{2}-\d{2}$/.test(String(d0 || '')) ? String(d0) : '', cur = st.items[id];
+    if (cur && (cur.rt || 0) > when) return; if (cur && (cur.r || 0) === r && (cur.d || '') === d) { cur.rt = Math.max(cur.rt || 0, when); return; }
+    if (!cur && !r && !d) return; Object.assign(cur || (st.items[id] = { s: null, t: 0 }), { r, d, rt: when, src, rev: ++st.rev }); };
   if (full && g === 'site' && !st.boot) { for (const [k, s] of Object.entries(full)) if (/^m\d+$/.test(k)) put(k.slice(1), fval({ s }), 0, 'site'); st.boot = now(); }
   // وبعد البدء، سجل كل بوابة يُجمع إلى المحور (من كل جهاز مرة لكل ربط، ومرة أخرى إن رُفع رقمها في الصفحة): يُضاف ما ليس فيه، و«شاهدته» يغلب
   // «سأشاهده»، ولا يعود فيلمٌ أُزيلت علامته صراحة. وقائمة أفلامي منها (E95): ما عُلّم فيها باستيراد Letterboxd لم يكن يصل المحور ولا الدليلين
   else if (full) { for (const [k, s] of Object.entries(full)) { if (!/^m\d+$/.test(k) || !FILM.has(s)) continue; const id = k.slice(1), cur = st.items[id];
       if (!cur) st.items[id] = { s, t: 0, src: g, rev: ++st.rev }; else if (s === 'watched' && cur.s === 'next') Object.assign(cur, { s, src: g, rev: ++st.rev }); }
     if (g !== 'site') (st.gb ||= {})[g] ||= now(); }
-  for (const e of edits) { const k = String(e.id || ''); if (/^m\d+$/.test(k)) put(k.slice(1), fval(e), +e.t || now(), g); }
-  if (t && pull && !(fresh && now() - (st.at.letterboxd || 0) < fresh)) { try { for (const i of await lbFetch(t.user)) { st.lb.known[i.tmdb] = 1; if (st.items[i.tmdb]?.s !== 'watched') put(String(i.tmdb), { s: 'watched' }, i.at || now(), 'letterboxd'); }
+  for (const e of edits) { const k = String(e.id || ''); if (!/^m\d+$/.test(k)) continue; put(k.slice(1), fval(e), +e.t || now(), g); if ('r' in e) putR(k.slice(1), e.r, e.d, +e.t || now(), g); }
+  if (t && pull && !(fresh && now() - (st.at.letterboxd || 0) < fresh)) { try { const top = {}; for (const i of await lbFetch(t.user)) { st.lb.known[i.tmdb] = 1; if (st.items[i.tmdb]?.s !== 'watched') put(String(i.tmdb), { s: 'watched' }, i.at || now(), 'letterboxd');
+        if (i.rating && (!top[i.tmdb] || top[i.tmdb].at < i.at)) top[i.tmdb] = i; }
+      // تقييمك في أحدث ما سجّلته من كل فيلم
+      for (const i of Object.values(top)) { const r = Math.round(i.rating * 2); st.lb.r[i.tmdb] = r; putR(String(i.tmdb), r, i.date, i.at || now(), 'letterboxd'); }
       st.err.letterboxd = ''; st.at.letterboxd = now(); }
     catch (e) { st.err.letterboxd = e.code === 'gone' ? 'gone' : 'net'; } }
   await S.set('films', st);
-  const changes = Object.entries(st.items).filter(([, h]) => h.rev > since && h.src !== g).map(([id, h]) => ({ id: 'm' + id, s: h.s || null, src: h.src }));
+  const changes = Object.entries(st.items).filter(([, h]) => h.rev > since && h.src !== g).map(([id, h]) => ({ id: 'm' + id, s: h.s || null, src: h.src, ...(h.rt ? { r: h.r || 0, d: h.d || '' } : {}) }));
   return { rev: st.rev, changes, lb: lbOut() }; }
 // نزّلتَ ملف الاستيراد: ما فيه صار معروفاً لـLetterboxd (kind: watched أو next)، فلا يعود في الملف التالي
-export async function filmsSent(S, kind, ids) { const st = Object.assign(filmsBlank(), await S.get('films') || {}), m = kind === 'next' ? st.lb.wl : st.lb.known;
-  for (const id of ids || []) if (/^\d+$/.test(String(id))) m[id] = 1; await S.set('films', st); return { known: Object.keys(st.lb.known).length, wl: Object.keys(st.lb.wl).length }; }
+export async function filmsSent(S, kind, ids, rates = {}) { const st = Object.assign(filmsBlank(), await S.get('films') || {}), m = kind === 'next' ? st.lb.wl : st.lb.known; st.lb.r ||= {};
+  for (const id of ids || []) if (/^\d+$/.test(String(id))) m[id] = 1;
+  if (kind !== 'next') for (const [id, r] of Object.entries(rates || {})) if (/^\d+$/.test(id) && Number.isInteger(+r) && +r >= 1 && +r <= 10) st.lb.r[id] = +r;
+  await S.set('films', st); return { known: Object.keys(st.lb.known).length, wl: Object.keys(st.lb.wl).length }; }

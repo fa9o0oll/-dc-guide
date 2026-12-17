@@ -304,6 +304,18 @@ console.log('== «السلاسل»: كل ما شاهدته منها ولو كا�
   const all = asks.flatMap(a => a.ask), mine = all.filter(e => SAW.includes(e.k)), pre = all.find(e => e.k === 'm951491');
   check('ويُطلب ملخص التسعة، و«قبل أن تكمل» Saw X بعدها كلها', mine.length === 9 && pre?.need?.join() === 'p' && pre.after?.length === 9, { n: mine.length, pre });
   await ctx.close(); }
+// «اقرأ ملخصه» في بطاقة فيلم شاهدته من سلسلة لم تكتمل (صاحب الموقع: «هذا الفلم انا شفته … وين الملخص؟»): يفتح القارئ على جزئه
+{ const SAW = ['m246355', 'm176', 'm215', 'm214', 'm663', 'm11917', 'm22804', 'm41439', 'm298250'];
+  const { ctx, page, errs } = await open('films', { 'filmsg.progress': { films: Object.fromEntries(SAW.map(id => [id, 'watched'])), eps: {}, lw: {} }, 'filmsg.pass': 'pw', 'films.hall': 'grid' }, { hash: '#m215' });
+  const btn = await page.$('#sheet [data-rc-open][data-rc-at="m215"]');
+  check('بطاقة Saw II فيها «اقرأ ملخصه»', !!btn && /اقرأ ملخصه/.test(await btn.innerText()), '');
+  if (btn) { await btn.click(); await page.waitForTimeout(1100);
+    const r = await page.evaluate(() => { const li = [...document.querySelectorAll('.rc-d .rc-p')].find(x => x.querySelector('.rc-pn')?.textContent === 'Saw II'), b = li?.getBoundingClientRect(); return { open: li?.classList.contains('open'), top: b ? Math.round(b.top) : null, h: innerHeight, sheet: document.querySelector('#sheet')?.open }; });
+    check('يفتح القارئ على ملخص Saw II نفسه، مفتوحاً وأمامك، فوق بطاقته', r.open && r.top != null && r.top >= 0 && r.top < r.h * 0.5 && r.sheet, r);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    check('والرجوع منه إلى بطاقة الفيلم', !(await page.$('.rc-d[open]')) && await page.evaluate(() => document.querySelector('#sheet')?.open), ''); }
+  check('بلا أخطاء في الصفحة', !errs.length, errs);
+  await ctx.close(); }
 
 console.log('== «أنمياتي» ودليل مارفل');
 { const rec = { v: 1, a: { 39535: { s: 'completed', p: 11, e: '2021-03-22' }, 45576: { s: 'completed', p: 12, e: '2021-12-20' }, 51179: { s: 'completed', p: 12, e: '2023-09-25' }, 55888: { s: 'completed', p: 12, e: '2025-08-17' },
@@ -324,6 +336,12 @@ console.log('== «أنمياتي» ودليل مارفل');
   check('دليل مارفل: What If…? بعد موسمين، بمربع تعليق «يُتبع…»', c && c.skin === 'marvel' && c.cap && c.cards.some(t => /What If/.test(t) && /الموسم الثالث ينتظرك/.test(t)), c);
   await page.click('#unf .rc-c'); await page.waitForTimeout(700);
   check('«في الأعداد السابقة»', (await page.$eval('.rc-d .rc-k', k => k.innerText)) === 'في الأعداد السابقة', '');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  // «اقرأ ملخصه» في تفاصيل المسلسل: القارئ على آخر موسم شاهدته منه
+  await page.evaluate(() => document.querySelector('[data-act=open][data-id="what-if-2021"]')?.click()); await page.waitForSelector('#sheet .rc-go', { timeout: 4000 }).catch(() => {});
+  const go = await page.$('#sheet .rc-go'); if (go) { await go.click(); await page.waitForTimeout(900); }
+  const w = await page.evaluate(() => { const o = [...document.querySelectorAll('.rc-d .rc-p.open .rc-pn')].map(x => x.textContent); return { o, open: !!document.querySelector('.rc-d[open]') }; });
+  check('دليل مارفل: «اقرأ ملخصه» في تفاصيل What If…? يفتح القارئ على موسمه الثاني', !!go && w.open && w.o.includes('الموسم الثاني'), w);
   check('بلا أخطاء في الصفحة', !errs.length, errs);
   await ctx.close(); }
 

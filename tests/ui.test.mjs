@@ -20,6 +20,8 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   const phone = viewport.width <= 560;
   console.log(`\n== ${name} ${viewport.width}×${viewport.height}`);
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: shots ? 2 : 1, locale: 'ar-SA' });
+  // سؤال التقييم بعد «شاهدته» (E122) لا يظهر وحده في هذا المتصفح إلا حيث يُفحص (rate.ask = 0)
+  await ctx.addInitScript(() => { try { if (localStorage.getItem('rate.ask') == null) localStorage.setItem('rate.ask', '0'); } catch {} });
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.route(/image\.tmdb\.org|www\.themoviedb\.org\/assets|images\.igdb\.com|store-images\.s-microsoft\.com/, r => { const u = r.request().url(), seed = [...u].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -193,6 +195,20 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
   await page.evaluate(() => { window.__main = 0; new MutationObserver(m => { for (const x of m) if (x.target.id === 'main') window.__main++; }).observe(document.querySelector('#main'), { childList: true }); });
   await tap('#c-nolan-the-dark-knight-rises-2012 [data-s=watched]');
   check('تغيير الحالة لا يعيد بناء الصفحة', await page.evaluate(() => window.__main) === 0 && await page.getAttribute('#c-nolan-the-dark-knight-rises-2012 [data-s=watched]', 'aria-pressed') === 'true');
+  // E122: «شاهدته» على فيلم يسأل عن تقييمك من 5 بأنصاف النجوم (كما في Letterboxd)، ويُغيَّر من زره في البطاقة، ويزول بإزالة «شاهدته»
+  if (name === 'desktop' || name === 'mobile') { const RS = '#c-nolan-the-dark-knight-rises-2012', RK = 'the-dark-knight-rises-2012', rec = () => page.evaluate(k => JSON.parse(localStorage.getItem('dcg.progress')).rate?.[k] || null, RK);
+    await tap(RS + ' [data-s=watched]'); await page.evaluate(() => localStorage.setItem('rate.ask', '1'));
+    await tap(RS + ' [data-s=watched]'); await page.waitForSelector('.rt-d[open]');
+    const t = await page.$eval('.rt-d h2', h => h.innerText); await page.focus('.rt-d .rt-in'); for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowUp');
+    const out = await page.$eval('.rt-d .rt-v', o => o.textContent); await page.$eval('.rt-d .rt-day input', i => { if (!i.checked) i.click(); }); await tap('.rt-d .rt-ok');
+    const sv = await rec(), chip = await page.$eval(RS + ' .myrate .rt-chip', b => b.innerText.replace(/\s+/g, ' ')).catch(() => '');
+    check('E122: «شاهدته» على فيلم يسأل عن تقييمه من 5، ويُحفظ بنصف نجمته ويومه، وزره في البطاقة', /The Dark Knight Rises/.test(t) && out === '3.5 من 5' && sv?.r === 7 && /^\d{4}-\d{2}-\d{2}$/.test(sv?.d || '') && /3\.5/.test(chip), { t, out, sv, chip });
+    await tap(RS + ' .myrate .rt-chip'); await page.waitForSelector('.rt-d[open]'); const again = await page.$eval('.rt-d .rt-v', o => o.textContent); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+    check('E122: زر التقييم يفتحه على قيمته، وEsc يغلقه بلا تغيير', again === '3.5 من 5' && !(await page.$('.rt-d[open]')) && (await rec())?.r === 7, again);
+    await tap(RS + ' [data-s=watched]'); const gone = await rec();
+    check('E122: إزالة «شاهدته» تزيل التقييم وزره', !gone && !(await page.$(RS + ' .myrate .rt-chip')), gone);
+    await page.evaluate(() => localStorage.setItem('rate.ask', '0')); await tap(RS + ' [data-s=watched]');
+    check('E122: و«اسألني بعد كل «شاهدته»» متوقف: لا يُسأل، وزر «قيّمه» في البطاقة', !(await page.$('.rt-d[open]')) && /قيّمه/.test(await page.$eval(RS + ' .myrate .rt-chip', b => b.innerText).catch(() => '')), ''); }
   await tap('#c-dcu-peacemaker-2022-s1 [data-act=open]'); await page.waitForSelector('.ep:not(.skel)'); await page.waitForTimeout(450);
   const h0 = await page.evaluate(() => document.querySelector('#sheet').getBoundingClientRect().height);
   await page.locator('.ep [data-act=ep]').nth(2).evaluate(b => b.click()); await page.waitForTimeout(150);

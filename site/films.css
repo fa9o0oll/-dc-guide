@@ -651,3 +651,5 @@ section.sec{padding:20px clamp(14px,3vw,30px) 0}
 .fr-back[hidden]{display:none}
 .fr-back:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 
+/* تقييمك للفيلم من 5 (E122، rate.js): تحت أزرار الحال في بطاقة الفيلم */
+.myrate{display:flex;align-items:center;margin:10px 0 0;padding-inline:clamp(14px,3vw,30px)}.myrate:empty{display:none}

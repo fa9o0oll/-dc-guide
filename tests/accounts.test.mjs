@@ -189,15 +189,26 @@ console.log('\n== الأفلام ↔ Letterboxd (E86)');
   const fc = Object.fromEntries(f.j.changes.map(c => [c.id, c.s]));
   check('ما سجّلته في Letterboxd يصير هنا «شاهدته» (ولو كان في «سأشاهده»)، وما شاهدته هنا وحده يبقى', fc.m27205 === 'watched' && fc.m603 === 'watched' && !fc.m550 && !fc.m13 && !fc.t1399, f.j.changes);
   check('وما يعرفه Letterboxd: ما في يومياته (فلا يُعاد في ملف الاستيراد)', J(f.j.lb.known.sort((a, b) => a - b)) === J([603, 27205]) && J(f.j.lb.wl) === '[]', f.j.lb);
+  { const c = f.j.changes.find(x => x.id === 'm27205'); check('E122: تقييمك في يومياتك هناك (4.5) يصل بأنصاف النجوم (9) ويوم مشاهدته، ويُعرف أنه عند Letterboxd', c?.r === 9 && c?.d === '2026-11-20' && f.j.lb.r?.[27205] === 9 && !('r' in (f.j.changes.find(x => x.id === 'm603') || {})), [c, f.j.lb.r]); }
   const s1 = await call('/films/sent', { body: { kind: 'watched', ids: [550] } }), s2 = await call('/films/sent', { body: { kind: 'next', ids: [13] } });
   f = await call('/sync', { body: { guide: 'films', since: f.j.rev, edits: [{ id: 'm680', s: 'watched', t: Date.now() }] } });
   check('ملف نزّلته صار معروفاً له، وتعديلك الجديد ينتظر الملف التالي', s1.j.known === 3 && s2.j.wl === 1 && f.j.lb.known.includes(550) && f.j.lb.wl.includes(13) && !f.j.lb.known.includes(680) && !f.j.changes.length, [s1.j, s2.j, f.j.lb]);
+  // E122: تقييمك هنا يصل الدليلين ولا يمحوه تعديل الحال وحده، والملف الذي فيه تقييمك يجعله معروفاً لـLetterboxd
+  const t0 = Date.now(); f = await call('/sync', { body: { guide: 'films', since: f.j.rev, edits: [{ id: 'm680', s: 'watched', r: 7, d: '2026-12-17', t: t0 }] } });
+  let g = await call('/sync', { body: { guide: 'dc', since: 0, pull: false } }), c680 = g.j.changes.find(x => x.id === 'm680');
+  check('E122: تقييمك في قائمة أفلامي يصل دليل DC بيومه', c680?.s === 'watched' && c680.r === 7 && c680.d === '2026-12-17' && c680.src === 'site', c680);
+  await call('/sync', { body: { guide: 'dc', since: g.j.rev, edits: [{ id: 'm680', s: 'watched', t: t0 + 50 }] } });
+  check('E122: وتعديل الحال وحده (بلا r) لا يمحو التقييم', (await S.get('films')).items['680']?.r === 7, (await S.get('films')).items['680']);
+  await call('/sync', { body: { guide: 'dc', since: g.j.rev, edits: [{ id: 'm680', s: 'watched', r: 3, d: '', t: t0 - 5000 }] } });
+  check('E122: والأحدث يغلب: تقييم أقدم لا يمحو الأحدث', (await S.get('films')).items['680']?.r === 7, (await S.get('films')).items['680']);
+  const s3 = await call('/films/sent', { body: { kind: 'watched', ids: [680], r: { 680: 7, 'x': 4, 681: 99 } } });
+  check('E122: الملف الذي فيه تقييمك يجعله معروفاً لـLetterboxd (والقيم الخاطئة تُترك)', s3.status === 200 && J((await S.get('films')).lb.r) === J({ 27205: 9, 680: 7 }), (await S.get('films')).lb.r);
   f = await call('/sync', { body: { guide: 'films', since: 0, edits: [{ id: 'm603', s: null, t: Date.now() }] } });
   check('وفيلم أزلت علامته هنا بعد تسجيله هناك لا تعيده اليوميات', !f.j.changes.some(c => c.id === 'm603' && c.s === 'watched'), f.j.changes);
   const links = (await call('', { method: 'GET' })).j.links;
   check('حال Letterboxd: مربوط باسمه وآخر قراءة', links.letterboxd.on && links.letterboxd.user === 'faisal_test' && links.letterboxd.at > 0, links.letterboxd);
   await call('/unlink', { body: { svc: 'letterboxd' } });
-  check('وفصله يمحو اسمه وما يعرفه', !(await S.get('tok/letterboxd')) && J((await S.get('films')).lb) === J({ known: {}, wl: {} })); }
+  check('وفصله يمحو اسمه وما يعرفه', !(await S.get('tok/letterboxd')) && J((await S.get('films')).lb) === J({ known: {}, wl: {}, r: {} })); }
 
 console.log('\n== المسلسلات ↔ Trakt (E87)');
 { let B = 'b1'; const dc = (body = {}) => call('/sync', { body: { guide: 'dc', build: B, ...body } }), byId = r => Object.fromEntries(r.j.changes.map(c => [c.id, c])), posts = p => sent.filter(x => x[0] === 'tr' && x[1] === p).map(x => x[2]);
@@ -437,7 +448,7 @@ console.log('\n== أفلام دليلَي DC ومارفل ↔ قائمة أفل�
   LBX.push([299534, '2026-11-27', 5], [24428, '2026-11-27', 4]); sent.length = 0; mv = await call('/sync', { body: { guide: 'marvel', build: 'b1', since: mv.j.rev } });
   check('والدليلان لا يطلبان يومياتك مع كل تعديل: قُرئت قبل أقل من دقيقتين فلا تُقرأ', !sent.some(x => x[0] === 'lb') && !fm(mv).m24428, sent.filter(x => x[0] === 'lb'));
   { const fs0 = await S.get('films'); fs0.at.letterboxd = Date.now() - 180e3; await S.set('films', fs0); } mv = await call('/sync', { body: { guide: 'marvel', build: 'b1', since: mv.j.rev } });
-  check('وبعدهما تُقرأ، فما سجّلته فيها يصل الدليل (24428)، ولا يتكرر ما وصله', fm(mv).m24428?.s === 'watched' && fm(mv).m24428.src === 'letterboxd' && !fm(mv).m299534, mv.j.changes);
+  check('وبعدهما تُقرأ، فما سجّلته فيها يصل الدليل (24428) بتقييمك فيها، وما شاهدته من قبل (299534) يصله تقييمك وحده (E122)', fm(mv).m24428?.s === 'watched' && fm(mv).m24428.src === 'letterboxd' && fm(mv).m24428.r === 8 && fm(mv).m299534?.r === 10 && fm(mv).m299534.s === 'watched', mv.j.changes);
   check('والمسلسلات في الرد نفسه كما كانت (لا مفتاح فيلم فيها، ولا شيء يُطلب)', mv.j.changes.every(c => /^m\d+$/.test(c.id) || typeof c.id === 'number') && !mv.j.needFull, mv.j);
   // E118: قائمة أفلامي تزامن كثيراً (المتابعة الحيّة)، فيومياتك لا تُقرأ مع كل مزامنة، و«زامن الآن» يقرؤها في الحال
   sent.length = 0; f = await call('/sync', { body: { guide: 'films', since: f.j.rev } }); const lb1 = sent.filter(x => x[0] === 'lb').length;

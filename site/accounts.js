@@ -55,7 +55,8 @@ export function accInit(o) { cx = o;
     if (accPass() && (!saved || age > 12 * 3600e3 || (off && age > 10 * 60e3) || q.get('linked'))) await accLinks(); accSync(); }, q.get('linked') ? 300 : 1500); }
 // تعديل منك على عمل: حاله بعد التعديل (أو لا شيء إن أزلته)
 export function accMark(id, m) { if (!cx || !anyOn()) return; const all = jget(Q, {}), q = all[cx.guide] ||= {};
-  q[id] = { ...(cx.pack ? cx.pack(m) : { s: m?.s || null, p: +m?.p || 0, r: +m?.r || 0 }), t: Date.now() }; ls.set(Q, JSON.stringify(all));
+  // يُجمع إلى ما ينتظر للعمل نفسه: تعديل حاله وحده لا يمحو تقييماً أُرسل معه قبله ولم يصل (E122)
+  q[id] = { ...(q[id] || {}), ...(cx.pack ? cx.pack(m) : { s: m?.s || null, p: +m?.p || 0, r: +m?.r || 0 }), t: Date.now() }; ls.set(Q, JSON.stringify(all));
   clearTimeout(timer); timer = setTimeout(() => accSync(), Object.values(q).some(e => e.s === null || e.on === 0) ? WAIT_GONE : WAIT); tell(); }
 export async function accSync({ force = false, keep = false } = {}) { if (!cx || (!anyOn() && !force)) return; if (busy) { again = true; return; } busy = state.busy = true; clearTimeout(timer); clearTimeout(follow); tried = Date.now(); if (cx.live) tell();   // البوابة الحيّة تقول «يُرسل الآن» من أوله
   try { for (let i = 0; i < 4; i++) { const all = jget(Q, {}), q = all[cx.guide] || {}, edits = Object.entries(q).map(([id, e]) => ({ id: /^\d+$/.test(id) ? +id : id, ...e })), t0 = Date.now();
@@ -93,6 +94,7 @@ export async function accLinks() { try { const { j } = await call(''); keepLinks
 export async function accLink(svc, extra = {}) { const { j } = await call('/link', { svc, ...extra }); if (j.url && !j.code) { location.href = j.url; return { away: true }; }
   if (j.done) { await accLinks(); accSync({ force: true }); } return j; }
 // Letterboxd (E86): ما نزّلته في ملف استيراد صار معروفاً له (kind: watched أو next)
-export async function accSent(kind, ids) { const { j } = await call('/films/sent', { kind, ids }); const lb = state.lb; if (lb) { const set = kind === 'next' ? lb.wl : lb.known; for (const id of ids) if (!set.includes(+id)) set.push(+id); } tell(); return j; }
+// rates: { رقم الفيلم: تقييمه } لما في الملف من تقييمك (E122)، فيصير معروفاً لـLetterboxd ولا يُعاد
+export async function accSent(kind, ids, rates = {}) { const { j } = await call('/films/sent', { kind, ids, r: rates }); const lb = state.lb; if (lb) { const set = kind === 'next' ? lb.wl : lb.known; for (const id of ids) if (!set.includes(+id)) set.push(+id); lb.r = { ...(lb.r || {}), ...rates }; } tell(); return j; }
 export async function accPoll(svc) { const { j } = await call('/poll', { svc }); if (j.done) { await accLinks(); accSync({ force: true }); } return j; }
 export async function accUnlink(svc) { const { j } = await call('/unlink', { svc }); keepLinks(j.links); tell(); return j; }

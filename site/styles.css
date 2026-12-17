@@ -739,3 +739,7 @@ img.in{opacity:1}
 
 /* قائمة التصنيفات ودليلها في «اقتراح الليلة» (E97): بلون العالم كشرائح المزاج */
 .pick{--gt-lb-bg:color-mix(in srgb,var(--c1) 10%,rgba(255,255,255,.05));--gt-lb-line:color-mix(in srgb,var(--c1) 30%,rgba(255,255,255,.1))}
+
+/* تقييمك للفيلم من 5 (E122، rate.js): زره تحت أزرار الحال في البطاقة، وفي التفاصيل بعد التقييمات */
+.myrate{display:flex;flex-wrap:wrap;align-items:center;margin-top:10px}.myrate:empty{display:none}
+.cfoot .myrate{margin-top:8px}

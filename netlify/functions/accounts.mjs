@@ -13,7 +13,7 @@
 //        (E118) extra: مسلسلات تعرضها قائمة أفلامي من مكتبتك في Trakt قبل أن تُبنى، وforce: «زامن الآن». والرد: more (سحب Trakt لم يكتمل: اطلب مرة أخرى)، وfresh (الجديد في مكتبتك هناك)
 //   POST /api/accounts/peek   {since}   نظرة خفيفة بلا قفل: هل تغيّر شيء في Trakt أو في محور المسلسلات؟ { dirty }
 //   POST /api/accounts/link   {svc: 'letterboxd', user}   Letterboxd باسم صفحتك العامة وحده (E86)
-//   POST /api/accounts/films/sent {kind, ids}   ما نزّلته في ملف استيراد Letterboxd صار معروفاً له
+//   POST /api/accounts/films/sent {kind, ids, r}   ما نزّلته في ملف استيراد Letterboxd صار معروفاً له (r: تقييمك لما فيه)
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { blobStore, linkStart, linkPoll, linkCallback, unlink, linksOf, syncAnime, syncFilms, syncSeries, peekSeries, filmsSent, linkLetterboxd, SVC } from '../../scripts/lib-accounts.mjs';
 
@@ -40,7 +40,7 @@ export default async req => {
     if (req.method === 'GET' && !path) return json(200, { links: await linksOf(S) });
     if (path === 'link' && svc === 'letterboxd') return json(200, await linkLetterboxd(S, body.user));
     if (path === 'link') return json(200, await linkStart(S, svc, redirect(svc), String(body.from || '')));
-    if (path === 'films/sent') { if (!await S.lock()) return json(202, { busy: true }); try { return json(200, await filmsSent(S, body.kind === 'next' ? 'next' : 'watched', Array.isArray(body.ids) ? body.ids.slice(0, 5000) : [])); } finally { await S.unlock(); } }
+    if (path === 'films/sent') { if (!await S.lock()) return json(202, { busy: true }); try { return json(200, await filmsSent(S, body.kind === 'next' ? 'next' : 'watched', Array.isArray(body.ids) ? body.ids.slice(0, 5000) : [], body.r && typeof body.r === 'object' ? body.r : {})); } finally { await S.unlock(); } }
     if (path === 'poll') return json(200, await linkPoll(S, svc));
     if (path === 'unlink') { await unlink(S, svc); return json(200, { links: await linksOf(S) }); }
     if (path === 'peek') return json(200, await peekSeries(S, +body.since || 0));
