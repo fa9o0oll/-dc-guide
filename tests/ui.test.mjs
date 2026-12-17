@@ -208,7 +208,11 @@ for (const [name, viewport, mobile] of [['desktop', { width: 1440, height: 900 }
     await tap(RS + ' [data-s=watched]'); const gone = await rec();
     check('E122: إزالة «شاهدته» تزيل التقييم وزره', !gone && !(await page.$(RS + ' .myrate .rt-chip')), gone);
     await page.evaluate(() => localStorage.setItem('rate.ask', '0')); await tap(RS + ' [data-s=watched]');
-    check('E122: و«اسألني بعد كل «شاهدته»» متوقف: لا يُسأل، وزر «قيّمه» في البطاقة', !(await page.$('.rt-d[open]')) && /قيّمه/.test(await page.$eval(RS + ' .myrate .rt-chip', b => b.innerText).catch(() => '')), ''); }
+    check('E122: و«اسألني بعد كل «شاهدته»» متوقف: لا يُسأل، وزر «قيّمه» في البطاقة', !(await page.$('.rt-d[open]')) && /قيّمه/.test(await page.$eval(RS + ' .myrate .rt-chip', b => b.innerText).catch(() => '')), '');
+    await tap(RS + ' [data-act=open]'); await page.waitForSelector('#sheet:not([hidden]) .myrate .rt-chip'); await tap('#sheet .myrate .rt-chip'); await page.waitForSelector('.rt-d[open]');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(350);
+    check('E122: Esc في سؤال التقييم من تفاصيل الفيلم يغلقه وحده، وتبقى التفاصيل مفتوحة', !(await page.$('.rt-d[open]')) && await page.isVisible('#sheet'), '');
+    await tap('#sheet [data-act=close]'); await page.waitForSelector('#sheet', { state: 'hidden' }); }
   await tap('#c-dcu-peacemaker-2022-s1 [data-act=open]'); await page.waitForSelector('.ep:not(.skel)'); await page.waitForTimeout(450);
   const h0 = await page.evaluate(() => document.querySelector('#sheet').getBoundingClientRect().height);
   await page.locator('.ep [data-act=ep]').nth(2).evaluate(b => b.click()); await page.waitForTimeout(150);

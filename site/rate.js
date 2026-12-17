@@ -67,6 +67,7 @@ function build() { style(); D = document.createElement('dialog'); D.className = 
     const c = cur; cur = null; D.close(); c.save({ r: c.r, d: day ? rateDay() : (c.d0 || '') }); });
   D.querySelector('.rt-no').addEventListener('click', () => D.close());
   D.addEventListener('click', e => { if (e.target === D) D.close(); });
+  D.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });   // يغلقه حدث cancel وحده، ولا يصل Esc إلى البطاقة تحته (في الدليلين يغلقها مستمع الصفحة)
   D.querySelector('.rt-auto input').addEventListener('change', e => { try { localStorage.setItem(ASK, e.target.checked ? '1' : '0'); } catch {} });
   D.addEventListener('close', () => { const c = cur; cur = null; c?.skip?.(); }); }
 // السؤال: title اسم الفيلم، وr وd تقييمه ويومه الآن (للتعديل)، وsave({ r, d }) حين تحفظ، وskip() إن أغلقت بلا حفظ
