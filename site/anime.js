@@ -223,8 +223,11 @@ function renderSky() { $('#tally').innerHTML = tallyHTML(); $('#now').innerHTML 
 // بعد حلقات منه. وما تشاهده الآن من السلسلة مكانه «أكمل المشاهدة». ولكلٍّ «ما فات» (site/recap.js): ملخص كل جزء أكملته، وما تحتاجه قبل الذي ينتظرك
 const UNF_T = new Set(['TV', 'ONA', 'Movie']);
 const labOf = (M, a) => { const s = M.season.get(a.id); if (s) return s.part ? `الجزء ${ord(s.part)} من الموسم ${ord(s.s)}` : `الموسم ${ord(s.s)}`;
-  // الفيلم في الخط الرئيسي بترتيبه بين أفلامه («الفيلم الثاني»)، لا «فيلم» وحدها: «توقفت بعد فيلم، فيلم ينتظرك» لا تقول شيئاً
-  if (a.type === 'Movie') { const mv = (M.lines[0]?.ids || []).filter(id => D.by.get(id)?.type === 'Movie'), i = mv.indexOf(a.id); if (i >= 0) return mv.length > 1 ? `الفيلم ${ord(i + 1)}` : 'الفيلم'; }
+  // الفيلم بترتيبه بين أفلامه المتجاورة في الخط الرئيسي، لا يفصلها موسم (TV أو ONA)، لا «فيلم» وحدها: «توقفت بعد فيلم، فيلم ينتظرك» لا تقول شيئاً.
+  // ولا يُعدّ معها فيلم قبل موسم: فيلم Unlimited Blade Works (2010) قبل مسلسله في Fate/stay night، وثلاثية Heaven's Feel بعده «الأول» و«الثاني» و«الثالث»
+  if (a.type === 'Movie') { const ids = M.lines[0]?.ids || [], at = ids.indexOf(a.id);
+    if (at >= 0) { const cut = id => /^(TV|ONA)$/.test(D.by.get(id)?.type || ''); let s = at, e = at; while (s > 0 && !cut(ids[s - 1])) s--; while (e < ids.length - 1 && !cut(ids[e + 1])) e++;
+      const run = ids.slice(s, e + 1).filter(id => D.by.get(id)?.type === 'Movie'); return run.length > 1 ? `الفيلم ${ord(run.indexOf(a.id) + 1)}` : 'الفيلم'; } }
   return noun(a)[0]; };
 const partMeta = a => [title(a), a.eps > 1 ? nEps(a.eps) : '', a.y].filter(Boolean).join(' · ');
 function unfWorld(w, any) { const M = model(w, D.by), main = (M.lines[0]?.ids || []).filter(id => D.by.has(id)); if (main.length < 2) return null;

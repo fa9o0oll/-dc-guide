@@ -199,10 +199,13 @@ console.log('== «السلاسل»: كل ما شاهدته منها ولو كا�
   await ctx.close(); }
 
 console.log('== «أنمياتي» ودليل مارفل');
-{ const rec = { v: 1, a: { 39535: { s: 'completed', p: 11, e: '2021-03-22' }, 45576: { s: 'completed', p: 12, e: '2021-12-20' }, 51179: { s: 'completed', p: 12, e: '2023-09-25' }, 55888: { s: 'completed', p: 12, e: '2025-08-17' } } };
+{ const rec = { v: 1, a: { 39535: { s: 'completed', p: 11, e: '2021-03-22' }, 45576: { s: 'completed', p: 12, e: '2021-12-20' }, 51179: { s: 'completed', p: 12, e: '2023-09-25' }, 55888: { s: 'completed', p: 12, e: '2025-08-17' },
+    22297: { s: 'completed', p: 13, e: '2019-01-10' }, 28701: { s: 'completed', p: 12, e: '2019-01-20' }, 25537: { s: 'completed', p: 1, e: '2019-02-01' } } };
   const { ctx, page, errs } = await open('anime', { 'animeg.progress': rec, 'animeg.pass': 'pw' });
   const c = await page.$eval('#unf', e => ({ hidden: e.hidden, skin: e.dataset.skin, cards: [...e.querySelectorAll('.rc-c')].map(x => x.innerText.replace(/\s+/g, ' ')), ribbon: !!e.querySelector('.rc-ribbon') })).catch(() => null);
   check('رف «يُتبع»: السلسلة التي أكملت مواسمها الأولى وينتظرك ما بعدها', c && !c.hidden && c.skin === 'anime' && c.ribbon && c.cards.some(t => /Mushoku Tensei/.test(t) && /الموسم الثالث ينتظرك/.test(t)), c);
+  // فيلم Unlimited Blade Works (2010) قبل مسلسله في الخط الرئيسي لا يُعدّ مع ثلاثية Heaven's Feel بعده
+  check('والفيلم بترتيبه بين أفلامه المتجاورة: «توقفت بعد الفيلم الأول، الفيلم الثاني ينتظرك» في Heaven\'s Feel', c?.cards.some(t => /Fate\/stay night/.test(t) && /توقفت بعد الفيلم الأول/.test(t) && /الفيلم الثاني ينتظرك/.test(t)), c?.cards);
   await page.click('#unf .rc-c'); await page.waitForTimeout(900);
   const a = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { k: b.querySelector('.rc-k')?.innerText, parts: b.querySelectorAll('.rc-p').length, av: !!b.querySelector('.rc-who .rc-av img'), mono: b.querySelector('.rc-who li:nth-child(2) .rc-av')?.dataset.l }; });
   check('«ما سبق» بأجزائه الأربعة، ورسم الشخصية في «تذكّر» وحرف من لا رسم له', a.k === 'ما سبق' && a.parts === 4 && a.av && a.mono === 'S', a);
