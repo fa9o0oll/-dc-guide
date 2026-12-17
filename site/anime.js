@@ -222,7 +222,10 @@ function renderSky() { $('#tally').innerHTML = tallyHTML(); $('#now').innerHTML 
 // ---------- «لم تكتمل» (E120): سلسلة أكملت فيها جزءاً من قصتها الرئيسية وينتظرك بعده موسم أو فيلم منها لم تكمله ولم تتركه، وما وضعته «معلّقاً»
 // بعد حلقات منه. وما تشاهده الآن من السلسلة مكانه «أكمل المشاهدة». ولكلٍّ «ما فات» (site/recap.js): ملخص كل جزء أكملته، وما تحتاجه قبل الذي ينتظرك
 const UNF_T = new Set(['TV', 'ONA', 'Movie']);
-const labOf = (M, a) => { const s = M.season.get(a.id); return s ? (s.part ? `الجزء ${ord(s.part)} من الموسم ${ord(s.s)}` : `الموسم ${ord(s.s)}`) : noun(a)[0]; };
+const labOf = (M, a) => { const s = M.season.get(a.id); if (s) return s.part ? `الجزء ${ord(s.part)} من الموسم ${ord(s.s)}` : `الموسم ${ord(s.s)}`;
+  // الفيلم في الخط الرئيسي بترتيبه بين أفلامه («الفيلم الثاني»)، لا «فيلم» وحدها: «توقفت بعد فيلم، فيلم ينتظرك» لا تقول شيئاً
+  if (a.type === 'Movie') { const mv = (M.lines[0]?.ids || []).filter(id => D.by.get(id)?.type === 'Movie'), i = mv.indexOf(a.id); if (i >= 0) return mv.length > 1 ? `الفيلم ${ord(i + 1)}` : 'الفيلم'; }
+  return noun(a)[0]; };
 const partMeta = a => [title(a), a.eps > 1 ? nEps(a.eps) : '', a.y].filter(Boolean).join(' · ');
 function unfWorld(w, any) { const M = model(w, D.by), main = (M.lines[0]?.ids || []).filter(id => D.by.has(id)); if (main.length < 2) return null;
   if (!any && (w.story || w.ids).some(id => D.by.has(id) && me(id)?.s === 'watching')) return null;

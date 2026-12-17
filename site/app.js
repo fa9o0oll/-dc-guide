@@ -424,7 +424,7 @@ function tvUnf(w, any) { if (!w?.seasons?.length || !w.tmdb) return null; const 
   return { key: 'w:' + w.id, w, season: N, title: w.title, img: w.poster ? img(w.poster, 'w342') : null, bd: w.backdrop ? img(w.backdrop, 'w1280') : null, idle, prog: keys.length ? keys.filter(seen).length / keys.length : 0, parts,
     where: mid ? `توقفت عند الحلقة ${E - 1} من ${sOrd(N)}` : `توقفت بعد ${sOrd(lastS?.n || N - 1)}`,
     next: { n: mid ? `الحلقة ${E} من ${sOrd(N)}` : sOrd(N), short: mid ? `الحلقة ${E}` : `الموسم ${N}`, meta: nrow ? nEpsG(nrow.episodes || 0) : '', src, pk: N > 1 ? 'p' + N : '', mid, cta: mid ? `أكمل من الحلقة ${E}` : `أكمل من ${sOrd(N)}` } }; }
-// عالم متسلسل: ما شاهدته منه بترتيبه (الفيلم جزء، والمسلسل مواسمه)، ثم ما ينتظرك. ويُطلب ملخص آخر ستة أجزاء وحدها (العوالم الكبيرة تطول)
+// عالم متسلسل: ما شاهدته منه بترتيبه (الفيلم جزء، والمسلسل مواسمه)، ثم ما ينتظرك. ويُطلب ملخص كل ما شاهدته منه، ولو كان بعد ما ينتظرك («وهذا ما فاتك»)
 function uniUnf(u) { if (!u.serial) return null; const steps = D.placements.filter(p => p.universe === u.id).sort((a, b) => a.position - b.position), n = nextIn(u.id);
   if (!n.started || !['next', 'gap'].includes(n.how) || !n.x || noUnf().includes(u.id)) return null;
   // كل ما شاهدته من العالم بترتيبه، قبل ما ينتظرك وبعده، ويُطلب ملخصه كله
@@ -435,7 +435,7 @@ function uniUnf(u) { if (!u.serial) return null; const steps = D.placements.filt
   if (!parts.length) return null; const xw = D.works.get(n.x.p.work); if (!xw) return null;
   const film = xw.kind === 'film', t = Math.max(0, ...steps.filter(p => statusOf(p) === 'watched').map(p => lastMark(p.work)));
   return { key: 'u:' + u.id, u, x: n.x, title: u.name, kicker: SKIN_G === 'fate' ? 'ما سبق' : 'في الأعداد السابقة', img: xw.poster ? img(xw.poster, 'w342') : null, bd: xw.backdrop ? img(xw.backdrop, 'w1280') : null,
-    vars: themeVars(u.id), idle: t ? (Date.now() - t) / 864e5 : null, prog: n.total ? n.done / n.total : 0, parts, where: `شاهدت ${cnt(n.done, 'work')} من ${u.name}`,
+    vars: themeVars(u.id), idle: t ? (Date.now() - t) / 864e5 : null, prog: n.total ? n.done / n.total : 0, parts, where: `شاهدت ${n.done === 1 ? 'عملاً واحداً' : cnt(n.done, 'work', true)} من ${u.name}`,
     next: { n: xw.title, short: xw.title, t: xw.title, meta: xw.year || '', src: (film ? 'm' : 't') + xw.tmdb, pk: film ? 'p' : (n.x.p.season > 1 ? 'p' + n.x.p.season : ''), after: film ? after.slice(-12) : undefined, cut: gap ? 'وهذا ما فاتك' : undefined, cta: `افتح بطاقة ${xw.title}` } }; }
 function unfAll() { const out = [], seenW = new Set();
   for (const u of D.universes) { const it = uniUnf(u); if (it) out.push(it); }
