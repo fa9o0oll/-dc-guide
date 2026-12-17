@@ -125,14 +125,14 @@ async function groupCtx(g) { if (GCTX.has(g)) return GCTX.get(g); const m = new 
     for (const [pid, t, d] of await net(`c${col}`, async () => ((await tm(`/collection/${col}`)).parts || []).map(p => [p.id, p.title, p.release_date || ''])) || []) put('m' + pid, t, d || null, null, 'film'); }
   const unis = new Set([...g.keys.flatMap(k => [...(GUIDE.get(k)?.u || [])]), ...(g.uni || [])]);   // uni: عوالم أخرى تغطيها موسوعته (موسوعة MCU فيها مسلسلات Marvel Television)
   for (const [k, w] of GUIDE) if ([...w.u].some(u => unis.has(u))) put(k, w.t, FBY.get(k)?.date || null, w.y, w.kind);
-  const { list, byTag, pre, one } = tagWorks([...m.values()].map(w => ({ ...w, al: ALIAS.get(w.k) || [], seen: seenKey(w.k), d0: w.d || (w.y ? `${w.y}-01-01` : null), d1: w.d || (w.y ? `${w.y}-12-31` : null) })));
+  const { list, byTag, pre, one, alias } = tagWorks([...m.values()].map(w => ({ ...w, al: ALIAS.get(w.k) || [], seen: seenKey(w.k), d0: w.d || (w.y ? `${w.y}-01-01` : null), d1: w.d || (w.y ? `${w.y}-12-31` : null) })));
   const un = list.filter(w => !w.seen), back = (d, n) => new Date(Date.parse(d) - n * 864e5).toISOString().slice(0, 10), soon = back(TODAY, 120);
   const first = ws => ws.length ? ws.map(w => back(w.d0 || TODAY, 365)).sort()[0] : null;
   // أسماء الشخصيات: في ملخصات المجموعة، وعناوين صفحاتها وأسماؤها الأخرى في الموسوعة، وما كان من أسماء أعمالها صفحةَ شخصية فيها أو صفحة توضيح
   // («Black Widow»، «Iron Man»): اسم عمل هو اسم شخصية لا يدل وحده على عمله (rankFilm)
   const names = [...new Set(g.keys.flatMap(k => { const d = good.find(x => x.key === k)?.doc; return d ? [d, ...Object.values(d.s || {})].flatMap(p => p ? namesOf(p) : []) : []; }))];
   const chars = new Set(names.flatMap(nameKeys)), cast = await castSet(g.keys);
-  const ctx = { list, byTag, pre, one, chars, cast, gen: g.genRe, guard: first(un), lag: first(un.filter(w => !w.d1 || w.d1 >= soon)) }; GCTX.set(g, ctx);
+  const ctx = { list, byTag, pre, one, alias, chars, cast, gen: g.genRe, guard: first(un), lag: first(un.filter(w => !w.d1 || w.d1 >= soon)) }; GCTX.set(g, ctx);
   for (const pg of Object.values(await wikiPagesFor(g, names, ctx))) for (const x of [pg.t, ...(pg.rd || [])].flatMap(nameKeys)) chars.add(x);
   const titles = [...new Set(list.flatMap(w => { const t = String(w.t).replace(/^(?:the|a|an)\s+/i, ''); return [w.t, t]; }))], d = wikiStore(g.w);
   await wikiPagesFor({ ...g, v: ['{n}'], catRe: null }, titles);

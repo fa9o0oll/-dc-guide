@@ -70,7 +70,7 @@ export function workTags(title, year = null) { const w0 = words(title), w = unbr
   if (year) { for (const j of [...full]) if (!/(?:19|20)\d\d$/.test(j)) full.add(j + year); for (const i of [...ini]) if (!/\d$/.test(i)) ini.add(i + year); }
   return { full: [...full], ini: [...ini] }; }
 // works: [{ k, t, y, al, ... }] → { list: [{ ...work, tags }], byTag: Map(علامة → العمل)، pre }. والاسم الآخر (al) بكلماته وحدها، بلا حروفه الأولى («Snyder Cut» لا «sc»)
-export function tagWorks(works) { const all = works.map(w => { const tg = workTags(w.t, w.y); for (const a of w.al || []) { const x = workTags(a), j = words(a).join(''); tg.full.push(...x.full, ...(j.length >= 2 ? [j] : [])); } return { ...w, tg: { full: [...new Set(tg.full)], ini: [...new Set(tg.ini)] } }; }), own = new Map(), inis = new Map();
+export function tagWorks(works) { const alias = new Set(); const all = works.map(w => { const tg = workTags(w.t, w.y); for (const a of w.al || []) { const x = workTags(a), j = words(a).join(''); tg.full.push(...x.full, ...(j.length >= 2 ? [j] : [])); if (j.length >= 2) alias.add(j); } return { ...w, tg: { full: [...new Set(tg.full)], ini: [...new Set(tg.ini)] } }; }), own = new Map(), inis = new Map();
   for (const w of all) { for (const t of [...w.tg.full, ...w.tg.ini]) (own.get(t) || own.set(t, new Set()).get(t)).add(w.k); for (const t of w.tg.ini) inis.set(t, w.k); }
   const byTag = new Map();
   for (const w of all) { const ok = t => own.get(t).size === 1; w.tags = [...w.tg.full.filter(ok), ...w.tg.ini.filter(t => ok(t) && ![...inis].some(([u, k]) => k !== w.k && u !== t && u.startsWith(t)))]; delete w.tg; for (const t of w.tags) byTag.set(t, w); }
@@ -78,7 +78,7 @@ export function tagWorks(works) { const all = works.map(w => { const tg = workTa
   const keys = [...byTag.keys()], pre = new Set(keys.filter(t => keys.some(u => u !== t && u.startsWith(t) && byTag.get(u) !== byTag.get(t))));
   // اسم عمل من كلمة واحدة («Joker»، «Venom»، «Jigsaw») اسم شخصية في الغالب
   const one = new Set(all.map(w => words(w.t)).map(x => STOP.has(x[0]) ? x.slice(1) : x).filter(x => x.length === 1).map(x => x[0]));
-  return { list: all, byTag, pre, one }; }
+  return { list: all, byTag, pre, one, alias }; }
 // كلمات الاسم كما في الملف: «AvengersEndgame38» ثلاث، و«WW84» اثنتان، و«Steve_Trevor-WW84.png» أربع
 const toks = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/['’]/g, '').split(/[^A-Za-z0-9]+/)
   .flatMap(x => x.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2').replace(/(\d)([A-Za-z])/g, '$1 $2').split(' ')).filter(Boolean);
@@ -89,7 +89,8 @@ export function tagsIn(s, byTag) { const T = toks(s), L = T.map(x => x.toLowerCa
 const years = s => new Set(toks(s).filter(x => /^(?:19|20)\d\d$/.test(x)).map(Number));
 // علامة يُعتمد عليها: الاختصار القصير (ثلاثة أحرف فأقل بلا سنة) بحروف كبيرة كما تُكتب الاختصارات («JL»، لا «am» في «I am Groot»)
 const sure = h => h.up || h.t.replace(/\d/g, '').length > 3 || /(?:19|20)\d\d$/.test(h.t);
-// واختصار قصير بجانبه اختصار لا نعرفه ليس دليلاً («TF&TWS» هو The Falcon and the Winter Soldier، لا The Winter Soldier)
+// واختصار قصير بجانبه اختصار لا نعرفه ليس دليلاً («TF&TWS» هو The Falcon and the Winter Soldier، لا The Winter Soldier)، ولا اختصار من حرفين
+// إلا ما كُتب في alias («JL»، «CC»): «BW» في «Howard Stark BW» أبيض وأسود لا Black Widow
 const ABBR = new Set(['hd', 'hq', 'uk', 'us', 'usa', 'tv', 'dvd', 'imax', 'cgi', 'vfx', 'ost', 'id', 'ep', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xl', 'dx', 'mr', 'dr', 'ms', 'jr', 'sr']);
 const lone = (s, hits) => { const T = toks(s), used = new Set(hits.flatMap(h => Array.from({ length: h.j - h.i }, (_, k) => h.i + k)));
   return T.some((x, i) => !used.has(i) && x.length >= 2 && /^[A-Z]+$/.test(x) && !ABBR.has(x.toLowerCase())); };
@@ -118,13 +119,13 @@ export const actorKey = n => { const w = words(n); return w.length >= 2 || w.joi
 // (need: لا تُقبل إلا بـuntaggedOk)، ولا تُقبل صورة من الصفحة بلا علامة ولا ما لا يحمل اسم الشخصية. وما فيه علامة عمل لم يشاهده يُترك،
 // إلا علامة هي اسم الشخصية نفسها («Hawkeye»، «Venom») فلا تُسقط إلا بسنة العمل أو بأنه مسلسل، ولا تدل على عمل شاهده؛ واسم عمل هو اسم
 // شخصية (من الملخصات، أو كلمة واحدة: «Joker»، «Jigsaw») لا يدل على عمله إلا بسنته في الملف («Bruce Wayne Joker 2019»). وصورة الصندوق بلا علامة: في صفحة تسمّي تصنيفاتها أعمالاً شاهدها كلها (trust).
-export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), one = new Set(), chars = new Set(), skip = null, deny = null, gen = null } = {}) {
+export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), one = new Set(), alias = new Set(), chars = new Set(), skip = null, deny = null, gen = null } = {}) {
   const nm = x => String(x).replace(/\s*\([^)]*\)|\/.*$/g, ''), all = [page.t, ...(page.rd || []), ...names];
   const me = new Set(all.map(x => words(nm(x)).join('')).filter(x => x.length >= 3)), nameToks = new Set(all.flatMap(x => words(nm(x))).filter(x => x.length >= 3 && !STOP.has(x)));
   const cw = list.find(w => w.k === cur), ci = catInfo(page.cats, list, gen), out = [];
   const add = (f, cap, box) => { if (!usable(f, cap, skip, deny && (x => deny(x, me))) || out.some(x => x.f === f)) return; const s = `${cap} ${f}`, hits = tagsIn(s, byTag), ys = years(s);
     for (const h of hits) if (!h.w.seen && (!me.has(h.t) || (h.w.y && ys.has(h.w.y)) || (h.w.kind === 'series' && /series|season|episode|\btv\b|\bs\d{1,2}\b/i.test(s)))) return;
-    const odd = lone(s, hits), pos = [...new Set(hits.filter(h => h.w.seen && !me.has(h.t) && (!(chars.has(h.t) || one.has(h.t)) || ys.has(h.w.y)) && sure(h) && !(odd && h.t.replace(/\d/g, '').length <= 4) && !(h.w.y && ys.size && !ys.has(h.w.y))).map(h => h.w))];
+    const odd = lone(s, hits), pos = [...new Set(hits.filter(h => h.w.seen && !me.has(h.t) && (!(chars.has(h.t) || one.has(h.t)) || ys.has(h.w.y)) && sure(h) && (h.t.replace(/\d/g, '').length >= 3 || alias.has(h.t)) && !(odd && h.t.replace(/\d/g, '').length <= 4) && !(h.w.y && ys.size && !ys.has(h.w.y))).map(h => h.w))];
     let sc = 0;
     if (pos.some(w => w.k === cur)) sc = 3;
     else if (pos.length) { const d = Date.parse(cw?.d0 || '2100-01-01'); sc = 2 + 0.5 * Math.max(...pos.map(w => { const x = Date.parse(w.d0 || '2100-01-01'); return x <= d ? 1 - Math.min(1, (d - x) / 3e11) : 0.5 - Math.min(0.5, (x - d) / 6e11); })); }

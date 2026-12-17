@@ -53,15 +53,15 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
     && pickImage([['', 'Sonya MK1 Render.png'], ['', 'Netflix witcher s4 face.png']], { upto: 3 }) === null, ''); }
 
 // الأفلام والعوالم: من أي عمل الصورة؟ (اسم العمل في الملف، وتصنيفات الصفحة)
-{ const { list, byTag } = tagWorks([{ k: 'm297762', t: 'Wonder Woman', y: 2017, seen: true, d0: '2017-06-02', kind: 'film' }, { k: 'm464052', t: 'Wonder Woman 1984', y: 2020, seen: false, d0: '2020-12-16', kind: 'film' },
-    { k: 'm141052', t: 'Justice League', y: 2017, seen: true, d0: '2017-11-17', kind: 'film' }, { k: 'm9312', t: 'Mortal Kombat', y: 1995, seen: false, d0: '1995-08-18', kind: 'film' }, { k: 'm460465', t: 'Mortal Kombat', y: 2021, seen: true, d0: '2021-04-23', kind: 'film' },
+{ const { list, byTag, alias } = tagWorks([{ k: 'm297762', t: 'Wonder Woman', y: 2017, seen: true, d0: '2017-06-02', kind: 'film' }, { k: 'm464052', t: 'Wonder Woman 1984', y: 2020, seen: false, d0: '2020-12-16', kind: 'film' },
+    { k: 'm141052', t: 'Justice League', y: 2017, seen: true, d0: '2017-11-17', kind: 'film', al: ['JL'] }, { k: 'm9312', t: 'Mortal Kombat', y: 1995, seen: false, d0: '1995-08-18', kind: 'film' }, { k: 'm460465', t: 'Mortal Kombat', y: 2021, seen: true, d0: '2021-04-23', kind: 'film' },
     { k: 'm931285', t: 'Mortal Kombat II', y: 2026, seen: false, d0: '2026-05-15', kind: 'film' }, { k: 'm299534', t: 'Avengers: Endgame', y: 2019, seen: true, d0: '2019-04-26', kind: 'film' }, { k: 'm24428', t: 'The Avengers', y: 2012, seen: true, d0: '2012-05-04', kind: 'film' },
     { k: 't88329', t: 'Hawkeye', y: 2021, seen: false, d0: '2021-11-24', kind: 'series' }]);
   const at = s => tagsIn(s, byTag).map(h => h.w.k).join();
   check('علامة العمل في اسم الملف: الأطول يغلب ما في داخله، واسم مشترك بلا سنته لا يدل', at('Steve Trevor - WW84.png') === 'm464052' && at('JL Wonder Woman.jpg') === 'm141052,m297762' && at('Wonder Woman 1984 poster.jpg') === 'm464052'
     && at('Mortal Kombat 2021 Scorpion character poster.jpg') === 'm460465' && at('Mortal Kombat II Character Posters 05.jpg') === 'm931285' && at('Mortal-kombat-poster.jpg') === '' && at('AvengersEndgame38.png') === 'm299534' && at('Avengers-movie-screencaps com-335.png') === 'm24428',
     ['Steve Trevor - WW84.png', 'JL Wonder Woman.jpg', 'Wonder Woman 1984 poster.jpg', 'Mortal Kombat 2021 Scorpion character poster.jpg', 'Mortal Kombat II Character Posters 05.jpg', 'Mortal-kombat-poster.jpg', 'AvengersEndgame38.png', 'Avengers-movie-screencaps com-335.png'].map(at));
-  const ctx = { cur: 'm297762', list, byTag }, pg = (t, cats, tabs, im = [], rd = []) => ({ t, cats, tabs, im, rd }), top = (p, n, c = ctx) => rankFilm(p, n, c)[0]?.f || null;
+  const ctx = { cur: 'm297762', list, byTag, alias }, pg = (t, cats, tabs, im = [], rd = []) => ({ t, cats, tabs, im, rd }), top = (p, n, c = ctx) => rankFilm(p, n, c)[0]?.f || null;
   check('ولا حرق: صورة من فيلم لم يشاهده تُترك (Steve Trevor في Wonder Woman 1984)، وصورة من فيلم شاهده تُقبل (Diana في Justice League)، واسم الشخصية لا يدل على الفيلم الذي يحمل اسمها',
     top(pg('Steve Trevor', ['Wonder Woman (film) Characters', 'Wonder Woman 1984 Characters'], [['', 'Steve Trevor - WW84.png']], ['Trevor handcuffs Max Lord.jpg']), ['Steve Trevor']) === null
     && top(pg('Wonder Woman', ['Wonder Woman (film) Characters', 'Wonder Woman 1984 Characters'], [['Wonder Woman', 'JL Wonder Woman.jpg'], ['Diana Prince', 'Wonder Woman.jpg']], [], ['Diana Prince']), ['Diana Prince']) === 'JL Wonder Woman.jpg'
@@ -94,11 +94,12 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
     && pickImage([['', 'Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg']], { deny: f => actorIn(f, cast) }) === null, ''); }
 
 // مسلسل من عالم في الدليلين: صورة فيها اسم عمل آخر لم يشاهده تُترك («Rick Flag, Sr (PM2)»، «Darcy Lewis - WandaVision»)، واسم المسلسل نفسه يدل، وموسمها من اسمها
-{ const { list, byTag, pre } = tagWorks([{ k: 't219543', t: 'Creature Commandos', y: 2024, seen: true, d0: '2024-12-05', kind: 'series' }, { k: 't110492', t: 'Peacemaker', y: 2022, seen: false, d0: '2022-01-13', kind: 'series', al: ['PM1', 'PM2'] },
+{ const { list, byTag, pre, alias } = tagWorks([{ k: 't219543', t: 'Creature Commandos', y: 2024, seen: true, d0: '2024-12-05', kind: 'series', al: ['CC'] }, { k: 't110492', t: 'Peacemaker', y: 2022, seen: false, d0: '2022-01-13', kind: 'series', al: ['PM1', 'PM2'] },
     { k: 't91363', t: 'What If...?', y: 2021, seen: true, d0: '2021-08-11', kind: 'series' }, { k: 't85271', t: 'WandaVision', y: 2021, seen: false, d0: '2021-01-15', kind: 'series' }]);
-  const ctx = { cur: 't219543', list, byTag, pre }, pg = (t, tabs, im = []) => ({ t, cats: [], tabs, im, rd: [] });
+  const ctx = { cur: 't219543', list, byTag, pre, alias }, pg = (t, tabs, im = []) => ({ t, cats: [], tabs, im, rd: [] });
   const r1 = rankFilm(pg('Rick Flag, Sr.', [['', 'Rick Flag, Sr (PM2).jpg']]), ['Rick Flag Sr.'], ctx), r2 = rankFilm(pg('Circe', [['', 'Circe profile - CC.png']]), ['Circe'], ctx), r3 = rankFilm(pg('Darcy Lewis', [['', 'Darcy Lewis - WandaVision.jpg']]), ['Darcy Lewis'], { ...ctx, cur: 't91363' });
   check('مسلسل من عالم: لا صورة باسم عمل لم يشاهده منه، وصورة باسمه هو منه', r1.length === 0 && r2[0]?.cur === true && r2[0].s >= 3 && r3.length === 0, [r1, r2, r3]);
+  { const t = tagWorks([{ k: 'm497698', t: 'Black Widow', y: 2021, seen: true, kind: 'film' }]); check('اختصار من حرفين ليس دليلاً إلا في alias («Howard Stark BW»)', rankFilm(pg('Howard Stark', [], ['Howard Stark BW.png']), ['Howard Stark'], { cur: 'm1', ...t }).length === 0, ''); }
   check('موسم الصورة من تبويبها أو اسمها أو اسم حلقة فيها', fileSeason('Season 2', 'a.jpg').s === 2 && fileSeason('', 'What If S3 Thor.png').s === 3 && fileSeason('', 'Bonnie5.jpg').w === 5 && fileSeason('', 'Halt & Catch Fire 10.jpg', epTitles([{ n: 4, episodes: [{ name: 'Halt & Catch Fire' }] }])).s === 4, ''); }
 
 // ---------- البناء بصوره، بلا شبكة
