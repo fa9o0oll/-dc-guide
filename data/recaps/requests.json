@@ -187,6 +187,163 @@
    "title": "Yi Ren Zhi Xia 3: Rushi Pian",
    "p": "anime",
    "at": "2026-12-16T11:41:16.260Z"
+  },
+  {
+   "k": "m246355",
+   "need": [
+    "s"
+   ],
+   "title": "Saw",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m176",
+   "need": [
+    "s"
+   ],
+   "title": "Saw",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m951491",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m246355",
+    "m176"
+   ],
+   "title": "Saw X",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m405774",
+   "need": [
+    "s"
+   ],
+   "title": "Bird Box",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m805320",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m405774"
+   ],
+   "title": "Bird Box Barcelona",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m460465",
+   "need": [
+    "s"
+   ],
+   "title": "Mortal Kombat",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m931285",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m460465"
+   ],
+   "title": "Mortal Kombat II",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m41592",
+   "need": [
+    "s"
+   ],
+   "title": "StreetDance 3D",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m85373",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m41592"
+   ],
+   "title": "StreetDance 2",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m308531",
+   "need": [
+    "s"
+   ],
+   "title": "Teenage Mutant Ninja Turtles: Out of the Shadows",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m614930",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m308531"
+   ],
+   "title": "Teenage Mutant Ninja Turtles: Mutant Mayhem",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m390043",
+   "need": [
+    "s"
+   ],
+   "title": "The Hitman's Bodyguard",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m522931",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m390043"
+   ],
+   "title": "Hitman's Wife's Bodyguard",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m502356",
+   "need": [
+    "s"
+   ],
+   "title": "The Super Mario Bros. Movie",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
+  },
+  {
+   "k": "m1226863",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m502356"
+   ],
+   "title": "The Super Mario Galaxy Movie",
+   "p": "films",
+   "at": "2026-12-17T02:26:57.773Z"
   }
  ]
 }
