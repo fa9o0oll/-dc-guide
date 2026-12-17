@@ -103,17 +103,20 @@ export const epsOf = p => Array.isArray(p?.sum) ? [...new Set(p.sum.flatMap(b =>
 // الأسماء اللاتينية في المشاهد بالصيغة «الاسم العربي» (Latin Name): [[اللاتيني، العربي]] بترتيب ورودها
 export const namesIn = text => [...String(text || '').matchAll(/«([^«»]{1,40})»\s*\(([^()]{2,60})\)/g)].map(m => [m[2].trim(), m[1].trim()]).filter(([l]) => /\p{Script=Latin}/u.test(l));
 // مفتاح المطابقة: بلا علامات ولا ترتيب، وحروف المد في الرومنة اليابانية واحدة (Tohsaka = Toosaka = Tosaka، Souichirou = Soichiro)
-const fold = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)/g, ' ').replace(/[’'`]/g, '')
+// وما بين قوسين بحروف غير لاتينية يسقط («Saber (セイバー)» = Saber)، وما بحروف لاتينية يبقى جزءاً من الاسم («EMIYA (Assassin)» غير EMIYA)، والحرف الواحد لا يُعدّ كلمة («U.A.»)
+const fold = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\(([^)]*)\)/g, (m, x) => /[a-z]/.test(x) ? ` ${x} ` : ' ').replace(/[’'`]/g, '')
   .replace(/ou/g, 'o').replace(/oh(?![aeiou])/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim();
-const toks = s => fold(s).split(' ').filter(Boolean), nk = s => toks(s).sort().join(' ');
+const toks = s => fold(s).split(' ').filter(x => x.length > 1), nk = s => toks(s).sort().join(' ');
 // list: [{ n: الاسم الكامل، f: الاسم الأول، a: [أسماء أخرى]، u: الرسم }]. المطابقة بدرجات، والدرجة لا تُقبل إلا بشخصية واحدة:
-// الاسم الكامل، ثم اسم آخر له («Saber» لـArtoria Pendragon)، ثم الاسم الأول وحده («Taiga»)، ثم اسم من كلمتين فأكثر كله في اسمه الكامل
-// أو في اسم آخر له («Present Mic» في «Voice Hero: Present Mic»). واسم العائلة وحده لا يُطابق («Emiya» اثنان، و«Ryuudou» معبد لا شخصية)
+// الاسم الكامل، ثم اسم آخر له («Saber» لـArtoria Pendragon)، ثم الاسم الأول وحده («Taiga»)، ثم اسم من كلمتين فأكثر كله في اسمه الكامل،
+// أو بترتيبه متصلاً في اسم آخر له («Present Mic» في «Voice Hero: Present Mic»، لا «All For One» في «Second Generation One For All User»).
+// واسم العائلة وحده لا يُطابق («Emiya» اثنان، و«Ryuudou» معبد لا شخصية). واسم كُتب معه لقبه بين قوسين («Toya Todoroki (Dabi)») يُطابق بدونه أيضاً
 export function matchChar(name, list) { const k = nk(name), t = toks(name); if (!k) return null;
-  const one = f => { const hit = list.filter(f); return hit.length === 1 ? hit[0] : null; }, at = f => list.some(f), all = s => t.every(x => toks(s).includes(x));
+  const one = f => { const hit = list.filter(f); return hit.length === 1 ? hit[0] : null; }, at = f => list.some(f);
+  const all = s => t.every(x => toks(s).includes(x)), run = s => ` ${toks(s).join(' ')} `.includes(` ${t.join(' ')} `);
   for (const f of [c => nk(c.n) === k, c => (c.a || []).some(a => nk(a) === k), c => t.length === 1 && c.f && nk(c.f) === k,
-    c => t.length > 1 && (all(c.n) || (c.a || []).some(all))]) if (at(f)) return one(f);
-  return null; }
+    c => t.length > 1 && (all(c.n) || (c.a || []).some(run))]) if (at(f)) return one(f);
+  const bare = String(name).replace(/\([^)]*\)/g, ' ').trim(); return bare && bare !== String(name).trim() ? matchChar(bare, list) : null; }
 // كل اسم في نص الجزء يحتاج صورة (مشاهده و«تذكّر» وشخصيات c)، بترتيب وروده
 export const namesOf = p => !p ? [] : [...new Set([...(Array.isArray(p.sum) ? p.sum.flatMap(b => [...namesIn(b.p).map(x => x[0]), ...(b.c || [])]) : namesIn(p.sum).map(x => x[0])),
   ...namesIn(p.pre?.at).map(x => x[0]), ...(p.pre?.who || []).map(w => w[0])])];

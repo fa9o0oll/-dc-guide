@@ -115,12 +115,12 @@ async function animeMedia(r) { const id = r.id, m = {}, e = read(`site/anime/dat
       return k && /^[\w-]{6,20}$/.test(k) ? [{ k, n: 'Trailer', y: 'Trailer' }] : []; }); if (t?.length) m.v = t; }
   // رسوم الشخصيات بأسمائها كما كُتبت في الملخص (E121): من قائمة AniList بأسمائها الأخرى، وإلا قائمة MyAnimeList كما كانت
   const chl = r.doc.pre?.who?.length || r.doc.sum ? await net(`a${id}/chl`, () => alChars(id)) : null, mine = chl?.length ? charsFor(r.doc, asChars(chl)) : null;
-  // وما لم تعرفه قائمته يُبحث عنه في سلسلته (حتى ثمانين اسماً جديداً في البناء، وما بُحث عنه لا يُعاد)
-  if (mine && OFF) Object.assign(mine, Object.fromEntries(Object.entries(cache[`a${id}/chx`] || {}).filter(([n, u]) => u && namesOf(r.doc).includes(n))));
-  else if (mine) { const wid = ABY.get(id)?.w, world = new Set(ANIME?.worlds?.find(w => w.id === wid)?.ids || [id]), had = { ...(cache[`a${id}/chx`] || {}) }, got = {};
+  // وما لم تعرفه قائمته يُبحث عنه في سلسلته (حتى ثمانين اسماً جديداً في البناء، وما بُحث عنه لا يُعاد؛ chx2 بقواعد المطابقة الأدق: لا «U.A.» ولا «EMIYA (Assassin)»)
+  if (mine && OFF) Object.assign(mine, Object.fromEntries(Object.entries(cache[`a${id}/chx2`] || {}).filter(([n, u]) => u && namesOf(r.doc).includes(n))));
+  else if (mine) { const wid = ABY.get(id)?.w, world = new Set(ANIME?.worlds?.find(w => w.id === wid)?.ids || [id]), had = { ...(cache[`a${id}/chx2`] || {}) }, got = {};
     for (const n of namesOf(r.doc).filter(n => !mine[n])) { if (n in had) { got[n] = had[n]; continue; } if (finds >= 80 || alBusy > 3) continue;
       try { finds++; got[n] = await alFind(n, world); } catch { notes.fail++; } }
-    fresh[`a${id}/chx`] = got; for (const [n, u] of Object.entries(got)) if (u) mine[n] = u; }
+    fresh[`a${id}/chx2`] = got; for (const [n, u] of Object.entries(got)) if (u) mine[n] = u; }
   if (mine && Object.keys(mine).length) m.ch = mine;
   else if (r.doc.pre?.who?.length || r.doc.sum) { const ch = await net(`a${id}/ch`, async () => { let l;
       try { l = ((await jikan(`/anime/${id}/characters`))?.data || []).filter(c => c.role === 'Main' || c.role === 'Supporting').map(c => [c.character?.name || '', c.character?.images?.webp?.image_url || c.character?.images?.jpg?.image_url || '']); }

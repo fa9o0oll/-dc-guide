@@ -216,8 +216,9 @@ const epsList = list => `<ol class="rc-eps">${list.map(e => `<li>${e.still ? `<b
 // رسم كل شخصية عند أول ذكر لها في القارئ بالصيغة «الاسم العربي» (Latin Name)، ومعه من سمّاهم المشهد في c للحظاتهم المهمة (خطف، موت، عودة)،
 // كلٌّ باسمه العربي، ومجموعتها في المكبّر وحدها. ورسوم الأنمي وحدها: لا صور لممثلين
 const NAMES = /«([^«»]{1,40})»\s*\(([^()]{2,60})\)/g;
+// والرسم الواحد مرة: اسم آخر لشخصية ظهرت («Quagmire» لرودِيوس) لا يكرر رسمها، ونسخ شخصية واحدة في مشهد (نسخ Hantengu) رسم واحد
 function faces(b, m, X) { const ch = m.ch || {}, out = [];
-  const add = (la, an, force) => { const k = nkey(la), u = ch[la] || X.chars.get(k); if (!u || out.some(f => f.k === k) || (!force && X.seen.has(k))) return; X.seen.add(k); out.push({ k, la, an: an || X.names.get(k) || '', u }); };
+  const add = (la, an, force) => { const k = nkey(la), u = ch[la] || X.chars.get(k); if (!u || out.some(f => f.k === k || f.u === u) || (!force && (X.seen.has(k) || X.seen.has(u)))) return; X.seen.add(k); X.seen.add(u); out.push({ k, la, an: an || X.names.get(k) || '', u }); };
   for (const [, an, la] of String(b.p || '').matchAll(NAMES)) { X.names.set(nkey(la), an.trim()); add(la.trim(), an.trim(), false); }
   for (const la of b.c || []) add(la, '', true);
   return out.length ? `<ul class="rc-faces" data-zoom-set aria-label="في هذا المشهد">${out.slice(0, 6).map(f => `<li><button type="button" class="rc-face" data-zoom data-zoom-title="${esc(f.an ? `${f.an} (${f.la})` : f.la)}"><img alt="" loading="lazy" decoding="async" src="${esc(f.u)}"></button><b>${f.an ? ar(f.an) : `<bdi dir="ltr">${esc(f.la)}</bdi>`}</b></li>`).join('')}</ul>` : ''; }
