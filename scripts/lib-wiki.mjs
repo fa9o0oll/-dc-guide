@@ -57,6 +57,7 @@ const usable = (f, cap = '', skip = null, deny = null) => !!f && /\.(?:jpe?g|png
 // و2021) لا يدل على أحدهما، ولا حروف أولى يبدأ بها اختصار عمل آخر («tmnt» و«tmntoots»، «tdk» و«tdkr»)، والأطول في الملف يغلب ما في داخله
 // («Wonder Woman 1984» لا «Wonder Woman»، و«AvengersEndgame38» لا «Avengers»).
 const STOP = new Set(['the', 'a', 'an', 'of', 'and', 'in', 'on', 'at', 'to', 'for', 'from', 'with', 'vs', 'v']);
+const HON = new Set(['mr', 'mrs', 'ms', 'miss', 'dr', 'doctor', 'captain', 'king', 'queen', 'prince', 'princess', 'lord', 'lady', 'sir', 'general', 'agent', 'detective', 'officer', 'sergeant', 'uncle', 'aunt', 'professor', 'chief', 'young', 'old', 'little', 'big']);
 const ROMAN = { ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9' }, FILL = new Set(['vol', 'volume', 'chapter', 'part']), BRAND = new Set(['marvels', 'dcs']);
 const words = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 // { full: الأسماء، ini: الحروف الأولى }
@@ -121,7 +122,8 @@ export const actorKey = n => { const w = words(n); return w.length >= 2 || w.joi
 // شخصية (من الملخصات، أو كلمة واحدة: «Joker»، «Jigsaw») لا يدل على عمله إلا بسنته في الملف («Bruce Wayne Joker 2019»). وصورة الصندوق بلا علامة: في صفحة تسمّي تصنيفاتها أعمالاً شاهدها كلها (trust).
 export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), one = new Set(), alias = new Set(), chars = new Set(), skip = null, deny = null, gen = null } = {}) {
   const nm = x => String(x).replace(/\s*\([^)]*\)|\/.*$/g, ''), all = [page.t, ...(page.rd || []), ...names];
-  const me = new Set(all.map(x => words(nm(x)).join('')).filter(x => x.length >= 3)), nameToks = new Set(all.flatMap(x => words(nm(x))).filter(x => x.length >= 3 && !STOP.has(x)));
+  // اسم الشخصية في ملف من صفحتها: اسمها الأول أو اسمها كاملاً، لا اسم العائلة وحده («Janet van Dyne» في صفحة Hope van Dyne)
+  const me = new Set(all.map(x => words(nm(x)).join('')).filter(x => x.length >= 3)), nameToks = new Set(all.map(x => words(nm(x)).filter(y => !STOP.has(y) && !HON.has(y))[0]).filter(x => x && x.length >= 3));
   const cw = list.find(w => w.k === cur), ci = catInfo(page.cats, list, gen), out = [];
   const add = (f, cap, box) => { if (!usable(f, cap, skip, deny && (x => deny(x, me))) || out.some(x => x.f === f)) return; const s = `${cap} ${f}`, hits = tagsIn(s, byTag), ys = years(s);
     for (const h of hits) if (!h.w.seen && (!me.has(h.t) || (h.w.y && ys.has(h.w.y)) || (h.w.kind === 'series' && /series|season|episode|\btv\b|\bs\d{1,2}\b/i.test(s)))) return;
@@ -131,7 +133,7 @@ export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), one =
     else if (pos.length) { const d = Date.parse(cw?.d0 || '2100-01-01'); sc = 2 + 0.5 * Math.max(...pos.map(w => { const x = Date.parse(w.d0 || '2100-01-01'); return x <= d ? 1 - Math.min(1, (d - x) / 3e11) : 0.5 - Math.min(0.5, (x - d) / 6e11); })); }
     else if (box && !ci.bad) sc = 1;
     if (!sc) return;
-    const named = toks(f).some(x => nameToks.has(x.toLowerCase())) || [...nameToks].some(x => x.length >= 5 && words(f).join('').includes(x));
+    const named = toks(f).some(x => nameToks.has(x.toLowerCase())) || [...nameToks, ...me].some(x => x.length >= 5 && words(f).join('').includes(x));
     if (!box && !named) return;
     out.push({ f, s: sc + (box ? 0.2 : 0) + (named ? 0.1 : 0) + (/poster|promo|profile|still|portrait|infobox|character/i.test(f) ? 0.05 : 0), box, cap, cur: pos.some(w => w.k === cur), need: sc < 2, catted: ci.trust }); };
   for (const [cap, f] of page.tabs || []) add(f, cap, true);
