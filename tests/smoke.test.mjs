@@ -349,7 +349,27 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
       const sentImp = () => [[LW.id, 'watched'], ['m990001', 'watched'], [LN.id, 'next']].every(([i, st]) => calls.some(c => c[0] === '/sync' && c[1]?.edits?.some(e => e.id === i && e.s === st)));
       for (let i = 0; i < 80 && !sentImp(); i++) await page.waitForTimeout(100);
       check('وما عُلّم بالاستيراد يصل الخادم أيضاً، فيصل دليلَي DC ومارفل ما فيهما من أفلام (E95)', sentImp(), calls.filter(c => c[0] === '/sync').map(c => (c[1]?.edits || []).map(e => e.id + ':' + e.s).join(' ')));
-      await page.unroute(base + '/api/add-film'); IMP.push(LW.id, LN.id, 'm990001'); }
+      // وتقييماتك القديمة ويوم كل مشاهدة (E123): من ratings.csv وdiary.csv في الملف نفسه. تُملأ حيث لا تقييم ولا يوم هنا، وما قيّمته هنا يبقى
+      const RA = free.at(-3), DA = free.at(-4), q2 = v => `"${String(v).replace(/"/g, '""')}"`;
+      await page.evaluate(id => { const p = JSON.parse(localStorage.getItem('filmsg.progress')); (p.rate ||= {})[id] = { r: 6 }; localStorage.setItem('filmsg.progress', JSON.stringify(p)); }, LW.id);
+      await page.keyboard.press('Escape'); await page.reload(); await page.waitForSelector('.tk:not([hidden])'); await tap('.top [data-act=acct]'); await page.waitForSelector('#lbx[open] .lbx-on');
+      const sent0 = calls.length, zip2 = mkZip({ 'watched.csv': csvOf([[LW.title, LW.year], [RA.title, RA.year], [DA.title, DA.year]]),
+        'ratings.csv': 'Date,Name,Year,Letterboxd URI,Rating\n' + [[LW, '2.5'], [RA, '3.5'], [DA, '4.5']].map(([f, r]) => `2025-01-01,${q2(f.title)},${f.year},https://boxd.it/x,${r}`).join('\n') + '\n',
+        'diary.csv': 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n' + [[DA, '3', '', '2021-03-04'], [DA, '4', 'Yes', '2024-06-01'], [LW, '2.5', '', '2023-02-02']].map(([f, r, rw, d]) => `${d},${q2(f.title)},${f.year},https://boxd.it/y,${r},${rw},,${d}`).join('\n') + '\n',
+        'deleted/diary.csv': 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2020-01-01,Deleted Two,2002,https://boxd.it/z,5,,,2020-01-01\n' });
+      await page.setInputFiles('#lbx .lbx-file-in', { name: 'letterboxd-fa9o0oll-2026-12-17-12-00-utc.zip', mimeType: 'application/zip', buffer: zip2 });
+      await page.waitForFunction(() => /وصل تقييمك/.test(document.querySelector('#lbx .msg')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+      const L2 = await page.evaluate(() => JSON.parse(localStorage.getItem('filmsg.progress'))), msg2 = await page.textContent('#lbx .msg').catch(() => '');
+      check('تقييماتك القديمة من ملف التصدير (ratings.csv) تصير تقييمك هنا، ويوم أحدث مشاهدة في يومياتك (diary.csv) يومها، وما قيّمته فيه صار «شاهدته»',
+        L2.films[RA.id] === 'watched' && L2.films[DA.id] === 'watched' && cmp(L2.rate?.[RA.id], { r: 7 }) && cmp(L2.rate?.[DA.id], { r: 9, d: '2024-06-01' }), JSON.stringify([L2.films[RA.id], L2.rate?.[RA.id], L2.rate?.[DA.id]]));
+      check('وما قيّمته هنا يبقى كما هو، ويُملأ يومه وحده إن لم يكن', cmp(L2.rate?.[LW.id], { r: 6, d: '2023-02-02' }), JSON.stringify(L2.rate?.[LW.id]));
+      check('ويقال ما وصل وما بقي، وما حذفته هناك (deleted) لا يُؤخذ', /عُلّم «شاهدته» على فيلمين\. وصل تقييمك إلى فيلمين، ويوم مشاهدتك إلى فيلمين\. وفي فيلم واحد تقييمك هنا غير تقييمك هناك، فبقي كما هو/.test(msg2) && !AF.some(x => JSON.stringify(x).includes('Deleted Two')), msg2);
+      const s2 = calls.slice(sent0).find(c => c[0] === '/films/sent' && c[1].kind === 'watched');
+      check('وتقييمك في Letterboxd صار معروفاً للخادم (lb.r)، فلا يعود في ملف الاستيراد إلا ما قيّمته هنا بغيره', !!s2 && cmp(s2[1].r, { [LW.tmdb]: 5, [RA.tmdb]: 7, [DA.tmdb]: 9 }), JSON.stringify(s2?.[1]?.r));
+      const sentR = () => [[RA.id, 7, ''], [DA.id, 9, '2024-06-01'], [LW.id, 6, '2023-02-02']].every(([i, r, d]) => calls.slice(sent0).some(c => c[0] === '/sync' && c[1]?.edits?.some(e => e.id === i && e.s === 'watched' && e.r === r && e.d === d)));
+      for (let i = 0; i < 80 && !sentR(); i++) await page.waitForTimeout(100);
+      check('وما وصل من تقييم ويوم يصل الخادم أيضاً، فيصل دليلَي DC ومارفل وأجهزتك الأخرى', sentR(), calls.slice(sent0).filter(c => c[0] === '/sync').map(c => (c[1]?.edits || []).map(e => `${e.id}:${e.s}:${e.r}:${e.d}`).join(' ')));
+      await page.unroute(base + '/api/add-film'); IMP.push(LW.id, LN.id, 'm990001', RA.id, DA.id); }
     await fits('الأفلام: نافذة Letterboxd'); await page.keyboard.press('Escape'); await page.waitForSelector('#lbx', { state: 'hidden' });
     // ما تعلّمه هنا بعد الربط يصل الخادم بمفتاحه كما هو (m ورقم الفيلم في TMDB)، ويخرج من الانتظار
     const until = async f => { for (let i = 0; i < 80 && !f(); i++) await page.waitForTimeout(100); return !!f(); }, MK = FL.find(f => f.kind === 'movie' && f.poster && !log0[f.id] && f.id !== NEWW.id && f.id !== inCol.id);
@@ -365,7 +385,7 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
     await page.keyboard.press('Escape'); await page.waitForSelector('#lbx', { state: 'hidden' });
     await asOther(11); LBS.boot = false; calls.length = 0; await page.reload(); await page.waitForSelector('.tk:not([hidden])');
     check('وبعد عشر دقائق يسأل وحده حين تُفتح الصفحة، ويبدأ من سجلّه', await until(booted) && calls[0][0] === '/', calls.map(c => c[0]));
-    await page.unroute(base + '/api/accounts**'); await page.evaluate(ids => { const p = JSON.parse(localStorage.getItem('filmsg.progress')); for (const k of ids) delete p.films[k]; localStorage.setItem('filmsg.progress', JSON.stringify(p)); ['accounts.on', 'accounts.q', 'accounts.rev', 'accounts.full', 'animeg.pass'].forEach(k => localStorage.removeItem(k)); }, [NEWW.id, MK.id, ...IMP]);
+    await page.unroute(base + '/api/accounts**'); await page.evaluate(ids => { const p = JSON.parse(localStorage.getItem('filmsg.progress')); for (const k of ids) { delete p.films[k]; if (p.rate) delete p.rate[k]; } localStorage.setItem('filmsg.progress', JSON.stringify(p)); ['accounts.on', 'accounts.q', 'accounts.rev', 'accounts.full', 'animeg.pass'].forEach(k => localStorage.removeItem(k)); }, [NEWW.id, MK.id, ...IMP]);
     await page.reload(); await page.waitForSelector('.tk:not([hidden])'); if (await page.$('[data-act=show-all]')) { await tap('[data-act=show-all]'); await page.waitForTimeout(300); } }
   await tap('[data-act=reset]'); await page.waitForTimeout(250);
   const other = FL.find(f => f.id !== inCol.id && f.kind === 'movie' && f.poster); await tap(`#f-${other.id} .seen`); await page.waitForTimeout(1300);

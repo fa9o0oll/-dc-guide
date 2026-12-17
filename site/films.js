@@ -2,7 +2,7 @@
 // البيانات تُبنى في scripts/build-films.mjs، وخريطة العوالم في scripts/build-worlds.mjs (Wikidata). سجل المشاهدة يُحفظ في المتصفح بالمفتاح filmsg.progress.
 import { initSync, touch as syncTouch, stamps } from './sync.js?v=__BUILD__';
 import { compass, land } from './compass.js?v=__BUILD__'; // «التالي لك» (E115)
-import { accInit, accMark, accSync, accLink, accUnlink, accLinks, accState, accSetPass, accPass, accSent } from './accounts.js?v=__BUILD__';
+import { accInit, accMark, accMarks, accSync, accLink, accUnlink, accLinks, accState, accSetPass, accPass, accSent } from './accounts.js?v=__BUILD__';
 import { cardStack } from './stack.js?v=__BUILD__'; // البطاقة المفتوحة من بطاقة خطوة فوقها، والرجوع إلى التي قبلها (E89)
 import { ar } from './bidi.js?v=__BUILD__';
 import { clock, spoken, left } from './count.js?v=__BUILD__';
@@ -915,7 +915,7 @@ function lbxHTML() { const st = accState(), l = st.links?.letterboxd, on = !!l?.
   return `<h2 id="lbx-h"><bdi dir="ltr">Letterboxd</bdi></h2>
     <p class="hint">ما تسجّله في يومياتك هناك (Log بتاريخ مشاهدة) يصير هنا «شاهدته» وحده، وتقييمك فيه يصير تقييمك هنا، أما علامة «شاهدته» بلا تسجيل فلا يعطيها Letterboxd لأي موقع. ولا يسمح لأي موقع أن يكتب في حسابك، فما تعلّمه هنا يُجهَّز لك في ملف ترفعه إليه بضغطتين، ومعه تقييمك ويوم مشاهدتك إن اخترت «شاهدته اليوم» فيدخل يومياتك.</p>
     ${passF || (on ? `<p class="lbx-on">مربوط بصفحتك <bdi dir="ltr">letterboxd.com/${esc(user)}</bdi> ✓${l.at ? ` · آخر قراءة ${ago(l.at)}` : ''}</p>${err}
-      <div class="lbx-row lbx-old"><p><b>سجلّك كله هناك</b>: صفحة Watched وقائمة المشاهدة لا يعطيهما Letterboxd لأي موقع إلا في ملف «تصدير بياناتك». نزّله من إعداداته، ثم اختره هنا كما نزل، مرة واحدة.</p>
+      <div class="lbx-row lbx-old"><p><b>سجلّك كله هناك</b>: صفحة Watched وقائمة المشاهدة وتقييماتك القديمة ويوم كل مشاهدة في يومياتك لا يعطيها Letterboxd لأي موقع إلا في ملف «تصدير بياناتك». نزّله من إعداداته (تبويب <bdi dir="ltr">Data</bdi>، من متصفح الكمبيوتر)، ثم اختره هنا كما نزل. وما قيّمته هنا يبقى تقييمك.</p>
         <a class="btn sec" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">افتح صفحة التصدير</a>${LB.imp ? `<p class="lbx-imp" role="status">${esc(LB.imp)}</p>` : '<label class="btn pri lbx-pick">اختر الملف<input type="file" class="lbx-file-in" accept=".zip,.csv,application/zip,text/csv"></label>'}</div>
       ${file('watched', pend.watched.length, 'مما شاهدته أو قيّمته هنا ولم يصل Letterboxd', 'افتح صفحة الاستيراد', 'https://letterboxd.com/import/')}
       ${file('next', pend.next.length, 'مما في «سأشاهده» هنا وليس في قائمة المشاهدة هناك', 'افتح قائمة المشاهدة', `https://letterboxd.com/${encodeURIComponent(user)}/watchlist/`)}
@@ -1022,6 +1022,8 @@ function trkBack(svc, fail) { if (svc !== 'trakt') return; setView('tv', true);
 // (letterboxd.com/settings/data). يُختار هنا كما نزل (ZIP، أو watched.csv وحده) مرة واحدة: كل فيلم شاهدته هناك يصير «شاهدته» هنا، وما ليس في
 // القائمة يُضاف إليها (بإيداع واحد في /api/add-film، ويظهر بعد تحديث الموقع بدقائق)، وقائمة المشاهدة «سأشاهده». المطابقة بالاسم والسنة:
 // في القائمة أولاً، ثم TMDB (مطابقة واثقة وحدها). وما جاء منه معروف له، فلا يعود في ملف الاستيراد إليه
+// وتقييماتك القديمة ويوم كل مشاهدة (E123): من ratings.csv (تقييمك اليوم في Letterboxd) وdiary.csv (يومياتك كلها، لا آخرها وحده كما في RSS).
+// ما في الملف من تقييم أو يوم يُملأ حيث لا تقييم ولا يوم هنا، وما قيّمته هنا يبقى كما هو (ويعود إلى Letterboxd في ملف الاستيراد التالي إن اختلف)
 const lbNorm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9؀-ۿ]+/g, ' ').replace(/\b(the|a|an)\b/g, ' ').replace(/\s+/g, ' ').trim();
 // ملف ZIP بلا مكتبة: الفهرس المركزي في آخره، وكل ملف مخزَّن أو مضغوط بـdeflate (DecompressionStream في المتصفح)
 async function zipTexts(buf, want) { const u8 = new Uint8Array(buf), dv = new DataView(buf), dec = new TextDecoder(), out = {};
@@ -1032,25 +1034,35 @@ async function zipTexts(buf, want) { const u8 = new Uint8Array(buf), dv = new Da
     const at = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = u8.subarray(at, at + size);
     out[name] = method === 0 ? dec.decode(raw) : method === 8 ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : ''; }
   return out; }
-// CSV بصيغة Letterboxd (Date,Name,Year,Letterboxd URI): الحقول بين علامتي تنصيص، والفاصلة داخلها
+// CSV بصيغة Letterboxd (Date,Name,Year,Letterboxd URI، وفي ratings وdiary عمود Rating من نصف نجمة إلى 5، وفي diary عمود Watched Date):
+// الحقول بين علامتي تنصيص، والفاصلة داخلها. r أنصاف النجوم من 1 إلى 10 كتقييمك هنا، وwd يوم المشاهدة
 function lbCsv(text) { const rows = []; let row = [], f = '', q = false; text = String(text || '').replace(/^﻿/, '');
   for (let i = 0; i < text.length; i++) { const c = text[i];
     if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
     else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += c; }
   if (f || row.length) { row.push(f); rows.push(row); }
-  const [h, ...rest] = rows.filter(r => r.some(x => x.trim())); if (!h) return []; const ix = k => h.findIndex(x => x.trim().toLowerCase() === k), N = ix('name'), Y = ix('year'); if (N < 0) return [];
-  return rest.map(r => ({ name: (r[N] || '').trim(), year: +(r[Y] || '') || null })).filter(r => r.name); }
+  const [h, ...rest] = rows.filter(r => r.some(x => x.trim())); if (!h) return []; const ix = k => h.findIndex(x => x.trim().toLowerCase() === k), N = ix('name'), Y = ix('year'), R = ix('rating'), WD = ix('watched date'); if (N < 0) return [];
+  return rest.map(r => { const wd = (r[WD] || '').trim(); return { name: (r[N] || '').trim(), year: +(r[Y] || '') || null, r: R < 0 ? 0 : Math.max(0, Math.min(10, Math.round(+(r[R] || '') * 2) || 0)), wd: WD >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(wd) ? wd : '' }; }).filter(r => r.name); }
 async function lbxFiles(file) { const name = file.name.toLowerCase(), buf = await file.arrayBuffer();
-  if (!name.endsWith('.zip')) { const t = new TextDecoder().decode(buf); return /watchlist/.test(name) ? { watchlist: t } : { watched: t }; }
-  // في الملف مجلد deleted/ لما حذفته، ولا يُؤخذ منه شيء
-  const all = await zipTexts(buf, n => /(^|\/)(watched|watchlist)\.csv$/i.test(n) && !/(^|\/)deleted\//i.test(n)), pick = k => Object.entries(all).filter(([n]) => new RegExp(`(^|/)${k}\\.csv$`, 'i').test(n)).sort((a, b) => a[0].length - b[0].length)[0]?.[1] || '';
-  return { watched: pick('watched'), watchlist: pick('watchlist') }; }
+  // ملف CSV وحده من التصدير: نوعه من اسمه (watchlist وratings وdiary)، وإلا فمن أعمدته (Watched Date يومياتك، وRating تقييماتك)، وإلا فهو watched
+  if (!name.endsWith('.zip')) { const t = new TextDecoder().decode(buf), h = (t.replace(/^\uFEFF/, '').split(/\r?\n/)[0] || '').toLowerCase();
+    return /watchlist/.test(name) ? { watchlist: t } : /ratings/.test(name) ? { ratings: t } : /diary/.test(name) || /watched date/.test(h) ? { diary: t } : /(^|,)"?rating"?(,|$)/.test(h) ? { ratings: t } : { watched: t }; }
+  // في الملف مجلد deleted/ لما حذفته، وorphaned/ لما لم يعد في Letterboxd، ولا يُؤخذ منهما شيء
+  const all = await zipTexts(buf, n => /(^|\/)(watched|watchlist|ratings|diary)\.csv$/i.test(n) && !/(^|\/)(deleted|orphaned)\//i.test(n)), pick = k => Object.entries(all).filter(([n]) => new RegExp(`(^|/)${k}\\.csv$`, 'i').test(n)).sort((a, b) => a[0].length - b[0].length)[0]?.[1] || '';
+  return { watched: pick('watched'), watchlist: pick('watchlist'), ratings: pick('ratings'), diary: pick('diary') }; }
 async function lbxImport(file) { const pw = accPass(), step = t => { LB.imp = t; LB.msg = ''; drawLbx(); }; if (!pw) { LB.msg = 'اكتب كلمة سر الموقع أولاً.'; return drawLbx(); }
-  try { step('يقرأ الملف…'); const f = await lbxFiles(file), W = lbCsv(f.watched), WL = lbCsv(f.watchlist);
-    if (!W.length && !WL.length) throw new Error('لم أجد في الملف أفلاماً. اختر ملف «تصدير بياناتك» من Letterboxd كما نزل (ZIP)، أو watched.csv منه.');
+  try { step('يقرأ الملف…'); const f = await lbxFiles(file), W = lbCsv(f.watched), WL = lbCsv(f.watchlist), RT = lbCsv(f.ratings), DI = lbCsv(f.diary);
+    if (!W.length && !WL.length && !RT.length && !DI.length) throw new Error('لم أجد في الملف أفلاماً. اختر ملف «تصدير بياناتك» من Letterboxd كما نزل (ZIP)، أو watched.csv أو ratings.csv أو diary.csv منه.');
+    // كل فيلم مرة واحدة (في اليوميات يتكرر بإعادة مشاهدته): ما في Watched أو تقييماتك أو يومياتك «شاهدته»، وقائمة المشاهدة «سأشاهده».
+    // تقييمه ما في ratings.csv (تقييمك اليوم هناك)، وبلا ratings.csv تقييم أحدث مشاهدة قيّمتها في اليوميات؛ ويوم مشاهدته أحدث يوم في اليوميات
+    const films = new Map(), one = (r, s) => { const k = r.name + '|' + (r.year || ''); let o = films.get(k); if (!o) films.set(k, o = { name: r.name, year: r.year, s, r: 0, d: '', dr: 0, rd: '' }); if (s === 'watched') o.s = s; return o; };
+    for (const r of W) one(r, 'watched'); for (const r of WL) one(r, 'next');
+    for (const r of RT) { const o = one(r, 'watched'); if (r.r) o.r = r.r; }
+    for (const r of DI) { const o = one(r, 'watched'); if (r.wd > o.d) o.d = r.wd; if (!RT.length && r.r && (r.wd || '0') >= (o.rd || '0')) { o.dr = r.r; o.rd = r.wd || '0'; } }
+    for (const o of films.values()) o.r ||= o.dr;
     // في القائمة أولاً: الاسم والسنة، أو السنة التي قبلها أو بعدها (كما يطابق البناء)
     const idx = new Map(); for (const x of D.pool.values()) if (x.kind === 'movie' && x.year) { const k = lbNorm(x.title); for (const y of [x.year, x.year - 1, x.year + 1]) if (!idx.has(k + '|' + y)) idx.set(k + '|' + y, x); }
-    const rows = [...W.map(r => ({ ...r, s: 'watched' })), ...WL.map(r => ({ ...r, s: 'next' }))], hit = new Map(), miss = [], ask = [];
+    const rows = [...films.values()], hit = new Map(), miss = [], ask = [];
     for (const r of rows) { const x = r.year && idx.get(lbNorm(r.name) + '|' + r.year); if (x) hit.set(r, { id: x.id, tmdb: x.tmdb, have: true }); else ask.push(r); }
     // والباقي من TMDB، ثلاثون في الطلب
     for (let i = 0; i < ask.length; i += 30) { step(`يطابق مع TMDB: ${Math.min(i + 30, ask.length)} من ${ask.length}…`);
@@ -1059,14 +1071,22 @@ async function lbxImport(file) { const pw = accPass(), step = t => { LB.imp = t;
     const add = [...new Map([...hit.values()].filter(h => !h.have).map(h => [h.tmdb, { tmdb: h.tmdb, title: h.title, year: h.year }])).values()];
     let added = 0; if (add.length) { step(`يضيف إلى قائمتك ${nFilms(add.length)}…`); added = (await api({ action: 'import', items: add }, pw)).added || 0; }
     // «شاهدته» يغلب «سأشاهده»، ولا ينزل فيلم شاهدته إلى «سأشاهده»
-    let nw = 0, nn = 0; const sw = new Set(), sn = new Set();
-    // وكل ما تغيّر يصل الخادم أيضاً (E95)، فيصل دليلَي DC ومارفل ما فيهما من أفلام
-    for (const [r, h] of hit) if (r.s === 'watched') { sw.add(h.tmdb); if (P.films[h.id] !== 'watched') { P.films[h.id] = 'watched'; accMark(h.id, { s: 'watched' }); nw++; } }
-    for (const [r, h] of hit) if (r.s === 'next' && !sw.has(h.tmdb)) { sn.add(h.tmdb); if (!P.films[h.id]) { P.films[h.id] = 'next'; accMark(h.id, { s: 'next' }); nn++; } }
-    save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
-    if (sw.size) await accSent('watched', [...sw]).catch(() => {}); if (sn.size) await accSent('next', [...sn]).catch(() => {});
+    let nw = 0, nn = 0, nr = 0, nd = 0, kept = 0; const sw = new Set(), sn = new Set(), lr = {}, rated = [], mk = [];
+    // وكل ما تغيّر يصل الخادم أيضاً (E95)، فيصل دليلَي DC ومارفل ما فيهما من أفلام، ومعه تقييمك ويوم مشاهدتك (E123)
+    for (const [r, h] of hit) if (r.s === 'watched') { sw.add(h.tmdb); if (r.r) lr[h.tmdb] = r.r; const was = P.films[h.id] !== 'watched'; if (was) { P.films[h.id] = 'watched'; nw++; }
+      // التقييم واليوم يُملآن حيث لا شيء هنا، وما قيّمته هنا يبقى
+      const o = P.rate?.[h.id] || {}, v = { r: o.r || r.r || 0, d: o.d || r.d || '' }; if (o.r && r.r && o.r !== r.r) kept++;
+      const rc = v.r !== (o.r || 0) || v.d !== (o.d || ''); if (rc) { if (v.r !== (o.r || 0)) nr++; if (v.d !== (o.d || '')) nd++; setRate(h.id, v, true); rated.push(h.id); }
+      if (was || rc) mk.push([h.id, { s: 'watched', ...(rc ? v : {}) }]); }
+    for (const [r, h] of hit) if (r.s === 'next' && !sw.has(h.tmdb)) { sn.add(h.tmdb); if (!P.films[h.id]) { P.films[h.id] = 'next'; mk.push([h.id, { s: 'next' }]); nn++; } }
+    accMarks(mk);
+    save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML(); for (const id of rated) drawMyRate(id);
+    // وما فيه من تقييم يعرفه Letterboxd (lb.r)، فلا يعود في ملف الاستيراد إلا ما قيّمته هنا بغيره
+    if (sw.size) await accSent('watched', [...sw], lr).catch(() => {}); if (sn.size) await accSent('next', [...sn]).catch(() => {});
     const onN = n => n === 2 ? 'فيلمين' : nFilms(n), parts = [nw ? `عُلّم «شاهدته» على ${onN(nw)}` : '', nn ? `و«سأشاهده» على ${onN(nn)}` : ''].filter(Boolean);   // بعد «على» المثنى مجرور
-    LB.imp = null; LB.msg = (parts.length ? parts.join('، ') + '.' : 'كل ما في الملف معلَّم هنا من قبل.') + (added ? ` وأُضيف منها إلى قائمتك ${nFilms(added)}، وتظهر بعد تحديث الموقع بدقائق.` : '')
+    const rs = [nr ? `وصل تقييمك إلى ${onN(nr)}` : '', nd ? `${nr ? 'و' : 'وصل '}يوم مشاهدتك إلى ${onN(nd)}` : ''].filter(Boolean).join('، '),
+      keep = kept ? ` وفي ${onN(kept)} تقييمك هنا غير تقييمك هناك، فبقي كما هو، ويعود إلى <bdi dir="ltr">Letterboxd</bdi> في ملف الاستيراد التالي.` : '';
+    LB.imp = null; LB.msg = ((parts.length ? parts.join('، ') + '.' : rs ? '' : 'كل ما في الملف معلَّم هنا من قبل.') + (rs ? ' ' + rs + '.' : '')).trim() + keep + (added ? ` وأُضيف منها إلى قائمتك ${nFilms(added)}، وتظهر بعد تحديث الموقع بدقائق.` : '')
       + (miss.length ? ` ولم أتعرّف بثقة على ${onN(miss.length)}: ${miss.slice(0, 8).map(r => `<bdi dir="ltr">${esc(r.name)}${r.year ? ' (' + r.year + ')' : ''}</bdi>`).join('، ')}${miss.length > 8 ? '…' : ''}، وتُضاف بزر «أضف فيلماً».` : '');
     drawLbx(); }
   catch (err) { LB.imp = null; LB.msg = esc(err.message || 'تعذّر الاستيراد.'); drawLbx(); } }

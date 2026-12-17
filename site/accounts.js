@@ -54,9 +54,11 @@ export function accInit(o) { cx = o;
   setTimeout(async () => { const age = Date.now() - (saved?.at || 0), off = (cx.svcs || []).some(k => !saved?.links?.[k]?.on);
     if (accPass() && (!saved || age > 12 * 3600e3 || (off && age > 10 * 60e3) || q.get('linked'))) await accLinks(); accSync(); }, q.get('linked') ? 300 : 1500); }
 // تعديل منك على عمل: حاله بعد التعديل (أو لا شيء إن أزلته)
-export function accMark(id, m) { if (!cx || !anyOn()) return; const all = jget(Q, {}), q = all[cx.guide] ||= {};
+export function accMark(id, m) { accMarks([[id, m]]); }
+// وتعديلات كثيرة دفعة واحدة ([[id, m], …]): قراءة الانتظار وكتابته مرة واحدة، فاستيراد سجلّ كامل لا يجمّد الصفحة (E123)
+export function accMarks(list) { if (!cx || !anyOn() || !list?.length) return; const all = jget(Q, {}), q = all[cx.guide] ||= {}, t = Date.now();
   // يُجمع إلى ما ينتظر للعمل نفسه: تعديل حاله وحده لا يمحو تقييماً أُرسل معه قبله ولم يصل (E122)
-  q[id] = { ...(q[id] || {}), ...(cx.pack ? cx.pack(m) : { s: m?.s || null, p: +m?.p || 0, r: +m?.r || 0 }), t: Date.now() }; ls.set(Q, JSON.stringify(all));
+  for (const [id, m] of list) q[id] = { ...(q[id] || {}), ...(cx.pack ? cx.pack(m) : { s: m?.s || null, p: +m?.p || 0, r: +m?.r || 0 }), t }; ls.set(Q, JSON.stringify(all));
   clearTimeout(timer); timer = setTimeout(() => accSync(), Object.values(q).some(e => e.s === null || e.on === 0) ? WAIT_GONE : WAIT); tell(); }
 export async function accSync({ force = false, keep = false } = {}) { if (!cx || (!anyOn() && !force)) return; if (busy) { again = true; return; } busy = state.busy = true; clearTimeout(timer); clearTimeout(follow); tried = Date.now(); if (cx.live) tell();   // البوابة الحيّة تقول «يُرسل الآن» من أوله
   try { for (let i = 0; i < 4; i++) { const all = jget(Q, {}), q = all[cx.guide] || {}, edits = Object.entries(q).map(([id, e]) => ({ id: /^\d+$/.test(id) ? +id : id, ...e })), t0 = Date.now();
