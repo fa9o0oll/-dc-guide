@@ -123,15 +123,21 @@ async function groupCtx(g) { if (GCTX.has(g)) return GCTX.get(g); const m = new 
   for (const k of g.keys) { const f = FBY.get(k), gd = GUIDE.get(k); put(k, good.find(x => x.key === k)?.doc.t || f?.title || gd?.t, f?.date || (k[0] === 'm' ? await filmDate(+k.slice(1)) : null), gd?.y, k[0] === 'm' ? 'film' : 'series'); }
   for (const k of g.keys) if (k[0] === 'm') { const id = +k.slice(1), col = FBY.get(k)?.col || await net(`m${id}/col`, async () => (await tm(`/movie/${id}`)).belongs_to_collection?.id || 0); if (!col) continue;
     for (const [pid, t, d] of await net(`c${col}`, async () => ((await tm(`/collection/${col}`)).parts || []).map(p => [p.id, p.title, p.release_date || ''])) || []) put('m' + pid, t, d || null, null, 'film'); }
-  const unis = new Set(g.keys.flatMap(k => [...(GUIDE.get(k)?.u || [])]));
+  const unis = new Set([...g.keys.flatMap(k => [...(GUIDE.get(k)?.u || [])]), ...(g.uni || [])]);   // uni: عوالم أخرى تغطيها موسوعته (موسوعة MCU فيها مسلسلات Marvel Television)
   for (const [k, w] of GUIDE) if ([...w.u].some(u => unis.has(u))) put(k, w.t, FBY.get(k)?.date || null, w.y, w.kind);
-  const { list, byTag, pre } = tagWorks([...m.values()].map(w => ({ ...w, al: ALIAS.get(w.k) || [], seen: seenKey(w.k), d0: w.d || (w.y ? `${w.y}-01-01` : null), d1: w.d || (w.y ? `${w.y}-12-31` : null) })));
+  const { list, byTag, pre, one } = tagWorks([...m.values()].map(w => ({ ...w, al: ALIAS.get(w.k) || [], seen: seenKey(w.k), d0: w.d || (w.y ? `${w.y}-01-01` : null), d1: w.d || (w.y ? `${w.y}-12-31` : null) })));
   const un = list.filter(w => !w.seen), back = (d, n) => new Date(Date.parse(d) - n * 864e5).toISOString().slice(0, 10), soon = back(TODAY, 120);
   const first = ws => ws.length ? ws.map(w => back(w.d0 || TODAY, 365)).sort()[0] : null;
-  // أسماء الشخصيات في ملخصات المجموعة: اسم عمل هو اسم شخصية («Joker»، «Wonder Woman») لا يدل وحده على عمله إن كان له تتمة
-  const chars = new Set(g.keys.flatMap(k => { const d = good.find(x => x.key === k)?.doc; return d ? [d, ...Object.values(d.s || {})].flatMap(p => p ? namesOf(p) : []) : []; }).flatMap(nameKeys));
-  const cast = await castSet(g.keys);
-  const ctx = { list, byTag, pre, chars, cast, gen: g.genRe, guard: first(un), lag: first(un.filter(w => !w.d1 || w.d1 >= soon)) }; GCTX.set(g, ctx); return ctx; }
+  // أسماء الشخصيات: في ملخصات المجموعة، وعناوين صفحاتها وأسماؤها الأخرى في الموسوعة، وما كان من أسماء أعمالها صفحةَ شخصية فيها أو صفحة توضيح
+  // («Black Widow»، «Iron Man»): اسم عمل هو اسم شخصية لا يدل وحده على عمله (rankFilm)
+  const names = [...new Set(g.keys.flatMap(k => { const d = good.find(x => x.key === k)?.doc; return d ? [d, ...Object.values(d.s || {})].flatMap(p => p ? namesOf(p) : []) : []; }))];
+  const chars = new Set(names.flatMap(nameKeys)), cast = await castSet(g.keys);
+  const ctx = { list, byTag, pre, one, chars, cast, gen: g.genRe, guard: first(un), lag: first(un.filter(w => !w.d1 || w.d1 >= soon)) }; GCTX.set(g, ctx);
+  for (const pg of Object.values(await wikiPagesFor(g, names, ctx))) for (const x of [pg.t, ...(pg.rd || [])].flatMap(nameKeys)) chars.add(x);
+  const titles = [...new Set(list.flatMap(w => { const t = String(w.t).replace(/^(?:the|a|an)\s+/i, ''); return [w.t, t]; }))], d = wikiStore(g.w);
+  await wikiPagesFor({ ...g, v: ['{n}'], catRe: null }, titles);
+  for (const t of titles) { const p = d.p[t]; if (p && (p.ch || p.cats?.some(c => /disambiguation/i.test(c)))) for (const x of nameKeys(t)) chars.add(x); }
+  return ctx; }
 // رسوم جزء من فيلم أو عالم: من الجزء نفسه أولاً، ثم من عمل آخر شاهده، ثم صورة الصندوق التي لا علامة فيها إن أمنت (untaggedOk)
 async function filmFaces(key, g, doc) { const names = namesOf(doc); if (!names.length) return null;
   const ctx = await groupCtx(g), pages = await wikiPagesFor(g, names, ctx); if (!Object.keys(pages).length) return null; wikiNote.works++;
@@ -246,6 +252,6 @@ for (const [p, ix] of Object.entries(index)) fs.writeFileSync(path.join(root, 's
 if (!OFF) { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify({ ...Object.fromEntries(Object.entries(cache).filter(([k]) => !k.endsWith('/wk'))), ...Object.fromEntries(Object.entries(fresh).filter(([, v]) => v != null)) })); }   // /wk: صيغة الموسوعات القديمة (لكل عمل)، حلّت محلها w|<الموسوعة>
 for (const r of bad) for (const e of r.errs) console.log(`RECAP ✗ ${e}`);
 console.log(`RECAPS ${good.length} مكتوبة (مسلسلات ${good.filter(r => r.kind === 'tv').length}، أفلام ${good.filter(r => r.kind === 'movie').length}، أنمي ${good.filter(r => r.kind === 'anime').length}، ألعاب ${good.filter(r => r.kind === 'game').length})، بصورها ${media}${bad.length ? `، و${bad.length} فيها خطأ فلم تُنشر` : ''}${notes.net ? ` · الشبكة ${notes.net - notes.fail}/${notes.net}` : ''}`);
-if (!OFF) fs.writeFileSync(path.join(root, 'data/generated/recaps/wiki-report.json'), JSON.stringify(wikiReport, null, 1));
+if (!OFF || process.env.RECAPS_REPORT) fs.writeFileSync(process.env.RECAPS_REPORT || path.join(root, 'data/generated/recaps/wiki-report.json'), JSON.stringify(wikiReport, null, 1));   // RECAPS_REPORT: ملف التقرير بلا شبكة (للمراجعة)
 console.log(`RECAPS صور شخصيات الأعمال الحية والرسوم الغربية: ${wikiNote.faces} في ${wikiNote.works} عملاً${wikiNote.fail ? `، وتعذّرت موسوعة ${wikiNote.fail}` : ''}`);
 console.log(`RECAPS مقاطع المشاهد: ${clipNote.set} اختارها الملخص، و${clipNote.auto} بحلقتها${clipNote.bad ? `، و${clipNote.bad} ليست من مقاطع العمل فلم تُعرض` : ''} · رسوم الشخصيات ${faces}`);

@@ -57,10 +57,12 @@ const usable = (f, cap = '', skip = null, deny = null) => !!f && /\.(?:jpe?g|png
 // و2021) لا يدل على أحدهما، ولا حروف أولى يبدأ بها اختصار عمل آخر («tmnt» و«tmntoots»، «tdk» و«tdkr»)، والأطول في الملف يغلب ما في داخله
 // («Wonder Woman 1984» لا «Wonder Woman»، و«AvengersEndgame38» لا «Avengers»).
 const STOP = new Set(['the', 'a', 'an', 'of', 'and', 'in', 'on', 'at', 'to', 'for', 'from', 'with', 'vs', 'v']);
-const ROMAN = { ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9' }, FILL = new Set(['vol', 'volume', 'chapter', 'part']);
+const ROMAN = { ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9' }, FILL = new Set(['vol', 'volume', 'chapter', 'part']), BRAND = new Set(['marvels', 'dcs']);
 const words = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 // { full: الأسماء، ini: الحروف الأولى }
-export function workTags(title, year = null) { const w = words(title), forms = [w, w.filter(x => !STOP.has(x)), w.filter(x => !FILL.has(x))]; if (STOP.has(w[0])) forms.push(w.slice(1));
+// الاسم بلا علامة الشركة في أوله («Marvel's Agent Carter» يُكتب «Agent Carter»)
+const unbrand = w => BRAND.has(w[0]) && w.length > 1 ? w.slice(1) : w;
+export function workTags(title, year = null) { const w0 = words(title), w = unbrand(w0), forms = [w0, w, w.filter(x => !STOP.has(x)), w.filter(x => !FILL.has(x))]; if (STOP.has(w[0])) forms.push(w.slice(1));
   for (const re of [/[:–—]\s*|\s-\s/, /\s(?:in|of) the\s/i]) { const sub = re.exec(String(title || '')); if (sub) { const x = words(String(title).slice(sub.index + sub[0].length)); forms.push(x, x.filter(y => !STOP.has(y))); } }
   const full = new Set(), ini = new Set();
   for (const f0 of forms) if (f0.length) for (const f of [f0, f0.map(x => ROMAN[x] || x)]) { const j = f.join(''); if (j.length >= 5) full.add(j);
@@ -74,7 +76,9 @@ export function tagWorks(works) { const all = works.map(w => { const tg = workTa
   for (const w of all) { const ok = t => own.get(t).size === 1; w.tags = [...w.tg.full.filter(ok), ...w.tg.ini.filter(t => ok(t) && ![...inis].some(([u, k]) => k !== w.k && u !== t && u.startsWith(t)))]; delete w.tg; for (const t of w.tags) byTag.set(t, w); }
   // اسم يبدأ به اسم عمل آخر («joker» و«jokerfolieadeux»، «wonderwoman» و«wonderwoman1984»): إن كان اسم شخصية أيضاً لم يدل وحده على عمله (rankFilm)
   const keys = [...byTag.keys()], pre = new Set(keys.filter(t => keys.some(u => u !== t && u.startsWith(t) && byTag.get(u) !== byTag.get(t))));
-  return { list: all, byTag, pre }; }
+  // اسم عمل من كلمة واحدة («Joker»، «Venom»، «Jigsaw») اسم شخصية في الغالب
+  const one = new Set(all.map(w => words(w.t)).map(x => STOP.has(x[0]) ? x.slice(1) : x).filter(x => x.length === 1).map(x => x[0]));
+  return { list: all, byTag, pre, one }; }
 // كلمات الاسم كما في الملف: «AvengersEndgame38» ثلاث، و«WW84» اثنتان، و«Steve_Trevor-WW84.png» أربع
 const toks = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/['’]/g, '').split(/[^A-Za-z0-9]+/)
   .flatMap(x => x.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2').replace(/(\d)([A-Za-z])/g, '$1 $2').split(' ')).filter(Boolean);
@@ -85,12 +89,16 @@ export function tagsIn(s, byTag) { const T = toks(s), L = T.map(x => x.toLowerCa
 const years = s => new Set(toks(s).filter(x => /^(?:19|20)\d\d$/.test(x)).map(Number));
 // علامة يُعتمد عليها: الاختصار القصير (ثلاثة أحرف فأقل بلا سنة) بحروف كبيرة كما تُكتب الاختصارات («JL»، لا «am» في «I am Groot»)
 const sure = h => h.up || h.t.replace(/\d/g, '').length > 3 || /(?:19|20)\d\d$/.test(h.t);
+// واختصار قصير بجانبه اختصار لا نعرفه ليس دليلاً («TF&TWS» هو The Falcon and the Winter Soldier، لا The Winter Soldier)
+const ABBR = new Set(['hd', 'hq', 'uk', 'us', 'usa', 'tv', 'dvd', 'imax', 'cgi', 'vfx', 'ost', 'id', 'ep', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xl', 'dx', 'mr', 'dr', 'ms', 'jr', 'sr']);
+const lone = (s, hits) => { const T = toks(s), used = new Set(hits.flatMap(h => Array.from({ length: h.j - h.i }, (_, k) => h.i + k)));
+  return T.some((x, i) => !used.has(i) && x.length >= 2 && /^[A-Z]+$/.test(x) && !ABBR.has(x.toLowerCase())); };
 // تصنيف عمل في الصفحة: «The Dark Knight Characters»، «Wonder Woman (film) Characters»، «Mortal Kombat (2021 film) Characters»، «Hawkeye (TV series) Characters»
 export function catWork(c) { const s = String(c || '').trim(), m = /^(.*?)\s*(?:\(([^)]*)\))?\s+characters?$/i.exec(s) || /^characters?\s+(?:in|from)\s+(.*?)\s*(?:\(([^)]*)\))?$/i.exec(s); if (!m || !m[1]) return null;
   const p = (m[2] || '').toLowerCase(), y = /\b(?:19|20)\d\d\b/.exec(p)?.[0];
   return { w: words(m[1]), y: y ? +y : null, kind: /series|\btv\b|show/.test(p) ? 'series' : /film|movie/.test(p) ? 'film' : null }; }
 const sameTitle = (a, b) => { const n = x => x.filter(y => !STOP.has(y)).join(''); return a.join('') === b.join('') || n(a) === n(b); };
-const catHit = (c, works) => works.filter(w => [w.t, ...(w.al || [])].some(t => sameTitle(c.w, words(t))) && (!c.y || !w.y || Math.abs(c.y - w.y) <= 1) && (!c.kind || !w.kind || c.kind === w.kind));
+const catHit = (c, works) => works.filter(w => [w.t, ...(w.al || [])].some(t => sameTitle(c.w, words(t)) || sameTitle(c.w, unbrand(words(t)))) && (!c.y || !w.y || Math.abs(c.y - w.y) <= 1) && (!c.kind || !w.kind || c.kind === w.kind));
 export const catWorks = (cats, works) => (cats || []).map(catWork).filter(Boolean).flatMap(c => catHit(c, works));
 // تصنيف «… Characters» لا يسمّي عملاً: وصف عام («Created»، «Deceased»، «Book»)، أو اسم السلسلة كلها في موسوعتها (gen في wikis.json: «Batman» في dcmovies)
 const GENERIC = /^(?:created|original|main|minor|major|recurring|supporting|background|unnamed|unseen|mentioned|deceased|dead|male|female|humans?|non-?human|aliens?|robots?|book|comics?|novels?|video ?games?|games?|animated|live-?action|deleted|cut|alternate universe|alternate|lgbtqia|lgbtq|lgbt|multilingual|brainwashed|resurrected|neutral|evil|good|villainous|heroic|minor villain|one-?time|guest|featured|playable|non-?playable|other|article stubs?)$/;
@@ -108,15 +116,15 @@ export const actorKey = n => { const w = words(n); return w.length >= 2 || w.joi
 // ترتيب صور صفحة الشخصية لجزء من فيلم أو عالم. page: { t, tabs, im, cats, rd }؛ names: أسماؤها المكتوبة؛ ctx: { cur: مفتاح الجزء، list، byTag، skip }
 // → [{ f, s, box, need, catted }] الأحسن أولاً. s: 3 من الجزء نفسه، و2 من عمل آخر شاهده (الأقرب إليه قبله)، و1 صورة الصندوق بلا علامة
 // (need: لا تُقبل إلا بـuntaggedOk)، ولا تُقبل صورة من الصفحة بلا علامة ولا ما لا يحمل اسم الشخصية. وما فيه علامة عمل لم يشاهده يُترك،
-// إلا علامة هي اسم الشخصية نفسها («Hawkeye»، «Venom») فلا تُسقط إلا بسنة العمل أو بأنه مسلسل، ولا تدل على عمل شاهده؛ ولا يدل اسم شخصية
-// يبدأ به اسم عمل آخر («Joker» وJoker: Folie à Deux) على فيلمه وحده. وصورة الصندوق بلا علامة: في صفحة تسمّي تصنيفاتها أعمالاً شاهدها كلها (trust).
-export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), chars = new Set(), skip = null, deny = null, gen = null } = {}) {
+// إلا علامة هي اسم الشخصية نفسها («Hawkeye»، «Venom») فلا تُسقط إلا بسنة العمل أو بأنه مسلسل، ولا تدل على عمل شاهده؛ واسم عمل هو اسم
+// شخصية (من الملخصات، أو كلمة واحدة: «Joker»، «Jigsaw») لا يدل على عمله إلا بسنته في الملف («Bruce Wayne Joker 2019»). وصورة الصندوق بلا علامة: في صفحة تسمّي تصنيفاتها أعمالاً شاهدها كلها (trust).
+export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), one = new Set(), chars = new Set(), skip = null, deny = null, gen = null } = {}) {
   const nm = x => String(x).replace(/\s*\([^)]*\)|\/.*$/g, ''), all = [page.t, ...(page.rd || []), ...names];
   const me = new Set(all.map(x => words(nm(x)).join('')).filter(x => x.length >= 3)), nameToks = new Set(all.flatMap(x => words(nm(x))).filter(x => x.length >= 3 && !STOP.has(x)));
   const cw = list.find(w => w.k === cur), ci = catInfo(page.cats, list, gen), out = [];
   const add = (f, cap, box) => { if (!usable(f, cap, skip, deny && (x => deny(x, me))) || out.some(x => x.f === f)) return; const s = `${cap} ${f}`, hits = tagsIn(s, byTag), ys = years(s);
     for (const h of hits) if (!h.w.seen && (!me.has(h.t) || (h.w.y && ys.has(h.w.y)) || (h.w.kind === 'series' && /series|season|episode|\btv\b|\bs\d{1,2}\b/i.test(s)))) return;
-    const pos = [...new Set(hits.filter(h => h.w.seen && !me.has(h.t) && !(chars.has(h.t) && pre.has(h.t)) && sure(h) && !(h.w.y && ys.size && !ys.has(h.w.y))).map(h => h.w))];
+    const odd = lone(s, hits), pos = [...new Set(hits.filter(h => h.w.seen && !me.has(h.t) && (!(chars.has(h.t) || one.has(h.t)) || ys.has(h.w.y)) && sure(h) && !(odd && h.t.replace(/\d/g, '').length <= 4) && !(h.w.y && ys.size && !ys.has(h.w.y))).map(h => h.w))];
     let sc = 0;
     if (pos.some(w => w.k === cur)) sc = 3;
     else if (pos.length) { const d = Date.parse(cw?.d0 || '2100-01-01'); sc = 2 + 0.5 * Math.max(...pos.map(w => { const x = Date.parse(w.d0 || '2100-01-01'); return x <= d ? 1 - Math.min(1, (d - x) / 3e11) : 0.5 - Math.min(0.5, (x - d) / 6e11); })); }

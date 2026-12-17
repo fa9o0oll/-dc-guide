@@ -69,6 +69,10 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
   const hk = pg('Hawkeye', ['The Avengers Characters', 'Avengers: Endgame Characters', 'Hawkeye (TV series) Characters'], [['', 'Hawkeye Infobox.jpg']], ['Hawkeye AvengersEndgame38.png', 'Hawkeye 2021 Kate.png', 'Barton Avengers-movie-screencaps com-335.png', 'Thor AvengersEndgame.png'], ['Clint Barton']), r = rankFilm(hk, ['Clint Barton'], { ...ctx, cur: 'm24428' });
   check('اسم الشخصية الذي هو اسم مسلسل لم يشاهده (Hawkeye) لا يُسقط صورتها إلا بسنته، وتصنيف المسلسل يمنع صورة الصندوق التي لا علامة فيها، وصور الصفحة بلا اسمها لا تُقبل، والجزء نفسه أولاً',
     r.map(x => x.f).join('|') === 'Barton Avengers-movie-screencaps com-335.png|Hawkeye AvengersEndgame38.png', r);
+  { const t = tagWorks([{ k: 'm211387', t: 'Marvel One-Shot: Agent Carter', y: 2013, seen: true }, { k: 't61550', t: "Marvel's Agent Carter", y: 2015, seen: false, kind: 'series' }]);
+    check('اسم العمل بلا علامة الشركة («Marvel\'s Agent Carter» هو «Agent Carter»)، فاسم مشترك لا يدل، وتصنيف المسلسل يُعرف', !tagsIn('Agent-carter-2.jpg', t.byTag).length && catInfo(['Agent Carter (TV series) Characters'], t.list).bad, ''); }
+  { const t = tagWorks([{ k: 'm100402', t: 'Captain America: The Winter Soldier', y: 2014, seen: true, kind: 'film' }, { k: 't88396', t: 'The Falcon and the Winter Soldier', y: 2021, seen: false, kind: 'series' }]);
+    check('اختصار بجانبه اختصار لا نعرفه ليس دليلاً («Sam & Sharon TF&TWS»)، ووحده دليل («AzzanoRogers-TWS»)', rankFilm({ t: 'Sharon Carter', cats: [], tabs: [], im: ['Sam & Sharon TF&TWS.jpeg', 'Sharon AzzanoRogers-TWS.png'], rd: [] }, ['Sharon Carter'], { cur: 'm100402', ...t }).map(c => c.f).join() === 'Sharon AzzanoRogers-TWS.png', ''); }
   check('تصنيفات الأعمال في الصفحة بنوعها وسنتها', catWorks(['Hawkeye (TV series) Characters', 'Mortal Kombat (2021 film) Characters', 'Batman Characters', 'Venom characters'], list).map(w => w.k).join() === 't88329,m460465', '');
   check('تصنيفات الصفحة دليل حين تسمّي أعمالاً شاهدها كلها: تصنيف لعمل لا نعرفه («Spider-Man: Home») يُبطله، والوصف العام والسلسلة كلها (gen) لا',
     catInfo(['Avengers: Endgame Characters', 'Created Characters', 'Deceased Characters'], list).trust && !catInfo(['Avengers: Endgame Characters', 'Spider-Man: Home characters'], list).trust
@@ -77,9 +81,9 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
   check('صورة الصندوق بلا علامة: في صفحة لها تصنيفات أعمال لا تُحرس إلا من الجديد، وإلا فمن أول ما لم يشاهده', untaggedOk(c1, { latest: '2024-05-04' }, { guard: '1994-08-18', lag: '2025-05-15' }) && !untaggedOk(c0, { latest: '2024-05-04' }, { guard: '1994-08-18', lag: '2025-05-15' }) && untaggedOk(c1, {}, { lag: null }) && !untaggedOk(c1, {}, { lag: '2025-05-15' }), ''); }
 
 // اسم الشخصية الذي هو اسم فيلم له تتمة (Joker وJoker: Folie à Deux)، واسم آخر للعمل (Snyder Cut)، واسم الممثل في الملف، وصور GIF
-{ const { list, byTag, pre } = tagWorks([{ k: 'm475557', t: 'Joker', y: 2019, seen: true, d0: '2019-10-04', kind: 'film' }, { k: 'm889737', t: 'Joker: Folie à Deux', y: 2024, seen: false, d0: '2024-10-04', kind: 'film' },
+{ const { list, byTag, pre, one } = tagWorks([{ k: 'm475557', t: 'Joker', y: 2019, seen: true, d0: '2019-10-04', kind: 'film' }, { k: 'm889737', t: 'Joker: Folie à Deux', y: 2024, seen: false, d0: '2024-10-04', kind: 'film' },
     { k: 'm141052', t: 'Justice League', y: 2017, seen: true, d0: '2017-11-17', kind: 'film' }, { k: 'm791373', t: "Zack Snyder's Justice League", y: 2021, seen: false, d0: '2021-03-18', kind: 'film', al: ['Snyder Cut', 'ZSJL'] }]);
-  const ctx = { cur: 'm475557', list, byTag, pre, chars: new Set(['joker', 'thejoker', 'arthurfleck']) }, pg = (t, cats, tabs, im = []) => ({ t, cats, tabs, im, rd: [] });
+  const ctx = { cur: 'm475557', list, byTag, pre, one, chars: new Set(['arthurfleck']) }, pg = (t, cats, tabs, im = []) => ({ t, cats, tabs, im, rd: [] });
   check('اسم الشخصية لا يدل على فيلمها إن كان له تتمة لم يشاهدها («Arthur Fleck as The Joker»)، وسنته تدل («Bruce Wayne Joker 2019»)',
     rankFilm(pg('Arthur Fleck', ['Joker (film) Characters', 'Joker: Folie à Deux Characters'], [['', 'Arthur Fleck.jpg']], ['Arthur Fleck as The Joker.jpg', 'Joker Arthur Fleck.png']), ['Arthur Fleck'], ctx).length === 0
     && rankFilm(pg('Bruce Wayne (Phillipsverse)', ['Joker (film) Characters'], [['', 'Bruce Wayne Joker 2019.png']]), ['Bruce Wayne'], ctx)[0]?.s >= 3, '');
