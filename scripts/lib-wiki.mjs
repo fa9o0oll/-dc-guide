@@ -35,9 +35,11 @@ export function boxImages(json) { const out = []; let j; try { j = typeof json =
 export const fileKey = f => { const s = String(f || '').replace(/^(?:File|Image):/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
 // اختيار الصورة للمسلسل. tabs: [[التبويب، الملف]]؛ upto: آخر موسم شاهده (أو null)؛ guard: يوم عرض ما لم يشاهده (YYYY-MM-DD أو null)؛
 // info(ملف) → { first, latest } أوقات الرفع؛ titles: أسماء الحلقات بمواسمها؛ skip: ما يُترك في هذه الموسوعة؛ deny(ملف): ما يُترك أيضاً (اسم ممثل فيه)
+// موسم صورة من تبويبها واسمها واسم حلقة فيها: { s: الدليل القوي، w: الضعيف }
+export function fileSeason(cap, f, titles = null) { const a = seasonEv(cap), b = seasonEv(f), t = titles ? titleSeason(f, titles) : null, st = [a.strong, b.strong, t].filter(x => x != null), wk = [a.weak, b.weak].filter(x => x != null);
+  return { s: st.length ? Math.max(...st) : null, w: wk.length ? Math.max(...wk) : null }; }
 export function pickImage(tabs, { upto = null, guard = null, info = () => null, titles = null, skip = null, deny = null } = {}) {
-  const ev = ([cap, f]) => { const a = seasonEv(cap), b = seasonEv(f), t = titles ? titleSeason(f, titles) : null, st = [a.strong, b.strong, t].filter(x => x != null), wk = [a.weak, b.weak].filter(x => x != null);
-    return { s: st.length ? Math.max(...st) : null, w: wk.length ? Math.max(...wk) : null }; };
+  const ev = ([cap, f]) => fileSeason(cap, f, titles);
   let c = (tabs || []).filter(([cap, f]) => usable(f, cap, skip, deny));
   c = c.filter(x => { const e = ev(x); if (upto != null && (e.s > upto || e.w > upto)) return false; if (upto != null && e.s != null) return true; const i = info(x[1]); return !guard || (i?.latest && i.latest.slice(0, 10) < guard); });
   if (!c.length) return null;
@@ -122,7 +124,7 @@ export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), chars
     if (!sc) return;
     const named = toks(f).some(x => nameToks.has(x.toLowerCase())) || [...nameToks].some(x => x.length >= 5 && words(f).join('').includes(x));
     if (!box && !named) return;
-    out.push({ f, s: sc + (box ? 0.2 : 0) + (named ? 0.1 : 0) + (/poster|promo|profile|still|portrait|infobox|character/i.test(f) ? 0.05 : 0), box, need: sc < 2, catted: ci.trust }); };
+    out.push({ f, s: sc + (box ? 0.2 : 0) + (named ? 0.1 : 0) + (/poster|promo|profile|still|portrait|infobox|character/i.test(f) ? 0.05 : 0), box, cap, cur: pos.some(w => w.k === cur), need: sc < 2, catted: ci.trust }); };
   for (const [cap, f] of page.tabs || []) add(f, cap, true);
   for (const f of page.im || []) add(f, '', false);
   return out.sort((a, b) => b.s - a.s); }

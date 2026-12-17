@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRecaps, slim, PORTAL, charsFor, clipEp, matchChar, namesOf } from './lib-recaps.mjs';
-import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, actorIn, actorKey, nameKeys } from './lib-wiki.mjs';
+import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, actorIn, actorKey, nameKeys, fileSeason } from './lib-wiki.mjs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // RECAPS_ROOT: مجلد آخر (للفحص)
@@ -159,13 +159,25 @@ async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes
       // مقطعا آخر الموسم: ملخص رسمي أو إعلان، غير ما التحق بمشاهده
       const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = (vl ? pickVids(asTm(vl.filter(x => !used.has(x[0])))) : cache[`t${id}/s${n}/v`]) || []; if (v.length) m.v = v; }
     if (Object.keys(m).length) out.s[n] = m; }
-  // صور الشخصيات لكل موسم: ما شاهده حتى نهايته (أو ما قبل الموسم الذي ينتظره)، ولا صورة بعد عرض الموسم التالي
+  // صور الشخصيات لكل موسم: ما شاهده حتى نهايته (أو ما قبل الموسم الذي ينتظره)، ولا صورة بعد عرض الموسم التالي.
+  // ومسلسل من عالم في الدليلين (What If...?، Creature Commandos): موسوعته موسوعة العالم كله، فلا صورة فيها اسم عمل لم يشاهده منه (rankFilm)
   const g = WBY.get(`t${id}`);
-  if (g) { const names = [...new Set(Object.values(r.doc.s || {}).flatMap(p => namesOf(p)))], pages = names.length ? await wikiPagesFor(g, names) : {};
-    if (Object.keys(pages).length) { wikiNote.works++; const info = await wikiInfo(g, Object.values(pages).flatMap(pg => pg.tabs.map(t => t[1]))), cast = await castSet([`t${id}`]);
-      const titles = epTitles(ep?.seasons), prem = k => ep?.seasons?.find(x => x.n === k)?.episodes?.find(e => e.date)?.date || null;
-      for (const [n, p] of Object.entries(r.doc.s || {})) { if (!p?.sum && !p?.pre) continue; const upto = p.sum ? +n : +n - 1;
-        const ch = wikiFaces(`t${id}`, p, pages, (pg, nm) => pickImage(pg.tabs, { upto, guard: prem(upto + 1), titles, skip: g.skipRe, info, deny: f => actorIn(f, cast, new Set([pg.t, nm, ...(pg.rd || [])].flatMap(nameKeys))) }), info); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } } }
+  if (g) { const names = [...new Set(Object.values(r.doc.s || {}).flatMap(p => namesOf(p)))], uni = GUIDE.has(`t${id}`) ? await groupCtx(g) : null, pages = names.length ? await wikiPagesFor(g, names, uni) : {};
+    if (Object.keys(pages).length) { wikiNote.works++; const cast = await castSet([`t${id}`]), titles = epTitles(ep?.seasons), prem = k => ep?.seasons?.find(x => x.n === k)?.episodes?.find(e => e.date)?.date || null;
+      const parts = Object.entries(r.doc.s || {}).filter(([, p]) => p?.sum || p?.pre);
+      if (!uni) { const info = await wikiInfo(g, Object.values(pages).flatMap(pg => pg.tabs.map(t => t[1])));
+        for (const [n, p] of parts) { const upto = p.sum ? +n : +n - 1;
+          const ch = wikiFaces(`t${id}`, p, pages, (pg, nm) => pickImage(pg.tabs, { upto, guard: prem(upto + 1), titles, skip: g.skipRe, info, deny: f => actorIn(f, cast, new Set([pg.t, nm, ...(pg.rd || [])].flatMap(nameKeys))) }), info); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } }
+      else { for (const pg of Object.values(pages)) for (const x of [pg.t, ...(pg.rd || [])].flatMap(nameKeys)) uni.chars.add(x);
+        const by = new Map(); for (const [n, pg] of Object.entries(pages)) by.set(pg.t, [...(by.get(pg.t) || []), n]);
+        const deny = (f, me) => actorIn(f, cast, me) || actorIn(f, uni.cast, me);
+        const ranked = Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, rankFilm(pg, by.get(pg.t), { cur: `t${id}`, ...uni, skip: g.skipRe, deny }).slice(0, 8)]));
+        const info = await wikiInfo(g, Object.values(ranked).flatMap(x => x.map(c => c.f)));
+        for (const [n, p] of parts) { const upto = p.sum ? +n : +n - 1, guard = prem(upto + 1);
+          // ما فيه موسم بعد آخر ما شاهده لا يُقبل؛ وما كان من المسلسل نفسه أو بلا علامة ولا موسم فيه: قبل عرض الموسم التالي
+          const ok = c => { const e = fileSeason(c.cap, c.f, titles), i = info(c.f); if (!i?.u || e.s > upto || e.w > upto) return false; if (c.need && !untaggedOk(c, i, uni)) return false;
+            return !((c.need || c.cur) && e.s == null && guard && !(i.latest && i.latest.slice(0, 10) < guard)); };
+          const ch = wikiFaces(`t${id}`, p, pages, (pg, nm) => ranked[nm].find(ok)?.f || null, info); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } } } }
   return out; }
 // ---------- الفيلم: صوره لمشاهده بترتيبها (بلا كتابة عليها أولاً) ومقطعه
 async function movieMedia(r) { const id = r.id, m = {};

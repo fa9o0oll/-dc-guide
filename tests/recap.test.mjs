@@ -8,7 +8,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
 import { checkRecap, matchChar, charsFor, clipEp } from '../scripts/lib-recaps.mjs';
-import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks, catInfo, actorIn } from '../scripts/lib-wiki.mjs';
+import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks, catInfo, actorIn, fileSeason } from '../scripts/lib-wiki.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
@@ -88,6 +88,14 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
   const cast = new Set(['baharsoomekh', 'tobinbell']);
   check('اسم ممثل في اسم الملف يُسقطه (قد تكون صورته هو)، إلا أن يكون اسم الشخصية نفسها', actorIn('Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg', cast) && !actorIn('Saw VI John Kramer Jigsaw 1.jpg', cast) && !actorIn('Tobin Bell.jpg', cast, new Set(['tobinbell']))
     && pickImage([['', 'Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg']], { deny: f => actorIn(f, cast) }) === null, ''); }
+
+// مسلسل من عالم في الدليلين: صورة فيها اسم عمل آخر لم يشاهده تُترك («Rick Flag, Sr (PM2)»، «Darcy Lewis - WandaVision»)، واسم المسلسل نفسه يدل، وموسمها من اسمها
+{ const { list, byTag, pre } = tagWorks([{ k: 't219543', t: 'Creature Commandos', y: 2024, seen: true, d0: '2024-12-05', kind: 'series' }, { k: 't110492', t: 'Peacemaker', y: 2022, seen: false, d0: '2022-01-13', kind: 'series', al: ['PM1', 'PM2'] },
+    { k: 't91363', t: 'What If...?', y: 2021, seen: true, d0: '2021-08-11', kind: 'series' }, { k: 't85271', t: 'WandaVision', y: 2021, seen: false, d0: '2021-01-15', kind: 'series' }]);
+  const ctx = { cur: 't219543', list, byTag, pre }, pg = (t, tabs, im = []) => ({ t, cats: [], tabs, im, rd: [] });
+  const r1 = rankFilm(pg('Rick Flag, Sr.', [['', 'Rick Flag, Sr (PM2).jpg']]), ['Rick Flag Sr.'], ctx), r2 = rankFilm(pg('Circe', [['', 'Circe profile - CC.png']]), ['Circe'], ctx), r3 = rankFilm(pg('Darcy Lewis', [['', 'Darcy Lewis - WandaVision.jpg']]), ['Darcy Lewis'], { ...ctx, cur: 't91363' });
+  check('مسلسل من عالم: لا صورة باسم عمل لم يشاهده منه، وصورة باسمه هو منه', r1.length === 0 && r2[0]?.cur === true && r2[0].s >= 3 && r3.length === 0, [r1, r2, r3]);
+  check('موسم الصورة من تبويبها أو اسمها أو اسم حلقة فيها', fileSeason('Season 2', 'a.jpg').s === 2 && fileSeason('', 'What If S3 Thor.png').s === 3 && fileSeason('', 'Bonnie5.jpg').w === 5 && fileSeason('', 'Halt & Catch Fire 10.jpg', epTitles([{ n: 4, episodes: [{ name: 'Halt & Catch Fire' }] }])).s === 4, ''); }
 
 // ---------- البناء بصوره، بلا شبكة
 console.log('== البناء (scripts/build-recaps.mjs)');
