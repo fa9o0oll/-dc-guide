@@ -448,6 +448,28 @@
    "title": "Suicide Squad",
    "p": "films",
    "at": "2026-12-17T03:07:32.619Z"
+  },
+  {
+   "k": "m565770",
+   "need": [
+    "s"
+   ],
+   "title": "Blue Beetle",
+   "p": "films",
+   "at": "2026-12-17T03:08:46.158Z"
+  },
+  {
+   "k": "m49521",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m436969",
+    "m565770"
+   ],
+   "title": "Man of Steel",
+   "p": "films",
+   "at": "2026-12-17T03:08:46.158Z"
   }
  ]
 }
