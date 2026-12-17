@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRecaps, slim, PORTAL, charsFor, clipEp, matchChar, namesOf } from './lib-recaps.mjs';
-import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles } from './lib-wiki.mjs';
+import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk } from './lib-wiki.mjs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // RECAPS_ROOT: مجلد آخر (للفحص)
@@ -81,29 +81,56 @@ const tm = (p, q) => hasKey() ? tmdb(p, q) : Promise.reject(new Error('no key'))
 
 // ---------- صور شخصيات الأعمال الحية والرسوم الغربية (E121، scripts/lib-wiki.mjs): من صفحاتها في موسوعة العمل (data/recaps/wikis.json)
 const WIKIS = read('data/recaps/wikis.json'), WBY = new Map();
-for (const g of WIKIS?.groups || []) for (const k of g.keys || []) WBY.set(k, { ...g, skipRe: g.skip ? new RegExp(g.skip, 'i') : null, catRe: g.cat ? new RegExp(g.cat, 'i') : null });
-const wikiNote = { works: 0, faces: 0, fail: 0 }, wikiReport = {};
-// صفحات الأسماء وملفاتها لعمل واحد، تُحفظ أسبوعين (`${key}/wk`: { at, p: { الاسم: { t, tabs } أو 0 }, f: { الملف: [صورتها، أول رفع، آخر تعديل] } })
-async function wikiData(key, g, names) { const old = cache[`${key}/wk`], today = new Date().toISOString().slice(0, 10);
-  if (OFF || (old && Date.now() - Date.parse(old.at) < 14 * 864e5 && names.every(n => n in (old.p || {})))) return old || null;
-  try { const tm = Object.fromEntries(names.map(n => [n, titlesFor(n, g)])), P = await wikiPages(g.w, [...new Set(Object.values(tm).flat())]), p = {};
-    for (const n of names) { const hit = tm[n].map(t => P[t]).find(x => x && x.ch && (!g.catRe || x.cats?.some(c => g.catRe.test(c)))); p[n] = hit ? { t: hit.t, tabs: hit.tabs } : 0; }
-    const f = await wikiFiles(g.w, [...new Set(Object.values(p).flatMap(x => x ? x.tabs.map(t => t[1]) : []))]);
-    return (fresh[`${key}/wk`] = { at: today, p, f }); }
-  catch (e) { wikiNote.fail++; console.log(`RECAP wiki ${key} (${g.w}): ${e.message}`); return old || null; } }
-// رسوم جزء: { الاسم كما كُتب: الصورة }. upto آخر موسم شاهده، وguard يوم أول ما لم يشاهده، وtitles أسماء حلقات المسلسل بمواسمها
-function wikiChars(key, g, part, data, ctx) { const out = {}, rep = wikiReport[key] ||= {};
-  for (const n of namesOf(part)) { const p = data?.p?.[n]; if (!p) continue;
-    const f = pickImage(p.tabs, { ...ctx, skip: g.skipRe, info: x => { const i = data.f?.[x]; return i && { first: i[1], latest: i[2] }; } });
-    if (f && data.f?.[f]?.[0]) { out[n] = data.f[f][0]; rep[n] = `${p.t} :: ${f}`; } else rep[n] ||= `${p.t} :: —`; }
+for (const g0 of WIKIS?.groups || []) { const g = { ...g0, skipRe: g0.skip ? new RegExp(g0.skip, 'i') : null, catRe: g0.cat ? new RegExp(g0.cat, 'i') : null }; for (const k of g.keys || []) WBY.set(k, g); }
+const wikiNote = { works: 0, faces: 0, fail: 0 }, wikiReport = {}, WOLD = new Map(), TODAY = new Date().toISOString().slice(0, 10);
+// صفحات كل موسوعة وملفاتها، تُحفظ أسبوعين (w|<الموسوعة>: { v: 2, at, p: { العنوان: الصفحة أو 0 }, f: { الملف: [صورتها، أول رفع، آخر تعديل] أو 0 } })
+function wikiStore(w) { const id = `w|${w}`; if (fresh[id]) return fresh[id]; const old = cache[id]?.v === 2 ? cache[id] : null; WOLD.set(w, old);
+  return (fresh[id] = old && (OFF || Date.now() - Date.parse(old.at) < 14 * 864e5) ? { ...old, p: { ...old.p }, f: { ...old.f } } : { v: 2, at: TODAY, p: {}, f: {} }); }
+// صفحة كل اسم: أول صيغة لعنوانه في الموسوعة هي صفحة شخصية (وفي تصنيفها cat إن طُلب). ctx: للأفلام، فتُجلب صور الصفحة أيضاً (ما فيه علامة عمل منها)
+async function wikiPagesFor(g, names, ctx = null) { const d = wikiStore(g.w), old = WOLD.get(g.w), want = [...new Set(names.flatMap(n => titlesFor(n, g)))];
+  const need = want.filter(t => !(t in d.p) || (ctx && d.p[t] && !d.p[t].im));
+  if (need.length && !OFF) { try { const P = await wikiPages(g.w, need, { images: !!ctx, keep: ctx ? f => tagsIn(f, ctx.byTag).length > 0 : null }); for (const t of need) d.p[t] = P[t] || 0; }
+    catch (e) { wikiNote.fail++; console.log(`RECAP wiki ${g.w}: ${e.message}`); for (const t of need) if (old?.p && t in old.p) d.p[t] = old.p[t]; } }
+  const out = {}; for (const n of names) { const hit = titlesFor(n, g).map(t => d.p[t]).find(x => x && x.ch && (!g.catRe || x.cats?.some(c => g.catRe.test(c)))); if (hit) out[n] = hit; }
+  return out; }
+// صورة كل ملف وتاريخاه: (ملف) → { u, first, latest } أو null
+async function wikiInfo(g, files) { const d = wikiStore(g.w), old = WOLD.get(g.w), need = [...new Set(files)].filter(f => f && !(f in d.f));
+  if (need.length && !OFF) { try { const F = await wikiFiles(g.w, need); for (const f of need) d.f[f] = F[f] || 0; }
+    catch (e) { wikiNote.fail++; console.log(`RECAP wiki ${g.w} files: ${e.message}`); for (const f of need) if (old?.f && f in old.f) d.f[f] = old.f[f]; } }
+  return f => { const i = d.f[f]; return i ? { u: i[0], first: i[1], latest: i[2] } : null; }; }
+// رسوم جزء: { الاسم كما كُتب: الصورة }، وpick(الصفحة، الاسم) يختار ملفها
+function wikiFaces(key, part, pages, pick, info) { const out = {}, rep = wikiReport[key] ||= {};
+  for (const n of namesOf(part)) { const pg = pages[n]; if (!pg) continue; const f = pick(pg, n), u = f && info(f)?.u;
+    if (u) { out[n] = u; rep[n] = `${pg.t} :: ${f}`; } else rep[n] ||= `${pg.t} :: —`; }
   wikiNote.faces += Object.keys(out).length; return out; }
-// آخر ما شاهده من أفلام الموسوعة (يومه): ما بعده من صور قد يكشف ما لم يشاهده
+// أعمال سلسلة الفيلم أو عالمه: مجموعته في الموسوعة، وأجزاء مجموعاته في TMDB، وأعمال عوالمه في دليلَي DC ومارفل. وشاهده: له ملخص
 const FILMS = read('site/films/data/films.json'), FBY = new Map((FILMS?.films || FILMS || []).map?.(x => [x.id, x]) || []);
 async function filmDate(id) { const f = FBY.get('m' + id)?.date; if (f) return f; return net(`m${id}/rd`, async () => (await tm(`/movie/${id}`)).release_date || null); }
-const GUARD = new Map();
-async function filmGuard(g) { if (GUARD.has(g)) return GUARD.get(g); let max = null;
-  for (const k of g.keys) { if (k[0] !== 'm') continue; const r = good.find(x => x.key === k); if (!r?.doc.sum) continue; const d = await filmDate(+k.slice(1)); if (d && (!max || d > max)) max = d; }
-  const v = max ? new Date(Date.parse(max) + 864e5).toISOString().slice(0, 10) : null; GUARD.set(g, v); return v; }
+const GUIDE = new Map();
+{ const add = (works, pls, pre) => { const by = new Map((works || []).map(w => [w.id, w]));
+    for (const p of pls || []) { const w = by.get(p.work), id = w?.ids?.tmdb; if (!id) continue; const tv = w.ids.tmdbKind ? /tv/i.test(w.ids.tmdbKind) : w.kind === 'series', k = (tv ? 't' : 'm') + id;
+      const o = GUIDE.get(k) || { t: w.title, y: w.year || null, kind: tv ? 'series' : 'film', u: new Set() }; o.u.add(pre + p.universe); GUIDE.set(k, o); } };
+  const dw = read('data/works.json'), dp = read('data/placements.json'); add(dw?.works || dw, dp?.placements || dp, 'dc:'); add(read('data/marvel/works.json'), read('data/marvel/placements.json'), 'marvel:'); }
+const seenKey = k => { const r = good.find(x => x.key === k)?.doc; return !!(r && (r.sum || Object.values(r.s || {}).some(p => p?.sum))); };
+const GCTX = new Map();
+async function groupCtx(g) { if (GCTX.has(g)) return GCTX.get(g); const m = new Map(), day = d => d ? String(d).slice(0, 10) : null;
+  const put = (k, t, d, y, kind) => { if (!t) return; const o = m.get(k); if (o) { o.d ||= day(d); return; } m.set(k, { k, t, y: y || (d ? +String(d).slice(0, 4) : null), d: day(d), kind }); };
+  for (const k of g.keys) { const f = FBY.get(k), gd = GUIDE.get(k); put(k, good.find(x => x.key === k)?.doc.t || f?.title || gd?.t, f?.date || (k[0] === 'm' ? await filmDate(+k.slice(1)) : null), gd?.y, k[0] === 'm' ? 'film' : 'series'); }
+  for (const k of g.keys) if (k[0] === 'm') { const id = +k.slice(1), col = FBY.get(k)?.col || await net(`m${id}/col`, async () => (await tm(`/movie/${id}`)).belongs_to_collection?.id || 0); if (!col) continue;
+    for (const [pid, t, d] of await net(`c${col}`, async () => ((await tm(`/collection/${col}`)).parts || []).map(p => [p.id, p.title, p.release_date || ''])) || []) put('m' + pid, t, d || null, null, 'film'); }
+  const unis = new Set(g.keys.flatMap(k => [...(GUIDE.get(k)?.u || [])]));
+  for (const [k, w] of GUIDE) if ([...w.u].some(u => unis.has(u))) put(k, w.t, FBY.get(k)?.date || null, w.y, w.kind);
+  const { list, byTag } = tagWorks([...m.values()].map(w => ({ ...w, seen: seenKey(w.k), d0: w.d || (w.y ? `${w.y}-01-01` : null), d1: w.d || (w.y ? `${w.y}-12-31` : null) })));
+  const un = list.filter(w => !w.seen), back = (d, n) => new Date(Date.parse(d) - n * 864e5).toISOString().slice(0, 10), soon = back(TODAY, 120);
+  const first = ws => ws.length ? ws.map(w => back(w.d0 || TODAY, 365)).sort()[0] : null;
+  const ctx = { list, byTag, guard: first(un), lag: first(un.filter(w => !w.d1 || w.d1 >= soon)) }; GCTX.set(g, ctx); return ctx; }
+// رسوم جزء من فيلم أو عالم: من الجزء نفسه أولاً، ثم من عمل آخر شاهده، ثم صورة الصندوق التي لا علامة فيها إن أمنت (untaggedOk)
+async function filmFaces(key, g, doc) { const names = namesOf(doc); if (!names.length) return null;
+  const ctx = await groupCtx(g), pages = await wikiPagesFor(g, names, ctx); if (!Object.keys(pages).length) return null; wikiNote.works++;
+  const by = new Map(); for (const [n, pg] of Object.entries(pages)) by.set(pg.t, [...(by.get(pg.t) || []), n]);
+  const ranked = Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, rankFilm(pg, by.get(pg.t), { cur: key, ...ctx, skip: g.skipRe }).slice(0, 6)]));
+  const info = await wikiInfo(g, Object.values(ranked).flatMap(r => r.map(c => c.f)));
+  return wikiFaces(key, doc, pages, (pg, n) => ranked[n].find(c => info(c.f)?.u && (!c.need || untaggedOk(c, info(c.f), ctx)))?.f || null, info); }
 
 // ---------- المسلسل: لكل موسم فيه ملخص: لقطات حلقاته وملصق الموسم ومقطعاه
 async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes/t${id}.json`), out = { s: {} };
@@ -124,23 +151,23 @@ async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes
     if (Object.keys(m).length) out.s[n] = m; }
   // صور الشخصيات لكل موسم: ما شاهده حتى نهايته (أو ما قبل الموسم الذي ينتظره)، ولا صورة بعد عرض الموسم التالي
   const g = WBY.get(`t${id}`);
-  if (g) { const names = [...new Set(Object.values(r.doc.s || {}).flatMap(p => namesOf(p)))], data = names.length ? await wikiData(`t${id}`, g, names) : null;
-    if (data) { wikiNote.works++; const titles = epTitles(ep?.seasons), prem = k => ep?.seasons?.find(x => x.n === k)?.episodes?.find(e => e.date)?.date || null;
+  if (g) { const names = [...new Set(Object.values(r.doc.s || {}).flatMap(p => namesOf(p)))], pages = names.length ? await wikiPagesFor(g, names) : {};
+    if (Object.keys(pages).length) { wikiNote.works++; const info = await wikiInfo(g, Object.values(pages).flatMap(pg => pg.tabs.map(t => t[1])));
+      const titles = epTitles(ep?.seasons), prem = k => ep?.seasons?.find(x => x.n === k)?.episodes?.find(e => e.date)?.date || null;
       for (const [n, p] of Object.entries(r.doc.s || {})) { if (!p?.sum && !p?.pre) continue; const upto = p.sum ? +n : +n - 1;
-        const ch = wikiChars(`t${id}`, g, p, data, { upto, guard: prem(upto + 1), titles }); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } } }
+        const ch = wikiFaces(`t${id}`, p, pages, pg => pickImage(pg.tabs, { upto, guard: prem(upto + 1), titles, skip: g.skipRe, info }), info); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } } }
   return out; }
 // ---------- الفيلم: صوره لمشاهده بترتيبها (بلا كتابة عليها أولاً) ومقطعه
 async function movieMedia(r) { const id = r.id, m = {};
   const img = await net(`m${id}/img`, async () => { const j = await tm(`/movie/${id}/images`, { include_image_language: 'null,en' });
     return (j.backdrops || []).sort((a, b) => (a.iso_639_1 ? 1 : 0) - (b.iso_639_1 ? 1 : 0) || (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 14).map(x => x.file_path); });
-  const films = read('site/films/data/films.json'), f = (films?.films || films || []).find?.(x => x.id === 'm' + id);
+  const f = FBY.get('m' + id);
   m.img = [...new Set([...(img || []), f?.backdrop].filter(Boolean))]; if (!m.img.length) delete m.img;
   if (r.doc.sum) { const vl = await net(`m${id}/vl`, async () => listVids((await tm(`/movie/${id}/videos`, { include_video_language: 'en,ar,null' })).results));
     const sum = beatClips(r.doc.sum, [vl], { key: `m${id}` }); if (sum) m.sum = sum;
     const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = (vl ? pickVids(asTm(vl.filter(x => !used.has(x[0])))) : cache[`m${id}/v`]) || []; if (v.length) m.v = v; }
-  // صور الشخصيات من موسوعة سلسلته، ولا صورة عُدّلت بعد آخر فيلم شاهده منها
-  const g = WBY.get(`m${id}`), names = g ? namesOf(r.doc) : [];
-  if (names.length) { const data = await wikiData(`m${id}`, g, names); if (data) { wikiNote.works++; const ch = wikiChars(`m${id}`, g, r.doc, data, { upto: null, guard: await filmGuard(g) }); if (Object.keys(ch).length) m.ch = ch; } }
+  // صور الشخصيات من موسوعة سلسلته أو عالمه: من فيلم شاهده، ولا علامة فيها لما لم يشاهده (filmFaces)
+  const g = WBY.get(`m${id}`); if (g) { const ch = await filmFaces(`m${id}`, g, r.doc); if (ch && Object.keys(ch).length) m.ch = ch; }
   return m; }
 // ---------- الأنمي: لقطات حلقاته من ملف حلقاته، وإعلانه، ورسوم شخصياته
 const ANIME = read('site/anime/data/catalog.json'), ABY = new Map((ANIME?.anime || []).map(a => [a.id, a]));
@@ -194,7 +221,7 @@ for (const r of good) { const p = PORTAL[r.kind]; index[p][r.key] = r.tokens.joi
   if (JSON.stringify(m).length > 2) media++; faces += Object.keys(m.ch || {}).length;
   fs.writeFileSync(path.join(root, 'site', p, 'data', 'recaps', r.key + '.json'), JSON.stringify(slim(r.kind, r.doc, m))); }
 for (const [p, ix] of Object.entries(index)) fs.writeFileSync(path.join(root, 'site', p, 'data', 'recaps.json'), JSON.stringify(ix));
-if (!OFF) { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify({ ...cache, ...Object.fromEntries(Object.entries(fresh).filter(([, v]) => v != null)) })); }
+if (!OFF) { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify({ ...Object.fromEntries(Object.entries(cache).filter(([k]) => !k.endsWith('/wk'))), ...Object.fromEntries(Object.entries(fresh).filter(([, v]) => v != null)) })); }   // /wk: صيغة الموسوعات القديمة (لكل عمل)، حلّت محلها w|<الموسوعة>
 for (const r of bad) for (const e of r.errs) console.log(`RECAP ✗ ${e}`);
 console.log(`RECAPS ${good.length} مكتوبة (مسلسلات ${good.filter(r => r.kind === 'tv').length}، أفلام ${good.filter(r => r.kind === 'movie').length}، أنمي ${good.filter(r => r.kind === 'anime').length}، ألعاب ${good.filter(r => r.kind === 'game').length})، بصورها ${media}${bad.length ? `، و${bad.length} فيها خطأ فلم تُنشر` : ''}${notes.net ? ` · الشبكة ${notes.net - notes.fail}/${notes.net}` : ''}`);
 if (!OFF) fs.writeFileSync(path.join(root, 'data/generated/recaps/wiki-report.json'), JSON.stringify(wikiReport, null, 1));

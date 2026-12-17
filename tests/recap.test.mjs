@@ -8,7 +8,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
 import { checkRecap, matchChar, charsFor, clipEp } from '../scripts/lib-recaps.mjs';
-import { seasonOf, pickImage, epTitles } from '../scripts/lib-wiki.mjs';
+import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks } from '../scripts/lib-wiki.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
@@ -52,6 +52,27 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
     && pickImage([['', 'Halt & Catch Fire 10.jpg']], { upto: 3, titles, info: () => ({ latest: '2010-01-01' }) }) === null && pickImage([['S5', 'a.jpg'], ['S2', 'b.jpg'], ['S1', 'c.jpg']], { upto: 4 }) === 'b.jpg' && pickImage([['Season 1', '2x10-21.jpg']], { upto: 1 }) === null
     && pickImage([['', 'Sonya MK1 Render.png'], ['', 'Netflix witcher s4 face.png']], { upto: 3 }) === null, ''); }
 
+// الأفلام والعوالم: من أي عمل الصورة؟ (اسم العمل في الملف، وتصنيفات الصفحة)
+{ const { list, byTag } = tagWorks([{ k: 'm297762', t: 'Wonder Woman', y: 2017, seen: true, d0: '2017-06-02', kind: 'film' }, { k: 'm464052', t: 'Wonder Woman 1984', y: 2020, seen: false, d0: '2020-12-16', kind: 'film' },
+    { k: 'm141052', t: 'Justice League', y: 2017, seen: true, d0: '2017-11-17', kind: 'film' }, { k: 'm9312', t: 'Mortal Kombat', y: 1995, seen: false, d0: '1995-08-18', kind: 'film' }, { k: 'm460465', t: 'Mortal Kombat', y: 2021, seen: true, d0: '2021-04-23', kind: 'film' },
+    { k: 'm931285', t: 'Mortal Kombat II', y: 2026, seen: false, d0: '2026-05-15', kind: 'film' }, { k: 'm299534', t: 'Avengers: Endgame', y: 2019, seen: true, d0: '2019-04-26', kind: 'film' }, { k: 'm24428', t: 'The Avengers', y: 2012, seen: true, d0: '2012-05-04', kind: 'film' },
+    { k: 't88329', t: 'Hawkeye', y: 2021, seen: false, d0: '2021-11-24', kind: 'series' }]);
+  const at = s => tagsIn(s, byTag).map(h => h.w.k).join();
+  check('علامة العمل في اسم الملف: الأطول يغلب ما في داخله، واسم مشترك بلا سنته لا يدل', at('Steve Trevor - WW84.png') === 'm464052' && at('JL Wonder Woman.jpg') === 'm141052,m297762' && at('Wonder Woman 1984 poster.jpg') === 'm464052'
+    && at('Mortal Kombat 2021 Scorpion character poster.jpg') === 'm460465' && at('Mortal Kombat II Character Posters 05.jpg') === 'm931285' && at('Mortal-kombat-poster.jpg') === '' && at('AvengersEndgame38.png') === 'm299534' && at('Avengers-movie-screencaps com-335.png') === 'm24428',
+    ['Steve Trevor - WW84.png', 'JL Wonder Woman.jpg', 'Wonder Woman 1984 poster.jpg', 'Mortal Kombat 2021 Scorpion character poster.jpg', 'Mortal Kombat II Character Posters 05.jpg', 'Mortal-kombat-poster.jpg', 'AvengersEndgame38.png', 'Avengers-movie-screencaps com-335.png'].map(at));
+  const ctx = { cur: 'm297762', list, byTag }, pg = (t, cats, tabs, im = [], rd = []) => ({ t, cats, tabs, im, rd }), top = (p, n, c = ctx) => rankFilm(p, n, c)[0]?.f || null;
+  check('ولا حرق: صورة من فيلم لم يشاهده تُترك (Steve Trevor في Wonder Woman 1984)، وصورة من فيلم شاهده تُقبل (Diana في Justice League)، واسم الشخصية لا يدل على الفيلم الذي يحمل اسمها',
+    top(pg('Steve Trevor', ['Wonder Woman (film) Characters', 'Wonder Woman 1984 Characters'], [['', 'Steve Trevor - WW84.png']], ['Trevor handcuffs Max Lord.jpg']), ['Steve Trevor']) === null
+    && top(pg('Wonder Woman', ['Wonder Woman (film) Characters', 'Wonder Woman 1984 Characters'], [['Wonder Woman', 'JL Wonder Woman.jpg'], ['Diana Prince', 'Wonder Woman.jpg']], [], ['Diana Prince']), ['Diana Prince']) === 'JL Wonder Woman.jpg'
+    && rankFilm(pg('Wonder Woman', ['Wonder Woman (film) Characters'], [['', 'Wonder Woman.jpg']]), ['Wonder Woman'], ctx)[0]?.need === true, '');
+  const hk = pg('Hawkeye', ['The Avengers Characters', 'Avengers: Endgame Characters', 'Hawkeye (TV series) Characters'], [['', 'Hawkeye Infobox.jpg']], ['Hawkeye AvengersEndgame38.png', 'Hawkeye 2021 Kate.png', 'Barton Avengers-movie-screencaps com-335.png', 'Thor AvengersEndgame.png'], ['Clint Barton']), r = rankFilm(hk, ['Clint Barton'], { ...ctx, cur: 'm24428' });
+  check('اسم الشخصية الذي هو اسم مسلسل لم يشاهده (Hawkeye) لا يُسقط صورتها إلا بسنته، وتصنيف المسلسل يمنع صورة الصندوق التي لا علامة فيها، وصور الصفحة بلا اسمها لا تُقبل، والجزء نفسه أولاً',
+    r.map(x => x.f).join('|') === 'Barton Avengers-movie-screencaps com-335.png|Hawkeye AvengersEndgame38.png', r);
+  check('تصنيفات الأعمال في الصفحة بنوعها وسنتها', catWorks(['Hawkeye (TV series) Characters', 'Mortal Kombat (2021 film) Characters', 'Batman Characters', 'Venom characters'], list).map(w => w.k).join() === 't88329,m460465', '');
+  const c1 = { need: true, catted: true }, c0 = { need: true, catted: false };
+  check('صورة الصندوق بلا علامة: في صفحة لها تصنيفات أعمال لا تُحرس إلا من الجديد، وإلا فمن أول ما لم يشاهده', untaggedOk(c1, { latest: '2024-05-04' }, { guard: '1994-08-18', lag: '2025-05-15' }) && !untaggedOk(c0, { latest: '2024-05-04' }, { guard: '1994-08-18', lag: '2025-05-15' }) && untaggedOk(c1, {}, { lag: null }) && !untaggedOk(c1, {}, { lag: '2025-05-15' }), ''); }
+
 // ---------- البناء بصوره، بلا شبكة
 console.log('== البناء (scripts/build-recaps.mjs)');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'recaps-')), W = (f, o) => { fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); fs.writeFileSync(path.join(tmp, f), typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -61,29 +82,40 @@ W('data/recaps/anime/5114.json', { t: 'FMA', sum: [beat('الأخوان', [1, 2]
 W('data/recaps/game/1020.json', { t: 'GTA', sum: [beat('ليبرتي', null), beat('الخيانة', null)].map(b => ({ h: b.h, p: b.p })), src: good.s[1].src });
 W('site/films/data/episodes/t41727.json', { id: 't41727', seasons: [{ n: 1, poster: '/po1.jpg', episodes: [{ n: 1, name: 'Pilot', nameAr: 'البداية', still: '/st1.jpg', date: '2013-01-11' }, { n: 2, name: 'Meet the New Boss', still: '/st2.jpg' }, { n: 3, name: 'The Rave', still: '' }] },
   { n: 2, episodes: [{ n: 1, name: 'The Thunder Man', date: '2014-01-10' }] }, { n: 3, episodes: [{ n: 1, name: 'The Fire Trials', date: '2015-01-09' }] }] });
-W('data/recaps/wikis.json', { groups: [{ w: 'banshee', keys: ['t41727'] }] });
+W('data/recaps/wikis.json', { groups: [{ w: 'banshee', keys: ['t41727'] }, { w: 'dcmovies', keys: ['m272', 'm155'], v: ['{n} (Nolanverse)', '{n}'] }] });
 W('site/anime/data/eps/5114.json', { id: 5114, eps: [{ n: 1, t: 'Two Who Challenge the Sun', st: '/a1.jpg', ta: 'اللذان تحدّيا الشمس' }, { n: 2, t: 'The First Day', st: '/a2.jpg' }] });
 W('site/anime/data/catalog.json', { anime: [{ id: 5114, t: 'FMA', tm: { k: 'tv', id: 31911, s: 1 } }] });
 W('site/games/data/games.json', [{ id: 1020, title: 'GTA', art: 'ar1', shots: ['sc1', 'sc2'], videos: [{ id: 'abcdefghijk', name: 'Trailer' }] }]);
-W('site/films/data/films.json', { films: [] });
+W('site/films/data/films.json', { films: [{ id: 'm155', title: 'The Dark Knight', date: '2008-07-16', col: 263 }, { id: 'm272', title: 'Batman Begins', date: '2005-06-10', col: 263 }] });
 // E121: فيلم اختار الملخص لمشهديه مقطعين (أحدهما ليس من مقاطعه الرسمية)، وأنمي بأسماء شخصياته كما كُتبت
-W('data/recaps/movie/155.json', { t: 'The Dark Knight', sum: [{ h: 'الاستجواب', p: `يستجوب «باتمان» (Batman) «الجوكر» (The Joker) في القسم. ${AR}`, v: 'TdkInterrog' }, { h: 'المستشفى', p: `${AR} ${AR}`, v: ['BadClip9999'] }], src: good.s[1].src });
+W('data/recaps/movie/155.json', { t: 'The Dark Knight', sum: [{ h: 'الاستجواب', p: `يستجوب «باتمان» (Batman) «الجوكر» (The Joker) في القسم. ${AR}`, v: 'TdkInterrog' }, { h: 'المستشفى', p: `${AR} ويهرب «لاو» (Lau)، وتموت «رايتشل دوز» (Rachel Dawes). ${AR}`, v: ['BadClip9999'] }], src: good.s[1].src });
+W('data/recaps/movie/272.json', { t: 'Batman Begins', pre: { at: `شاهدت أوسط الثلاثية، وهذا أولها. ${AR}`, who: [['Bruce Wayne', 'وريث غوثام.']], open: ['كيف صار باتمان؟'] }, src: good.s[1].src });
 W('data/recaps/anime/6000.json', { t: 'UBW', sum: [{ h: 'الليلة الأولى', e: [1], p: `يلتقي «شيرو إيميا» (Shirou Emiya) بـ«رين توهساكا» (Rin Tohsaka) و«سيبر» (Saber)، وبيت «إيميا» (Emiya) خالٍ. ${AR}` },
   { h: 'الخطف', e: [2], c: ['Rin Tohsaka'], p: `${AR} وتصل «تايغا» (Taiga) متأخرة، ويراقبهم «زوكين ماتو» (Zouken Matou).` }], src: good.s[1].src });
 W('data/generated/recaps/media.json', { 't41727/s1/v': [{ k: 'XyzRecap123', n: 'Season 1 Recap', y: 'Recap' }], 'a5114/ch': { 'Elric, Edward': 'https://cdn.myanimelist.net/images/characters/9/72533.webp' },
   't41727/s1/vl': [['XyzRecap123', 'Recap', 'Season 1 Recap', 1, '2013-03-01'], ['BansheeCl01', 'Clip', 'Banshee Season 1 Episode 1 Clip: The Bar', 1, '2013-01-10'], ['BansheePr02', 'Trailer', 'Banshee Episode 2 Preview', 1, '2013-01-15']],
   'm155/vl': [['TdkInterrog', 'Clip', 'The Dark Knight - Interrogation Scene', 1, '2008-07-01'], ['TdkTrailer1', 'Trailer', 'Official Trailer', 1, '2008-05-01']],
-  't41727/wk': { at: new Date().toISOString().slice(0, 10), p: { 'Lucas Hood': { t: 'Lucas Hood', tabs: [['Season 1', 'Lucas S1.jpg'], ['Season 3', 'Lucas S3.jpg']] }, 'Carrie Hopewell': { t: 'Carrie Hopewell', tabs: [['', 'Carrie.jpg']] } },
+  'w|banshee': { v: 2, at: new Date().toISOString().slice(0, 10), p: { 'Lucas Hood': { t: 'Lucas Hood', ch: true, cats: [], tabs: [['Season 1', 'Lucas S1.jpg'], ['Season 3', 'Lucas S3.jpg']] }, 'Carrie Hopewell': { t: 'Carrie Hopewell', ch: true, cats: [], tabs: [['', 'Carrie.jpg']] } },
     f: { 'Lucas S1.jpg': ['https://static.wikia.nocookie.net/banshee/images/lucas1.jpg', '2013-01-20', '2013-01-20'], 'Lucas S3.jpg': ['https://static.wikia.nocookie.net/banshee/images/lucas3.jpg', '2015-02-01', '2015-02-01'], 'Carrie.jpg': ['https://static.wikia.nocookie.net/banshee/images/carrie.jpg', '2016-05-01', '2016-05-01'] } },
-  'a6000/chl': UBW.map(c => [c.n, c.f, c.a, `https://s4.anilist.co/file/anilistcdn/character/large/${c.u}.png`]), 'a6000/chx2': { 'Zouken Matou': 'https://s4.anilist.co/file/anilistcdn/character/large/zk.png', Fuyuki: null } });
+  'a6000/chl': UBW.map(c => [c.n, c.f, c.a, `https://s4.anilist.co/file/anilistcdn/character/large/${c.u}.png`]), 'a6000/chx2': { 'Zouken Matou': 'https://s4.anilist.co/file/anilistcdn/character/large/zk.png', Fuyuki: null },
+  // ثلاثية نولان: شاهد The Dark Knight وحده (مجموعته في TMDB: Batman Begins وThe Dark Knight Rises لم يشاهدهما)
+  c263: [[272, 'Batman Begins', '2005-06-10'], [155, 'The Dark Knight', '2008-07-16'], [49026, 'The Dark Knight Rises', '2012-07-17']],
+  'w|dcmovies': { v: 2, at: '2026-01-01', p: {
+    'Batman (Nolanverse)': { t: 'Bruce Wayne (Nolanverse)', ch: true, cats: ['Batman Begins Characters', 'The Dark Knight Characters', 'The Dark Knight Rises Characters'], tabs: [['', 'DKR Batman2.jpg']], im: ['Batman The Dark Knight interrogation.jpg', 'BB Batman cave.jpg'], rd: ['Batman (Nolanverse)'] },
+    'The Joker (Nolanverse)': { t: 'The Joker (Nolanverse)', ch: true, cats: ['The Dark Knight Characters', 'Batman Characters'], tabs: [['', 'Tdk-the-joker-the-dark-knight-23424563-2320-1008.jpg']], im: [] },
+    'Lau (Nolanverse)': 0, Lau: { t: 'Lau', ch: true, cats: ['The Dark Knight Characters', 'Batman Characters'], tabs: [['', 'Mr. Lau.jpg']], im: [] },
+    'Rachel Dawes (Nolanverse)': 0, 'Rachel Dawes': { t: 'Rachel Dawes', ch: true, cats: ['Batman Begins Characters', 'The Dark Knight Characters'], tabs: [['', 'Rachel Dawes Lockheart.jpg']], im: ['Rachel Dawes Gyllenhaal.jpg'] } },
+    f: Object.fromEntries(['DKR Batman2.jpg', 'Batman The Dark Knight interrogation.jpg', 'Tdk-the-joker-the-dark-knight-23424563-2320-1008.jpg', 'Mr. Lau.jpg', 'Rachel Dawes Lockheart.jpg', 'Rachel Dawes Gyllenhaal.jpg'].map((f, i) => [f, [`https://static.wikia.nocookie.net/dcmovies/images/${i}.jpg`, '2012-01-01', '2014-07-04']])) } });
 const out = execFileSync('node', [path.join(root, 'scripts/build-recaps.mjs')], { env: { ...process.env, RECAPS_ROOT: tmp, RECAPS_OFFLINE: '1' }, encoding: 'utf8' });
 const R = f => JSON.parse(fs.readFileSync(path.join(tmp, f), 'utf8'));
-check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RECAPS 6 مكتوبة/.test(out) && /RECAP ✗ tv\/9/.test(out), out);
+check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RECAPS 7 مكتوبة/.test(out) && /RECAP ✗ tv\/9/.test(out), out);
 { const m = R('site/films/data/recaps/m155.json'), b = R('site/films/data/recaps/t41727.json').s[1], a = R('site/anime/data/recaps/a6000.json');
   check('مقطع المشهد الذي اختاره الملخص باسمه ونوعه، وما ليس من مقاطع العمل يسقط ويُنبَّه عليه، ولا يتكرر في آخر الجزء', m.sum[0].v?.[0]?.k === 'TdkInterrog' && m.sum[0].v[0].y === 'Clip' && /Interrogation/.test(m.sum[0].v[0].n) && !m.sum[1].v && /BadClip9999/.test(out) && m.v?.map(x => x.k).join() === 'TdkTrailer1', { s: m.sum.map(x => x.v), v: m.v });
   check('المسلسل: مقطع الحلقة يلتحق بمشهدها وحده (لا بمشهد الحلقتين)، وآخر الموسم ملخصه الرسمي وإعلانه', b.sum[0].v?.[0]?.k === 'BansheeCl01' && b.sum[0].v[0].a === 1 && !b.sum[1].v && b.v?.map(x => x.k).join() === 'XyzRecap123,BansheePr02', { s: b.sum.map(x => x.v), v: b.v });
   check('الأنمي: رسوم شخصياته بأسمائها كما كُتبت (Rin Tohsaka وSaber وTaiga)، لا اسم عائلة وحده، وما وُجد في سلسلته بالبحث (Zouken Matou)', JSON.stringify(Object.keys(a.ch || {})) === JSON.stringify(['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga', 'Zouken Matou']) && /U2\.png$/.test(a.ch['Rin Tohsaka']) && /zk\.png$/.test(a.ch['Zouken Matou']), a.ch);
   check('العمل الحي: صورة الشخصية من موسوعته بموسم شاهده («تذكّر» قبل الموسم الثالث بصورة الموسم الأول)، ولا صورة عُدّلت بعد عرض ما لم يشاهده', JSON.stringify(b.ch || null) === 'null' && /lucas1\.jpg$/.test(R('site/films/data/recaps/t41727.json').s[3].ch?.['Lucas Hood'] || '') && !R('site/films/data/recaps/t41727.json').s[3].ch?.['Carrie Hopewell'], R('site/films/data/recaps/t41727.json').s[3].ch);
+  check('الفيلم: صور شخصياته من فيلم شاهده (The Joker وBatman باسم الفيلم في الملف، وLau صفحته في The Dark Knight وحده)، ولا من الذي لم يشاهده (DKR، وRachel في Batman Begins أيضاً)',
+    JSON.stringify(m.ch || null) === JSON.stringify({ Batman: 'https://static.wikia.nocookie.net/dcmovies/images/1.jpg', 'The Joker': 'https://static.wikia.nocookie.net/dcmovies/images/2.jpg', Lau: 'https://static.wikia.nocookie.net/dcmovies/images/3.jpg' }), m.ch);
   check('سطر البناء يعدّ مقاطع المشاهد والرسوم', /مقاطع المشاهد: 1 اختارها الملخص، و1 بحلقتها، و1 ليست من مقاطع العمل/.test(out), out.split('\n').filter(l => /مقاطع/.test(l))); }
 check('الفهرس في بيانات كل بوابة', R('site/films/data/recaps.json').t41727 === 's1 p3' && R('site/films/data/recaps.json').t42009 === 'x' && !R('site/films/data/recaps.json').t9 && R('site/anime/data/recaps.json').a5114 === 's' && R('site/games/data/recaps.json').g1020 === 's', [R('site/films/data/recaps.json'), R('site/anime/data/recaps.json')]);
 const t1 = R('site/films/data/recaps/t41727.json');
