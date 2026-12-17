@@ -107,18 +107,19 @@ const fold = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u03
   .replace(/ou/g, 'o').replace(/oh(?![aeiou])/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim();
 const toks = s => fold(s).split(' ').filter(Boolean), nk = s => toks(s).sort().join(' ');
 // list: [{ n: الاسم الكامل، f: الاسم الأول، a: [أسماء أخرى]، u: الرسم }]. المطابقة بدرجات، والدرجة لا تُقبل إلا بشخصية واحدة:
-// الاسم الكامل، ثم اسم آخر له («Saber» لـArtoria Pendragon)، ثم الاسم الأول وحده («Taiga»)، ثم اسم من كلمتين فأكثر كله في اسمه الكامل.
-// واسم العائلة وحده لا يُطابق («Emiya» اثنان، و«Ryuudou» معبد لا شخصية)
+// الاسم الكامل، ثم اسم آخر له («Saber» لـArtoria Pendragon)، ثم الاسم الأول وحده («Taiga»)، ثم اسم من كلمتين فأكثر كله في اسمه الكامل
+// أو في اسم آخر له («Present Mic» في «Voice Hero: Present Mic»). واسم العائلة وحده لا يُطابق («Emiya» اثنان، و«Ryuudou» معبد لا شخصية)
 export function matchChar(name, list) { const k = nk(name), t = toks(name); if (!k) return null;
-  const one = f => { const hit = list.filter(f); return hit.length === 1 ? hit[0] : null; }, at = f => list.some(f);
+  const one = f => { const hit = list.filter(f); return hit.length === 1 ? hit[0] : null; }, at = f => list.some(f), all = s => t.every(x => toks(s).includes(x));
   for (const f of [c => nk(c.n) === k, c => (c.a || []).some(a => nk(a) === k), c => t.length === 1 && c.f && nk(c.f) === k,
-    c => t.length > 1 && t.every(x => toks(c.n).includes(x))]) if (at(f)) return one(f);
+    c => t.length > 1 && (all(c.n) || (c.a || []).some(all))]) if (at(f)) return one(f);
   return null; }
-// كل ما يحتاج صورة في نص الجزء (مشاهده و«تذكّر» وشخصيات c): { الاسم كما كُتب: الرسم }
+// كل اسم في نص الجزء يحتاج صورة (مشاهده و«تذكّر» وشخصيات c)، بترتيب وروده
+export const namesOf = p => !p ? [] : [...new Set([...(Array.isArray(p.sum) ? p.sum.flatMap(b => [...namesIn(b.p).map(x => x[0]), ...(b.c || [])]) : namesIn(p.sum).map(x => x[0])),
+  ...namesIn(p.pre?.at).map(x => x[0]), ...(p.pre?.who || []).map(w => w[0])])];
+// { الاسم كما كُتب: الرسم } من قائمة العمل
 export function charsFor(p, list) { const out = {}; if (!list?.length || !p) return out;
-  const names = [...(Array.isArray(p.sum) ? p.sum.flatMap(b => [...namesIn(b.p).map(x => x[0]), ...(b.c || [])]) : namesIn(p.sum).map(x => x[0])),
-    ...namesIn(p.pre?.at).map(x => x[0]), ...(p.pre?.who || []).map(w => w[0])];
-  for (const n of new Set(names)) { const c = matchChar(n, list); if (c?.u) out[n] = c.u; }
+  for (const n of namesOf(p)) { const c = matchChar(n, list); if (c?.u) out[n] = c.u; }
   return out; }
 
 // ---------- مقاطع المشاهد (E121): الحلقة التي يسمّيها اسم المقطع («S2E6»، «2x06»، «Season 2 Episode 6»، «Series 2, Episode 6 Clip»، «Episode 206»)

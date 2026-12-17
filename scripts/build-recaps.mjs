@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadRecaps, slim, PORTAL, charsFor, clipEp } from './lib-recaps.mjs';
+import { loadRecaps, slim, PORTAL, charsFor, clipEp, matchChar, namesOf } from './lib-recaps.mjs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // RECAPS_ROOT: مجلد آخر (للفحص)
@@ -54,15 +54,26 @@ async function anilist(id) { const query = 'query($id:Int){Media(idMal:$id,type:
 const AL = new Map(), alOf = id => { if (!AL.has(id)) AL.set(id, anilist(id).catch(() => null)); return AL.get(id); };
 // شخصيات العمل في AniList بأسمائها كلها (الكامل والأول والأخرى: «Saber» اسم آخر لـArtoria Pendragon، و«Rin Tohsaka» لـRin Toosaka)، صفحتان على الأكثر:
 // [[الاسم الكامل، الأول، [الأسماء الأخرى]، الرسم]]. ولكل شخصية في الملخص صورتها عند ذكرها (E121)
+// طلب إلى AniList، ومع «كثرة الطلبات» (429) انتظار ما يطلبه (دقيقة على الأكثر) ثم محاولة ثانية
+let alBusy = 0;
+async function alQuery(query, variables) { for (let i = 0; i < 2; i++) {
+    const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { ...UA, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(15000) });
+    if (r.status === 429 && i === 0) { alBusy++; await wait(Math.min(60, +r.headers.get('retry-after') || 30) * 1000 + 500); continue; }
+    if (!r.ok) throw new Error('anilist ' + r.status); await wait(700); return (await r.json())?.data; }
+  throw new Error('anilist 429'); }
+const alChar = n => [String(n.name?.full || '').replace(/\s+/g, ' ').trim(), n.name?.first || '', [...(n.name?.alternative || []), ...(n.name?.alternativeSpoiler || [])].filter(Boolean).slice(0, 16), n.image?.large || ''];
+const alOk = c => c[0] && /^https:\/\/s4\.anilist\.co\//.test(c[3]) && !/default\.jpg/.test(c[3]);
 async function alChars(id) { const query = 'query($id:Int,$p:Int){Media(idMal:$id,type:ANIME){characters(sort:[ROLE,RELEVANCE],perPage:50,page:$p){pageInfo{hasNextPage}edges{node{name{full first alternative alternativeSpoiler}image{large}}}}}}';
-  const out = []; for (let p = 1; p <= 2; p++) {
-    const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { ...UA, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, variables: { id, p } }), signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error('anilist ' + r.status); await wait(700); const c = (await r.json())?.data?.Media?.characters; if (!c) break;
-    for (const e of c.edges || []) { const n = e.node?.name || {}, u = e.node?.image?.large || ''; if (!n.full || !/^https:\/\/s4\.anilist\.co\//.test(u) || /default\.jpg/.test(u)) continue;
-      out.push([n.full.replace(/\s+/g, ' ').trim(), n.first || '', [...(n.alternative || []), ...(n.alternativeSpoiler || [])].filter(Boolean).slice(0, 16), u]); }
+  const out = []; for (let p = 1; p <= 2; p++) { const c = (await alQuery(query, { id, p }))?.Media?.characters; if (!c) break;
+    for (const e of c.edges || []) { const x = alChar(e.node || {}); if (alOk(x)) out.push(x); }
     if (!c.pageInfo?.hasNextPage) break; }
   return out; }
 const asChars = l => (l || []).map(([n, f, a, u]) => ({ n, f, a, u }));
+// اسم لا تعرفه قائمة العمل (قوائم المواسم المتأخرة ناقصة: Endeavor وDabi وAll For One ليست في قائمة الموسم السابع من My Hero Academia):
+// يُبحث عنه في AniList، ولا يُقبل إلا من ظهر في عمل من سلسلته نفسها في الكتالوج، وبقواعد المطابقة نفسها. وما بُحث عنه يُحفظ (null لما لم يوجد)
+async function alFind(name, world) { const query = 'query($s:String){Page(perPage:8){characters(search:$s){name{full first alternative alternativeSpoiler}image{large}media(perPage:50){nodes{idMal}}}}}';
+  const list = ((await alQuery(query, { s: name }))?.Page?.characters || []).filter(c => (c.media?.nodes || []).some(m => world.has(m.idMal))).map(alChar).filter(alOk);
+  return matchChar(name, asChars(list))?.u || null; }
 async function jikan(p) { for (let i = 0; i < 3; i++) { const r = await fetch(`https://api.jikan.moe/v4${p}`, { headers: UA, signal: AbortSignal.timeout(15000) });
     if (r.status === 429) { await wait(1500 * (i + 1)); continue; } if (!r.ok) throw new Error('jikan ' + r.status); await wait(400); return r.json(); } throw new Error('jikan 429'); }
 const tm = (p, q) => hasKey() ? tmdb(p, q) : Promise.reject(new Error('no key'));
@@ -104,6 +115,12 @@ async function animeMedia(r) { const id = r.id, m = {}, e = read(`site/anime/dat
       return k && /^[\w-]{6,20}$/.test(k) ? [{ k, n: 'Trailer', y: 'Trailer' }] : []; }); if (t?.length) m.v = t; }
   // رسوم الشخصيات بأسمائها كما كُتبت في الملخص (E121): من قائمة AniList بأسمائها الأخرى، وإلا قائمة MyAnimeList كما كانت
   const chl = r.doc.pre?.who?.length || r.doc.sum ? await net(`a${id}/chl`, () => alChars(id)) : null, mine = chl?.length ? charsFor(r.doc, asChars(chl)) : null;
+  // وما لم تعرفه قائمته يُبحث عنه في سلسلته (حتى ثمانين اسماً جديداً في البناء، وما بُحث عنه لا يُعاد)
+  if (mine && OFF) Object.assign(mine, Object.fromEntries(Object.entries(cache[`a${id}/chx`] || {}).filter(([n, u]) => u && namesOf(r.doc).includes(n))));
+  else if (mine) { const wid = ABY.get(id)?.w, world = new Set(ANIME?.worlds?.find(w => w.id === wid)?.ids || [id]), had = { ...(cache[`a${id}/chx`] || {}) }, got = {};
+    for (const n of namesOf(r.doc).filter(n => !mine[n])) { if (n in had) { got[n] = had[n]; continue; } if (finds >= 80 || alBusy > 3) continue;
+      try { finds++; got[n] = await alFind(n, world); } catch { notes.fail++; } }
+    fresh[`a${id}/chx`] = got; for (const [n, u] of Object.entries(got)) if (u) mine[n] = u; }
   if (mine && Object.keys(mine).length) m.ch = mine;
   else if (r.doc.pre?.who?.length || r.doc.sum) { const ch = await net(`a${id}/ch`, async () => { let l;
       try { l = ((await jikan(`/anime/${id}/characters`))?.data || []).filter(c => c.role === 'Main' || c.role === 'Supporting').map(c => [c.character?.name || '', c.character?.images?.webp?.image_url || c.character?.images?.jpg?.image_url || '']); }
@@ -135,7 +152,7 @@ async function gameMedia(r) { const g = GBY.get(r.id), m = {}; if (!g) return m;
 
 const index = { films: {}, anime: {}, games: {} };
 for (const p of Object.keys(index)) { const d = path.join(root, 'site', p, 'data', 'recaps'); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
-let media = 0, faces = 0;
+let media = 0, faces = 0, finds = 0;
 for (const r of good) { const p = PORTAL[r.kind]; index[p][r.key] = r.tokens.join(' ');
   let m = {}; try { m = r.kind === 'tv' ? (r.doc.anth ? {} : await tvMedia(r)) : r.kind === 'movie' ? await movieMedia(r) : r.kind === 'anime' ? await animeMedia(r) : await gameMedia(r); } catch (e) { console.log(`RECAP media ${r.key}: ${e.message}`); }
   if (JSON.stringify(m).length > 2) media++; faces += Object.keys(m.ch || {}).length;

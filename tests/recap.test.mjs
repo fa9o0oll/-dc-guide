@@ -35,6 +35,7 @@ const UBW = [['Shirou Emiya', 'Shirou', ['Emiyan'], 'U1'], ['Rin Toosaka', 'Rin'
   ['Soichirou Kuzuki', 'Soichirou', [], 'U9'], ['Issei Ryuudou', 'Issei', [], 'U10']].map(([n, f, a, u]) => ({ n, f, a, u }));
 const mc = n => matchChar(n, UBW)?.u || null;
 check('الاسم كما كُتب يطابق شخصيته: الكامل، وأسماؤه الأخرى (Saber)، واسمه الأول (Taiga)، والرومنة بأشكالها (Tohsaka، Souichirou)', mc('Shirou Emiya') === 'U1' && mc('Rin Tohsaka') === 'U2' && mc('Saber') === 'U3' && mc('Taiga') === 'U7' && mc('Sasaki Kojiro') === 'U8' && mc('Souichirou Kuzuki') === 'U9' && mc('Assassin') === 'U8', ['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga', 'Sasaki Kojiro', 'Souichirou Kuzuki', 'Assassin'].map(mc));
+check('اسم من كلمتين في اسم آخر للشخصية (Present Mic في «Voice Hero: Present Mic»)', matchChar('Present Mic', [{ n: 'Hizashi Yamada', f: 'Hizashi', a: ['Voice Hero: Present Mic (プレゼント・マイク)'], u: 'PM' }, { n: 'Shouta Aizawa', f: 'Shouta', a: ['Eraser Head'], u: 'SA' }])?.u === 'PM', '');
 check('الاسم الكامل قبل الاسم الآخر (Archer لا Gilgamesh)، واسم العائلة وحده لا يطابق (Emiya اثنان، Ryuudou معبد)', mc('Archer') === 'U4' && mc('Emiya') === null && mc('Ryuudou') === null && mc('Fuyuki') === null, ['Archer', 'Emiya', 'Ryuudou', 'Fuyuki'].map(mc));
 const cf = charsFor({ sum: [{ p: 'يلتقي «شيرو» (Shirou Emiya) بـ«رين» (Rin Tohsaka) في «فويوكي» (Fuyuki).', c: ['Saber'] }], pre: { at: 'x', who: [['Taiga', 'معلمته.']] } }, UBW);
 check('رسوم الجزء: ما في مشاهده وc و«تذكّر»، بأسمائه كما كُتبت', JSON.stringify(cf) === JSON.stringify({ 'Shirou Emiya': 'U1', 'Rin Tohsaka': 'U2', Saber: 'U3', Taiga: 'U7' }), cf);
@@ -56,18 +57,18 @@ W('site/films/data/films.json', { films: [] });
 // E121: فيلم اختار الملخص لمشهديه مقطعين (أحدهما ليس من مقاطعه الرسمية)، وأنمي بأسماء شخصياته كما كُتبت
 W('data/recaps/movie/155.json', { t: 'The Dark Knight', sum: [{ h: 'الاستجواب', p: `يستجوب «باتمان» (Batman) «الجوكر» (The Joker) في القسم. ${AR}`, v: 'TdkInterrog' }, { h: 'المستشفى', p: `${AR} ${AR}`, v: ['BadClip9999'] }], src: good.s[1].src });
 W('data/recaps/anime/6000.json', { t: 'UBW', sum: [{ h: 'الليلة الأولى', e: [1], p: `يلتقي «شيرو إيميا» (Shirou Emiya) بـ«رين توهساكا» (Rin Tohsaka) و«سيبر» (Saber)، وبيت «إيميا» (Emiya) خالٍ. ${AR}` },
-  { h: 'الخطف', e: [2], c: ['Rin Tohsaka'], p: `${AR} وتصل «تايغا» (Taiga) متأخرة.` }], src: good.s[1].src });
+  { h: 'الخطف', e: [2], c: ['Rin Tohsaka'], p: `${AR} وتصل «تايغا» (Taiga) متأخرة، ويراقبهم «زوكين ماتو» (Zouken Matou).` }], src: good.s[1].src });
 W('data/generated/recaps/media.json', { 't41727/s1/v': [{ k: 'XyzRecap123', n: 'Season 1 Recap', y: 'Recap' }], 'a5114/ch': { 'Elric, Edward': 'https://cdn.myanimelist.net/images/characters/9/72533.webp' },
   't41727/s1/vl': [['XyzRecap123', 'Recap', 'Season 1 Recap', 1, '2013-03-01'], ['BansheeCl01', 'Clip', 'Banshee Season 1 Episode 1 Clip: The Bar', 1, '2013-01-10'], ['BansheePr02', 'Trailer', 'Banshee Episode 2 Preview', 1, '2013-01-15']],
   'm155/vl': [['TdkInterrog', 'Clip', 'The Dark Knight - Interrogation Scene', 1, '2008-07-01'], ['TdkTrailer1', 'Trailer', 'Official Trailer', 1, '2008-05-01']],
-  'a6000/chl': UBW.map(c => [c.n, c.f, c.a, `https://s4.anilist.co/file/anilistcdn/character/large/${c.u}.png`]) });
+  'a6000/chl': UBW.map(c => [c.n, c.f, c.a, `https://s4.anilist.co/file/anilistcdn/character/large/${c.u}.png`]), 'a6000/chx': { 'Zouken Matou': 'https://s4.anilist.co/file/anilistcdn/character/large/zk.png', Fuyuki: null } });
 const out = execFileSync('node', [path.join(root, 'scripts/build-recaps.mjs')], { env: { ...process.env, RECAPS_ROOT: tmp, RECAPS_OFFLINE: '1' }, encoding: 'utf8' });
 const R = f => JSON.parse(fs.readFileSync(path.join(tmp, f), 'utf8'));
 check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RECAPS 6 مكتوبة/.test(out) && /RECAP ✗ tv\/9/.test(out), out);
 { const m = R('site/films/data/recaps/m155.json'), b = R('site/films/data/recaps/t41727.json').s[1], a = R('site/anime/data/recaps/a6000.json');
   check('مقطع المشهد الذي اختاره الملخص باسمه ونوعه، وما ليس من مقاطع العمل يسقط ويُنبَّه عليه، ولا يتكرر في آخر الجزء', m.sum[0].v?.[0]?.k === 'TdkInterrog' && m.sum[0].v[0].y === 'Clip' && /Interrogation/.test(m.sum[0].v[0].n) && !m.sum[1].v && /BadClip9999/.test(out) && m.v?.map(x => x.k).join() === 'TdkTrailer1', { s: m.sum.map(x => x.v), v: m.v });
   check('المسلسل: مقطع الحلقة يلتحق بمشهدها وحده (لا بمشهد الحلقتين)، وآخر الموسم ملخصه الرسمي وإعلانه', b.sum[0].v?.[0]?.k === 'BansheeCl01' && b.sum[0].v[0].a === 1 && !b.sum[1].v && b.v?.map(x => x.k).join() === 'XyzRecap123,BansheePr02', { s: b.sum.map(x => x.v), v: b.v });
-  check('الأنمي: رسوم شخصياته بأسمائها كما كُتبت (Rin Tohsaka وSaber وTaiga)، لا اسم عائلة وحده', JSON.stringify(Object.keys(a.ch || {})) === JSON.stringify(['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga']) && /U2\.png$/.test(a.ch['Rin Tohsaka']), a.ch);
+  check('الأنمي: رسوم شخصياته بأسمائها كما كُتبت (Rin Tohsaka وSaber وTaiga)، لا اسم عائلة وحده، وما وُجد في سلسلته بالبحث (Zouken Matou)', JSON.stringify(Object.keys(a.ch || {})) === JSON.stringify(['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga', 'Zouken Matou']) && /U2\.png$/.test(a.ch['Rin Tohsaka']) && /zk\.png$/.test(a.ch['Zouken Matou']), a.ch);
   check('سطر البناء يعدّ مقاطع المشاهد والرسوم', /مقاطع المشاهد: 1 اختارها الملخص، و1 بحلقتها، و1 ليست من مقاطع العمل/.test(out), out.split('\n').filter(l => /مقاطع/.test(l))); }
 check('الفهرس في بيانات كل بوابة', R('site/films/data/recaps.json').t41727 === 's1 p3' && R('site/films/data/recaps.json').t42009 === 'x' && !R('site/films/data/recaps.json').t9 && R('site/anime/data/recaps.json').a5114 === 's' && R('site/games/data/recaps.json').g1020 === 's', [R('site/films/data/recaps.json'), R('site/anime/data/recaps.json')]);
 const t1 = R('site/films/data/recaps/t41727.json');

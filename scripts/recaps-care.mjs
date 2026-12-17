@@ -2,13 +2,14 @@
 //   node scripts/recaps-care.mjs pending [عدد]   ما طلبته صفحات الموقع ولم يُكتب بعد (فرع requests، الملف data/recaps/requests.json)، الأقدم طلباً أولاً
 //   node scripts/recaps-care.mjs check           يفحص كل ملفات data/recaps (الصيغة واللغة والمصادر)، ويخرج بخطأ إن وجد شيئاً
 //   node scripts/recaps-care.mjs show <مفتاح>    ما كُتب لعمل: t60574 (مسلسل) أو m603 (فيلم) أو a5114 (أنمي) أو g1020 (لعبة)
+//   node scripts/recaps-care.mjs clips [مفتاح|عدد]  مشاهد كل جزء بجانب مقاطعه الرسمية التي يحفظها البناء، ليُختار لكل حدث مقطعه (E121)
 // الطلب: { k: مفتاح العمل، need: ما ينقصه ("s1" ملخص الموسم 1، "p3" ما قبل الموسم 3، و"s" و"p" لغير المسلسل)، after: مفاتيح ما قبله في سلسلته
 // (لـ"p" في غير المسلسل)، title، p: البوابة، at }. وعمل +18 (ad) برقمه وحده.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadRecaps, KINDS } from './lib-recaps.mjs';
+import { loadRecaps, KINDS, clipEp } from './lib-recaps.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [cmd = 'pending', arg] = process.argv.slice(2);
@@ -37,4 +38,21 @@ if (cmd === 'check') {
   out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   for (const r of out.slice(0, max)) console.log(JSON.stringify(r));
   console.log(JSON.stringify({ requested: seen.size, pending: out.length, parts: out.reduce((n, r) => n + r.need.length, 0) }));
-} else { console.log('الأوامر: pending [عدد] | check | show <مفتاح>'); process.exit(1); }
+} else if (cmd === 'clips') {
+  // مقاطع المشاهد (E121): لكل جزء له ملخص ومقاطع رسمية (Clip، وإلا ما سواه) لم يُختر منها شيء: مشاهده بأرقامها، ومقاطعه بأرقامها ونوعها واسمها،
+  // فيُختار لكل حدث مقطعه (v في المشهد). arg: مفتاح عمل وحده (m155)، أو عدد الأجزاء (الافتراضي 8)
+  let media = {}; try { media = JSON.parse(fs.readFileSync(path.join(root, 'data/generated/recaps/media.json'), 'utf8')); } catch {}
+  const one = /^[tmag]\d+$/.test(arg || '') ? arg : null, max = one ? 1e9 : +arg || 8; let shown = 0, left = 0;
+  for (const r of all.filter(x => !x.errs.length && (!one || x.key === one))) {
+    const parts = r.kind === 'tv' ? Object.entries(r.doc.s || {}).map(([n, p]) => [`${r.key}/s${n}`, p, [...(media[`${r.key}/s${n}/vl`] || []), ...(media[`${r.key}/vl`] || [])]]) : [[r.key, r.doc, media[`${r.key}/vl`] || []]];
+    for (const [k, p, vl] of parts) { if (!Array.isArray(p?.sum) || !vl.length) continue;
+      // وفي المسلسل ما يسمّي حلقته يلتحق بها في البناء وحده (فلا يُعرض هنا)
+      const sn = r.kind === 'tv' ? +k.split('/s')[1] : 0, auto = x => sn && clipEp(x[2], sn) != null;
+      const used = new Set(p.sum.flatMap(b => [].concat(b.v || []))), cand = vl.filter(x => !used.has(x[0]) && !auto(x) && (one || !['Trailer', 'Teaser', 'Opening Credits'].includes(x[1])));
+      if (!cand.length || (!one && p.sum.some(b => b.v))) continue;   // جزء اختيرت مقاطعه مرة لا يُعاد
+      if (shown >= max) { left++; continue; } shown++;
+      console.log(`\n## ${k} — ${r.doc.t}${r.kind === 'movie' ? '' : ''}  (${path.relative(root, r.file)})`);
+      p.sum.forEach((b, i) => console.log(`  [${i}]${b.e ? ` ح${b.e.join(',')}` : ''} ${b.h || ''}${b.v ? `  ← ${[].concat(b.v).join(' ')}` : ''}  ${b.p.replace(/\s+/g, ' ').slice(0, 110)}…`));
+      for (const x of [...new Map(cand.map(x => [x[0], x])).values()]) console.log(`    • ${x[0]}  ${x[1]}  ${x[2]}${x[4] ? `  (${x[4]})` : ''}`); } }
+  console.log(JSON.stringify({ shown, left }));
+} else { console.log('الأوامر: pending [عدد] | check | show <مفتاح> | clips [مفتاح أو عدد]'); process.exit(1); }
