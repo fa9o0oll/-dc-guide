@@ -411,14 +411,15 @@ function tvItem(f, any) { if (!f || !isTv(f) || hides(f)) return null; const p =
     where: mid ? `توقفت عند الحلقة ${E - 1} من الموسم ${ord(N)}` : last ? `توقفت بعد الموسم ${ord(last[0])}` : `توقفت قبل الموسم ${ord(N)}`,
     next: { n: mid ? `الحلقة ${E} من الموسم ${ord(N)}` : `الموسم ${ord(N)}`, short: mid ? `الحلقة ${E}` : `الموسم ${N}`, meta: nrow ? nEps(nrow[1]) : '', src: f.id, pk: N > 1 ? 'p' + N : '', mid, cta: mid ? `أكمل من الحلقة ${E}` : `أكمل من الموسم ${ord(N)}` } }; }
 function sagaItem(g) { const n = frNext(g); if (!n.started || !['next', 'gap'].includes(n.how) || !n.x?.s?.m) return null;
-  const at = g.order.indexOf(n.x.s), done = g.order.slice(0, at).filter(s => s.m && listedOf(s) && doneF(listedOf(s)) && !passed(s));
+  // كل ما شاهدته منها بترتيبها، قبل ما ينتظرك وبعده: من شاهد أكثر سلسلة وفاته جزء في وسطها («اختياري» أو جزء أحداثه بين جزأين) يتذكرها كلها
+  const at = g.order.indexOf(n.x.s), done = g.order.filter(s => s !== n.x.s && s.m && listedOf(s) && doneF(listedOf(s)) && !passed(s)), gap = done.some(s => g.order.indexOf(s) > at);
   if (!done.length) return null; const o = infoOf(n.x.s), when = Math.max(0, ...done.map(s => +stamps('films')[`f|${listedOf(s).id}`]?.[1] || 0));
   const lastF = listedOf(done[done.length - 1]);
   return { key: 'g:' + g.key, g, x: n.x, title: g.name, kicker: 'في الأجزاء السابقة', img: o.poster ? IMG + 'w342' + o.poster : lastF?.poster ? IMG + 'w342' + lastF.poster : null,
     bd: (lastF?.backdrop || o.backdrop) ? IMG + 'w1280' + (lastF?.backdrop || o.backdrop) : null, idle: when ? (Date.now() - when) / 864e5 : null, prog: n.total ? n.done / n.total : 0,
     parts: done.map(s => { const f = listedOf(s); return { n: f.title, short: f.title, t: f.title, meta: [f.year, f.runtime ? rt(f.runtime) : ''].filter(Boolean).join(' · '), src: 'm' + s.m, sk: 's' }; }),
     where: `شاهدت ${count(done.length, ['جزءاً واحداً', 'جزأين', 'أجزاء', 'جزءاً'])} منها`,
-    next: { n: o.title || 'الجزء التالي', short: o.title || 'التالي', t: o.title, meta: o.year || '', src: 'm' + n.x.s.m, pk: 'p', after: done.map(s => 'm' + s.m), cta: `افتح بطاقة ${o.title || 'الجزء التالي'}` } }; }
+    next: { n: o.title || 'الجزء التالي', short: o.title || 'التالي', t: o.title, meta: o.year || '', src: 'm' + n.x.s.m, pk: 'p', after: done.map(s => 'm' + s.m), cut: gap ? 'وهذا ما فاتك' : undefined, cta: `افتح بطاقة ${o.title || 'الجزء التالي'}` } }; }
 const unfTv = () => D.films.map(f => tvItem(f)).filter(Boolean);
 const unfSagas = () => DRAMA ? [] : grs().map(sagaItem).filter(Boolean);
 const drawUnf = () => drawShelf($('#unf'));

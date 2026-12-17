@@ -85,6 +85,7 @@ const { films, eps } = tvFixture(JSON.parse(fs.readFileSync(path.join(siteDir, '
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // ملخصات المسلسلات المُحاكاة: Banshee كُتب موسمه الأول وما قبل الثالث (الثاني لم يُكتب)، وفي ملفه ملخص للثالث لا يجوز أن يظهر
 const RC = { films: { t41727: 's1 p3 s3', t86831: 'x' }, anime: { a59193: 'p' } };
+const RAWDOCS = {};   // data/recaps كما في المستودع ولم يُبنَ بعد (raw.githubusercontent.com)
 const DOCS = { t41727: { t: 'Banshee', s: { 1: { sum: [beat('العودة إلى البلدة', [1]), beat('الشريف الجديد', [2, 3])], src: ['https://en.wikipedia.org/wiki/Banshee_(season_1)'], st: { 1: ['/st-t41727-1-1.jpg', 'The Pilot'], 2: ['/st-t41727-1-2.jpg', 'A Gathering Storm'], 3: ['/st-t41727-1-3.jpg', 'Ashes and Silk'] }, po: '/s1.jpg', v: [{ k: 'XyzRecap123', n: 'Banshee Season 1 Recap', y: 'Recap' }] },
   3: { sum: [{ h: 'حرق', e: [1], p: 'SPOILER-S3 ' + AR }], pre: { at: `انتهى الموسم الثاني والبلدة على حافة الحرب. ${AR}`, who: [['Lucas Hood', 'لص انتحل شخصية الشريف، وما زال سره مهدداً.'], ['Carrie Hopewell', 'شريكته القديمة، تعيش باسم جديد.']], open: ['هل يكشف أحد هوية لوكاس؟', 'ماذا سيفعل رابيت بعد نجاته؟'] }, src: ['https://banshee.fandom.com/wiki/Season_2'] } } },
   t86831: { t: 'Love, Death & Robots', anth: 1, s: {} },
@@ -109,6 +110,8 @@ async function open(portal, seed, { w = 390, h = 860, hash = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 700, hasTouch: w < 700, locale: 'ar-SA' }), asks = [];
   await ctx.route(/image\.tmdb\.org|ytimg|myanimelist|igdb/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(342, 513, '#5b3b2b') }));
   await ctx.route(u => !u.href.startsWith(base) && !/image\.tmdb\.org|ytimg|myanimelist|igdb|youtube/.test(u.href), r => r.abort());
+  await ctx.route(/raw\.githubusercontent\.com\/fa9o0oll\/-dc-guide\/main\/data\/recaps\//, r => { const m = /recaps\/(\w+)\/(\d+)\.json/.exec(r.request().url()), d = m && RAWDOCS[`${m[1]}/${m[2]}`];
+    return d ? r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(d) }) : r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '404: Not Found' }); });
   await ctx.route(/\/api\/recap-ask/, async r => { asks.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', body: '{"state":"asked","n":1}' }); });
   await ctx.route(/\/api\/(?!recap-ask)/, r => r.abort());
   await ctx.addInitScript(sd => { try { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.setItem('adult.auto', '0'); for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch {} }, seed);
@@ -151,6 +154,12 @@ console.log('== «قائمة أفلامي»: رف «لم تكتمل»');
   const cut = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { beats: b.querySelectorAll('.rc-beat').length, eps: [...b.querySelectorAll('.rc-eps li b')].map(x => x.innerText), text: b.innerText, vid: !!b.querySelector('.rc-vid'), shots: b.querySelectorAll('.rc-shot img').length }; });
   check('منتصف الموسم بملخص: مشاهد الحلقات 1–3، ثم الحلقتان 4 و5 كما شاهدهما، بلا حرق ولا مقطع', cut.beats === 3 && cut.shots === 3 && cut.eps.join() === '4,5' && !cut.text.includes('SPOIL-ROME') && !cut.text.includes('NO-EP') && cut.text.includes('وما بعدها حتى حيث توقفت') && !cut.vid, { ...cut, text: cut.text.slice(0, 80) });
   await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400); delete RC.films.t1891; delete DOCS.t1891;
+  // ما كتبه المرور الآلي ولم يُبنَ بعد (الموسم الثاني من Banshee): نصه من المستودع في الحال، ولقطاته من ملف الحلقات
+  RAWDOCS['tv/41727'] = { t: 'Banshee', at: '2026-12-17', s: { 2: { sum: [{ h: 'العودة إلى العصابة', e: [1], p: 'RAW-S2-E1 ' + AR }, { h: 'الثأر', e: [2], p: 'RAW-S2-E2 ' + AR }], src: ['https://en.wikipedia.org/wiki/Banshee_(season_2)'] } } };
+  await page.reload(); await page.waitForTimeout(1600); await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(1200);
+  const rw = await page.evaluate(() => { const li = [...document.querySelectorAll('.rc-d .rc-p')].find(x => /الثاني/.test(x.querySelector('.rc-pn')?.textContent || '')); return li && { beats: li.querySelectorAll('.rc-beat').length, shots: li.querySelectorAll('.rc-shot img').length, text: li.innerText, src: document.querySelector('.rc-d .rc-src')?.innerText || '' }; });
+  check('ما كُتب ولم يُبنَ يظهر في الحال: مشهدا الموسم الثاني بلقطتيهما من ملف الحلقات، ومصدره', !!rw && rw.beats === 2 && rw.shots === 2 && rw.text.includes('RAW-S2-E1') && /Banshee \(season 2\)/.test(rw.src), rw && { ...rw, text: rw.text.slice(0, 60) });
+  await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400); delete RAWDOCS['tv/41727'];
   await page.click('#unf .rc-c[data-rc-open="t86831"]'); await page.waitForTimeout(800);
   check('مسلسل مستقل الحلقات: يقول إنه لا يحتاج ملخصاً', /حلقاته مستقلة/.test(await page.$eval('.rc-d .rc-in', b => b.innerText)), '');
   await page.click('.rc-d [data-rc-x]'); await page.waitForTimeout(400);
@@ -175,6 +184,18 @@ console.log('== زائر بلا كلمة السر');
 { const { ctx, page, asks } = await open('films', { 'filmsg.progress': LOG, 'films.hall': 'tv' });
   await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(800);
   check('لا طلب، والجزء الناقص «لم يُكتب بعد»', !asks.length && /لم يُكتب ملخص هذا الجزء بعد/.test(await page.$eval('.rc-d .rc-in', b => b.innerText)), asks);
+  await ctx.close(); }
+
+console.log('== «السلاسل»: كل ما شاهدته منها ولو كان بعد ما فاتك (Saw)');
+{ const SAW = ['m246355', 'm176', 'm215', 'm214', 'm663', 'm11917', 'm22804', 'm41439', 'm298250'];
+  const { ctx, page, asks } = await open('films', { 'filmsg.progress': { films: Object.fromEntries(SAW.map(id => [id, 'watched'])), eps: {}, lw: {} }, 'filmsg.pass': 'pw', 'films.hall': 'grid' });
+  const card = await page.evaluate(() => { const c = [...document.querySelectorAll('#unf .rc-c')].find(c => /Saw/.test(c.getAttribute('aria-label') || '')); return c && { label: c.getAttribute('aria-label'), key: c.dataset.rcOpen }; });
+  check('Saw في الرف: «شاهدت 9 أجزاء منها» لا اثنين', !!card && /شاهدت 9 أجزاء منها/.test(card.label), card);
+  if (card) { await page.click(`#unf .rc-c[data-rc-open="${card.key}"]`); await page.waitForTimeout(900);
+    const rd = await page.evaluate(() => { const b = document.querySelector('.rc-d .rc-in'); return { parts: [...b.querySelectorAll('.rc-pn')].map(x => x.textContent), cut: b.querySelector('.rc-cut')?.textContent || '' }; });
+    check('القارئ: الأجزاء التسعة بترتيب أحداثها (Saw II وJigsaw معها)، و«وهذا ما فاتك» قبل Saw X', rd.parts.length === 9 && rd.parts.includes('Saw II') && rd.parts.at(-1) === 'Jigsaw' && /وهذا ما فاتك/.test(rd.cut), rd); }
+  const all = asks.flatMap(a => a.ask), mine = all.filter(e => SAW.includes(e.k)), pre = all.find(e => e.k === 'm951491');
+  check('ويُطلب ملخص التسعة، و«قبل أن تكمل» Saw X بعدها كلها', mine.length === 9 && pre?.need?.join() === 'p' && pre.after?.length === 9, { n: mine.length, pre });
   await ctx.close(); }
 
 console.log('== «أنمياتي» ودليل مارفل');

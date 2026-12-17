@@ -38,6 +38,14 @@ function index(dir) { return IX[dir] ||= fetch(`../${dir}/data/recaps.json?v=${B
 const toks = src => new Set(String(IX[DIRS[src[0]] + ':']?.[src] || '').split(' ').filter(Boolean));
 const has = (src, t) => !!src && (toks(src).has(t) || toks(src).has('x'));
 function doc(src) { if (!DOC.has(src)) DOC.set(src, has(src, 'x') || [...toks(src)].length ? fetch(`${dirOf(src)}recaps/${src}.json?v=${BUILD}`).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)); return DOC.get(src); }
+// ما كُتب ولم يُبنَ بعد (يكتبه المرور الآلي بإيداع [skip ci] ويُبنى في بناء الليل): نصه من المستودع نفسه في الحال، ومقاطعه وصوره المبنية تلحقه.
+// ولقطات حلقاته حتى يُبنى من ملفات الحلقات (C.eps)
+const RAW = 'https://raw.githubusercontent.com/fa9o0oll/-dc-guide/main/data/recaps/', KIND = { t: 'tv', m: 'movie', a: 'anime', g: 'game' }, RAWD = new Map();
+const rawDoc = src => { if (!RAWD.has(src)) RAWD.set(src, fetch(`${RAW}${KIND[src[0]]}/${src.slice(1)}.json?t=${Math.floor(Date.now() / 3e5)}`).then(r => r.ok ? r.json() : null).catch(() => null)); return RAWD.get(src); };
+function merge(d, r) { if (!r) return d; if (!d) return r; const o = { ...d }, u = (a, b) => [...new Set([...(a || []), ...(b || [])])];
+  if (r.s) { o.s = { ...(d.s || {}) }; for (const [n, x] of Object.entries(r.s)) { const b = o.s[n] || {}; o.s[n] = { ...b, ...(!b.sum && x.sum ? { sum: x.sum } : {}), ...(!b.pre && x.pre ? { pre: x.pre } : {}), src: u(b.src, x.src) }; } }
+  else { if (!d.sum && r.sum) o.sum = r.sum; if (!d.pre && r.pre) o.pre = r.pre; o.src = u(d.src, r.src); }
+  if (r.anth) o.anth = r.anth; return o; }
 const bit = (d, src, t) => { if (!d) return null; if (src[0] === 't') { const s = d.s?.[t.slice(1)]; return t[0] === 's' ? s?.sum : s?.pre; } return t === 's' ? d.sum : d.pre; };
 const srcs = (d, src, t) => { if (!d) return []; if (src[0] === 't') return d.s?.[t.slice(1)]?.src || []; return d.src || []; };
 const ready = () => Promise.all([...new Set(Object.values(DIRS))].map(index));
@@ -58,10 +66,11 @@ let asking = null;
 async function ask(items, now = false) { const pw = C?.pass?.(); if (!pw || asking) return; const A = asked(), t = Date.now();
   const list = needs(items).map(e => ({ ...e, need: [...e.need].filter(n => now || !(t - (A[`${e.k}|${n}`] || 0) < AGAIN)) })).filter(e => e.need.length);
   if (!list.length) return;
-  asking = fetch('/api/recap-ask', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ password: pw, portal: C.portal, ask: list.map(e => ({ k: e.k, need: e.need, ...(e.after?.length ? { after: e.after } : {}), ...(e.ad ? { ad: 1 } : { title: e.title }) })) }) })
-    .then(r => { if (!r.ok) return; for (const e of list) for (const n of e.need) A[`${e.k}|${n}`] = t; try { localStorage.setItem(ASKED, JSON.stringify(A)); } catch {} })
-    .catch(() => {}).finally(() => { asking = null; }); await asking; }
+  // كل ما في الرف (لا أوله وحده)، والخادم يقبل أربعين في الطلب: دفعات متتالية
+  const one = part => fetch('/api/recap-ask', { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ password: pw, portal: C.portal, ask: part.map(e => ({ k: e.k, need: e.need, ...(e.after?.length ? { after: e.after } : {}), ...(e.ad ? { ad: 1 } : { title: e.title }) })) }) })
+    .then(r => { if (!r.ok) return false; for (const e of part) for (const n of e.need) A[`${e.k}|${n}`] = t; try { localStorage.setItem(ASKED, JSON.stringify(A)); } catch {} return true; });
+  asking = (async () => { for (let i = 0; i < list.length; i += 40) if (!(await one(list.slice(i, i + 40)))) break; })().catch(() => {}).finally(() => { asking = null; }); await asking; }
 
 // ---------- الترتيب: ما وصل جزؤه الذي ينتظرك حديثاً أولاً، ثم الأقرب مشاهدةً
 const sorted = l => l.map((it, i) => ({ it, i })).sort((a, b) => (b.it.fresh ? 1 : 0) - (a.it.fresh ? 1 : 0) || (a.it.idle ?? 1e9) - (b.it.idle ?? 1e9) || a.i - b.i).map(x => x.it);
@@ -88,7 +97,7 @@ export function drawShelf(host) { if (!host || !C) return; style(); const l = it
   const n = count(l.length, forms());
   host.innerHTML = `<header class="rc-sh"><h2>لم تكتمل</h2><p>${n} توقفت في منتصفها، وملخص ما فات ينتظرك قبل أن تكمل</p>${l.length > 3 ? `<button type="button" class="rc-all" data-rc-all>الكل <b>${l.length}</b></button>` : ''}</header>
 <div class="rc-rail rail" data-drag>${l.slice(0, 24).map(cardHTML).join('')}</div>`;
-  ready().then(() => ask(l.slice(0, 10))); }
+  ready().then(() => ask(l)); }
 // زر «ما فات» في بطاقة عمل (إن كان في الرف أو تعرفه البوابة)
 export const recapBtn = (key, label = 'ذكّرني بما فات') => `<button type="button" class="btn sec rc-open" data-rc-open="${esc(key)}">${label}</button>`;
 export function recapCtx(cfg) { C = { kicker: SKIN[cfg.skin]?.k, ...cfg }; }
@@ -158,25 +167,30 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
   box.toggleAttribute('data-ad', /data-ad\b/.test(it.attrs || '')); box.toggleAttribute('data-r18-bare', /data-r18-bare/.test(it.attrs || ''));
   const nav = it.parts.length > 1 ? `<nav class="rc-nav rail" aria-label="الأجزاء" data-drag>${it.parts.map((p, i) => `<button type="button" data-rc-to="${i}">${ar(p.short || p.n)}</button>`).join('')}${it.next ? `<button type="button" data-rc-to="pre" class="rc-nx">${ar(it.next.short || it.next.n)}</button>` : ''}</nav>` : '';
   const skel = it.parts.map((p, i) => `<li class="rc-p${i === it.parts.length - 1 || it.parts.length < 3 ? ' open' : ''}" data-i="${i}" id="rc-p${i}"><button type="button" class="rc-ph2" aria-expanded="${i === it.parts.length - 1 || it.parts.length < 3}"><span class="rc-po" aria-hidden="true"></span><span class="rc-pt"><span class="rc-pn">${ar(p.n)}</span><span class="rc-pm">${ar(p.meta || '')}</span></span>${IC.down}</button><div class="rc-pb"><p class="rc-wait">يُحمَّل…</p></div></li>`).join('');
-  box.innerHTML = head + hd + nav + `<ol class="rc-tl">${skel}<li class="rc-cut"><span>${C.skin === 'games' ? IC.flag : ''}${esc(sk.cut)}</span></li></ol><section class="rc-pre" id="rc-pre" aria-labelledby="rc-pre-h"></section>
+  box.innerHTML = head + hd + nav + `<ol class="rc-tl">${skel}<li class="rc-cut"><span>${C.skin === 'games' ? IC.flag : ''}${esc(it.next?.cut || sk.cut)}</span></li></ol><section class="rc-pre" id="rc-pre" aria-labelledby="rc-pre-h"></section>
 <div class="rc-acts">${it.next ? `<button type="button" class="rc-go" data-rc-go>${IC.play}<span>${ar(it.next.cta || 'أكمل: ' + it.next.n)}</span></button>` : ''}${C.drop ? '<button type="button" class="rc-drop" data-rc-drop>لن أكمله</button>' : ''}</div><footer class="rc-src"></footer>`;
   box.scrollTop = 0; readBar();
   await ready(); if (mode !== 'r:' + key) return;
   const docs = new Map(await Promise.all([...new Set([...it.parts.map(p => p.src), it.next?.src].filter(Boolean))].map(async s => [s, await doc(s)]))); if (mode !== 'r:' + key) return;
+  const want = [...it.parts.map(p => [p.src, p.sk]), ...(it.next?.src && it.next.pk ? [[it.next.src, it.next.pk]] : [])].filter(([s]) => s);
+  const lack = [...new Set(want.filter(([s, t]) => !bit(docs.get(s), s, t) && !docs.get(s)?.anth).map(([s]) => s))];
+  if (lack.length) { await Promise.all(lack.map(async s => { const r = await rawDoc(s); if (r) { const m2 = merge(docs.get(s), r); docs.set(s, m2); DOC.set(s, Promise.resolve(m2)); } })); if (mode !== 'r:' + key) return; }
   const anth = it.parts.some(p => p.src && docs.get(p.src)?.anth); let total = 0, missing = 0; const sources = new Set(), chars = new Map();
-  for (const [i, p] of it.parts.entries()) { const li = box.querySelector(`.rc-p[data-i="${i}"]`), pb = li?.querySelector('.rc-pb'); if (!pb) continue; const d = docs.get(p.src), m = media(d, p.src, p.sk);
+  for (const [i, p] of it.parts.entries()) { const li = box.querySelector(`.rc-p[data-i="${i}"]`), pb = li?.querySelector('.rc-pb'); if (!pb) continue; const d = docs.get(p.src); let m = media(d, p.src, p.sk);
     for (const [n, u] of Object.entries(m.ch || {})) chars.set(nkey(n), u);
     if (m.po) li.querySelector('.rc-po').innerHTML = `<img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, m.po, 'w154'))}">`;
     if (anth) { pb.innerHTML = i === it.parts.length - 1 ? '<p class="rc-note">حلقاته مستقلة، كل حلقة قصة قائمة بذاتها: أكمل من حيث شئت ولن يفوتك شيء.</p>' : ''; if (!pb.innerHTML) li.remove(); continue; }
     // الجزء الذي توقفت في منتصفه: مشاهد ملخصه التي حلقاتها كلها مما شاهدته وحدها (ولا مقطع له: إعلان الموسم يكشف ما بعد)، وما بعد آخرها حتى حيث توقفت حلقاتٍ
     const t0 = bit(d, p.src, p.sk), t = p.part ? cut(t0, p.part) : t0;
+    if (t && !m.st && C.eps && p.src[0] !== 'm' && p.src[0] !== 'g') { const list = await C.eps(it, { ...p, part: null }).catch(() => []); if (mode !== 'r:' + key) return;
+      const st = {}; for (const e of list || []) if (e.still) st[e.n] = [e.still, e.t || '']; if (Object.keys(st).length) m = { ...m, st }; }
     if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it); total += r.words; pb.innerHTML = r.html + (p.part ? '' : vids(m.v, p));
       const got = p.part ? Math.max(0, ...t.flatMap(b => b.e || [])) : 0;
       if (p.part && got < p.part.upto && C.eps) C.eps(it, p).then(list => { const rest = (list || []).filter(e => e.n > got && e.n <= p.part.upto); if (mode !== 'r:' + key || !rest.length) return;
         pb.insertAdjacentHTML('beforeend', `<p class="rc-note sm">وما بعدها حتى حيث توقفت:</p>${epsList(rest)}`); }).catch(() => {});
       continue; }
     if (!t0) missing++;
-    pb.innerHTML = p.part ? '<p class="rc-note">شاهدت جزءاً منه، وهذه حلقاته حتى حيث توقفت:</p>' : `<p class="rc-note">${C.pass?.() ? 'ملخص هذا الجزء يُكتب الآن، ويظهر هنا خلال يوم.' : 'لم يُكتب ملخص هذا الجزء بعد.'}</p>`;
+    pb.innerHTML = p.part ? '<p class="rc-note">شاهدت جزءاً منه، وهذه حلقاته حتى حيث توقفت:</p>' : `<p class="rc-note">${C.pass?.() ? 'ملخص هذا الجزء يُكتب الآن، ويظهر هنا خلال ساعات.' : 'لم يُكتب ملخص هذا الجزء بعد.'}</p>`;
     if (C.eps) C.eps(it, p).then(list => { if (mode !== 'r:' + key || !list?.length) return;
       pb.insertAdjacentHTML('beforeend', `${p.part ? '' : '<p class="rc-note sm">وإلى أن يجهز، هذه حلقاته كما شاهدتها:</p>'}${epsList(list.slice(-60))}`); }).catch(() => {}); }
   const nd = it.next ? docs.get(it.next.src) : null, pre = it.next?.pk && !anth ? bit(nd, it.next.src, it.next.pk) : null, ps = box.querySelector('.rc-pre');
@@ -189,7 +203,7 @@ ${pre.open?.length ? `<h4>ما زال معلّقاً</h4><ul class="rc-open">${p
   if (pre) { total += words(pre.at) + words((pre.who || []).flat().join(' ')) + words((pre.open || []).join(' ')); for (const u of srcs(nd, it.next.src, it.next.pk)) sources.add(u);
     if (midPart) { midPart.insertAdjacentHTML('afterbegin', `<div class="rc-pre rc-pre-in">${preBody(`حيث بدأ <span>${ar(it.parts[it.parts.length - 1].short || '')}</span>`)}</div>`); ps.remove(); }
     else ps.innerHTML = preBody(`قبل أن تكمل <span>${ar(it.next.n)}</span>`); }
-  else if (it.next?.pk && !anth && !midPart) { missing++; ps.innerHTML = `<h3 id="rc-pre-h">قبل أن تكمل <span>${ar(it.next.n)}</span></h3><p class="rc-note">${C.pass?.() ? 'ما تحتاج أن تتذكره قبله يُكتب الآن، ويظهر هنا خلال يوم.' : 'لم يُكتب بعد ما تحتاج أن تتذكره قبله.'}</p>`; }
+  else if (it.next?.pk && !anth && !midPart) { missing++; ps.innerHTML = `<h3 id="rc-pre-h">قبل أن تكمل <span>${ar(it.next.n)}</span></h3><p class="rc-note">${C.pass?.() ? 'ما تحتاج أن تتذكره قبله يُكتب الآن، ويظهر هنا خلال ساعات.' : 'لم يُكتب بعد ما تحتاج أن تتذكره قبله.'}</p>`; }
   else { if (midPart && it.next.pk) missing++; ps.remove(); }
   const rt = box.querySelector('.rc-rt'); if (total > 60) rt.textContent = ` · يُقرأ في ${count(Math.max(1, Math.round(total / 170)), ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'])}`;
   if (it.parts.length > 2) box.querySelector('.rc-tl').insertAdjacentHTML('beforebegin', '<button type="button" class="rc-every" data-rc-every>افتح الأجزاء كلها</button>');

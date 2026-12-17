@@ -427,15 +427,16 @@ function tvUnf(w, any) { if (!w?.seasons?.length || !w.tmdb) return null; const 
 // عالم متسلسل: ما شاهدته منه بترتيبه (الفيلم جزء، والمسلسل مواسمه)، ثم ما ينتظرك. ويُطلب ملخص آخر ستة أجزاء وحدها (العوالم الكبيرة تطول)
 function uniUnf(u) { if (!u.serial) return null; const steps = D.placements.filter(p => p.universe === u.id).sort((a, b) => a.position - b.position), n = nextIn(u.id);
   if (!n.started || !['next', 'gap'].includes(n.how) || !n.x || noUnf().includes(u.id)) return null;
-  const at = steps.indexOf(n.x.p), parts = [], after = [];
-  for (const p of steps.slice(0, at)) { if (statusOf(p) !== 'watched') continue; const w = D.works.get(p.work); if (!w?.tmdb) continue;
+  // كل ما شاهدته من العالم بترتيبه، قبل ما ينتظرك وبعده، ويُطلب ملخصه كله
+  const at = steps.indexOf(n.x.p), parts = [], after = [], gap = steps.slice(at + 1).some(p => statusOf(p) === 'watched');
+  for (const p of steps) { if (p === n.x.p || statusOf(p) !== 'watched') continue; const w = D.works.get(p.work); if (!w?.tmdb) continue;
     if (w.kind === 'film') { parts.push({ n: w.title, short: w.title, t: w.title, meta: [w.year, w.titleAr].filter(Boolean).join(' · '), src: 'm' + w.tmdb, sk: 's' }); after.push('m' + w.tmdb); }
     else for (const s of (w.seasons || []).filter(s => s.n >= 1 && (!p.season || s.n === p.season) && s.date && s.date <= TODAY)) parts.push({ n: `${w.title}: ${sOrd(s.n)}`, short: `${w.title} ${s.n}`, t: w.title, meta: nEpsG(s.episodes || 0), src: 't' + w.tmdb, sk: 's' + s.n }); }
   if (!parts.length) return null; const xw = D.works.get(n.x.p.work); if (!xw) return null;
-  const film = xw.kind === 'film', t = Math.max(0, ...steps.slice(0, at).map(p => lastMark(p.work)));
+  const film = xw.kind === 'film', t = Math.max(0, ...steps.filter(p => statusOf(p) === 'watched').map(p => lastMark(p.work)));
   return { key: 'u:' + u.id, u, x: n.x, title: u.name, kicker: SKIN_G === 'fate' ? 'ما سبق' : 'في الأعداد السابقة', img: xw.poster ? img(xw.poster, 'w342') : null, bd: xw.backdrop ? img(xw.backdrop, 'w1280') : null,
-    vars: themeVars(u.id), idle: t ? (Date.now() - t) / 864e5 : null, prog: n.total ? n.done / n.total : 0, parts, askLast: 6, where: `شاهدت ${cnt(n.done, 'work')} من ${u.name}`,
-    next: { n: xw.title, short: xw.title, t: xw.title, meta: xw.year || '', src: (film ? 'm' : 't') + xw.tmdb, pk: film ? 'p' : (n.x.p.season > 1 ? 'p' + n.x.p.season : ''), after: film ? after.slice(-12) : undefined, cta: `افتح بطاقة ${xw.title}` } }; }
+    vars: themeVars(u.id), idle: t ? (Date.now() - t) / 864e5 : null, prog: n.total ? n.done / n.total : 0, parts, where: `شاهدت ${cnt(n.done, 'work')} من ${u.name}`,
+    next: { n: xw.title, short: xw.title, t: xw.title, meta: xw.year || '', src: (film ? 'm' : 't') + xw.tmdb, pk: film ? 'p' : (n.x.p.season > 1 ? 'p' + n.x.p.season : ''), after: film ? after.slice(-12) : undefined, cut: gap ? 'وهذا ما فاتك' : undefined, cta: `افتح بطاقة ${xw.title}` } }; }
 function unfAll() { const out = [], seenW = new Set();
   for (const u of D.universes) { const it = uniUnf(u); if (it) out.push(it); }
   for (const w of D.works.values()) { if (seenW.has(w.id)) continue; seenW.add(w.id); const it = tvUnf(w); if (it) out.push(it); }
