@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T07:20:32.015Z",
+ "generatedAt": "2026-12-17T07:33:32.620Z",
  "counts": {
   "works": 1519,
   "withEntry": 943,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 72,
   "infoEntries": 1181,
-  "bytes": 508055,
-  "seconds": 31
+  "bytes": 508045,
+  "seconds": 34
  },
  "missing": [
   {
@@ -16781,8 +16781,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
