@@ -1077,6 +1077,90 @@
    "title": "Birds of Prey",
    "p": "dc",
    "at": "2026-12-17T10:20:20.529Z"
+  },
+  {
+   "k": "m335984",
+   "need": [
+    "s"
+   ],
+   "title": "Blade Runner 2049",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m78",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m335984"
+   ],
+   "title": "Blade Runner",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m207703",
+   "need": [
+    "s"
+   ],
+   "title": "Kingsman: The Secret Service",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m476669",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m207703"
+   ],
+   "title": "The King's Man",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m76341",
+   "need": [
+    "s"
+   ],
+   "title": "Mad Max: Fury Road",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m786892",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m76341"
+   ],
+   "title": "Furiosa: A Mad Max Saga",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m575265",
+   "need": [
+    "s"
+   ],
+   "title": "Mission: Impossible - The Final Reckoning",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
+  },
+  {
+   "k": "m954",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m575265"
+   ],
+   "title": "Mission: Impossible",
+   "p": "films",
+   "at": "2026-12-17T17:05:59.716Z"
   }
  ]
 }
