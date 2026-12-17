@@ -8,6 +8,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
 import { checkRecap, matchChar, charsFor, clipEp } from '../scripts/lib-recaps.mjs';
+import { seasonOf, pickImage, epTitles } from '../scripts/lib-wiki.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
@@ -44,6 +45,13 @@ check('رسوم الجزء: ما في مشاهده وc و«تذكّر»، بأس
 check('حلقة المقطع من اسمه بصيغه، وقائمة المسلسل كله تشترط الموسم', clipEp('Peaky Blinders | Series 2, Episode 6 Clip', 2) === 6 && clipEp('The Blacklist S02E06 Promo', 2) === 6 && clipEp('2x06 Sneak Peek', 2) === 6 && clipEp('Episode 206 Promo', 2) === 6
   && clipEp('Episode 6 Clip', 3) === 6 && clipEp('Episode 6 Clip', 3, true) === null && clipEp('S1E3 Clip', 2) === null && clipEp('Official Trailer', 1) === null, '');
 
+check('صور الأعمال الحية: موسم الصورة من اسمها («S03»، «509»، «1303»، «Bonnie5»، «2x10»)، لا من السنوات ولا المقاسات', seasonOf('Eleven S03 portrait.png') === 3 && seasonOf('Terry-509.jpg') === 5 && seasonOf('Missouri Moseley 1303.png') === 13 && seasonOf('Bonnie5.jpg') === 5 && seasonOf('2x10-21.jpg') === 2
+  && seasonOf('EllenSeason6-Ep17.jpg') === 6 && seasonOf('Lee Shaw in 1952.jpg') === null && seasonOf('300px-Max Miller.jpg') === null && seasonOf('Jessie Eden 9.jpg') === null, '');
+{ const info = f => ({ 'Old.jpg': { first: '2014-01-01', latest: '2014-02-01' }, 'New.jpg': { first: '2019-01-01', latest: '2019-02-01' } })[f], titles = epTitles([{ n: 10, episodes: [{ name: 'Halt & Catch Fire' }] }]);
+  check('ولا حرق: صورة من موسم لم يشاهده تُترك، وما لا موسم فيه لا يُقبل إلا قبل عرض ما لم يشاهده، واسم حلقة لاحقة في الملف دليل عليها، والتبويب أحدث موسم شاهده', pickImage([['', 'Old.jpg']], { upto: 3, guard: '2015-01-01', info }) === 'Old.jpg' && pickImage([['', 'New.jpg']], { upto: 3, guard: '2015-01-01', info }) === null
+    && pickImage([['', 'Halt & Catch Fire 10.jpg']], { upto: 3, titles, info: () => ({ latest: '2010-01-01' }) }) === null && pickImage([['S5', 'a.jpg'], ['S2', 'b.jpg'], ['S1', 'c.jpg']], { upto: 4 }) === 'b.jpg' && pickImage([['Season 1', '2x10-21.jpg']], { upto: 1 }) === null
+    && pickImage([['', 'Sonya MK1 Render.png'], ['', 'Netflix witcher s4 face.png']], { upto: 3 }) === null, ''); }
+
 // ---------- البناء بصوره، بلا شبكة
 console.log('== البناء (scripts/build-recaps.mjs)');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'recaps-')), W = (f, o) => { fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); fs.writeFileSync(path.join(tmp, f), typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -51,7 +59,9 @@ W('data/recaps/tv/41727.json', good); W('data/recaps/tv/42009.json', { t: 'Black
 W('data/recaps/tv/9.json', { t: 'Broken', s: { 1: { sum: 'قصير', src: [] } } });
 W('data/recaps/anime/5114.json', { t: 'FMA', sum: [beat('الأخوان', [1, 2])], src: good.s[1].src });
 W('data/recaps/game/1020.json', { t: 'GTA', sum: [beat('ليبرتي', null), beat('الخيانة', null)].map(b => ({ h: b.h, p: b.p })), src: good.s[1].src });
-W('site/films/data/episodes/t41727.json', { id: 't41727', seasons: [{ n: 1, poster: '/po1.jpg', episodes: [{ n: 1, name: 'Pilot', nameAr: 'البداية', still: '/st1.jpg' }, { n: 2, name: 'Meet the New Boss', still: '/st2.jpg' }, { n: 3, name: 'The Rave', still: '' }] }] });
+W('site/films/data/episodes/t41727.json', { id: 't41727', seasons: [{ n: 1, poster: '/po1.jpg', episodes: [{ n: 1, name: 'Pilot', nameAr: 'البداية', still: '/st1.jpg', date: '2013-01-11' }, { n: 2, name: 'Meet the New Boss', still: '/st2.jpg' }, { n: 3, name: 'The Rave', still: '' }] },
+  { n: 2, episodes: [{ n: 1, name: 'The Thunder Man', date: '2014-01-10' }] }, { n: 3, episodes: [{ n: 1, name: 'The Fire Trials', date: '2015-01-09' }] }] });
+W('data/recaps/wikis.json', { groups: [{ w: 'banshee', keys: ['t41727'] }] });
 W('site/anime/data/eps/5114.json', { id: 5114, eps: [{ n: 1, t: 'Two Who Challenge the Sun', st: '/a1.jpg', ta: 'اللذان تحدّيا الشمس' }, { n: 2, t: 'The First Day', st: '/a2.jpg' }] });
 W('site/anime/data/catalog.json', { anime: [{ id: 5114, t: 'FMA', tm: { k: 'tv', id: 31911, s: 1 } }] });
 W('site/games/data/games.json', [{ id: 1020, title: 'GTA', art: 'ar1', shots: ['sc1', 'sc2'], videos: [{ id: 'abcdefghijk', name: 'Trailer' }] }]);
@@ -63,6 +73,8 @@ W('data/recaps/anime/6000.json', { t: 'UBW', sum: [{ h: 'الليلة الأول
 W('data/generated/recaps/media.json', { 't41727/s1/v': [{ k: 'XyzRecap123', n: 'Season 1 Recap', y: 'Recap' }], 'a5114/ch': { 'Elric, Edward': 'https://cdn.myanimelist.net/images/characters/9/72533.webp' },
   't41727/s1/vl': [['XyzRecap123', 'Recap', 'Season 1 Recap', 1, '2013-03-01'], ['BansheeCl01', 'Clip', 'Banshee Season 1 Episode 1 Clip: The Bar', 1, '2013-01-10'], ['BansheePr02', 'Trailer', 'Banshee Episode 2 Preview', 1, '2013-01-15']],
   'm155/vl': [['TdkInterrog', 'Clip', 'The Dark Knight - Interrogation Scene', 1, '2008-07-01'], ['TdkTrailer1', 'Trailer', 'Official Trailer', 1, '2008-05-01']],
+  't41727/wk': { at: new Date().toISOString().slice(0, 10), p: { 'Lucas Hood': { t: 'Lucas Hood', tabs: [['Season 1', 'Lucas S1.jpg'], ['Season 3', 'Lucas S3.jpg']] }, 'Carrie Hopewell': { t: 'Carrie Hopewell', tabs: [['', 'Carrie.jpg']] } },
+    f: { 'Lucas S1.jpg': ['https://static.wikia.nocookie.net/banshee/images/lucas1.jpg', '2013-01-20', '2013-01-20'], 'Lucas S3.jpg': ['https://static.wikia.nocookie.net/banshee/images/lucas3.jpg', '2015-02-01', '2015-02-01'], 'Carrie.jpg': ['https://static.wikia.nocookie.net/banshee/images/carrie.jpg', '2016-05-01', '2016-05-01'] } },
   'a6000/chl': UBW.map(c => [c.n, c.f, c.a, `https://s4.anilist.co/file/anilistcdn/character/large/${c.u}.png`]), 'a6000/chx2': { 'Zouken Matou': 'https://s4.anilist.co/file/anilistcdn/character/large/zk.png', Fuyuki: null } });
 const out = execFileSync('node', [path.join(root, 'scripts/build-recaps.mjs')], { env: { ...process.env, RECAPS_ROOT: tmp, RECAPS_OFFLINE: '1' }, encoding: 'utf8' });
 const R = f => JSON.parse(fs.readFileSync(path.join(tmp, f), 'utf8'));
@@ -71,6 +83,7 @@ check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RE
   check('مقطع المشهد الذي اختاره الملخص باسمه ونوعه، وما ليس من مقاطع العمل يسقط ويُنبَّه عليه، ولا يتكرر في آخر الجزء', m.sum[0].v?.[0]?.k === 'TdkInterrog' && m.sum[0].v[0].y === 'Clip' && /Interrogation/.test(m.sum[0].v[0].n) && !m.sum[1].v && /BadClip9999/.test(out) && m.v?.map(x => x.k).join() === 'TdkTrailer1', { s: m.sum.map(x => x.v), v: m.v });
   check('المسلسل: مقطع الحلقة يلتحق بمشهدها وحده (لا بمشهد الحلقتين)، وآخر الموسم ملخصه الرسمي وإعلانه', b.sum[0].v?.[0]?.k === 'BansheeCl01' && b.sum[0].v[0].a === 1 && !b.sum[1].v && b.v?.map(x => x.k).join() === 'XyzRecap123,BansheePr02', { s: b.sum.map(x => x.v), v: b.v });
   check('الأنمي: رسوم شخصياته بأسمائها كما كُتبت (Rin Tohsaka وSaber وTaiga)، لا اسم عائلة وحده، وما وُجد في سلسلته بالبحث (Zouken Matou)', JSON.stringify(Object.keys(a.ch || {})) === JSON.stringify(['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga', 'Zouken Matou']) && /U2\.png$/.test(a.ch['Rin Tohsaka']) && /zk\.png$/.test(a.ch['Zouken Matou']), a.ch);
+  check('العمل الحي: صورة الشخصية من موسوعته بموسم شاهده («تذكّر» قبل الموسم الثالث بصورة الموسم الأول)، ولا صورة عُدّلت بعد عرض ما لم يشاهده', JSON.stringify(b.ch || null) === 'null' && /lucas1\.jpg$/.test(R('site/films/data/recaps/t41727.json').s[3].ch?.['Lucas Hood'] || '') && !R('site/films/data/recaps/t41727.json').s[3].ch?.['Carrie Hopewell'], R('site/films/data/recaps/t41727.json').s[3].ch);
   check('سطر البناء يعدّ مقاطع المشاهد والرسوم', /مقاطع المشاهد: 1 اختارها الملخص، و1 بحلقتها، و1 ليست من مقاطع العمل/.test(out), out.split('\n').filter(l => /مقاطع/.test(l))); }
 check('الفهرس في بيانات كل بوابة', R('site/films/data/recaps.json').t41727 === 's1 p3' && R('site/films/data/recaps.json').t42009 === 'x' && !R('site/films/data/recaps.json').t9 && R('site/anime/data/recaps.json').a5114 === 's' && R('site/games/data/recaps.json').g1020 === 's', [R('site/films/data/recaps.json'), R('site/anime/data/recaps.json')]);
 const t1 = R('site/films/data/recaps/t41727.json');
