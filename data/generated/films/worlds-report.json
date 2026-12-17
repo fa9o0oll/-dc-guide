@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-17T07:51:38.567Z",
+ "generatedAt": "2026-12-17T09:50:51.315Z",
  "counts": {
   "works": 1519,
   "withEntry": 943,
   "inWorld": 615,
-  "worlds": 322,
-  "chains": 132,
+  "worlds": 323,
+  "chains": 130,
   "withRelated": 566,
   "missing": 167,
   "uncurated": 373,
-  "curatedGaps": 7,
+  "curatedGaps": 13,
   "collectionGaps": 101,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 72,
-  "infoEntries": 1181,
-  "bytes": 508045,
-  "seconds": 27
+  "infoEntries": 1198,
+  "bytes": 513280,
+  "seconds": 35
  },
  "missing": [
   {
@@ -1614,17 +1614,22 @@
     {
      "name": "King Kong",
      "kind": "franchise",
-     "size": 9,
+     "size": 14,
      "order": [
       "King Kong",
       "The Son of Kong",
       "King Kong vs. Godzilla",
+      "King Kong vs. Godzilla",
+      "King Kong Escapes",
       "King Kong",
       "King Kong Lives",
       "The Mighty Kong",
       "King Kong",
       "Kong: Skull Island",
-      "Godzilla vs. Kong"
+      "Godzilla vs. Kong",
+      "Monarch: Legacy of Monsters",
+      "Godzilla x Kong: The New Empire",
+      "Godzilla x Kong: Supernova"
      ]
     }
    ]
@@ -1820,6 +1825,18 @@
       "The Legend of Korra",
       "Avatar: The Last Airbender",
       "Avatar Aang: The Last Airbender"
+     ]
+    },
+    {
+     "name": "Avatar: The Last Airbender",
+     "kind": "franchise",
+     "size": 5,
+     "order": [
+      "Avatar: The Last Airbender",
+      "The Last Airbender",
+      "The Legend of Korra",
+      "Avatar Aang: The Last Airbender",
+      "Avatar: Seven Havens"
      ]
     }
    ]
@@ -2419,6 +2436,18 @@
       "The Legend of Korra",
       "Avatar: The Last Airbender",
       "Avatar Aang: The Last Airbender"
+     ]
+    },
+    {
+     "name": "Avatar: The Last Airbender",
+     "kind": "franchise",
+     "size": 5,
+     "order": [
+      "Avatar: The Last Airbender",
+      "The Last Airbender",
+      "The Legend of Korra",
+      "Avatar Aang: The Last Airbender",
+      "Avatar: Seven Havens"
      ]
     }
    ]
@@ -4175,7 +4204,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 50,
+     "size": 51,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -4198,6 +4227,7 @@
       "Family Guy Presents: Something, Something, Something, Dark Side",
       "Family Guy Presents: It's a Trap!",
       "LEGO Star Wars: The Empire Strikes Out",
+      "LEGO Star Wars: The Yoda Chronicles",
       "Star Wars Rebels: Spark of Rebellion",
       "Star Wars Rebels",
       "LEGO Star Wars: Droid Tales",
@@ -4239,7 +4269,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 50,
+     "size": 51,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -4262,6 +4292,7 @@
       "Family Guy Presents: Something, Something, Something, Dark Side",
       "Family Guy Presents: It's a Trap!",
       "LEGO Star Wars: The Empire Strikes Out",
+      "LEGO Star Wars: The Yoda Chronicles",
       "Star Wars Rebels: Spark of Rebellion",
       "Star Wars Rebels",
       "LEGO Star Wars: Droid Tales",
@@ -5031,7 +5062,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 50,
+     "size": 51,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -5054,6 +5085,7 @@
       "Family Guy Presents: Something, Something, Something, Dark Side",
       "Family Guy Presents: It's a Trap!",
       "LEGO Star Wars: The Empire Strikes Out",
+      "LEGO Star Wars: The Yoda Chronicles",
       "Star Wars Rebels: Spark of Rebellion",
       "Star Wars Rebels",
       "LEGO Star Wars: Droid Tales",
@@ -5949,6 +5981,27 @@
       "Godzilla x Kong: The New Empire",
       "Godzilla x Kong: Supernova",
       "Monarch: Legacy of Monsters"
+     ]
+    },
+    {
+     "name": "King Kong",
+     "kind": "franchise",
+     "size": 14,
+     "order": [
+      "King Kong",
+      "The Son of Kong",
+      "King Kong vs. Godzilla",
+      "King Kong vs. Godzilla",
+      "King Kong Escapes",
+      "King Kong",
+      "King Kong Lives",
+      "The Mighty Kong",
+      "King Kong",
+      "Kong: Skull Island",
+      "Godzilla vs. Kong",
+      "Monarch: Legacy of Monsters",
+      "Godzilla x Kong: The New Empire",
+      "Godzilla x Kong: Supernova"
      ]
     }
    ]
@@ -9703,6 +9756,7 @@
      "Harry Potter and the Half-Blood Prince",
      "Harry Potter and the Deathly Hallows: Part 1",
      "Harry Potter and the Deathly Hallows: Part 2",
+     "Harry Potter 20th Anniversary: Return to Hogwarts",
      "Harry Potter"
     ],
     "moved": [
@@ -9921,6 +9975,7 @@
      "John Rambo",
      "First Blood",
      "Rambo: First Blood Part II",
+     "Rambo: The Force of Freedom",
      "Rambo III",
      "Rambo",
      "Rambo: Last Blood"
@@ -10049,6 +10104,25 @@
     ]
    },
    {
+    "group": "X-Men",
+    "order": [
+     "X-Men: The Last Stand",
+     "X-Men Origins: Wolverine",
+     "X-Men: First Class",
+     "X-Men: Days of Future Past",
+     "X-Men: Apocalypse",
+     "X-Men: Evolution",
+     "Wolverine and the X-Men"
+    ],
+    "moved": [
+     "X-Men: The Last Stand ← before X-Men: Days of Future Past [wikipedia]",
+     "X-Men Origins: Wolverine ← prequel X-Men: Evolution [wikipedia,tmdb]",
+     "X-Men: First Class ← prequel X-Men: Evolution [wikipedia,tmdb]",
+     "X-Men: Days of Future Past ← prequel X-Men: Evolution [wikipedia]",
+     "X-Men: Apocalypse ← prequel X-Men: Evolution [wikipedia,wikidata,tmdb]"
+    ]
+   },
+   {
     "group": "Pokémon",
     "order": [
      "Pokémon",
@@ -10110,20 +10184,6 @@
     ]
    },
    {
-    "group": "Despicable Me universe",
-    "order": [
-     "Minions",
-     "Despicable Me",
-     "Despicable Me 2",
-     "Despicable Me 3",
-     "Minions: The Rise of Gru",
-     "Despicable Me 4"
-    ],
-    "moved": [
-     "Minions ← prequel Despicable Me [wikipedia,tmdb]"
-    ]
-   },
-   {
     "group": "Despicable Me",
     "order": [
      "Minions & Monsters",
@@ -10135,7 +10195,8 @@
      "Orientation Day",
      "Despicable Me 2",
      "Mower Minions",
-     "Despicable Me 3"
+     "Despicable Me 3",
+     "Despicable Me 4"
     ],
     "moved": [
      "Minions ← prequel Despicable Me [wikipedia,tmdb]",
@@ -10684,6 +10745,16 @@
  },
  "curatedGaps": [
   {
+   "cur": "harry-potter",
+   "k": "m671",
+   "t": "Harry Potter and the Philosopher's Stone",
+   "world": "Wizarding World",
+   "kind": "franchise",
+   "gap": [
+    "m899082 Harry Potter 20th Anniversary: Return to Hogwarts"
+   ]
+  },
+  {
    "cur": "bond",
    "k": "m646",
    "t": "Dr. No",
@@ -10692,6 +10763,16 @@
    "gap": [
     "m1028506 The Sound of 007",
     "t234455 007: Road to a Million"
+   ]
+  },
+  {
+   "cur": "apes",
+   "k": "m61791",
+   "t": "Rise of the Planet of the Apes",
+   "world": "Planet of the Apes",
+   "kind": "franchise",
+   "gap": [
+    "m385733 Farewell to the Planet of the Apes"
    ]
   },
   {
@@ -10705,6 +10786,31 @@
    ]
   },
   {
+   "cur": "creed",
+   "k": "m480530",
+   "t": "Creed II",
+   "world": "Rocky",
+   "kind": "franchise",
+   "gap": [
+    "m421057 40 Years of Rocky: The Birth of a Classic"
+   ]
+  },
+  {
+   "cur": "transformers",
+   "k": "m1858",
+   "t": "Transformers",
+   "world": "Transformers",
+   "kind": "franchise",
+   "gap": [
+    "t4269 The Transformers",
+    "m1857 The Transformers: The Movie",
+    "t982 Transformers: Armada",
+    "t10548 Transformers: Animated",
+    "t32910 Transformers: Prime",
+    "t157747 Transformers: EarthSpark"
+   ]
+  },
+  {
    "cur": "middle-earth",
    "k": "m1090869",
    "t": "The Lord of the Rings: The Hunt for Gollum",
@@ -10712,6 +10818,16 @@
    "kind": "franchise",
    "gap": [
     "m1361 The Return of the King"
+   ]
+  },
+  {
+   "cur": "hellboy",
+   "k": "m1487",
+   "t": "Hellboy",
+   "world": "Hellboy",
+   "kind": "franchise",
+   "gap": [
+    "m16774 Hellboy Animated: Sword of Storms"
    ]
   },
   {
@@ -10743,6 +10859,16 @@
    "kind": "franchise",
    "gap": [
     "m1003596 Avengers: Doomsday"
+   ]
+  },
+  {
+   "cur": "rambo",
+   "k": "m1368",
+   "t": "First Blood",
+   "world": "Rambo",
+   "kind": "franchise",
+   "gap": [
+    "t2762 Rambo: The Force of Freedom"
    ]
   },
   {
@@ -10868,9 +10994,7 @@
     "t2118 Jumanji",
     "m6795 Zathura: A Space Adventure"
    ],
-   "lack": [
-    "m1260649 m1260649"
-   ]
+   "lack": []
   },
   {
    "k": "m10634",
@@ -11413,11 +11537,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m11281",
@@ -11428,11 +11548,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m10676",
@@ -11443,11 +11559,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m11357",
@@ -11458,11 +11570,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m11361",
@@ -11473,11 +11581,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m10987",
@@ -11488,11 +11592,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m11675",
@@ -11503,11 +11603,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m11442",
@@ -11518,11 +11614,7 @@
     "m2082 Halloween",
     "m24150 Halloween II"
    ],
-   "lack": [
-    "m424139 Halloween",
-    "m610253 Halloween Kills",
-    "m616820 Halloween Ends"
-   ]
+   "lack": []
   },
   {
    "k": "m301528",
@@ -11593,7 +11685,10 @@
     "m11361 Halloween 5: The Revenge of Michael Myers",
     "m10987 Halloween: The Curse of Michael Myers",
     "m11675 Halloween H20: 20 Years Later",
-    "m11442 Halloween: Resurrection"
+    "m11442 Halloween: Resurrection",
+    "m424139 Halloween",
+    "m610253 Halloween Kills",
+    "m616820 Halloween Ends"
    ],
    "lack": []
   },
@@ -11610,7 +11705,10 @@
     "m11361 Halloween 5: The Revenge of Michael Myers",
     "m10987 Halloween: The Curse of Michael Myers",
     "m11675 Halloween H20: 20 Years Later",
-    "m11442 Halloween: Resurrection"
+    "m11442 Halloween: Resurrection",
+    "m424139 Halloween",
+    "m610253 Halloween Kills",
+    "m616820 Halloween Ends"
    ],
    "lack": []
   },
@@ -11827,13 +11925,12 @@
    "k": "m137106",
    "t": "The Lego Movie",
    "col": "The Lego Movie",
-   "world": "The LEGO Movie",
+   "world": "The Lego Movie film series",
    "extra": [
-    "t74739 Unikitty!"
+    "m324849 The Lego Batman Movie",
+    "m274862 The Lego Ninjago Movie"
    ],
-   "lack": [
-    "m280217 The Lego Movie 2: The Second Part"
-   ]
+   "lack": []
   },
   {
    "k": "m37135",
@@ -11849,16 +11946,18 @@
    "k": "m438148",
    "t": "Minions: The Rise of Gru",
    "col": "Minions",
-   "world": "Despicable Me universe",
+   "world": "Despicable Me",
    "extra": [
     "m20352 Despicable Me",
+    "m54551 Banana",
+    "m54553 Home Makeover",
+    "m54559 Orientation Day",
     "m93456 Despicable Me 2",
+    "m403052 Mower Minions",
     "m324852 Despicable Me 3",
     "m519182 Despicable Me 4"
    ],
-   "lack": [
-    "m1315772 Minions & Monsters"
-   ]
+   "lack": []
   },
   {
    "k": "m361743",
@@ -11879,9 +11978,7 @@
     "t2118 Jumanji",
     "m6795 Zathura: A Space Adventure"
    ],
-   "lack": [
-    "m1260649 m1260649"
-   ]
+   "lack": []
   },
   {
    "k": "m315162",
@@ -13472,9 +13569,7 @@
   {
    "k": "m8373",
    "t": "Transformers: Revenge of the Fallen",
-   "rel": [
-    "sibling:Transformers One"
-   ],
+   "rel": [],
    "src": [
     "toy:Transformers"
    ]
@@ -13482,9 +13577,7 @@
   {
    "k": "m38356",
    "t": "Transformers: Dark of the Moon",
-   "rel": [
-    "sibling:Transformers One"
-   ],
+   "rel": [],
    "src": [
     "toy:Transformers"
    ]
@@ -13492,9 +13585,7 @@
   {
    "k": "m91314",
    "t": "Transformers: Age of Extinction",
-   "rel": [
-    "sibling:Transformers One"
-   ],
+   "rel": [],
    "src": [
     "toy:Transformers"
    ]
@@ -13502,9 +13593,7 @@
   {
    "k": "m335988",
    "t": "Transformers: The Last Knight",
-   "rel": [
-    "sibling:Transformers One"
-   ],
+   "rel": [],
    "src": [
     "toy:Transformers"
    ]
@@ -13912,8 +14001,6 @@
    "k": "m1487",
    "t": "Hellboy",
    "rel": [
-    "sibling:Hellboy: The Crooked Man",
-    "sibling:Hellboy Animated: Sword of Storms",
     "sibling:Hellboy Animated: Blood and Iron"
    ],
    "src": [
@@ -13924,8 +14011,6 @@
    "k": "m11253",
    "t": "Hellboy II: The Golden Army",
    "rel": [
-    "sibling:Hellboy: The Crooked Man",
-    "sibling:Hellboy Animated: Sword of Storms",
     "sibling:Hellboy Animated: Blood and Iron"
    ],
    "src": [
@@ -15241,8 +15326,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -16781,8 +16866,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
@@ -20202,21 +20287,21 @@
    ]
   },
   {
-   "g": "Q26196748",
-   "name": "DreamWorks Animation feature films",
-   "why": "catalog",
-   "size": 46,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q65071834",
    "name": "list of Sony Pictures Animation productions",
    "why": "list",
    "size": 24,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q26196748",
+   "name": "DreamWorks Animation feature films",
+   "why": "catalog",
+   "size": 46,
+   "types": [
+    "animated film series"
    ]
   }
  ],
