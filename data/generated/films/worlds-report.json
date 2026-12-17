@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T04:59:56.441Z",
+ "generatedAt": "2026-12-17T05:20:09.493Z",
  "counts": {
   "works": 1519,
   "withEntry": 943,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 72,
   "infoEntries": 1181,
-  "bytes": 508045,
-  "seconds": 29
+  "bytes": 508055,
+  "seconds": 27
  },
  "missing": [
   {
@@ -13656,8 +13656,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -16781,8 +16781,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
