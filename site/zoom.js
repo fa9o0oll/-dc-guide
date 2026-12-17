@@ -5,7 +5,8 @@
 // المكبَّر: يُرفع البوستر من مكانه ويطير إلى الوسط بميلان خفيف ويستقر بشكله نفسه (حواف دي سي، قوس Fate)، والخلفية تعتم
 // وتتلوّن بألوانه. يميل مع ميلان الجوال (أو المؤشر)، ويُقرَص بإصبعين للتكبير حتى خمسة أضعاف مع السحب للتنقل فيه، والنقر مرتين
 // يكبّر عند موضع النقر ويعيده (وعلى الكمبيوتر العجلة، و+ و- و0 والأسهم). يُغلق بالسحب لأعلى أو لأسفل، أو بقرصه للداخل، أو بالضغط خارجه أو ✕ أو Esc أو زر الرجوع،
-// فيعود طائراً إلى مكانه. صور TMDB تُطلب بالدقة التي تحتاجها الشاشة، والأصلية عند التكبير.
+// فيعود طائراً إلى مكانه. صور TMDB تُطلب بالدقة التي تحتاجها الشاشة، والأصلية عند التكبير. وصوره كلها بلا Referer (صور موسوعات Fandom
+// في «ما فات» تعيد معه صورة بديلة، E121؛ ولا مصدر صور في الموقع يحتاجه).
 // تفضيل «تقليل الحركة» في النظام: تلاشٍ بسيط، بلا طيران ولا ميلان مع الجوال (القرص والسحب يبقيان لأنهما بيد المستخدم).
 // مجموعة الصور: حاوية تحمل data-zoom-set (لقطات اللعبة مثلاً) تجعل صورها مجموعة واحدة في المكبَّر: السحب يميناً ويساراً ينقل إلى الصورة
 // المجاورة وهي تدخل من جهتها (كما هي مصفوفة في الصفحة: في صفحة عربية التاليةُ على اليسار)، ومثله السهمان وزرّا التنقل تحت العنوان وتمرير
@@ -100,10 +101,10 @@ const P = new Map(); let G = null, tap = null, single = 0, hover = false, lastTy
 function build() {
   if (D) return D;
   const d = document.createElement('dialog'); d.className = 'pz'; d.setAttribute('aria-label', 'البوستر مكبّراً');
-  d.innerHTML = `<div class="pz-scrim"></div><div class="pz-amb" aria-hidden="true"><img alt=""></div>
-<figure class="pz-fig"><div class="pz-fly"><div class="pz-zoom"><div class="pz-card"><img class="pz-lo" alt=""><img class="pz-hi" alt="" decoding="async"><i class="pz-sheen"></i></div></div></div><figcaption class="pz-cap"><bdi dir="auto"></bdi></figcaption>
+  d.innerHTML = `<div class="pz-scrim"></div><div class="pz-amb" aria-hidden="true"><img alt="" referrerpolicy="no-referrer"></div>
+<figure class="pz-fig"><div class="pz-fly"><div class="pz-zoom"><div class="pz-card"><img class="pz-lo" alt="" referrerpolicy="no-referrer"><img class="pz-hi" alt="" decoding="async" referrerpolicy="no-referrer"><i class="pz-sheen"></i></div></div></div><figcaption class="pz-cap"><bdi dir="auto"></bdi></figcaption>
 <div class="pz-pager"><button class="pz-go" type="button" data-side="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><span class="pz-n" dir="rtl" aria-live="polite"></span><button class="pz-go" type="button" data-side="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div></figure>
-<figure class="pz-side" hidden><img class="pz-slo" alt=""><img class="pz-hi pz-shi" alt="" decoding="async"></figure>
+<figure class="pz-side" hidden><img class="pz-slo" alt="" referrerpolicy="no-referrer"><img class="pz-hi pz-shi" alt="" decoding="async" referrerpolicy="no-referrer"></figure>
 <button class="pz-x" type="button" aria-label="إغلاق" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   document.body.append(d);
   const q = s => d.querySelector(s);
@@ -158,7 +159,7 @@ function keys(e) { if (e.altKey || e.ctrlKey || e.metaKey) return; const k = e.k
   e.preventDefault(); }
 // الصورة الأصلية عند التكبير (حين تصل تحل محل w780 بصمت)
 function original() { const u = cur?.src; if (!u || !(TMDB.test(u) || IGDB.test(u)) || cur.orig) return; cur.orig = true; const o = TMDB.test(u) ? u.replace(TMDB, '$1original$2') : u.replace(IGDB, '$1t_1080p$3'); if (D.hi.src === o) return;
-  const i = new Image(); i.decoding = 'async'; i.onload = () => { if (cur?.src === u) { D.hi.src = o; D.hi.classList.add('in'); } }; i.src = o; }
+  const i = new Image(); i.referrerPolicy = 'no-referrer'; i.decoding = 'async'; i.onload = () => { if (cur?.src === u) { D.hi.src = o; D.hi.classList.add('in'); } }; i.src = o; }
 
 // يملأ المكبَّر بصورة العنصر t: المقاس والشكل، والصورة الصغيرة فوراً والكبيرة حين تصل، والعنوان
 function fill(t, lo) { const im = t.querySelector('img'), rt = t.getBoundingClientRect(); lo ||= im.currentSrc || im.src;
@@ -176,7 +177,7 @@ function pager() { if (!cur?.set) return; const n = cur.set.length, has = side =
 // الصورتان المجاورتان تُطلبان مسبقاً (الصغيرة والكبيرة)، فتدخلان جاهزتين
 function warm() { if (!cur?.set) return; for (const j of [cur.i - 1, cur.i + 1]) { const n = cur.set[j], im = n?.querySelector('img'); if (!im || n.dataset.pzSet) continue; n.dataset.pzSet = '1';
     const r = n.getBoundingClientRect(), u = [im.currentSrc || im.src, sized(srcOf(n), fit(r.width && r.height ? r.width / r.height : 16 / 9, PAGER)[0] * (devicePixelRatio || 1))];
-    for (const x of new Set(u)) if (x) { const i = new Image(); i.decoding = 'async'; i.src = x; } } }
+    for (const x of new Set(u)) if (x) { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.decoding = 'async'; i.src = x; } } }
 function hideSide() { if (!D) return; sideTok++; for (const a of D.side.getAnimations()) a.cancel(); D.side.hidden = true; D.side.style.transform = ''; if (cur) cur.side = null; }
 // الورقة الجانبية: الصورة المجاورة من جهة side بمقاسها وشكلها في المكبَّر، موضوعة حيث سيستقر مركزها (مركز الصورة لا يتبدل بتبدل مقاسها)
 function sideFor(side) { const n = cur.set?.[cur.i + stepOf(side)]; if (!n?.isConnected || !okThumb(n)) return null; if (cur.side?.n === n && !D.side.hidden) return cur.side;
@@ -406,11 +407,11 @@ function pinchStart(t, a, b) {
   flatNow(t); const r = t.getBoundingClientRect(), host = t.closest('dialog[open]') || document.body, m = mid(a, b);
   const veil = Object.assign(document.createElement('div'), { className: 'pz-veil' }), g = Object.assign(document.createElement('figure'), { className: 'pz-ghost' });
   g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(shapeOf(t, im)).borderRadius};transform-origin:${m.x - r.left}px ${m.y - r.top}px`;
-  g.append(Object.assign(new Image(), { src: im.currentSrc || im.src, alt: '' })); host.append(veil, g); t.classList.add('pz-lifted');
+  g.append(Object.assign(new Image(), { referrerPolicy: 'no-referrer', src: im.currentSrc || im.src, alt: '' })); host.append(veil, g); t.classList.add('pz-lifted');
   pin = { t, g, veil, d0: Math.max(10, dist(a, b)), m0: m, s: 1 };
   // الصورة الكبيرة تُطلب فوراً، وحين تجهز تحل محل الصغيرة في النسخة فيبقى البوستر حاداً وهو يكبر بين الإصبعين
   const u = sized(srcOf(t), fit(r.width / r.height)[0] * (devicePixelRatio || 1)), lo = im.currentSrc || im.src;
-  if (u && u !== lo) { const i = new Image(); i.src = u; i.decode().then(() => { if (g.isConnected) g.firstChild.src = u; }, () => {}); }
+  if (u && u !== lo) { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = u; i.decode().then(() => { if (g.isConnected) g.firstChild.src = u; }, () => {}); }
 }
 function pinchMove() { const [a, b] = [...T.values()], m = mid(a, b), raw = dist(a, b) / pin.d0, s = raw > MAX ? MAX + (raw - MAX) * .3 : Math.max(.7, raw);
   pin.s = s; pin.g.style.transform = `translate(${(m.x - pin.m0.x).toFixed(1)}px,${(m.y - pin.m0.y).toFixed(1)}px) scale(${s.toFixed(4)})`; pin.veil.style.opacity = lim((s - 1) / 1.2, 0, 1).toFixed(3); }
@@ -430,4 +431,4 @@ document.addEventListener('click', e => { const t = e.target.closest?.('[data-zo
 // تجهيز الصورة الكبيرة قبل الضغط (عند مرور المؤشر أو لمس البوستر)، فتصل أسرع
 document.addEventListener('pointerover', e => { const t = e.target.closest?.('[data-zoom]'); if (!t || t.dataset.pzPre) return; t.dataset.pzPre = '1';
   const im = t.querySelector('img'), r = im?.getBoundingClientRect(), u = im && sized(srcOf(t), fit(r?.width && r.height ? r.width / r.height : 2 / 3)[0] * (devicePixelRatio || 1));
-  if (u) { const i = new Image(); i.decoding = 'async'; i.src = u; } }, { passive: true });
+  if (u) { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.decoding = 'async'; i.src = u; } }, { passive: true });

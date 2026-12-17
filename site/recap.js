@@ -196,7 +196,7 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
   const nd = it.next ? docs.get(it.next.src) : null, pre = it.next?.pk && !anth ? bit(nd, it.next.src, it.next.pk) : null, ps = box.querySelector('.rc-pre');
   for (const [n, u] of Object.entries(media(nd, it.next?.src || 't', it.next?.pk || 'p0').ch || {})) chars.set(nkey(n), u);
   const preBody = (h) => `<h3 id="rc-pre-h">${h}</h3><h4>أين توقفت القصة</h4>${paras(pre.at)}
-${pre.who?.length ? `<h4>تذكّر</h4><ul class="rc-who">${pre.who.map(([n, d]) => { const u = chars.get(nkey(n)); return `<li><span class="rc-av"${u ? '' : ` data-l="${esc((n.match(/\p{L}/u) || ['؟'])[0].toUpperCase())}"`} aria-hidden="true">${u ? `<img alt="" loading="lazy" decoding="async" src="${esc(u)}">` : ''}</span><span><b><bdi dir="ltr">${esc(n)}</bdi></b><span>${ar(d)}</span></span></li>`; }).join('')}</ul>` : ''}
+${pre.who?.length ? `<h4>تذكّر</h4><ul class="rc-who">${pre.who.map(([n, d]) => { const u = chars.get(nkey(n)); return `<li><span class="rc-av"${u ? '' : ` data-l="${esc((n.match(/\p{L}/u) || ['؟'])[0].toUpperCase())}"`} aria-hidden="true">${u ? `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(u)}">` : ''}</span><span><b><bdi dir="ltr">${esc(n)}</bdi></b><span>${ar(d)}</span></span></li>`; }).join('')}</ul>` : ''}
 ${pre.open?.length ? `<h4>ما زال معلّقاً</h4><ul class="rc-open">${pre.open.map(x => `<li>${ar(x)}</li>`).join('')}</ul>` : ''}`;
   // موضعك في منتصف جزء: ما قبل الجزء أول ذلك الجزء (حيث بدأ)، ثم حلقاته كما شاهدتها، فلا يأتي «قبله» بعد ما شاهدته منه
   const midPart = it.next?.mid ? box.querySelector(`.rc-p[data-i="${it.parts.length - 1}"] .rc-pb`) : null;
@@ -214,14 +214,14 @@ const cut = (t, part) => { const l = Array.isArray(t) ? t.filter(b => b.e?.lengt
 const epsList = list => `<ol class="rc-eps">${list.map(e => `<li>${e.still ? `<button type="button" class="rc-es" data-zoom data-zoom-title="${esc(e.t || 'الحلقة ' + e.n)}"><img alt="" loading="lazy" decoding="async" src="${esc(TM + 'w300' + e.still)}"></button>` : ''}<b>${esc(e.n)}</b><span><em dir="auto">${esc(e.t || '')}</em>${e.ov ? ar(e.ov) : '<i>بلا ملخص</i>'}</span></li>`).join('')}</ol>`;
 // ---------- في المشهد نفسه (E121، «تعطي صورة للشخصية هذه وانت قاعد تتكلم عنها، ونفس الشيء بالنسبة للمقاطع بما يناسب الحدث»):
 // رسم كل شخصية عند أول ذكر لها في القارئ بالصيغة «الاسم العربي» (Latin Name)، ومعه من سمّاهم المشهد في c للحظاتهم المهمة (خطف، موت، عودة)،
-// كلٌّ باسمه العربي، ومجموعتها في المكبّر وحدها. ورسوم الأنمي وحدها: لا صور لممثلين
+// كلٌّ باسمه العربي، ومجموعتها في المكبّر وحدها. وصور موسوعات Fandom تُطلب بلا Referer (معه تعيد صورة بديلة 300×171 بدل الصورة)
 const NAMES = /«([^«»]{1,40})»\s*\(([^()]{2,60})\)/g;
 // والرسم الواحد مرة: اسم آخر لشخصية ظهرت («Quagmire» لرودِيوس) لا يكرر رسمها، ونسخ شخصية واحدة في مشهد (نسخ Hantengu) رسم واحد
 function faces(b, m, X) { const ch = m.ch || {}, out = [];
   const add = (la, an, force) => { const k = nkey(la), u = ch[la] || X.chars.get(k); if (!u || out.some(f => f.k === k || f.u === u) || (!force && (X.seen.has(k) || X.seen.has(u)))) return; X.seen.add(k); X.seen.add(u); out.push({ k, la, an: an || X.names.get(k) || '', u }); };
   for (const [, an, la] of String(b.p || '').matchAll(NAMES)) { X.names.set(nkey(la), an.trim()); add(la.trim(), an.trim(), false); }
   for (const la of b.c || []) add(la, '', true);
-  return out.length ? `<ul class="rc-faces" data-zoom-set aria-label="في هذا المشهد">${out.slice(0, 6).map(f => `<li><button type="button" class="rc-face" data-zoom data-zoom-title="${esc(f.an ? `${f.an} (${f.la})` : f.la)}"><img alt="" loading="lazy" decoding="async" src="${esc(f.u)}"></button><b>${f.an ? ar(f.an) : `<bdi dir="ltr">${esc(f.la)}</bdi>`}</b></li>`).join('')}</ul>` : ''; }
+  return out.length ? `<ul class="rc-faces" data-zoom-set aria-label="في هذا المشهد">${out.slice(0, 6).map(f => `<li><button type="button" class="rc-face" data-zoom data-zoom-title="${esc(f.an ? `${f.an} (${f.la})` : f.la)}"><img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(f.u)}"></button><b>${f.an ? ar(f.an) : `<bdi dir="ltr">${esc(f.la)}</bdi>`}</b></li>`).join('')}</ul>` : ''; }
 // مقطع حدث المشهد بعد نصه: ما اختاره الملخص، أو ما سمّى حلقته (a). وفي الجزء الذي توقفت في منتصفه لا إعلان على آخر حلقة شاهدتها (قد يلمّح بما بعدها)
 const vlab = (y, ep, end) => y === 'Recap' ? 'ملخص رسمي' : y === 'PV' ? 'إعلان ترويجي' : /Featurette|Behind/.test(y || '') ? 'من الكواليس' : y === 'Opening Credits' ? 'الشارة'
   : end ? (y === 'Teaser' ? 'إعلان تشويقي' : y === 'Clip' ? 'مقطع' : 'الإعلان الرسمي') : y === 'Clip' || !y ? (ep ? 'مقطع من الحلقة' : 'مقطع من المشهد') : ep ? 'إعلان الحلقة' : 'من الإعلان الرسمي';

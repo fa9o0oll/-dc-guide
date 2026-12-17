@@ -8,7 +8,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
 import { checkRecap, matchChar, charsFor, clipEp } from '../scripts/lib-recaps.mjs';
-import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks } from '../scripts/lib-wiki.mjs';
+import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks, catInfo, actorIn } from '../scripts/lib-wiki.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
@@ -70,8 +70,24 @@ check('صور الأعمال الحية: موسم الصورة من اسمها (
   check('اسم الشخصية الذي هو اسم مسلسل لم يشاهده (Hawkeye) لا يُسقط صورتها إلا بسنته، وتصنيف المسلسل يمنع صورة الصندوق التي لا علامة فيها، وصور الصفحة بلا اسمها لا تُقبل، والجزء نفسه أولاً',
     r.map(x => x.f).join('|') === 'Barton Avengers-movie-screencaps com-335.png|Hawkeye AvengersEndgame38.png', r);
   check('تصنيفات الأعمال في الصفحة بنوعها وسنتها', catWorks(['Hawkeye (TV series) Characters', 'Mortal Kombat (2021 film) Characters', 'Batman Characters', 'Venom characters'], list).map(w => w.k).join() === 't88329,m460465', '');
+  check('تصنيفات الصفحة دليل حين تسمّي أعمالاً شاهدها كلها: تصنيف لعمل لا نعرفه («Spider-Man: Home») يُبطله، والوصف العام والسلسلة كلها (gen) لا',
+    catInfo(['Avengers: Endgame Characters', 'Created Characters', 'Deceased Characters'], list).trust && !catInfo(['Avengers: Endgame Characters', 'Spider-Man: Home characters'], list).trust
+    && !catInfo(['Avengers: Endgame Characters', 'Batman Characters'], list).trust && catInfo(['Avengers: Endgame Characters', 'Batman Characters'], list, /^batman$/).trust && catInfo(['Hawkeye (TV series) Characters'], list).bad, '');
   const c1 = { need: true, catted: true }, c0 = { need: true, catted: false };
   check('صورة الصندوق بلا علامة: في صفحة لها تصنيفات أعمال لا تُحرس إلا من الجديد، وإلا فمن أول ما لم يشاهده', untaggedOk(c1, { latest: '2024-05-04' }, { guard: '1994-08-18', lag: '2025-05-15' }) && !untaggedOk(c0, { latest: '2024-05-04' }, { guard: '1994-08-18', lag: '2025-05-15' }) && untaggedOk(c1, {}, { lag: null }) && !untaggedOk(c1, {}, { lag: '2025-05-15' }), ''); }
+
+// اسم الشخصية الذي هو اسم فيلم له تتمة (Joker وJoker: Folie à Deux)، واسم آخر للعمل (Snyder Cut)، واسم الممثل في الملف، وصور GIF
+{ const { list, byTag, pre } = tagWorks([{ k: 'm475557', t: 'Joker', y: 2019, seen: true, d0: '2019-10-04', kind: 'film' }, { k: 'm889737', t: 'Joker: Folie à Deux', y: 2024, seen: false, d0: '2024-10-04', kind: 'film' },
+    { k: 'm141052', t: 'Justice League', y: 2017, seen: true, d0: '2017-11-17', kind: 'film' }, { k: 'm791373', t: "Zack Snyder's Justice League", y: 2021, seen: false, d0: '2021-03-18', kind: 'film', al: ['Snyder Cut', 'ZSJL'] }]);
+  const ctx = { cur: 'm475557', list, byTag, pre, chars: new Set(['joker', 'thejoker', 'arthurfleck']) }, pg = (t, cats, tabs, im = []) => ({ t, cats, tabs, im, rd: [] });
+  check('اسم الشخصية لا يدل على فيلمها إن كان له تتمة لم يشاهدها («Arthur Fleck as The Joker»)، وسنته تدل («Bruce Wayne Joker 2019»)',
+    rankFilm(pg('Arthur Fleck', ['Joker (film) Characters', 'Joker: Folie à Deux Characters'], [['', 'Arthur Fleck.jpg']], ['Arthur Fleck as The Joker.jpg', 'Joker Arthur Fleck.png']), ['Arthur Fleck'], ctx).length === 0
+    && rankFilm(pg('Bruce Wayne (Phillipsverse)', ['Joker (film) Characters'], [['', 'Bruce Wayne Joker 2019.png']]), ['Bruce Wayne'], ctx)[0]?.s >= 3, '');
+  check('الاسم الآخر للعمل يُعرف به («Justice League Snyder Cut» ليس Justice League)', tagsIn('Superman-Black-Suit-in-Justice-League-Snyder-Cut-Ending (1).jpg', byTag).some(h => h.w.k === 'm791373') && tagsIn('ZSJL Diana.png', byTag)[0]?.w.k === 'm791373' && !tagsIn('Batman SC 01.jpg', byTag).length
+    && rankFilm(pg('Superman', ['Justice League (film) Characters'], [['', 'Superman-Black-Suit-in-Justice-League-Snyder-Cut-Ending (1).jpg'], ['', 'JL Superman.gif']]), ['Clark Kent'], { ...ctx, cur: 'm141052' }).length === 0, '');
+  const cast = new Set(['baharsoomekh', 'tobinbell']);
+  check('اسم ممثل في اسم الملف يُسقطه (قد تكون صورته هو)، إلا أن يكون اسم الشخصية نفسها', actorIn('Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg', cast) && !actorIn('Saw VI John Kramer Jigsaw 1.jpg', cast) && !actorIn('Tobin Bell.jpg', cast, new Set(['tobinbell']))
+    && pickImage([['', 'Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg']], { deny: f => actorIn(f, cast) }) === null, ''); }
 
 // ---------- البناء بصوره، بلا شبكة
 console.log('== البناء (scripts/build-recaps.mjs)');
@@ -82,7 +98,7 @@ W('data/recaps/anime/5114.json', { t: 'FMA', sum: [beat('الأخوان', [1, 2]
 W('data/recaps/game/1020.json', { t: 'GTA', sum: [beat('ليبرتي', null), beat('الخيانة', null)].map(b => ({ h: b.h, p: b.p })), src: good.s[1].src });
 W('site/films/data/episodes/t41727.json', { id: 't41727', seasons: [{ n: 1, poster: '/po1.jpg', episodes: [{ n: 1, name: 'Pilot', nameAr: 'البداية', still: '/st1.jpg', date: '2013-01-11' }, { n: 2, name: 'Meet the New Boss', still: '/st2.jpg' }, { n: 3, name: 'The Rave', still: '' }] },
   { n: 2, episodes: [{ n: 1, name: 'The Thunder Man', date: '2014-01-10' }] }, { n: 3, episodes: [{ n: 1, name: 'The Fire Trials', date: '2015-01-09' }] }] });
-W('data/recaps/wikis.json', { groups: [{ w: 'banshee', keys: ['t41727'] }, { w: 'dcmovies', keys: ['m272', 'm155'], v: ['{n} (Nolanverse)', '{n}'] }] });
+W('data/recaps/wikis.json', { groups: [{ w: 'banshee', keys: ['t41727'] }, { w: 'dcmovies', keys: ['m272', 'm155'], v: ['{n} (Nolanverse)', '{n}'], gen: '^batman$' }] });
 W('site/anime/data/eps/5114.json', { id: 5114, eps: [{ n: 1, t: 'Two Who Challenge the Sun', st: '/a1.jpg', ta: 'اللذان تحدّيا الشمس' }, { n: 2, t: 'The First Day', st: '/a2.jpg' }] });
 W('site/anime/data/catalog.json', { anime: [{ id: 5114, t: 'FMA', tm: { k: 'tv', id: 31911, s: 1 } }] });
 W('site/games/data/games.json', [{ id: 1020, title: 'GTA', art: 'ar1', shots: ['sc1', 'sc2'], videos: [{ id: 'abcdefghijk', name: 'Trailer' }] }]);
@@ -206,13 +222,13 @@ console.log('== «قائمة أفلامي»: رف «لم تكتمل»');
   check('ما ينقص يُطلب دفعة واحدة: موسم Rome الذي توقفت في منتصفه، وموسم Banshee الثاني', asks.length === 1 && asks[0].portal === 'films' && asks[0].password === 'pw' && JSON.stringify(asks[0].ask) === JSON.stringify([{ k: 't1891', need: ['s1'], title: 'Rome' }, { k: 't41727', need: ['s2'], title: 'Banshee' }]), asks);
   await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(900);
   const rd = await page.evaluate(() => { const d = document.querySelector('.rc-d'), b = d?.querySelector('.rc-in'); return { open: !!d?.open, skin: d?.dataset.skin, text: b?.innerText || '', parts: [...b.querySelectorAll('.rc-p')].map(x => x.querySelector('.rc-pn').innerText), beats: b.querySelectorAll('.rc-beat').length, shots: [...b.querySelectorAll('.rc-shot img')].map(i => i.getAttribute('src')),
-    thumbs: b.querySelectorAll('.rc-th').length, vid: b.querySelector('.rc-vids:not(.rc-bv) .rc-vid')?.dataset.rcYt, bv: [...b.querySelectorAll('.rc-p[data-i="0"] .rc-beat')].map(x => [...x.querySelectorAll('.rc-bv .rc-vid')].map(v => v.dataset.rcYt).join('+')), faces: [...b.querySelectorAll('.rc-p[data-i="0"] .rc-beat')].map(x => [...x.querySelectorAll('.rc-faces b')].map(y => y.innerText).join('+')), face: !!b.querySelector('.rc-faces .rc-face img'), who: [...b.querySelectorAll('.rc-who b')].map(x => x.innerText), open: b.querySelectorAll('.rc-open li').length, src: [...b.querySelectorAll('.rc-src a')].map(a => a.innerText), eps: b.querySelectorAll('.rc-p[data-i="1"] .rc-eps li').length, state: history.state?.rc }; });
+    thumbs: b.querySelectorAll('.rc-th').length, vid: b.querySelector('.rc-vids:not(.rc-bv) .rc-vid')?.dataset.rcYt, bv: [...b.querySelectorAll('.rc-p[data-i="0"] .rc-beat')].map(x => [...x.querySelectorAll('.rc-bv .rc-vid')].map(v => v.dataset.rcYt).join('+')), faces: [...b.querySelectorAll('.rc-p[data-i="0"] .rc-beat')].map(x => [...x.querySelectorAll('.rc-faces b')].map(y => y.innerText).join('+')), face: !!b.querySelector('.rc-faces .rc-face img') && [...b.querySelectorAll('.rc-faces img')].every(i => i.referrerPolicy === 'no-referrer'), who: [...b.querySelectorAll('.rc-who b')].map(x => x.innerText), open: b.querySelectorAll('.rc-open li').length, src: [...b.querySelectorAll('.rc-src a')].map(a => a.innerText), eps: b.querySelectorAll('.rc-p[data-i="1"] .rc-eps li').length, state: history.state?.rc }; });
   check('القارئ مفتوح بخطوة في السجل، وكاشفه «في الحلقات السابقة»', rd.open && rd.skin === 'films' && rd.state === 'r:t41727' && rd.text.includes('في الحلقات السابقة') && rd.text.includes('Banshee'), rd.state);
   check('الأجزاء كما شاهدها: الموسمان الأول والثاني', rd.parts.join('|') === 'الموسم الأول|الموسم الثاني', rd.parts);
   check('مشاهد الموسم الأول بلقطات حلقاتها (ولقطة حلقة ثانية في مشهد الحلقتين)', rd.beats === 2 && rd.shots.length === 2 && /w780\/st-t41727-1-1\.jpg$/.test(rd.shots[0]) && rd.thumbs === 1 && rd.text.includes('العودة إلى البلدة'), rd);
   check('مقطع الموسم الرسمي: صورته وزر تشغيل (لا مشغّل قبل الضغط)', rd.vid === 'XyzRecap123' && !(await page.$('.rc-d iframe')), rd.vid);
   check('E121: مقطع الحلقة في مشهدها نفسه بعد نصه (ولا يتكرر في آخر الموسم)', rd.bv.join('|') === 'BansheeCl01|' && rd.text.includes('مقطع من الحلقة'), rd.bv);
-  check('E121: صورة الشخصية باسمها العربي عند أول ذكر لها، وفي المشهد الذي يسمّيها (c) مرة أخرى، ولقبها برسمها نفسه لا يكررها', rd.faces.join('|') === 'لوكاس هود|لوكاس هود' && rd.face, rd.faces);
+  check('E121: صورة الشخصية باسمها العربي عند أول ذكر لها، وفي المشهد الذي يسمّيها (c) مرة أخرى، ولقبها برسمها نفسه لا يكررها، وتُطلب بلا Referer (موسوعات Fandom تعيد معه صورة بديلة)', rd.faces.join('|') === 'لوكاس هود|لوكاس هود' && rd.face, rd.faces);
   check('الموسم الثاني لم يُكتب: «يُكتب الآن» وحلقاته العشر كما شاهدها', rd.text.includes('ملخص هذا الجزء يُكتب الآن') && rd.eps === 10, rd.eps);
   check('«قبل أن تكمل الموسم الثالث»: أين توقفت ومن تتذكر وما زال معلّقاً', rd.text.includes('قبل أن تكمل') && rd.text.includes('أين توقفت القصة') && rd.who.join() === 'Lucas Hood,Carrie Hopewell' && rd.open === 2, rd.who);
   check('بلا حرق: ملخص الموسم الثالث لا يظهر', !rd.text.includes('SPOILER-S3'), '');
