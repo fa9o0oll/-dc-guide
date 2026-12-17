@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-17T16:21:45.709Z",
+ "generatedAt": "2026-12-17T17:12:55.667Z",
  "counts": {
-  "works": 1519,
-  "withEntry": 944,
-  "inWorld": 616,
+  "works": 1523,
+  "withEntry": 948,
+  "inWorld": 619,
   "worlds": 324,
   "chains": 130,
-  "withRelated": 566,
+  "withRelated": 568,
   "missing": 168,
-  "uncurated": 374,
+  "uncurated": 377,
   "curatedGaps": 13,
-  "collectionGaps": 101,
+  "collectionGaps": 103,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 71,
-  "infoEntries": 1203,
-  "bytes": 514485,
-  "seconds": 142
+  "infoEntries": 1201,
+  "bytes": 514377,
+  "seconds": 33
  },
  "missing": [
   {
@@ -9169,6 +9169,27 @@
    "y": 2026,
    "via": "world",
    "name": "No Tail to Tell"
+  },
+  {
+   "k": "m414906",
+   "t": "The Batman",
+   "y": 2022,
+   "via": "collection",
+   "name": "The Batman"
+  },
+  {
+   "k": "m823464",
+   "t": "Godzilla x Kong: The New Empire",
+   "y": 2024,
+   "via": "collection",
+   "name": "Godzilla x Kong"
+  },
+  {
+   "k": "m661374",
+   "t": "Glass Onion: A Knives Out Mystery",
+   "y": 2022,
+   "via": "collection",
+   "name": "Knives Out"
   }
  ],
  "chronoAudit": {
@@ -12353,6 +12374,70 @@
     "t332083 The People v. Gorilla Grodd"
    ],
    "lack": []
+  },
+  {
+   "k": "m414906",
+   "t": "The Batman",
+   "col": "The Batman",
+   "world": "Batman in film",
+   "extra": [
+    "m2661 Batman",
+    "m268 Batman",
+    "m364 Batman Returns",
+    "m414 Batman Forever",
+    "m415 Batman & Robin",
+    "m272 Batman Begins",
+    "m13851 Batman: Gotham Knight",
+    "m155 The Dark Knight",
+    "m22855 Superman/Batman: Public Enemies",
+    "m40662 Batman: Under the Red Hood",
+    "m45162 Superman/Batman: Apocalypse",
+    "m69735 Batman: Year One",
+    "m49026 The Dark Knight Rises",
+    "m123025 Batman: The Dark Knight Returns, Part 1",
+    "m142061 Batman: The Dark Knight Returns, Part 2",
+    "m177271 LEGO Batman: The Movie - DC Super Heroes Unite",
+    "m472027 Batman: The Dark Knight Returns",
+    "m251519 Son of Batman",
+    "m242643 Batman: Assault on Arkham",
+    "m300424 LEGO DC Comics Super Heroes: Batman Be-Leaguered",
+    "m321528 Batman vs. Robin",
+    "m366924 Batman: Bad Blood",
+    "m209112 Batman v Superman: Dawn of Justice",
+    "m382322 Batman: The Killing Joke",
+    "m324849 The Lego Batman Movie",
+    "m408648 Batman and Harley Quinn",
+    "m141052 Justice League",
+    "m471474 Batman: Gotham by Gaslight",
+    "m484862 Scooby-Doo! & Batman: The Brave and the Bold",
+    "m485942 Batman Ninja",
+    "m581997 Batman vs Teenage Mutant Ninja Turtles",
+    "m537056 Batman: Hush",
+    "m602307 LEGO DC Batman: Family Matters",
+    "m618353 DC Showcase - Batman: Death in the Family",
+    "m732450 Batman: Soul of the Dragon",
+    "m736073 Batman: The Long Halloween, Part One",
+    "m736074 Batman: The Long Halloween, Part Two",
+    "m862491 Catwoman: Hunted",
+    "m1010830 Batman: The Long Halloween Deluxe Edition",
+    "m870358 Merry Little Batman"
+   ],
+   "lack": [
+    "m806704 m806704"
+   ]
+  },
+  {
+   "k": "m823464",
+   "t": "Godzilla x Kong: The New Empire",
+   "col": "Godzilla x Kong",
+   "world": "MonsterVerse",
+   "extra": [
+    "m124905 Godzilla",
+    "m293167 Kong: Skull Island",
+    "m373571 Godzilla: King of the Monsters",
+    "t202411 Monarch: Legacy of Monsters"
+   ],
+   "lack": []
   }
  ],
  "related": [
@@ -12947,8 +13032,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "story:Quantum of Solace",
-    "novels:James Bond"
+    "novels:James Bond",
+    "story:Quantum of Solace"
    ]
   },
   {
@@ -15368,8 +15453,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -16908,8 +16993,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -17150,7 +17235,7 @@
    "k": "t194764",
    "t": "The Penguin",
    "rel": [
-    "original:The Batman"
+    "original:The Batman*"
    ],
    "src": []
   },
@@ -17389,6 +17474,22 @@
    "src": [
     "comic:Under One Person"
    ]
+  },
+  {
+   "k": "m414906",
+   "t": "The Batman",
+   "rel": [
+    "derived:The Penguin*"
+   ],
+   "src": []
+  },
+  {
+   "k": "m440472",
+   "t": "The Upside",
+   "rel": [
+    "original:The Intouchables"
+   ],
+   "src": []
   }
  ],
  "noItem": [
@@ -20324,21 +20425,21 @@
    ]
   },
   {
-   "g": "Q65071834",
-   "name": "list of Sony Pictures Animation productions",
-   "why": "list",
-   "size": 24,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q26196748",
    "name": "DreamWorks Animation feature films",
    "why": "catalog",
    "size": 46,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q65071834",
+   "name": "list of Sony Pictures Animation productions",
+   "why": "list",
+   "size": 24,
+   "types": [
+    "Wikimedia list article"
    ]
   }
  ],
