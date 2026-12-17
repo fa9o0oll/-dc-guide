@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T02:55:25.702Z",
+ "generatedAt": "2026-12-17T04:21:35.842Z",
  "total": 28,
  "enriched": 28,
  "pending": 0,
@@ -16,7 +16,5 @@
  "series": 13,
  "episodes": 329,
  "arabicEpisodeOverviews": 4,
- "problems": [
-  "MAL 22297: MAL API: fetch failed (ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR) | Jikan: fetch failed (ETIMEDOUT)"
- ]
+ "problems": []
 }
