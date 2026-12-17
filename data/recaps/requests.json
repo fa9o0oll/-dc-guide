@@ -622,6 +622,366 @@
    "title": "Batman Begins",
    "p": "dc",
    "at": "2026-12-17T03:09:48.647Z"
+  },
+  {
+   "k": "m1771",
+   "need": [
+    "s"
+   ],
+   "title": "Captain America: The First Avenger",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m211387",
+   "need": [
+    "s"
+   ],
+   "title": "Marvel One-Shot: Agent Carter",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m299537",
+   "need": [
+    "s"
+   ],
+   "title": "Captain Marvel",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m1726",
+   "need": [
+    "s"
+   ],
+   "title": "Iron Man",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m10138",
+   "need": [
+    "s"
+   ],
+   "title": "Iron Man 2",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m1724",
+   "need": [
+    "s"
+   ],
+   "title": "The Incredible Hulk",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m76535",
+   "need": [
+    "s"
+   ],
+   "title": "Marvel One-Shot: A Funny Thing Happened on the Way to Thor's Hammer",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m10195",
+   "need": [
+    "s"
+   ],
+   "title": "Thor",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m76122",
+   "need": [
+    "s"
+   ],
+   "title": "Marvel One-Shot: The Consultant",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m24428",
+   "need": [
+    "s"
+   ],
+   "title": "The Avengers",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m119569",
+   "need": [
+    "s"
+   ],
+   "title": "Marvel One-Shot: Item 47",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m76338",
+   "need": [
+    "s"
+   ],
+   "title": "Thor: The Dark World",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m68721",
+   "need": [
+    "s"
+   ],
+   "title": "Iron Man 3",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m253980",
+   "need": [
+    "s"
+   ],
+   "title": "Marvel One-Shot: All Hail the King",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m100402",
+   "need": [
+    "s"
+   ],
+   "title": "Captain America: The Winter Soldier",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m118340",
+   "need": [
+    "s"
+   ],
+   "title": "Guardians of the Galaxy",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m283995",
+   "need": [
+    "s"
+   ],
+   "title": "Guardians of the Galaxy Vol. 2",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m99861",
+   "need": [
+    "s"
+   ],
+   "title": "Avengers: Age of Ultron",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m102899",
+   "need": [
+    "s"
+   ],
+   "title": "Ant-Man",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m271110",
+   "need": [
+    "s"
+   ],
+   "title": "Captain America: Civil War",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m497698",
+   "need": [
+    "s"
+   ],
+   "title": "Black Widow",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m284054",
+   "need": [
+    "s"
+   ],
+   "title": "Black Panther",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m315635",
+   "need": [
+    "s"
+   ],
+   "title": "Spider-Man: Homecoming",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m284052",
+   "need": [
+    "s"
+   ],
+   "title": "Doctor Strange",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m284053",
+   "need": [
+    "s"
+   ],
+   "title": "Thor: Ragnarok",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m363088",
+   "need": [
+    "s"
+   ],
+   "title": "Ant-Man and the Wasp",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m299536",
+   "need": [
+    "s"
+   ],
+   "title": "Avengers: Infinity War",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m299534",
+   "need": [
+    "s"
+   ],
+   "title": "Avengers: Endgame",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m566525",
+   "need": [
+    "s"
+   ],
+   "title": "Shang-Chi and the Legend of the Ten Rings",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m429617",
+   "need": [
+    "s"
+   ],
+   "title": "Spider-Man: Far From Home",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m524434",
+   "need": [
+    "s"
+   ],
+   "title": "Eternals",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m634649",
+   "need": [
+    "s"
+   ],
+   "title": "Spider-Man: No Way Home",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m453395",
+   "need": [
+    "s"
+   ],
+   "title": "Doctor Strange in the Multiverse of Madness",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m505642",
+   "need": [
+    "s"
+   ],
+   "title": "Black Panther: Wakanda Forever",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m616037",
+   "need": [
+    "s"
+   ],
+   "title": "Thor: Love and Thunder",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m894205",
+   "need": [
+    "s"
+   ],
+   "title": "Werewolf by Night",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m774752",
+   "need": [
+    "s"
+   ],
+   "title": "The Guardians of the Galaxy Holiday Special",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m640146",
+   "need": [
+    "s"
+   ],
+   "title": "Ant-Man and the Wasp: Quantumania",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m447365",
+   "need": [
+    "s"
+   ],
+   "title": "Guardians of the Galaxy Vol. 3",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
+  },
+  {
+   "k": "m609681",
+   "need": [
+    "s"
+   ],
+   "title": "The Marvels",
+   "p": "marvel",
+   "at": "2026-12-17T03:10:03.335Z"
   }
  ]
 }
