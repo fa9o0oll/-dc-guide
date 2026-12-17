@@ -245,10 +245,10 @@
   "Evil Morty": "Evil Morty :: —"
  },
  "t65495": {
-  "Van": "Vanessa Keifer :: Zazie Beetz Van.jpg",
+  "Van": "Vanessa Keifer :: —",
   "Lottie": "Lottie :: —",
-  "Paper Boi": "Alfred Miles :: Brian Tyree Henry Alfred 'Paper Boi' Miles.jpg",
-  "Darius": "Darius Epps :: Lakeith Stanfield Darius.jpg",
+  "Paper Boi": "Alfred Miles :: —",
+  "Darius": "Darius Epps :: —",
   "Zan": "Zan :: —"
  },
  "t66732": {
@@ -349,7 +349,7 @@
   "Lambert": "Lambert/Netflix series :: —",
   "Ithlinne": "Ithlinne/Netflix series :: Ithlinne The Witcher S2.png",
   "Falka": "Falka/Netflix series :: Netflix witcher falka s3.png",
-  "Rience": "Rience/Netflix series :: Netflix the witcher rience (sam woolf) s3.png",
+  "Rience": "Rience/Netflix series :: —",
   "Roach": "Roach/Netflix series :: Netflix Roach full.jpg",
   "Nenneke": "Nenneke/Netflix series :: Netflix witcher s2 nenneke.jpg",
   "Philippa Eilhart": "Philippa Eilhart/Netflix series :: Netflix the witcher philippa eilhart owl.jpg",
@@ -545,7 +545,7 @@
   "Falcon": "Falcon :: —",
   "Bucky Barnes": "Winter Soldier :: BBarnesSteveRogers-CAWS-OldFootage.jpg",
   "Maria Hill": "Maria Hill :: Hill (TWS).jpg",
-  "Baron Strucker": "Baron Strucker :: Wolfgang-Von-Strucker-Profile-AoU.jpg"
+  "Baron Strucker": "Baron Strucker :: —"
  },
  "m10138": {
   "Ivan Vanko": "Whiplash :: Iron-Man-2-vs-Whiplash-1-.jpg",
@@ -561,7 +561,7 @@
   "Asgard": "Asgard :: —",
   "Odin": "Odin :: Odin-Thor-TDW-Mocking-Loki.jpg",
   "Thor": "Thor :: IronMan-vs-Thor.jpg",
-  "Loki": "Loki :: Avengers1LokiMarvelousjob.jpg",
+  "Loki": "Loki :: Loki12-TheAvengers.png",
   "Sif": "Sif :: Lady Sif L&T.png",
   "Mjolnir": "Mjølnir :: Thor-Mjolnir-TTDW.jpg",
   "Jane Foster": "Mighty Thor :: Frigga ThorTDW.jpg",
@@ -571,33 +571,33 @@
   "Nick Fury": "Nick Fury :: Fury and Iron Man.jpg"
  },
  "m102899": {
-  "Hank Pym": "Hank Pym :: Hank Pym Ant-Man.jpg",
-  "Ant-Man": "Ant-Man :: Ant-Man & Black Panther.png",
+  "Hank Pym": "Hank Pym :: —",
+  "Ant-Man": "Ant-Man :: Ant-Man, Wasp and Cassie.jpg",
   "Darren Cross": "M.O.D.O.K. :: M.O.D.O.K. (Quantumania).png",
   "Yellowjacket": "M.O.D.O.K. :: M.O.D.O.K. (Quantumania).png",
-  "Scott Lang": "Ant-Man :: Ant-Man & Black Panther.png",
+  "Scott Lang": "Ant-Man :: Ant-Man, Wasp and Cassie.jpg",
   "Maggie": "Maggie :: —",
   "Cassie": "Cassie :: —",
   "Luis": "Luis :: Luis - Not There (Ant-Man and the Wasp).png",
-  "Hope van Dyne": "Wasp :: USTODAY Ant-Man-and-Wasp.jpg",
-  "Quantum Realm": "Quantum Realm :: Ant-Man Quantum Realm.png",
+  "Hope van Dyne": "Wasp :: Ant-Man, Wasp and Cassie.jpg",
+  "Quantum Realm": "Quantum Realm :: Quantumania New Trailer (20).png",
   "Falcon": "Falcon :: —",
-  "Wasp": "Wasp :: USTODAY Ant-Man-and-Wasp.jpg"
+  "Wasp": "Wasp :: Ant-Man, Wasp and Cassie.jpg"
  },
  "m118340": {
   "Peter Quill": "Star-Lord :: Iron Man & Star-Lord.jpg",
   "Star-Lord": "Star-Lord :: Iron Man & Star-Lord.jpg",
   "Ronan the Accuser": "Ronan the Accuser :: —",
-  "Thanos": "Thanos :: Thanos jumping towards Doctor Strange.png",
+  "Thanos": "Thanos :: AIW - Iron Man pushes Thanos.png",
   "Yondu": "Yondu :: GotGV2 Yondu Blu-Ray 3.png",
-  "Gamora": "Gamora :: Guardians-of-the-galaxy-movie-imagedraxgamora.jpg",
+  "Gamora": "Gamora :: AIW-GamoraRespondsToTheSignal.jpg",
   "Rocket": "Rocket Raccoon :: GotGV2 Rocket (Ending Shot).png",
   "Groot": "Groot :: GotGV2 Baby Groot Rescue 7.png",
   "Drax": "Drax the Destroyer :: AIW - Drax (Screams) (HQ).jpg.jpg",
   "The Collector": "Collector :: CollectorFirstScene-TTDW.jpg",
   "Power Stone": "Power Stone :: —",
   "Nebula": "Nebula :: NebulaLastSceneInfinityWar.png",
-  "Guardians of the Galaxy": "Guardians of the Galaxy :: Guardians of the Galaxy and Doctor Strange Return .png"
+  "Guardians of the Galaxy": "Guardians of the Galaxy :: Asgardians of the Galaxy (LaT).png"
  },
  "m11917": {
   "Seth Baxter": "Seth Baxter :: —",
@@ -618,12 +618,12 @@
   "Steppenwolf": "Steppenwolf :: —",
   "Hippolyta": "Hippolyta :: Wonder Woman (2017) Hippolyta after German invasion.png",
   "Arthur Curry": "Aquaman :: JL-Arthur-Curry.jpg",
-  "Barry Allen": "Flash :: Allen and Batman see Aquaman.png",
+  "Barry Allen": "Flash :: —",
   "Victor Stone": "Cyborg :: Cyborg-Promo-JL.jpg",
   "Silas Stone": "Silas Stone :: —",
   "Cyborg": "Cyborg :: Cyborg-Promo-JL.jpg",
-  "Mera": "Mera :: Aquaman Princess Mera Character Textless Poster.jpg",
-  "Clark Kent": "Superman :: Superman-Black-Suit-in-Justice-League-Snyder-Cut-Ending (1).jpg",
+  "Mera": "Mera :: —",
+  "Clark Kent": "Superman :: —",
   "Lois Lane": "Lois Lane :: —",
   "Lex Luthor": "Lex Luthor :: —",
   "Deathstroke": "Deathstroke :: —"
@@ -651,12 +651,12 @@
  },
  "m1726": {
   "Tony Stark": "Iron Man :: Iron-man-2-movie-image-9.jpg",
-  "James Rhodes": "War Machine :: IM2-War Machine-Iron Man.jpg",
+  "James Rhodes": "War Machine :: IronMan2-DeletedScene-PlaneRide.png",
   "Arc Reactor": "Arc Reactor :: Arc Reactor from Iron Man 2 29 001.webp",
-  "Obadiah Stane": "Iron Monger :: IronMongerChasingIronMan.jpg",
+  "Obadiah Stane": "Iron Monger :: —",
   "J.A.R.V.I.S.": "J.A.R.V.I.S. :: —",
-  "Pepper Potts": "Pepper Potts :: Iron Man and Pepper fight together.jpg",
-  "Nick Fury": "Nick Fury :: Fury and Iron Man.jpg",
+  "Pepper Potts": "Pepper Potts :: IM3 Pepper flames.PNG",
+  "Nick Fury": "Nick Fury :: Nick Fury CATFA.jpg",
   "Phil Coulson": "Phil Coulson :: Phil Coulson (Iron Man 2).png"
  },
  "m176": {
@@ -672,7 +672,7 @@
  },
  "m1771": {
   "Johann Schmidt": "Red Skull :: JohannSchmidt1-CATFA.png",
-  "Tesseract": "Tesseract :: Avengers Tesseract2012.png",
+  "Tesseract": "Tesseract :: RagnarokTesseract.PNG",
   "Steve Rogers": "Steve Rogers :: AzzanoRogers-TWS.png",
   "Bucky Barnes": "Winter Soldier :: BuckyDrinking-CATFA.jpg",
   "Abraham Erskine": "Abraham Erskine :: ErskinewithPhillips-CATFA.png",
@@ -692,7 +692,7 @@
   "Daniel Rigg": "Daniel Rigg :: Saw IV Daniel Rigg Alexander Motel 1.jpg",
   "Troy": "Troy :: Saw III Troy Classroom Trap 8.jpg",
   "Allison Kerry": "Allison Kerry :: Saw III Allison Kerry Angel Trap 2.jpg",
-  "Lynn Denlon": "Lynn Denlon :: Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg",
+  "Lynn Denlon": "Lynn Denlon :: Saw III Amanda Young Dr Lynn Denlon Shotgun Collar 2.jpg",
   "John Kramer": "John Kramer :: Saw III Amanda Young John Kramer Jigsaw Baptism Flashback.jpg",
   "Amanda Young": "Amanda Young :: Saw III Amanda Young Gideon Meatpacking Plant 1.jpg",
   "Halden": "Halden :: Saw III Jeff Denlon Judge Halden Pig Vat.jpg"
@@ -713,7 +713,7 @@
   "Lindsey Perez": "Lindsey Perez :: Saw VI Lindsey Perez Pound of Flesh Trap.jpg",
   "Jill Tuck": "Jill Tuck :: Saw VI Jill Tuck Hospital.jpg",
   "Amanda Young": "Amanda Young :: Saw VI Amanda Young Homeward Bound Clinic Robbery.jpg",
-  "Lynn Denlon": "Lynn Denlon :: Bahar-Soomekh-Lynn-Denlon-Saw-III.jpg",
+  "Lynn Denlon": "Lynn Denlon :: Saw III Amanda Young Dr Lynn Denlon Shotgun Collar 2.jpg",
   "William Easton": "William Easton :: Saw VI William Easton Rowan Zoological Institute 1.jpg",
   "Addy": "Addy :: Saw VI Addy Hanging Room Gallows Trap.jpg",
   "Allen": "Allen :: Saw VI Allen Hanging Room Gallows Trap.jpg",
@@ -721,19 +721,19 @@
   "Harold Abbott": "Harold Abbott :: HaroldAbottSaw6.png"
  },
  "m24428": {
-  "Loki": "Loki :: Avengers1LokiMarvelousjob.jpg",
-  "The Other": "Other :: The Other Avengers.jpg",
+  "Loki": "Loki :: Loki12-TheAvengers.png",
+  "The Other": "Other :: The other.jpg",
   "Clint Barton": "Hawkeye :: Barton pilots the Avengers Quinjet.jpg",
   "Hawkeye": "Hawkeye :: Barton pilots the Avengers Quinjet.jpg",
-  "Erik Selvig": "Erik Selvig :: Erik-Selvig-Mind-Control-Avengers.jpg",
+  "Erik Selvig": "Erik Selvig :: ErikSelvig-TTDW.jpg",
   "Nick Fury": "Nick Fury :: Fury-RocketLauncher-TA.jpg",
   "Natasha Romanoff": "Natasha Romanoff :: BlackWidow - Still - NatashaAndYelena.jpg",
-  "Bruce Banner": "Hulk :: Hulk-fights-Thor-Avengers.jpg",
+  "Bruce Banner": "Hulk :: BBanner-HelicopterRide-TIH.jpg",
   "Tony Stark": "Iron Man :: Iron-man-2-movie-image-9.jpg",
   "Steve Rogers": "Steve Rogers :: AzzanoRogers-TWS.png",
-  "Thor": "Thor :: CapThor-Avengers.png",
+  "Thor": "Thor :: THOR (The Avengers).png",
   "Helicarrier": "Helicarrier :: —",
-  "Thanos": "Thanos :: AIW - Iron Man pushes Thanos.png"
+  "Thanos": "Thanos :: AIW-Thanos (Snap His Fingers).jpg"
  },
  "m246355": {
   "David": "David :: —",
@@ -752,14 +752,14 @@
   "Tony Stark": "Iron Man :: IronMan-AttackingWSoldier-CACW.jpg",
   "Peggy Carter": "Peggy Carter :: Agent-carter-2.jpg",
   "Sharon Carter": "Power Broker :: Sam & Sharon TF&TWS.jpeg",
-  "T'Chaka": "T'Chaka :: BP - T'Chaka Enters (as Black Panther).jpg",
+  "T'Chaka": "T'Chaka :: —",
   "Bucky Barnes": "Winter Soldier :: BBarnes-CACW-MidCreditScene.jpg",
   "T'Challa": "T'Challa :: T'ChallaCivilWar.jpg",
   "Black Panther": "Black Panther :: Avengers Endgame - Shuri Rescue Wasp.png",
   "Helmut Zemo": "Baron Zemo :: Colonel Helmut Zemo - Sokovian EKO Skorpion (The Making of CACW).png",
   "Spider-Man": "Spider-Man :: CACW Spider-Man.png",
   "Peter Parker": "Spider-Man :: CACW Spider-Man.png",
-  "Scott Lang": "Ant-Man :: Ant-Man & Black Panther.png",
+  "Scott Lang": "Ant-Man :: Ant-Man, Wasp and Cassie.jpg",
   "Clint": "Clint :: —",
   "Rhodes": "Rhodes :: —",
   "Vision": "Vision :: CACW Vision Hovering.png",
@@ -783,13 +783,13 @@
  "m284052": {
   "Kaecilius": "Kaecilius :: —",
   "The Ancient One": "Ancient One :: Ancient One.png",
-  "Stephen Strange": "Doctor Strange :: Guardians of the Galaxy and Doctor Strange Return .png",
+  "Stephen Strange": "Doctor Strange :: DocStrange-Hovering-ThorRagnarok.jpg",
   "Christine Palmer": "Christine Palmer :: Christine Palmer in DSitMoM.jpg",
-  "Wong": "Wong :: Benedict-wong-doctor-strange.jpg",
+  "Wong": "Wong :: Wong (Endgame).png",
   "Eye of Agamotto": "Eye of Agamotto :: Eye of Agamotto (Avengers Endgame).png",
   "Dormammu": "Dormammu :: Dormammu-doctor-strange-2016.png",
   "Cloak of Levitation": "Cloak of Levitation :: AIW Iron Spider Meeting Cloak of Levitation.png",
-  "Thor": "Thor :: Thor & Ant-Man.png",
+  "Thor": "Thor :: Thor-DarkCave-AAoU.jpg",
   "Jonathan Pangborn": "Jonathan Pangborn :: Jonathan Pangborn.png"
  },
  "m284053": {
@@ -799,28 +799,28 @@
   "Doctor Strange": "Doctor Strange :: DocStrange-Hovering-ThorRagnarok.jpg",
   "Odin": "Odin :: Thor Ragnarok-OdinInThor'sVision.jpg",
   "Hela": "Hela :: —",
-  "Valkyrie": "Valkyrie :: Valkyrie-TR-FirstScene.jpg",
+  "Valkyrie": "Valkyrie :: TTDW Brunhilde the Valkyrie 1.jpg",
   "Grandmaster": "Grandmaster :: Thor Ragnarok-Grandmaster&TopazTalkabouttheRevolution.jpg",
   "Hulk": "Hulk :: Hulk Crazy (Ragnarok).png",
-  "Korg": "Korg :: KorgDiscussingValkyrie-TR.jpg",
+  "Korg": "Korg :: Thor-Ragnarok-Korg-holding-a-wooden-fork.jpg",
   "Heimdall": "Heimdall :: Heimdall-KingThor-Ragnarok.jpg"
  },
  "m284054": {
-  "T'Chaka": "T'Chaka :: BP - T'Chaka Enters (as Black Panther).jpg",
+  "T'Chaka": "T'Chaka :: —",
   "N'Jobu": "N'Jobu :: —",
   "Ulysses Klaue": "Ulysses Klaue :: Black Panther Textless Character Poster 02.jpg",
-  "T'Challa": "T'Challa :: Black Panther - M'Baku vs T'Challa - YouTube.png",
+  "T'Challa": "T'Challa :: T'ChallaCivilWar.jpg",
   "Nakia": "Nakia :: Black Panther Wakanda Forever poster 025 Textless.jpg",
-  "Okoye": "Okoye :: Okoye and Black Panther - BP Prelude.jpg",
-  "M'Baku": "M'Baku :: Man-Ape vs. Black Panther.png",
-  "Killmonger": "Erik Killmonger :: Black Panther Textless Character Poster 03.jpg",
+  "Okoye": "Okoye :: Black Panther Wakanda Forever poster 024 Textless.jpg",
+  "M'Baku": "M'Baku :: —",
+  "Killmonger": "Erik Killmonger :: —",
   "Shuri": "Black Panther :: Avengers Endgame - Shuri Rescue Wasp.png",
-  "Everett Ross": "Everett Ross :: EverettRoss-LeadingAvengers.jpg",
-  "N'Jadaka": "Erik Killmonger :: Black Panther Textless Character Poster 03.jpg",
-  "Bucky Barnes": "Winter Soldier :: Bucky vs. Black Panther.png"
+  "Everett Ross": "Everett Ross :: —",
+  "N'Jadaka": "Erik Killmonger :: —",
+  "Bucky Barnes": "Winter Soldier :: BBarnes-CACW-MidCreditScene.jpg"
  },
  "m287947": {
-  "Thaddeus Sivana": "Thaddeus Sivana :: Doctor Sivana - Shazam! Promotional.jpg",
+  "Thaddeus Sivana": "Thaddeus Sivana :: —",
   "Shazam": "Shazam :: —",
   "Billy Batson": "Shazam :: —",
   "Freddy Freeman": "Captain Everypower :: —",
@@ -859,15 +859,15 @@
  },
  "m297802": {
   "Tom Curry": "Tom Curry :: —",
-  "Atlanna": "Atlanna :: Aquaman Queen Atlanna Character Textless Poster.jpg",
+  "Atlanna": "Atlanna :: —",
   "Arthur Curry": "Aquaman :: JL-Arthur-Curry.jpg",
-  "Vulko": "Nuidis Vulko :: Aquaman Vulko Character Textless Poster.jpg",
+  "Vulko": "Nuidis Vulko :: —",
   "Jesse Kane": "Jesse Kane :: Jesse-Kane-AQ.webp",
-  "David Kane": "Black Manta :: Aquaman - Black Manta (3).jpg",
-  "Mera": "Mera :: Aquaman Princess Mera Character Textless Poster.jpg",
-  "Orm": "Orm Marius :: Aquaman and King Orm face off.jpg",
-  "Nereus": "Nereus :: Aquaman King Nereus Character Textless Poster.jpg",
-  "Black Manta": "Black Manta :: Aquaman - Black Manta (3).jpg",
+  "David Kane": "Black Manta :: —",
+  "Mera": "Mera :: —",
+  "Orm": "Orm Marius :: —",
+  "Nereus": "Nereus :: —",
+  "Black Manta": "Black Manta :: —",
   "Karathen": "Karathen :: Karathen 1.png",
   "Stephen Shin": "Stephen Shin :: —"
  },
@@ -916,7 +916,7 @@
   "Mantis": "Mantis :: AIW - Mantis (Antennae Glow) (HQ).jpg.jpg",
   "Nebula": "Nebula :: NebulaLastSceneInfinityWar.png",
   "Red Skull": "Red Skull :: RedSkullReturns-InfinityWar.jpg",
-  "Vision": "Vision :: VisionSavesBlackPanther-Bus.jpg",
+  "Vision": "Vision :: CACW Vision Hovering.png",
   "Steve Rogers": "Steve Rogers :: AzzanoRogers-TWS.png",
   "Shuri": "Black Panther :: Avengers Endgame - Shuri Rescue Wasp.png",
   "Stormbreaker": "Stormbreaker :: —"
@@ -951,7 +951,7 @@
  },
  "m315635": {
   "Adrian Toomes": "Vulture :: AToomes-UpgradingSuit-SMH.jpg",
-  "Tony Stark": "Iron Man :: AIW Iron Man & Doctor Strange on Titan.jpg",
+  "Tony Stark": "Iron Man :: IronMan-AttackingWSoldier-CACW.jpg",
   "Vulture": "Vulture :: AToomes-UpgradingSuit-SMH.jpg",
   "Peter Parker": "Spider-Man :: Iron Man saves Spider-Man (Homecoming).png",
   "Mac Gargan": "Scorpion :: SMH Mac Gargan in prison.jpg"
@@ -968,12 +968,12 @@
  "m363088": {
   "Scott Lang": "Ant-Man :: Ant-Man, Wasp and Cassie.jpg",
   "Cassie": "Cassie :: —",
-  "Hank Pym": "Hank Pym :: Hank Pym Ant-Man.jpg",
+  "Hank Pym": "Hank Pym :: —",
   "Wasp": "Wasp :: Ant-Man, Wasp and Cassie.jpg",
   "Sonny Burch": "Sonny Burch :: Sonny Burch.jpg",
   "Ghost": "Ghost :: Ant-man-and-the-wasp-ghost3.jpg",
   "Ava Starr": "Ghost :: Ant-man-and-the-wasp-ghost3.jpg",
-  "Bill Foster": "Bill Foster :: Bill Foster letting Ant-Man FaceTime his daughter, impatiently.jpeg",
+  "Bill Foster": "Bill Foster :: Bill Foster Profile.png",
   "Jimmy Woo": "Jimmy Woo :: Ant-Man and the Wasp - Woo and Lang.jpg"
  },
  "m41439": {
@@ -1029,7 +1029,7 @@
   "Cosmo": "Cosmo the Spacedog :: Cosmo Vol3 Infobox.jpg"
  },
  "m453395": {
-  "Stephen Strange": "Doctor Strange :: Doctor Strange in the Multiverse of Madness (film) 10.jpg",
+  "Stephen Strange": "Doctor Strange :: DoctorStrange-Summoning-Faltine-Flames-MultiverseOfMadness.png",
   "America Chavez": "America Chavez :: America DSITMOM end scene.jpeg",
   "Wanda Maximoff": "Scarlet Witch :: ScarletWitch-DSITMOM.png",
   "Scarlet Witch": "Scarlet Witch :: ScarletWitch-DSITMOM.png",
@@ -1040,7 +1040,7 @@
   "Maria Rambeau": "Maria Rambeau :: Maria Rambeau Infobox.jpg",
   "Professor X": "Professor X :: —",
   "Reed Richards": "Mister Fantastic :: Fantasti-Car (The Fantastic Four First Steps).jpg",
-  "Clea": "Clea :: Clea & Doctor Strange.png"
+  "Clea": "Clea :: Clea.jpg"
  },
  "m460465": {
   "Hanzo Hasashi": "Hanzo Hasashi/Film :: —",
@@ -1064,7 +1064,7 @@
   "Diana Prince": "Wonder Woman :: JL Wonder Woman.jpg",
   "Steve Trevor": "Steve Trevor :: —",
   "Hippolyta": "Hippolyta :: Wonder Woman (2017) Hippolyta after German invasion.png",
-  "Antiope": "Antiope :: JL-General Antiope-2.gif",
+  "Antiope": "Antiope :: Wonder Woman (2017) Antiope leads Amazon.png",
   "Ares": "Ares :: —",
   "Isabel Maru": "Doctor Poison :: —",
   "Etta Candy": "Etta Candy :: —",
@@ -1076,10 +1076,10 @@
   "Burke": "Burke :: Burke.jpg"
  },
  "m49521": {
-  "Kal-El": "Superman :: Superman-Black-Suit-in-Justice-League-Snyder-Cut-Ending (1).jpg",
-  "Zod": "Dru-Zod :: Man of Steel (2013) Zod using eye vision.gif",
+  "Kal-El": "Superman :: —",
+  "Zod": "Dru-Zod :: —",
   "Jor-El": "Jor-El :: Jor-El.png",
-  "Clark Kent": "Superman :: Superman-Black-Suit-in-Justice-League-Snyder-Cut-Ending (1).jpg",
+  "Clark Kent": "Superman :: —",
   "Martha Kent": "Martha Kent :: —",
   "Lois Lane": "Lois Lane :: —"
  },
@@ -1087,7 +1087,7 @@
   "Dreykov": "Dreykov :: Black Widow Dreykov.png",
   "Taskmaster": "Taskmaster :: Black Widow & Taskmaster.png",
   "Red Guardian": "Red Guardian :: Alexei Shostakov (Black Widow).png",
-  "Valentina Allegra de Fontaine": "Valentina Allegra de Fontaine :: De Fontaine announces the New Avengers.png",
+  "Valentina Allegra de Fontaine": "Valentina Allegra de Fontaine :: —",
   "Clint Barton": "Hawkeye :: BlackWidow-saves-Hawkeye-snow.jpg"
  },
  "m505642": {
@@ -1100,20 +1100,20 @@
   "Okoye": "Okoye :: Black Panther Wakanda Forever poster 024 Textless.jpg",
   "Attuma": "Attuma :: —",
   "Nakia": "Nakia :: Black Panther Wakanda Forever poster 025 Textless.jpg",
-  "Killmonger": "Erik Killmonger :: Black Panther Textless Character Poster 03.jpg",
+  "Killmonger": "Erik Killmonger :: —",
   "Black Panther": "Black Panther :: ShuriSeesRamondaWF.png"
  },
  "m524434": {
   "Arishem": "Arishem the Judge :: Arishem - Marvel's Eternals.png",
   "Ajak": "Ajak :: Ajak Eternals Trailer.png",
   "Sersi": "Sersi :: —",
-  "Ikaris": "Ikaris :: Ikaris Character Poster.jpg",
+  "Ikaris": "Ikaris :: —",
   "Thena": "Thena :: —",
-  "Gilgamesh": "Gilgamesh :: Gilgamesh Character Poster.jpg",
-  "Kingo": "Kingo :: Kingo Character Poster.jpg",
-  "Sprite": "Sprite :: Sprite Character Poster.jpg",
+  "Gilgamesh": "Gilgamesh :: —",
+  "Kingo": "Kingo :: —",
+  "Sprite": "Sprite :: —",
   "Phastos": "Phastos :: Phastos and Sprite Eternals Trailer.png",
-  "Makkari": "Makkari :: Makkari infobox.jpg",
+  "Makkari": "Makkari :: —",
   "Druig": "Druig :: Druig (Eternals).png",
   "Dane Whitman": "Dane Whitman :: Eternals deleted scene - Dane and Sprite.jpg",
   "Tiamut": "Tiamut the Communicator :: —",
@@ -1136,7 +1136,7 @@
   "Alioth": "Alioth :: Alioth attempting to consume Deadpool & Wolverine.png",
   "Elektra": "Elektra :: —",
   "Blade": "Blade :: —",
-  "Laura": "X-23 :: X-23.png",
+  "Laura": "X-23 :: —",
   "Gambit": "Gambit :: —",
   "Johnny Storm": "Human Torch :: —",
   "B-15": "B-15 :: —"
@@ -1147,7 +1147,7 @@
   "Jaime Reyes": "Blue Beetle :: Blue Beetle.jpg",
   "Jenny Kord": "Jenny Kord :: Blue Beetle - Jenny Kord 1.jpg",
   "OMAC": "OMAC :: Blue Beetle vs Carapax.jpg",
-  "Ted Kord": "Ted Kord :: Ted Kord.png",
+  "Ted Kord": "Ted Kord :: —",
   "Ignacio Carapax": "OMAC :: Blue Beetle vs Carapax.jpg",
   "Khaji-Da": "Khaji-Da :: Blue Beetle scarab.jpg",
   "Blue Beetle": "Blue Beetle :: Blue Beetle.jpg"
@@ -1169,8 +1169,8 @@
   "Cletus Kasady": "Cletus Kasady :: Cletus Kasady VLTBC.png",
   "Frances Barrison": "Frances Barrison :: Venom Let There Be Carnage Character Posters 02.jpg",
   "Patrick Mulligan": "Patrick Mulligan :: Patrick Mulligan VLTBC.png",
-  "J. Jonah Jameson": "John Jonah Jameson :: J. Jonah Jameson SNWH.png",
-  "Peter Parker": "Peter Parker :: Brand New Day Dual Poster.jpeg"
+  "J. Jonah Jameson": "John Jonah Jameson :: —",
+  "Peter Parker": "Peter Parker :: —"
  },
  "m609681": {
   "Dar-Benn": "Dar-Benn :: Dar-Benn (The Marvels).png",
@@ -1201,7 +1201,7 @@
   "Jane Foster": "Mighty Thor :: Thor L&T Trailer 58.png",
   "Mighty Thor": "Mighty Thor :: Thor L&T Trailer 58.png",
   "Valkyrie": "Valkyrie :: Thor-Love-and-Thunder-King-Valkyrie-Dagger.jpg",
-  "Korg": "Korg :: KorgDiscussingValkyrie-TR.jpg",
+  "Korg": "Korg :: Thor-Ragnarok-Korg-holding-a-wooden-fork.jpg",
   "Zeus": "Zeus :: Zeus Infobox.jpg",
   "Eternity": "Eternity :: Eternity Infobox.jpg",
   "Love": "Love :: LoveTLAT.png",
@@ -1235,7 +1235,7 @@
  "m640146": {
   "Scott Lang": "Ant-Man :: Ant-Man (Quantumania).jpg",
   "Cassie": "Cassie :: —",
-  "Hank Pym": "Hank Pym :: Hank Pym Ant-Man.jpg",
+  "Hank Pym": "Hank Pym :: —",
   "Kang": "Kang the Conqueror :: Kang (AMATWQ).png",
   "M.O.D.O.K.": "M.O.D.O.K. :: M.O.D.O.K. (Quantumania).png",
   "Darren Cross": "M.O.D.O.K. :: M.O.D.O.K. (Quantumania).png",
@@ -1341,25 +1341,25 @@
  },
  "m986056": {
   "Yelena Belova": "Black Widow :: Yelena insults the Thunderbolts.png",
-  "Valentina Allegra de Fontaine": "Valentina Allegra de Fontaine :: De Fontaine announces the New Avengers.png",
+  "Valentina Allegra de Fontaine": "Valentina Allegra de Fontaine :: —",
   "Sentry": "Sentry :: Sentry vs. Winter Soldier.png",
   "John Walker": "U.S. Agent :: John Walker TF&TWS.jpg",
   "Ghost": "Ghost :: Ghost (Thunderbolts*).jpg",
   "Taskmaster": "Taskmaster :: Taskmaster (Thunderbolts*).jpg",
   "Watchtower": "Watchtower :: —",
-  "Thunderbolts": "New Avengers :: New Avengers look at Fantastic Four ship.png",
+  "Thunderbolts": "New Avengers :: —",
   "Bucky Barnes": "Winter Soldier :: BlackWidow-Strangles-WinterSoldier.jpg",
-  "New Avengers": "New Avengers :: New Avengers look at Fantastic Four ship.png"
+  "New Avengers": "New Avengers :: —"
  },
  "m99861": {
   "Avengers": "Avengers :: Avengers Age of Ultron 32.png",
-  "Baron Strucker": "Baron Strucker :: Wolfgang-Von-Strucker-Profile-AoU.jpg",
+  "Baron Strucker": "Baron Strucker :: —",
   "Pietro Maximoff": "Quicksilver :: Maximoffs-Meet-Ultron-AAoU.jpg",
   "Tony Stark": "Iron Man :: IronMan'sArmor-AOU.jpg",
   "Bruce Banner": "Hulk :: Bruce AOU 01.jpg",
   "Ultron": "Ultron :: Avengers Age of Ultron 134.png",
   "J.A.R.V.I.S.": "J.A.R.V.I.S. :: —",
-  "Hulkbuster": "Iron Man Armor: Mark XLIV :: Iron Man Armor - Mark XLIV.png",
+  "Hulkbuster": "Iron Man Armor: Mark XLIV :: —",
   "Clint Barton": "Hawkeye :: BlackWidowHawkeye-AAoU-DeletedScene.png",
   "Nick Fury": "Nick Fury :: Nick-Fury-Captain-Americas-Apartment-CATWS.png",
   "Helen Cho": "Helen Cho :: Helen-Cho-Rescued-by-Cap-AAoU.jpg",
