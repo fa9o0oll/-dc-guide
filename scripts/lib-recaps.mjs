@@ -7,6 +7,10 @@
 //   game/<رقم IGDB>.json   لعبة من سلسلة: { t, at, sum, pre, src }
 // sum: ما حدث في هذا الجزء وحده، بلا حرف مما بعده: مشاهد بترتيبها [{ h: عنوان المشهد، e: [أرقام حلقاته في هذا الجزء]، p: النص }]
 //   (فقرات يفصلها سطر فارغ)، أو نص واحد. وصور كل مشهد لقطات حلقاته (يجلبها البناء)، ولغير المسلسل والأنمي صور العمل بترتيبها.
+//   ولكل مشهد (E121، «تعطي صورة للشخصية هذه وانت قاعد تتكلم عنها، ونفس الشيء بالنسبة للمقاطع بما يناسب الحدث»):
+//   v: مقطع رسمي لحدث المشهد نفسه (رقمه في YouTube من مقاطع العمل الرسمية التي يحفظها البناء: data/generated/recaps/media.json، المفتاح <العمل>/vl)،
+//   c: [شخصيات تظهر صورتها في هذا المشهد بأسمائها اللاتينية كما كُتبت] للحظاتها المهمة (خطف، موت، عودة، كشف). وصورة كل شخصية
+//   تظهر وحدها عند أول ذكر لها بالصيغة «الاسم العربي» (Latin Name)، إن كان لها رسم (الأنمي: AniList ثم MyAnimeList؛ لا صور لممثلين).
 // pre: ما تحتاجه قبل هذا الجزء، بعد كل ما قبله: { at: أين توقفت القصة (فقرات)، who: [[الاسم بحروفه، من هو وأين يقف]]، open: [خيط معلّق] }.
 //   في المسلسل: pre الموسم 5 يُقرأ قبل الموسم 5. وفي غيره: pre الجزء يُقرأ قبله.
 // src: روابط المصادر (https). anth: 1 لمسلسل حلقاته مستقلة (لا يحتاج ملخصاً). at: يوم الكتابة.
@@ -16,7 +20,7 @@ import path from 'node:path';
 
 export const KINDS = { tv: 't', movie: 'm', anime: 'a', game: 'g' };
 export const PORTAL = { tv: 'films', movie: 'films', anime: 'anime', game: 'games' };   // بيانات أي بوابة يُكتب فيها
-const AR = /[؀-ۿ]/, TAG = /<[a-z/!]/i, URL_OK = /^https:\/\/[^\s"<>]+$/;
+const AR = /[؀-ۿ]/, TAG = /<[a-z/!]/i, URL_OK = /^https:\/\/[^\s"<>]+$/, YT = /^[\w-]{6,20}$/;
 const MAX = { sum: 90000, beat: 7000, beats: 160, at: 6000, who: 30, whoT: 500, open: 20, openT: 500 };
 
 // يعيد قائمة الأخطاء في جزء واحد (sum وpre وsrc)
@@ -29,7 +33,9 @@ function part(p, where, errs, single) {
       if (!p.sum.length || p.sum.length > MAX.beats) errs.push(`${where}.sum: من مشهد إلى ${MAX.beats}`);
       let n = 0; p.sum.forEach((b, i) => { const w = `${where}.sum[${i}]`;
         if (!b || typeof b !== 'object' || Array.isArray(b)) return errs.push(`${w}: ليس كائناً`);
-        const extra = Object.keys(b).filter(k => !['h', 'e', 'p'].includes(k)); if (extra.length) errs.push(`${w}: حقول غير معروفة ${extra.join(', ')}`);
+        const extra = Object.keys(b).filter(k => !['h', 'e', 'p', 'v', 'c'].includes(k)); if (extra.length) errs.push(`${w}: حقول غير معروفة ${extra.join(', ')}`);
+        if (b.v != null && !(typeof b.v === 'string' ? YT.test(b.v) : Array.isArray(b.v) && b.v.length && b.v.length <= 2 && b.v.every(k => typeof k === 'string' && YT.test(k)))) errs.push(`${w}.v: رقم مقطع YouTube أو اثنان`);
+        if (b.c != null && (!Array.isArray(b.c) || !b.c.length || b.c.length > 8 || b.c.some(n => typeof n !== 'string' || !/\p{Script=Latin}/u.test(n) || n.length > 60 || TAG.test(n)))) errs.push(`${w}.c: [أسماء لاتينية] حتى 8`);
         if (typeof b.p !== 'string' || !AR.test(b.p) || b.p.trim().length < 40) errs.push(`${w}.p: نص عربي مطلوب`); else { n += b.p.length; if (b.p.length > MAX.beat || TAG.test(b.p)) errs.push(`${w}.p: طويل أو فيه وسم`); }
         if (b.h != null && (typeof b.h !== 'string' || !b.h.trim() || b.h.length > 140 || TAG.test(b.h))) errs.push(`${w}.h: عنوان قصير`);
         if (b.e != null && (!Array.isArray(b.e) || !b.e.length || b.e.length > 60 || b.e.some(x => !Number.isInteger(x) || x < 0 || x > 3000))) errs.push(`${w}.e: أرقام حلقات`); });
@@ -92,3 +98,35 @@ export const slim = (kind, doc, m = {}) => kind === 'tv'
   : { t: doc.t, ...(doc.sum ? { sum: doc.sum } : {}), ...(doc.pre ? { pre: doc.pre } : {}), src: doc.src || [], ...m };
 // أرقام الحلقات التي ذكرتها مشاهد جزء
 export const epsOf = p => Array.isArray(p?.sum) ? [...new Set(p.sum.flatMap(b => b.e || []))].sort((a, b) => a - b) : [];
+
+// ---------- صور الشخصيات (E121): الاسم كما كُتب في الملخص («Rin Tohsaka»، «Saber»، «Taiga») مطابقاً لشخصية في قائمة العمل
+// الأسماء اللاتينية في المشاهد بالصيغة «الاسم العربي» (Latin Name): [[اللاتيني، العربي]] بترتيب ورودها
+export const namesIn = text => [...String(text || '').matchAll(/«([^«»]{1,40})»\s*\(([^()]{2,60})\)/g)].map(m => [m[2].trim(), m[1].trim()]).filter(([l]) => /\p{Script=Latin}/u.test(l));
+// مفتاح المطابقة: بلا علامات ولا ترتيب، وحروف المد في الرومنة اليابانية واحدة (Tohsaka = Toosaka = Tosaka، Souichirou = Soichiro)
+const fold = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)/g, ' ').replace(/[’'`]/g, '')
+  .replace(/ou/g, 'o').replace(/oh(?![aeiou])/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim();
+const toks = s => fold(s).split(' ').filter(Boolean), nk = s => toks(s).sort().join(' ');
+// list: [{ n: الاسم الكامل، f: الاسم الأول، a: [أسماء أخرى]، u: الرسم }]. المطابقة بدرجات، والدرجة لا تُقبل إلا بشخصية واحدة:
+// الاسم الكامل، ثم اسم آخر له («Saber» لـArtoria Pendragon)، ثم الاسم الأول وحده («Taiga»)، ثم اسم من كلمتين فأكثر كله في اسمه الكامل.
+// واسم العائلة وحده لا يُطابق («Emiya» اثنان، و«Ryuudou» معبد لا شخصية)
+export function matchChar(name, list) { const k = nk(name), t = toks(name); if (!k) return null;
+  const one = f => { const hit = list.filter(f); return hit.length === 1 ? hit[0] : null; }, at = f => list.some(f);
+  for (const f of [c => nk(c.n) === k, c => (c.a || []).some(a => nk(a) === k), c => t.length === 1 && c.f && nk(c.f) === k,
+    c => t.length > 1 && t.every(x => toks(c.n).includes(x))]) if (at(f)) return one(f);
+  return null; }
+// كل ما يحتاج صورة في نص الجزء (مشاهده و«تذكّر» وشخصيات c): { الاسم كما كُتب: الرسم }
+export function charsFor(p, list) { const out = {}; if (!list?.length || !p) return out;
+  const names = [...(Array.isArray(p.sum) ? p.sum.flatMap(b => [...namesIn(b.p).map(x => x[0]), ...(b.c || [])]) : namesIn(p.sum).map(x => x[0])),
+    ...namesIn(p.pre?.at).map(x => x[0]), ...(p.pre?.who || []).map(w => w[0])];
+  for (const n of new Set(names)) { const c = matchChar(n, list); if (c?.u) out[n] = c.u; }
+  return out; }
+
+// ---------- مقاطع المشاهد (E121): الحلقة التي يسمّيها اسم المقطع («S2E6»، «2x06»، «Season 2 Episode 6»، «Series 2, Episode 6 Clip»، «Episode 206»)
+// season: موسم القائمة (قائمة مقاطع الموسم تكفيها «Episode 6»)، وstrict: قائمة المسلسل كله فلا يُقبل إلا ما يسمّي الموسم أيضاً
+export function clipEp(name, season, strict = false) { const s = String(name || ''), num = x => parseInt(x, 10);
+  let m = /\bS(?:eason)?\s*0*(\d{1,2})\s*[,:\-–]?\s*E(?:p(?:isode)?)?\.?\s*0*(\d{1,3})\b/i.exec(s) || /\b0*(\d{1,2})x0*(\d{1,3})\b/i.exec(s) || /\b(?:Season|Series)\s+0*(\d{1,2})\s*[,:\-–]?\s*(?:Episode|Ep\.?)\s*0*(\d{1,3})\b/i.exec(s);
+  if (m) return num(m[1]) === season ? num(m[2]) : null;
+  if (strict) return null;
+  m = /\b(?:Episode|Ep\.?)\s*#?\s*0*(\d{1,3})\b/i.exec(s); if (!m) return null; const e = num(m[1]);
+  // «Episode 206» عند NBC: الموسم ثم الحلقة
+  return e >= 100 ? (Math.floor(e / 100) === season && e % 100 > 0 && e % 100 <= 40 ? e % 100 : null) : e; }

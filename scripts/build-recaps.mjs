@@ -6,12 +6,13 @@
 //   لقطات الحلقات التي يرويها كل مشهد: من ملفات الحلقات المبنية (site/films/data/episodes وsite/anime/data/eps)، وإلا من TMDB
 //   ومقاطع رسمية لكل جزء شاهدته (ملخص رسمي أولاً، ثم الإعلان): TMDB للمسلسلات والأفلام، وإعلان MyAnimeList (Jikan) للأنمي، وIGDB للألعاب
 //   وصور الأفلام والألعاب لمشاهدها بترتيبها، ورسوم شخصيات الأنمي لقائمة «تذكّر» (Jikan). لا صور لممثلين: شخصيات العمل الحي بالحرف الأول
+//   وفي كل مشهد (E121): رسم الشخصية عند ذكرها (AniList بأسمائها الأخرى، charsFor في lib-recaps.mjs)، ومقطع حدثه الرسمي (beatClips أدناه)
 // وما جُلب من الشبكة يُحفظ في data/generated/recaps/media.json، فإن تعذّرت الشبكة بقي ما سبق. ومقاطع الجزء الذي ينتظرك لا تُجلب (تحرق).
 //   node scripts/build-recaps.mjs            (RECAPS_OFFLINE=1: بلا شبكة، من الملفات المبنية والمحفوظ وحده)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadRecaps, slim, PORTAL } from './lib-recaps.mjs';
+import { loadRecaps, slim, PORTAL, charsFor, clipEp } from './lib-recaps.mjs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // RECAPS_ROOT: مجلد آخر (للفحص)
@@ -29,17 +30,48 @@ const ORDER = ['Recap', 'Trailer', 'Teaser', 'Clip', 'Featurette', 'Opening Cred
 const pickVids = list => (list || []).filter(v => v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key || '') && ORDER.includes(v.type))
   .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || (b.official ? 1 : 0) - (a.official ? 1 : 0) || String(b.published_at || '').localeCompare(String(a.published_at || '')))
   .slice(0, 2).map(v => ({ k: v.key, n: String(v.name || v.type).slice(0, 90), y: v.type }));
+// ---------- مقاطع المشاهد (E121): قائمة مقاطع الجزء الرسمية كلها تُحفظ ([[رقمها، نوعها، اسمها، رسمي؟، تاريخها]]، المفتاح <العمل>/vl)،
+// فيختار منها كاتب الملخص مقطع كل حدث (v في المشهد)، ويُتحقق هنا أن ما اختاره منها. وفي المسلسل يلتحق بمشهد الحلقة وحده
+// المقطع الذي يسمّي حلقته («Season 2 Episode 6 Clip»): مقطع منها أولاً، ثم إعلانها
+const listVids = list => (list || []).filter(v => v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key || '') && v.type !== 'Bloopers')
+  .map(v => [v.key, v.type || '', String(v.name || '').slice(0, 100), v.official ? 1 : 0, String(v.published_at || '').slice(0, 10)]);
+const asTm = vl => (vl || []).map(([key, type, name, o, d]) => ({ site: 'YouTube', key, type, name, official: !!o, published_at: d }));
+const AUTO = ['Clip', 'Trailer', 'Teaser'], clipNote = { bad: 0, auto: 0, set: 0 };
+// مشاهد الجزء بمقاطعها: ما اختاره الكاتب (إن كان من مقاطع العمل، أو لا قائمة تُفحص بها)، ثم ما يسمّي حلقة المشهد. لا تغيير: null
+function beatClips(sum, lists, { season, key } = {}) { if (!Array.isArray(sum)) return null; const all = lists.flat().filter(Boolean), by = new Map(all.map(x => [x[0], x])); let ch = 0;
+  const out = sum.map(b => { let v = [];
+    if (b.v != null) { for (const k of [].concat(b.v)) { const x = by.get(k); if (x || !all.length) { v.push(x ? { k, n: x[2], y: x[1] } : { k }); clipNote.set++; } else { clipNote.bad++; console.log(`RECAP ${key}: المقطع ${k} ليس من مقاطع العمل الرسمية، فلم يُعرض`); } } ch = 1; }
+    else if (season && b.e?.length === 1) { const e = b.e[0], seen = new Set();
+      const hit = [...(lists[0] || []).filter(x => clipEp(x[2], season) === e), ...(lists[1] || []).filter(x => clipEp(x[2], season, true) === e)]
+        .filter(x => AUTO.includes(x[1]) && !seen.has(x[0]) && seen.add(x[0])).sort((a, b) => AUTO.indexOf(a[1]) - AUTO.indexOf(b[1]) || b[3] - a[3]);
+      v = hit.slice(0, 2).map(x => ({ k: x[0], n: x[2], y: x[1], a: 1 })); if (v.length) { ch = 1; clipNote.auto += v.length; } }
+    return v.length ? { ...b, v } : (b.v != null ? (({ v: _, ...r }) => r)(b) : b); });
+  return ch ? out : null; }
 // AniList بأرقام MyAnimeList حين يتعطل Jikan (تعطل يوم 16 ديسمبر 2026 فلم يصل إعلان ولا رسم شخصية): الإعلان والشخصيات الرئيسية والمساندة
 async function anilist(id) { const query = 'query($id:Int){Media(idMal:$id,type:ANIME){trailer{id site}characters(sort:[ROLE,RELEVANCE],perPage:50){edges{role node{name{full}image{large}}}}}}';
   const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { ...UA, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, variables: { id } }), signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error('anilist ' + r.status); await wait(700); return (await r.json())?.data?.Media || null; }
 const AL = new Map(), alOf = id => { if (!AL.has(id)) AL.set(id, anilist(id).catch(() => null)); return AL.get(id); };
+// شخصيات العمل في AniList بأسمائها كلها (الكامل والأول والأخرى: «Saber» اسم آخر لـArtoria Pendragon، و«Rin Tohsaka» لـRin Toosaka)، صفحتان على الأكثر:
+// [[الاسم الكامل، الأول، [الأسماء الأخرى]، الرسم]]. ولكل شخصية في الملخص صورتها عند ذكرها (E121)
+async function alChars(id) { const query = 'query($id:Int,$p:Int){Media(idMal:$id,type:ANIME){characters(sort:[ROLE,RELEVANCE],perPage:50,page:$p){pageInfo{hasNextPage}edges{node{name{full first alternative alternativeSpoiler}image{large}}}}}}';
+  const out = []; for (let p = 1; p <= 2; p++) {
+    const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { ...UA, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, variables: { id, p } }), signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error('anilist ' + r.status); await wait(700); const c = (await r.json())?.data?.Media?.characters; if (!c) break;
+    for (const e of c.edges || []) { const n = e.node?.name || {}, u = e.node?.image?.large || ''; if (!n.full || !/^https:\/\/s4\.anilist\.co\//.test(u) || /default\.jpg/.test(u)) continue;
+      out.push([n.full.replace(/\s+/g, ' ').trim(), n.first || '', [...(n.alternative || []), ...(n.alternativeSpoiler || [])].filter(Boolean).slice(0, 16), u]); }
+    if (!c.pageInfo?.hasNextPage) break; }
+  return out; }
+const asChars = l => (l || []).map(([n, f, a, u]) => ({ n, f, a, u }));
 async function jikan(p) { for (let i = 0; i < 3; i++) { const r = await fetch(`https://api.jikan.moe/v4${p}`, { headers: UA, signal: AbortSignal.timeout(15000) });
     if (r.status === 429) { await wait(1500 * (i + 1)); continue; } if (!r.ok) throw new Error('jikan ' + r.status); await wait(400); return r.json(); } throw new Error('jikan 429'); }
 const tm = (p, q) => hasKey() ? tmdb(p, q) : Promise.reject(new Error('no key'));
 
 // ---------- المسلسل: لكل موسم فيه ملخص: لقطات حلقاته وملصق الموسم ومقطعاه
 async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes/t${id}.json`), out = { s: {} };
+  // مقاطع المسلسل كله التي تسمّي موسمها وحلقتها («S2E6»، «Season 2 Episode 6»)، مرة للمسلسل
+  const series = Object.values(r.doc.s || {}).some(p => p?.sum) ? await net(`t${id}/vl`, async () => listVids((await tm(`/tv/${id}/videos`, { include_video_language: 'en,ar,null' })).results)
+    .filter(x => /\bS\d{1,2}\s*E\d|\b\d{1,2}x\d{1,3}\b|\b(?:Season|Series)\s+\d{1,2}\s*[,:\-–]?\s*(?:Episode|Ep)/i.test(x[2]))) : null;
   for (const [n, p] of Object.entries(r.doc.s || {})) { if (!p?.sum && !p?.pre) continue; const m = {};
     if (p.sum) { const se = ep?.seasons?.find(x => x.n === +n);
       let eps = se?.episodes?.map(e => [e.n, e.still || '', e.nameAr || e.name || '']) || null, poster = se?.poster || '';
@@ -47,7 +79,10 @@ async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes
         if (d) { eps = d.e; poster ||= d.po; } }
       if (eps) { m.st = {}; for (const [k, st, nm] of eps) if (st) m.st[k] = [st, nm]; if (!Object.keys(m.st).length) delete m.st; }   // لقطات الموسم كلها: لمشاهده ولقائمة حلقاته
       if (poster) m.po = poster;
-      const v = await net(`t${id}/s${n}/v`, async () => pickVids((await tm(`/tv/${id}/season/${n}/videos`, { include_video_language: 'en,ar,null' })).results)); if (v?.length) m.v = v; }
+      const vl = await net(`t${id}/s${n}/vl`, async () => listVids((await tm(`/tv/${id}/season/${n}/videos`, { include_video_language: 'en,ar,null' })).results));
+      const sum = beatClips(p.sum, [vl, series], { season: +n, key: `t${id}/s${n}` }); if (sum) m.sum = sum;
+      // مقطعا آخر الموسم: ملخص رسمي أو إعلان، غير ما التحق بمشاهده
+      const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = (vl ? pickVids(asTm(vl.filter(x => !used.has(x[0])))) : cache[`t${id}/s${n}/v`]) || []; if (v.length) m.v = v; }
     if (Object.keys(m).length) out.s[n] = m; }
   return out; }
 // ---------- الفيلم: صوره لمشاهده بترتيبها (بلا كتابة عليها أولاً) ومقطعه
@@ -56,7 +91,9 @@ async function movieMedia(r) { const id = r.id, m = {};
     return (j.backdrops || []).sort((a, b) => (a.iso_639_1 ? 1 : 0) - (b.iso_639_1 ? 1 : 0) || (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 14).map(x => x.file_path); });
   const films = read('site/films/data/films.json'), f = (films?.films || films || []).find?.(x => x.id === 'm' + id);
   m.img = [...new Set([...(img || []), f?.backdrop].filter(Boolean))]; if (!m.img.length) delete m.img;
-  const v = r.doc.sum ? await net(`m${id}/v`, async () => pickVids((await tm(`/movie/${id}/videos`, { include_video_language: 'en,ar,null' })).results)) : null; if (v?.length) m.v = v;
+  if (r.doc.sum) { const vl = await net(`m${id}/vl`, async () => listVids((await tm(`/movie/${id}/videos`, { include_video_language: 'en,ar,null' })).results));
+    const sum = beatClips(r.doc.sum, [vl], { key: `m${id}` }); if (sum) m.sum = sum;
+    const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = (vl ? pickVids(asTm(vl.filter(x => !used.has(x[0])))) : cache[`m${id}/v`]) || []; if (v.length) m.v = v; }
   return m; }
 // ---------- الأنمي: لقطات حلقاته من ملف حلقاته، وإعلانه، ورسوم شخصياته
 const ANIME = read('site/anime/data/catalog.json'), ABY = new Map((ANIME?.anime || []).map(a => [a.id, a]));
@@ -65,7 +102,10 @@ async function animeMedia(r) { const id = r.id, m = {}, e = read(`site/anime/dat
   if (r.doc.sum) { const t = await net(`a${id}/v`, async () => { let k = null;
       try { k = (await jikan(`/anime/${id}`))?.data?.trailer?.youtube_id || null; } catch { const a = await alOf(id); if (!a) throw new Error('no source'); k = a.trailer?.site === 'youtube' ? a.trailer.id : null; }
       return k && /^[\w-]{6,20}$/.test(k) ? [{ k, n: 'Trailer', y: 'Trailer' }] : []; }); if (t?.length) m.v = t; }
-  if (r.doc.pre?.who?.length || r.doc.sum) { const ch = await net(`a${id}/ch`, async () => { let l;
+  // رسوم الشخصيات بأسمائها كما كُتبت في الملخص (E121): من قائمة AniList بأسمائها الأخرى، وإلا قائمة MyAnimeList كما كانت
+  const chl = r.doc.pre?.who?.length || r.doc.sum ? await net(`a${id}/chl`, () => alChars(id)) : null, mine = chl?.length ? charsFor(r.doc, asChars(chl)) : null;
+  if (mine && Object.keys(mine).length) m.ch = mine;
+  else if (r.doc.pre?.who?.length || r.doc.sum) { const ch = await net(`a${id}/ch`, async () => { let l;
       try { l = ((await jikan(`/anime/${id}/characters`))?.data || []).filter(c => c.role === 'Main' || c.role === 'Supporting').map(c => [c.character?.name || '', c.character?.images?.webp?.image_url || c.character?.images?.jpg?.image_url || '']); }
       catch { const a = await alOf(id); if (!a) throw new Error('no source'); l = (a.characters?.edges || []).filter(e => e.role === 'MAIN' || e.role === 'SUPPORTING').map(e => [e.node?.name?.full || '', e.node?.image?.large || '']); }
       return Object.fromEntries(l.slice(0, 60).filter(([n, u]) => n && /^https:\/\/(cdn\.myanimelist\.net|s4\.anilist\.co)\//.test(u) && !/questionmark|default\.jpg/.test(u))); });
@@ -75,22 +115,33 @@ async function animeMedia(r) { const id = r.id, m = {}, e = read(`site/anime/dat
   if (r.doc.sum && !m.st && a?.tm?.k === 'movie') { const img = await net(`am${id}/img`, async () => { const j = await tm(`/movie/${a.tm.id}/images`, { include_image_language: 'null,en,ja' });
       return (j.backdrops || []).sort((x, y) => (x.iso_639_1 ? 1 : 0) - (y.iso_639_1 ? 1 : 0) || (y.vote_average || 0) - (x.vote_average || 0)).slice(0, 14).map(x => x.file_path); });
     m.img = [...new Set([...(img || []), a.bd].filter(Boolean))]; if (!m.img.length) delete m.img; }
+  // مقاطع الجزء الرسمية لمشاهده: موسمه أو فيلمه في TMDB، وإعلاناته الترويجية في MyAnimeList (PV)
+  if (r.doc.sum) { const vl = await net(`a${id}/vl`, async () => { const l = [];
+      if (a?.tm?.k === 'tv') l.push(...listVids((await tm(`/tv/${a.tm.id}/season/${a.tm.s || 1}/videos`, { include_video_language: 'en,ja,ar,null' })).results));
+      else if (a?.tm?.k === 'movie') l.push(...listVids((await tm(`/movie/${a.tm.id}/videos`, { include_video_language: 'en,ja,ar,null' })).results));
+      try { for (const x of (await jikan(`/anime/${id}/videos`))?.data?.promo || []) { const k = x.trailer?.youtube_id; if (k && /^[\w-]{6,20}$/.test(k)) l.push([k, 'PV', String(x.title || 'PV').slice(0, 100), 1, '']); } } catch {}
+      return l; });
+    const sum = beatClips(r.doc.sum, [vl, m.v?.map(x => [x.k, x.y, x.n, 1, ''])], { key: `a${id}` });
+    if (sum) { m.sum = sum; const used = new Set(sum.flatMap(b => (b.v || []).map(x => x.k))); m.v = (m.v || []).filter(x => !used.has(x.k)); if (!m.v.length) delete m.v; } }
   return m; }
 // ---------- اللعبة: لقطاتها وفنها ومقاطعها من ملف «ألعابي»
 const GAMES = read('site/games/data/games.json'), GBY = new Map((Array.isArray(GAMES) ? GAMES : GAMES?.games || []).map(g => [g.id, g]));
 async function gameMedia(r) { const g = GBY.get(r.id), m = {}; if (!g) return m;
   m.img = [g.art, ...(g.shots || [])].filter(Boolean).slice(0, 16); if (!m.img.length) delete m.img;
-  const v = (g.videos || []).filter(x => /^[\w-]{6,20}$/.test(x.id || '')).slice(0, 2).map(x => ({ k: x.id, n: String(x.name || 'Trailer').slice(0, 90), y: 'Trailer' })); if (r.doc.sum && v.length) m.v = v;
+  const gv = (g.videos || []).filter(x => /^[\w-]{6,20}$/.test(x.id || '')).map(x => [x.id, 'Trailer', String(x.name || 'Trailer').slice(0, 100), 1, '']);
+  const sum = r.doc.sum ? beatClips(r.doc.sum, [gv], { key: `g${r.id}` }) : null; if (sum) m.sum = sum;
+  const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = gv.filter(x => !used.has(x[0])).slice(0, 2).map(x => ({ k: x[0], n: x[2].slice(0, 90), y: 'Trailer' })); if (r.doc.sum && v.length) m.v = v;
   return m; }
 
 const index = { films: {}, anime: {}, games: {} };
 for (const p of Object.keys(index)) { const d = path.join(root, 'site', p, 'data', 'recaps'); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
-let media = 0;
+let media = 0, faces = 0;
 for (const r of good) { const p = PORTAL[r.kind]; index[p][r.key] = r.tokens.join(' ');
   let m = {}; try { m = r.kind === 'tv' ? (r.doc.anth ? {} : await tvMedia(r)) : r.kind === 'movie' ? await movieMedia(r) : r.kind === 'anime' ? await animeMedia(r) : await gameMedia(r); } catch (e) { console.log(`RECAP media ${r.key}: ${e.message}`); }
-  if (JSON.stringify(m).length > 2) media++;
+  if (JSON.stringify(m).length > 2) media++; faces += Object.keys(m.ch || {}).length;
   fs.writeFileSync(path.join(root, 'site', p, 'data', 'recaps', r.key + '.json'), JSON.stringify(slim(r.kind, r.doc, m))); }
 for (const [p, ix] of Object.entries(index)) fs.writeFileSync(path.join(root, 'site', p, 'data', 'recaps.json'), JSON.stringify(ix));
 if (!OFF) { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify({ ...cache, ...Object.fromEntries(Object.entries(fresh).filter(([, v]) => v != null)) })); }
 for (const r of bad) for (const e of r.errs) console.log(`RECAP ✗ ${e}`);
 console.log(`RECAPS ${good.length} مكتوبة (مسلسلات ${good.filter(r => r.kind === 'tv').length}، أفلام ${good.filter(r => r.kind === 'movie').length}، أنمي ${good.filter(r => r.kind === 'anime').length}، ألعاب ${good.filter(r => r.kind === 'game').length})، بصورها ${media}${bad.length ? `، و${bad.length} فيها خطأ فلم تُنشر` : ''}${notes.net ? ` · الشبكة ${notes.net - notes.fail}/${notes.net}` : ''}`);
+console.log(`RECAPS مقاطع المشاهد: ${clipNote.set} اختارها الملخص، و${clipNote.auto} بحلقتها${clipNote.bad ? `، و${clipNote.bad} ليست من مقاطع العمل فلم تُعرض` : ''} · رسوم الشخصيات ${faces}`);

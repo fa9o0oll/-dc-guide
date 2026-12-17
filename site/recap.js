@@ -175,7 +175,7 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
   const want = [...it.parts.map(p => [p.src, p.sk]), ...(it.next?.src && it.next.pk ? [[it.next.src, it.next.pk]] : [])].filter(([s]) => s);
   const lack = [...new Set(want.filter(([s, t]) => !bit(docs.get(s), s, t) && !docs.get(s)?.anth).map(([s]) => s))];
   if (lack.length) { await Promise.all(lack.map(async s => { const r = await rawDoc(s); if (r) { const m2 = merge(docs.get(s), r); docs.set(s, m2); DOC.set(s, Promise.resolve(m2)); } })); if (mode !== 'r:' + key) return; }
-  const anth = it.parts.some(p => p.src && docs.get(p.src)?.anth); let total = 0, missing = 0; const sources = new Set(), chars = new Map();
+  const anth = it.parts.some(p => p.src && docs.get(p.src)?.anth); let total = 0, missing = 0; const sources = new Set(), chars = new Map(), X = { seen: new Set(), names: new Map(), chars };
   for (const [i, p] of it.parts.entries()) { const li = box.querySelector(`.rc-p[data-i="${i}"]`), pb = li?.querySelector('.rc-pb'); if (!pb) continue; const d = docs.get(p.src); let m = media(d, p.src, p.sk);
     for (const [n, u] of Object.entries(m.ch || {})) chars.set(nkey(n), u);
     if (m.po) li.querySelector('.rc-po').innerHTML = `<img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, m.po, 'w154'))}">`;
@@ -184,7 +184,7 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
     const t0 = bit(d, p.src, p.sk), t = p.part ? cut(t0, p.part) : t0;
     if (t && !m.st && C.eps && p.src[0] !== 'm' && p.src[0] !== 'g') { const list = await C.eps(it, { ...p, part: null }).catch(() => []); if (mode !== 'r:' + key) return;
       const st = {}; for (const e of list || []) if (e.still) st[e.n] = [e.still, e.t || '']; if (Object.keys(st).length) m = { ...m, st }; }
-    if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it); total += r.words; pb.innerHTML = r.html + (p.part ? '' : vids(m.v, p));
+    if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it, X); total += r.words; pb.innerHTML = r.html + (p.part ? '' : vids(m.v, p, t));
       const got = p.part ? Math.max(0, ...t.flatMap(b => b.e || [])) : 0;
       if (p.part && got < p.part.upto && C.eps) C.eps(it, p).then(list => { const rest = (list || []).filter(e => e.n > got && e.n <= p.part.upto); if (mode !== 'r:' + key || !rest.length) return;
         pb.insertAdjacentHTML('beforeend', `<p class="rc-note sm">وما بعدها حتى حيث توقفت:</p>${epsList(rest)}`); }).catch(() => {});
@@ -212,19 +212,35 @@ ${pre.open?.length ? `<h4>ما زال معلّقاً</h4><ul class="rc-open">${p
 // ما شاهدته من جزء توقفت في منتصفه: المشاهد التي حلقاتها كلها حتى آخر ما شاهدته (ومشهد بلا أرقام حلقات لا يُعرف موضعه فلا يُعرض)، أو لا شيء
 const cut = (t, part) => { const l = Array.isArray(t) ? t.filter(b => b.e?.length && b.e.every(e => e <= part.upto)) : []; return l.length ? l : null; };
 const epsList = list => `<ol class="rc-eps">${list.map(e => `<li>${e.still ? `<button type="button" class="rc-es" data-zoom data-zoom-title="${esc(e.t || 'الحلقة ' + e.n)}"><img alt="" loading="lazy" decoding="async" src="${esc(TM + 'w300' + e.still)}"></button>` : ''}<b>${esc(e.n)}</b><span><em dir="auto">${esc(e.t || '')}</em>${e.ov ? ar(e.ov) : '<i>بلا ملخص</i>'}</span></li>`).join('')}</ol>`;
+// ---------- في المشهد نفسه (E121، «تعطي صورة للشخصية هذه وانت قاعد تتكلم عنها، ونفس الشيء بالنسبة للمقاطع بما يناسب الحدث»):
+// رسم كل شخصية عند أول ذكر لها في القارئ بالصيغة «الاسم العربي» (Latin Name)، ومعه من سمّاهم المشهد في c للحظاتهم المهمة (خطف، موت، عودة)،
+// كلٌّ باسمه العربي، ومجموعتها في المكبّر وحدها. ورسوم الأنمي وحدها: لا صور لممثلين
+const NAMES = /«([^«»]{1,40})»\s*\(([^()]{2,60})\)/g;
+function faces(b, m, X) { const ch = m.ch || {}, out = [];
+  const add = (la, an, force) => { const k = nkey(la), u = ch[la] || X.chars.get(k); if (!u || out.some(f => f.k === k) || (!force && X.seen.has(k))) return; X.seen.add(k); out.push({ k, la, an: an || X.names.get(k) || '', u }); };
+  for (const [, an, la] of String(b.p || '').matchAll(NAMES)) { X.names.set(nkey(la), an.trim()); add(la.trim(), an.trim(), false); }
+  for (const la of b.c || []) add(la, '', true);
+  return out.length ? `<ul class="rc-faces" data-zoom-set aria-label="في هذا المشهد">${out.slice(0, 6).map(f => `<li><button type="button" class="rc-face" data-zoom data-zoom-title="${esc(f.an ? `${f.an} (${f.la})` : f.la)}"><img alt="" loading="lazy" decoding="async" src="${esc(f.u)}"></button><b>${f.an ? ar(f.an) : `<bdi dir="ltr">${esc(f.la)}</bdi>`}</b></li>`).join('')}</ul>` : ''; }
+// مقطع حدث المشهد بعد نصه: ما اختاره الملخص، أو ما سمّى حلقته (a). وفي الجزء الذي توقفت في منتصفه لا إعلان على آخر حلقة شاهدتها (قد يلمّح بما بعدها)
+const vlab = (y, ep, end) => y === 'Recap' ? 'ملخص رسمي' : y === 'PV' ? 'إعلان ترويجي' : /Featurette|Behind/.test(y || '') ? 'من الكواليس' : y === 'Opening Credits' ? 'الشارة'
+  : end ? (y === 'Teaser' ? 'إعلان تشويقي' : y === 'Clip' ? 'مقطع' : 'الإعلان الرسمي') : y === 'Clip' || !y ? (ep ? 'مقطع من الحلقة' : 'مقطع من المشهد') : ep ? 'إعلان الحلقة' : 'من الإعلان الرسمي';
+const vidBtn = (x, lab) => `<button type="button" class="rc-vid" data-rc-yt="${esc(x.k)}" aria-label="شغّل: ${esc(x.n || lab)}"><img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${esc(x.k)}/hqdefault.jpg"><span class="rc-vp" aria-hidden="true">${IC.play}</span><span class="rc-vn"><small>${lab}</small>${x.n ? `<bdi dir="ltr">${esc(x.n)}</bdi>` : ''}</span></button>`;
+function beatVids(b, p) { const last = p.part && (b.e || []).includes(p.part.upto);
+  const v = [].concat(b.v || []).map(x => typeof x === 'string' ? { k: x } : x).filter(x => x?.k && !(last && x.a && x.y !== 'Clip'));
+  return v.length ? `<div class="rc-vids rc-bv">${v.map(x => vidBtn(x, vlab(x.y, !!b.e?.length))).join('')}</div>` : ''; }
 // مشاهد جزء: كل مشهد بعنوانه وحلقاته ولقطتها (ولقطات حلقاته الأخرى صغيرة تحتها)، وللأفلام (وأفلام الأنمي) والألعاب صور العمل بترتيبها
-function beats(t, p, m, it) { const list = typeof t === 'string' ? [{ p: t }] : t, st = m.st || {}, img = m.img || []; let w = 0, k = 0, html = '';
+function beats(t, p, m, it, X = { seen: new Set(), names: new Map(), chars: new Map() }) { const list = typeof t === 'string' ? [{ p: t }] : t, st = m.st || {}, img = m.img || []; let w = 0, k = 0, html = '';
   const ep = e => p.src[0] === 't' ? `الحلقة ${e}` : `الحلقة ${e}`;
   for (const [i, b] of list.entries()) { w += words(b.p) + words(b.h);
     const es = (b.e || []).filter(e => st[e]?.[0]), main = es[0] != null ? st[es[0]] : !b.e && img.length && (p.src[0] === 'm' || p.src[0] === 'g' || p.src[0] === 'a') ? [img[k++ % img.length], ''] : null;
     const cap = es.length ? es.map(e => `${ep(e)}${st[e][1] ? ': ' + st[e][1] : ''}`)[0] : '';
     const range = b.e?.length ? (b.e.length === 1 ? ep(b.e[0]) : `الحلقات ${Math.min(...b.e)}–${Math.max(...b.e)}`) : '';
     const shot = main ? `<figure class="rc-fig"><button type="button" class="rc-shot" data-zoom data-zoom-title="${esc(cap || it.title)}"><img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, main[0]))}"></button>${es.length > 1 ? `<span class="rc-thumbs">${es.slice(1, 4).map(e => `<button type="button" class="rc-th" data-zoom data-zoom-title="${esc(ep(e) + (st[e][1] ? ': ' + st[e][1] : ''))}"><img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, st[e][0], 'w300'))}"></button>`).join('')}</span>` : ''}${cap ? `<figcaption dir="auto">${ar(cap)}</figcaption>` : ''}</figure>` : '';
-    html += `<article class="rc-beat${main ? '' : ' np'}">${b.h || range ? `<h4>${b.h ? `<span>${ar(b.h)}</span>` : ''}${range ? `<small>${esc(range)}</small>` : ''}</h4>` : ''}${shot}${paras(b.p)}</article>`; }
+    html += `<article class="rc-beat${main ? '' : ' np'}">${b.h || range ? `<h4>${b.h ? `<span>${ar(b.h)}</span>` : ''}${range ? `<small>${esc(range)}</small>` : ''}</h4>` : ''}${shot}${faces(b, m, X)}${paras(b.p)}${beatVids(b, p)}</article>`; }
   return { html: `<div class="rc-beats" data-zoom-set>${html}</div>`, words: w }; }
-// مقاطع رسمية للجزء الذي شاهدته: صورته وزر تشغيل، والمشغّل لا يُحمَّل إلا حين تضغط
-function vids(v, p) { if (!v?.length) return '';
-  return `<div class="rc-vids">${v.map(x => `<button type="button" class="rc-vid" data-rc-yt="${esc(x.k)}" aria-label="شغّل: ${esc(x.n)}"><img alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${esc(x.k)}/hqdefault.jpg"><span class="rc-vp" aria-hidden="true">${IC.play}</span><span class="rc-vn"><small>${x.y === 'Recap' ? 'ملخص رسمي' : x.y === 'Teaser' ? 'إعلان تشويقي' : x.y === 'Clip' ? 'مقطع' : 'الإعلان الرسمي'}</small><bdi dir="ltr">${esc(x.n)}</bdi></span></button>`).join('')}</div>`; }
+// مقاطع رسمية للجزء الذي شاهدته: صورته وزر تشغيل، والمشغّل لا يُحمَّل إلا حين تضغط. وما التحق بمشهد لا يتكرر هنا
+function vids(v, p, t) { const used = new Set((Array.isArray(t) ? t : []).flatMap(b => [].concat(b.v || []).map(x => typeof x === 'string' ? x : x?.k))), l = (v || []).filter(x => !used.has(x.k)); if (!l.length) return '';
+  return `<div class="rc-vids">${l.map(x => vidBtn(x, vlab(x.y, false, true))).join('')}</div>`; }
 function fillList() { const l = items(), n = count(l.length, forms());
   const box = D.querySelector('.rc-in') || Object.assign(document.createElement('div'), { className: 'rc-in' }); if (!box.parentNode) D.append(box); box.removeAttribute('style');
   box.innerHTML = `<div class="rc-read"><i aria-hidden="true"></i><button type="button" class="rc-x" data-rc-x aria-label="إغلاق">${IC.x}</button></div>
@@ -415,6 +431,17 @@ const CSS = `
 .rc-vn{position:absolute;inset:auto 0 0;display:grid;gap:0;padding:22px 10px 8px;background:linear-gradient(transparent,#000c);font-size:.82rem;line-height:1.35}
 .rc-vn small{color:var(--rc-a);font-weight:700;font-size:.72rem}
 .rc-vid.on iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rc-bv{margin:10px 0 2px}
+/* E121: من يذكره المشهد، برسمه واسمه العربي، بين لقطته ونصه */
+.rc-faces{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0 0 12px;padding:0;list-style:none}
+.rc-faces li{display:grid;justify-items:center;align-content:start;gap:5px;width:62px}
+.rc-face{display:block;width:54px;aspect-ratio:3/4;padding:0;border:0;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--rc-a) 14%,#000);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--rc-a) 70%,transparent);cursor:zoom-in}
+.rc-face img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block}
+.rc-face[data-zoom]::after{display:none}
+.rc-faces b{font-size:.72rem;font-weight:600;line-height:1.25;text-align:center;color:var(--rc-ink);overflow-wrap:anywhere}
+.rcap[data-skin=anime] .rc-face{border-radius:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--rc-ink) 80%,transparent)}
+.rcap[data-skin=fate] .rc-face{border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.rcap[data-skin=games] .rc-face,.rcap[data-skin=dc] .rc-face,.rcap[data-skin=marvel] .rc-face{border-radius:3px}
 /* «تذكّر»: صورة الشخصية (رسوم الأنمي) أو حرفها الأول */
 .rc-who li{grid-template-columns:52px minmax(0,1fr);align-items:start;gap:10px}
 .rc-who li>span:last-child{display:grid;gap:1px;min-width:0}

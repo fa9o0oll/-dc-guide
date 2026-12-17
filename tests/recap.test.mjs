@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
-import { checkRecap } from '../scripts/lib-recaps.mjs';
+import { checkRecap, matchChar, charsFor, clipEp } from '../scripts/lib-recaps.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
@@ -25,6 +25,21 @@ r = checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [beat('أ', [1])], src: good.s[
 r = checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [{ h: 'أ', e: ['1'], p: AR }], src: good.s[1].src } } }); check('أرقام الحلقات أعداد', r.errs.some(e => /\.e:/.test(e)), r.errs);
 r = checkRecap('anime', 5114, { t: 'FMA', sum: AR + AR, pre: good.s[3].pre, src: good.s[1].src }); check('جزء أنمي: s وp', !r.errs.length && r.tokens.join(' ') === 's p', r);
 r = checkRecap('tv', 42009, { t: 'Black Mirror', anth: 1 }); check('مسلسل مستقل الحلقات: x وحده', !r.errs.length && r.tokens.join() === 'x', r);
+r = checkRecap('movie', 155, { t: 'TDK', sum: [{ h: 'أ', p: AR, v: 'GoodClip123', c: ['The Joker'] }, { h: 'ب', p: AR, v: ['GoodClip123', 'Other_Clip-9'] }], src: good.s[1].src }); check('المشهد يقبل مقطعاً رسمياً أو اثنين (v) وشخصيات تظهر صورتها (c)', !r.errs.length, r.errs);
+r = checkRecap('movie', 155, { t: 'TDK', sum: [{ h: 'أ', p: AR, v: 'bad key!', c: 'Joker' }], src: good.s[1].src }); check('مقطع برقم غير صالح وc بلا قائمة مرفوضان', r.errs.some(e => /\.v:/.test(e)) && r.errs.some(e => /\.c:/.test(e)), r.errs);
+
+// ---------- صور الشخصيات ومقاطع المشاهد (E121)
+console.log('== صورة الشخصية عند ذكرها ومقطع الحدث في مشهده (E121)');
+const UBW = [['Shirou Emiya', 'Shirou', ['Emiyan'], 'U1'], ['Rin Toosaka', 'Rin', ['Rin Tohsaka', 'Red Devil'], 'U2'], ['Artoria Pendragon', 'Artoria', ['Saber (セイバー)', 'King of Knights'], 'U3'], ['Archer', 'Archer', ['Faker'], 'U4'],
+  ['Gilgamesh', 'Gilgamesh', ['Archer', 'King of Heroes'], 'U5'], ['Kiritsugu Emiya', 'Kiritsugu', ['Magus Killer'], 'U6'], ['Taiga Fujimura', 'Taiga', ['Fuji-nee'], 'U7'], ['Kojirou Sasaki', 'Kojirou', ['Assassin (アサシン)'], 'U8'],
+  ['Soichirou Kuzuki', 'Soichirou', [], 'U9'], ['Issei Ryuudou', 'Issei', [], 'U10']].map(([n, f, a, u]) => ({ n, f, a, u }));
+const mc = n => matchChar(n, UBW)?.u || null;
+check('الاسم كما كُتب يطابق شخصيته: الكامل، وأسماؤه الأخرى (Saber)، واسمه الأول (Taiga)، والرومنة بأشكالها (Tohsaka، Souichirou)', mc('Shirou Emiya') === 'U1' && mc('Rin Tohsaka') === 'U2' && mc('Saber') === 'U3' && mc('Taiga') === 'U7' && mc('Sasaki Kojiro') === 'U8' && mc('Souichirou Kuzuki') === 'U9' && mc('Assassin') === 'U8', ['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga', 'Sasaki Kojiro', 'Souichirou Kuzuki', 'Assassin'].map(mc));
+check('الاسم الكامل قبل الاسم الآخر (Archer لا Gilgamesh)، واسم العائلة وحده لا يطابق (Emiya اثنان، Ryuudou معبد)', mc('Archer') === 'U4' && mc('Emiya') === null && mc('Ryuudou') === null && mc('Fuyuki') === null, ['Archer', 'Emiya', 'Ryuudou', 'Fuyuki'].map(mc));
+const cf = charsFor({ sum: [{ p: 'يلتقي «شيرو» (Shirou Emiya) بـ«رين» (Rin Tohsaka) في «فويوكي» (Fuyuki).', c: ['Saber'] }], pre: { at: 'x', who: [['Taiga', 'معلمته.']] } }, UBW);
+check('رسوم الجزء: ما في مشاهده وc و«تذكّر»، بأسمائه كما كُتبت', JSON.stringify(cf) === JSON.stringify({ 'Shirou Emiya': 'U1', 'Rin Tohsaka': 'U2', Saber: 'U3', Taiga: 'U7' }), cf);
+check('حلقة المقطع من اسمه بصيغه، وقائمة المسلسل كله تشترط الموسم', clipEp('Peaky Blinders | Series 2, Episode 6 Clip', 2) === 6 && clipEp('The Blacklist S02E06 Promo', 2) === 6 && clipEp('2x06 Sneak Peek', 2) === 6 && clipEp('Episode 206 Promo', 2) === 6
+  && clipEp('Episode 6 Clip', 3) === 6 && clipEp('Episode 6 Clip', 3, true) === null && clipEp('S1E3 Clip', 2) === null && clipEp('Official Trailer', 1) === null, '');
 
 // ---------- البناء بصوره، بلا شبكة
 console.log('== البناء (scripts/build-recaps.mjs)');
@@ -38,10 +53,22 @@ W('site/anime/data/eps/5114.json', { id: 5114, eps: [{ n: 1, t: 'Two Who Challen
 W('site/anime/data/catalog.json', { anime: [{ id: 5114, t: 'FMA', tm: { k: 'tv', id: 31911, s: 1 } }] });
 W('site/games/data/games.json', [{ id: 1020, title: 'GTA', art: 'ar1', shots: ['sc1', 'sc2'], videos: [{ id: 'abcdefghijk', name: 'Trailer' }] }]);
 W('site/films/data/films.json', { films: [] });
-W('data/generated/recaps/media.json', { 't41727/s1/v': [{ k: 'XyzRecap123', n: 'Season 1 Recap', y: 'Recap' }], 'a5114/ch': { 'Elric, Edward': 'https://cdn.myanimelist.net/images/characters/9/72533.webp' } });
+// E121: فيلم اختار الملخص لمشهديه مقطعين (أحدهما ليس من مقاطعه الرسمية)، وأنمي بأسماء شخصياته كما كُتبت
+W('data/recaps/movie/155.json', { t: 'The Dark Knight', sum: [{ h: 'الاستجواب', p: `يستجوب «باتمان» (Batman) «الجوكر» (The Joker) في القسم. ${AR}`, v: 'TdkInterrog' }, { h: 'المستشفى', p: `${AR} ${AR}`, v: ['BadClip9999'] }], src: good.s[1].src });
+W('data/recaps/anime/6000.json', { t: 'UBW', sum: [{ h: 'الليلة الأولى', e: [1], p: `يلتقي «شيرو إيميا» (Shirou Emiya) بـ«رين توهساكا» (Rin Tohsaka) و«سيبر» (Saber)، وبيت «إيميا» (Emiya) خالٍ. ${AR}` },
+  { h: 'الخطف', e: [2], c: ['Rin Tohsaka'], p: `${AR} وتصل «تايغا» (Taiga) متأخرة.` }], src: good.s[1].src });
+W('data/generated/recaps/media.json', { 't41727/s1/v': [{ k: 'XyzRecap123', n: 'Season 1 Recap', y: 'Recap' }], 'a5114/ch': { 'Elric, Edward': 'https://cdn.myanimelist.net/images/characters/9/72533.webp' },
+  't41727/s1/vl': [['XyzRecap123', 'Recap', 'Season 1 Recap', 1, '2013-03-01'], ['BansheeCl01', 'Clip', 'Banshee Season 1 Episode 1 Clip: The Bar', 1, '2013-01-10'], ['BansheePr02', 'Trailer', 'Banshee Episode 2 Preview', 1, '2013-01-15']],
+  'm155/vl': [['TdkInterrog', 'Clip', 'The Dark Knight - Interrogation Scene', 1, '2008-07-01'], ['TdkTrailer1', 'Trailer', 'Official Trailer', 1, '2008-05-01']],
+  'a6000/chl': UBW.map(c => [c.n, c.f, c.a, `https://s4.anilist.co/file/anilistcdn/character/large/${c.u}.png`]) });
 const out = execFileSync('node', [path.join(root, 'scripts/build-recaps.mjs')], { env: { ...process.env, RECAPS_ROOT: tmp, RECAPS_OFFLINE: '1' }, encoding: 'utf8' });
 const R = f => JSON.parse(fs.readFileSync(path.join(tmp, f), 'utf8'));
-check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RECAPS 4 مكتوبة/.test(out) && /RECAP ✗ tv\/9/.test(out), out);
+check('السطر يعدّ المكتوب وينبّه على الخاطئ', /RECAPS 6 مكتوبة/.test(out) && /RECAP ✗ tv\/9/.test(out), out);
+{ const m = R('site/films/data/recaps/m155.json'), b = R('site/films/data/recaps/t41727.json').s[1], a = R('site/anime/data/recaps/a6000.json');
+  check('مقطع المشهد الذي اختاره الملخص باسمه ونوعه، وما ليس من مقاطع العمل يسقط ويُنبَّه عليه، ولا يتكرر في آخر الجزء', m.sum[0].v?.[0]?.k === 'TdkInterrog' && m.sum[0].v[0].y === 'Clip' && /Interrogation/.test(m.sum[0].v[0].n) && !m.sum[1].v && /BadClip9999/.test(out) && m.v?.map(x => x.k).join() === 'TdkTrailer1', { s: m.sum.map(x => x.v), v: m.v });
+  check('المسلسل: مقطع الحلقة يلتحق بمشهدها وحده (لا بمشهد الحلقتين)، وآخر الموسم ملخصه الرسمي وإعلانه', b.sum[0].v?.[0]?.k === 'BansheeCl01' && b.sum[0].v[0].a === 1 && !b.sum[1].v && b.v?.map(x => x.k).join() === 'XyzRecap123,BansheePr02', { s: b.sum.map(x => x.v), v: b.v });
+  check('الأنمي: رسوم شخصياته بأسمائها كما كُتبت (Rin Tohsaka وSaber وTaiga)، لا اسم عائلة وحده', JSON.stringify(Object.keys(a.ch || {})) === JSON.stringify(['Shirou Emiya', 'Rin Tohsaka', 'Saber', 'Taiga']) && /U2\.png$/.test(a.ch['Rin Tohsaka']), a.ch);
+  check('سطر البناء يعدّ مقاطع المشاهد والرسوم', /مقاطع المشاهد: 1 اختارها الملخص، و1 بحلقتها، و1 ليست من مقاطع العمل/.test(out), out.split('\n').filter(l => /مقاطع/.test(l))); }
 check('الفهرس في بيانات كل بوابة', R('site/films/data/recaps.json').t41727 === 's1 p3' && R('site/films/data/recaps.json').t42009 === 'x' && !R('site/films/data/recaps.json').t9 && R('site/anime/data/recaps.json').a5114 === 's' && R('site/games/data/recaps.json').g1020 === 's', [R('site/films/data/recaps.json'), R('site/anime/data/recaps.json')]);
 const t1 = R('site/films/data/recaps/t41727.json');
 check('لقطات حلقات الموسم وملصقه من ملف الحلقات المبني (وما لا لقطة له يسقط)', t1.s[1].st?.[1]?.[0] === '/st1.jpg' && t1.s[1].st[1][1] === 'البداية' && t1.s[1].st[2][1] === 'Meet the New Boss' && !t1.s[1].st[3] && t1.s[1].po === '/po1.jpg', t1.s[1]);
@@ -86,7 +113,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 // ملخصات المسلسلات المُحاكاة: Banshee كُتب موسمه الأول وما قبل الثالث (الثاني لم يُكتب)، وفي ملفه ملخص للثالث لا يجوز أن يظهر
 const RC = { films: { t41727: 's1 p3 s3', t86831: 'x' }, anime: { a59193: 'p' } };
 const RAWDOCS = {};   // data/recaps كما في المستودع ولم يُبنَ بعد (raw.githubusercontent.com)
-const DOCS = { t41727: { t: 'Banshee', s: { 1: { sum: [beat('العودة إلى البلدة', [1]), beat('الشريف الجديد', [2, 3])], src: ['https://en.wikipedia.org/wiki/Banshee_(season_1)'], st: { 1: ['/st-t41727-1-1.jpg', 'The Pilot'], 2: ['/st-t41727-1-2.jpg', 'A Gathering Storm'], 3: ['/st-t41727-1-3.jpg', 'Ashes and Silk'] }, po: '/s1.jpg', v: [{ k: 'XyzRecap123', n: 'Banshee Season 1 Recap', y: 'Recap' }] },
+const DOCS = { t41727: { t: 'Banshee', s: { 1: { sum: [{ h: 'العودة إلى البلدة', e: [1], p: `يعود «لوكاس هود» (Lucas Hood) إلى البلدة. ${AR}\n\n${AR}`, v: [{ k: 'BansheeCl01', n: 'Banshee Season 1 Episode 1 Clip', y: 'Clip', a: 1 }] }, { h: 'الشريف الجديد', e: [2, 3], c: ['Lucas Hood'], p: `${AR}\n\n${AR}` }], ch: { 'Lucas Hood': 'https://cdn.myanimelist.net/images/characters/1/9.webp' }, src: ['https://en.wikipedia.org/wiki/Banshee_(season_1)'], st: { 1: ['/st-t41727-1-1.jpg', 'The Pilot'], 2: ['/st-t41727-1-2.jpg', 'A Gathering Storm'], 3: ['/st-t41727-1-3.jpg', 'Ashes and Silk'] }, po: '/s1.jpg', v: [{ k: 'XyzRecap123', n: 'Banshee Season 1 Recap', y: 'Recap' }] },
   3: { sum: [{ h: 'حرق', e: [1], p: 'SPOILER-S3 ' + AR }], pre: { at: `انتهى الموسم الثاني والبلدة على حافة الحرب. ${AR}`, who: [['Lucas Hood', 'لص انتحل شخصية الشريف، وما زال سره مهدداً.'], ['Carrie Hopewell', 'شريكته القديمة، تعيش باسم جديد.']], open: ['هل يكشف أحد هوية لوكاس؟', 'ماذا سيفعل رابيت بعد نجاته؟'] }, src: ['https://banshee.fandom.com/wiki/Season_2'] } } },
   t86831: { t: 'Love, Death & Robots', anth: 1, s: {} },
   a59193: { t: 'Mushoku Tensei III', pre: { at: `عاد روديوس إلى بيته بعد المتاهة. ${AR}`, who: [['Rudeus Greyrat', 'بطل القصة.'], ['Sylphiette', 'زوجته الأولى.']], open: ['أين إيريس؟'] }, src: ['https://en.wikipedia.org/wiki/Mushoku_Tensei'], ch: { 'Greyrat, Rudeus': 'https://cdn.myanimelist.net/images/characters/1/1.webp' } } };
@@ -131,16 +158,18 @@ console.log('== «قائمة أفلامي»: رف «لم تكتمل»');
   check('ما ينقص يُطلب دفعة واحدة: موسم Rome الذي توقفت في منتصفه، وموسم Banshee الثاني', asks.length === 1 && asks[0].portal === 'films' && asks[0].password === 'pw' && JSON.stringify(asks[0].ask) === JSON.stringify([{ k: 't1891', need: ['s1'], title: 'Rome' }, { k: 't41727', need: ['s2'], title: 'Banshee' }]), asks);
   await page.click('#unf .rc-c[data-rc-open="t41727"]'); await page.waitForTimeout(900);
   const rd = await page.evaluate(() => { const d = document.querySelector('.rc-d'), b = d?.querySelector('.rc-in'); return { open: !!d?.open, skin: d?.dataset.skin, text: b?.innerText || '', parts: [...b.querySelectorAll('.rc-p')].map(x => x.querySelector('.rc-pn').innerText), beats: b.querySelectorAll('.rc-beat').length, shots: [...b.querySelectorAll('.rc-shot img')].map(i => i.getAttribute('src')),
-    thumbs: b.querySelectorAll('.rc-th').length, vid: b.querySelector('.rc-vid')?.dataset.rcYt, who: [...b.querySelectorAll('.rc-who b')].map(x => x.innerText), open: b.querySelectorAll('.rc-open li').length, src: [...b.querySelectorAll('.rc-src a')].map(a => a.innerText), eps: b.querySelectorAll('.rc-p[data-i="1"] .rc-eps li').length, state: history.state?.rc }; });
+    thumbs: b.querySelectorAll('.rc-th').length, vid: b.querySelector('.rc-vids:not(.rc-bv) .rc-vid')?.dataset.rcYt, bv: [...b.querySelectorAll('.rc-p[data-i="0"] .rc-beat')].map(x => [...x.querySelectorAll('.rc-bv .rc-vid')].map(v => v.dataset.rcYt).join('+')), faces: [...b.querySelectorAll('.rc-p[data-i="0"] .rc-beat')].map(x => [...x.querySelectorAll('.rc-faces b')].map(y => y.innerText).join('+')), face: !!b.querySelector('.rc-faces .rc-face img'), who: [...b.querySelectorAll('.rc-who b')].map(x => x.innerText), open: b.querySelectorAll('.rc-open li').length, src: [...b.querySelectorAll('.rc-src a')].map(a => a.innerText), eps: b.querySelectorAll('.rc-p[data-i="1"] .rc-eps li').length, state: history.state?.rc }; });
   check('القارئ مفتوح بخطوة في السجل، وكاشفه «في الحلقات السابقة»', rd.open && rd.skin === 'films' && rd.state === 'r:t41727' && rd.text.includes('في الحلقات السابقة') && rd.text.includes('Banshee'), rd.state);
   check('الأجزاء كما شاهدها: الموسمان الأول والثاني', rd.parts.join('|') === 'الموسم الأول|الموسم الثاني', rd.parts);
   check('مشاهد الموسم الأول بلقطات حلقاتها (ولقطة حلقة ثانية في مشهد الحلقتين)', rd.beats === 2 && rd.shots.length === 2 && /w780\/st-t41727-1-1\.jpg$/.test(rd.shots[0]) && rd.thumbs === 1 && rd.text.includes('العودة إلى البلدة'), rd);
   check('مقطع الموسم الرسمي: صورته وزر تشغيل (لا مشغّل قبل الضغط)', rd.vid === 'XyzRecap123' && !(await page.$('.rc-d iframe')), rd.vid);
+  check('E121: مقطع الحلقة في مشهدها نفسه بعد نصه (ولا يتكرر في آخر الموسم)', rd.bv.join('|') === 'BansheeCl01|' && rd.text.includes('مقطع من الحلقة'), rd.bv);
+  check('E121: صورة الشخصية باسمها العربي عند أول ذكر لها، وفي المشهد الذي يسمّيها (c) مرة أخرى', rd.faces.join('|') === 'لوكاس هود|لوكاس هود' && rd.face, rd.faces);
   check('الموسم الثاني لم يُكتب: «يُكتب الآن» وحلقاته العشر كما شاهدها', rd.text.includes('ملخص هذا الجزء يُكتب الآن') && rd.eps === 10, rd.eps);
   check('«قبل أن تكمل الموسم الثالث»: أين توقفت ومن تتذكر وما زال معلّقاً', rd.text.includes('قبل أن تكمل') && rd.text.includes('أين توقفت القصة') && rd.who.join() === 'Lucas Hood,Carrie Hopewell' && rd.open === 2, rd.who);
   check('بلا حرق: ملخص الموسم الثالث لا يظهر', !rd.text.includes('SPOILER-S3'), '');
   check('المصادر بأسماء صفحاتها، ووقت القراءة', rd.src.includes('Banshee (season 1)') && rd.src.includes('banshee: Season 2') && /يُقرأ في/.test(rd.text), rd.src);
-  await page.click('.rc-d [data-rc-yt]'); await page.waitForTimeout(300);
+  await page.click('.rc-d .rc-vids:not(.rc-bv) [data-rc-yt]'); await page.waitForTimeout(300);
   check('الضغط يشغّل المقطع في مكانه (youtube-nocookie)', /youtube-nocookie\.com\/embed\/XyzRecap123/.test(await page.$eval('.rc-d iframe', f => f.src).catch(() => '')), '');
   await page.goBack(); await page.waitForTimeout(400);
   check('الرجوع يغلق القارئ وحده', !(await page.evaluate(() => document.querySelector('.rc-d')?.open)) && !(await page.evaluate(() => document.getElementById('sheet')?.open)), '');
