@@ -7360,5 +7360,13 @@
   "title": "My Royal Nemesis",
   "year": 2026,
   "at": "2026-12-12T13:02:24.482Z"
+ },
+ {
+  "tmdb": 414906,
+  "kind": "movie",
+  "title": "The Batman",
+  "year": 2022,
+  "at": "2026-12-17T17:00:58.743Z",
+  "from": "letterboxd"
  }
 ]
