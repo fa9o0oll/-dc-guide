@@ -396,6 +396,37 @@
    "title": "Joker: Folie à Deux",
    "p": "dc",
    "at": "2026-12-17T02:37:47.989Z"
+  },
+  {
+   "k": "m335983",
+   "need": [
+    "s"
+   ],
+   "title": "Venom",
+   "p": "marvel",
+   "at": "2026-12-17T02:37:56.076Z"
+  },
+  {
+   "k": "m580489",
+   "need": [
+    "s"
+   ],
+   "title": "Venom: Let There Be Carnage",
+   "p": "marvel",
+   "at": "2026-12-17T02:37:56.076Z"
+  },
+  {
+   "k": "m526896",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m335983",
+    "m580489"
+   ],
+   "title": "Morbius",
+   "p": "marvel",
+   "at": "2026-12-17T02:37:56.076Z"
   }
  ]
 }
