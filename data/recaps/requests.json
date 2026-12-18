@@ -158,7 +158,8 @@
   {
    "k": "a55888",
    "need": [
-    "p"
+    "p",
+    "s"
    ],
    "after": [
     "a45576",
@@ -1180,6 +1181,400 @@
    "title": "I Am Groot",
    "p": "marvel",
    "at": "2026-12-17T23:16:42.104Z"
+  },
+  {
+   "k": "a49052",
+   "need": [
+    "s"
+   ],
+   "title": "Ao Ashi",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a61603",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a49052"
+   ],
+   "title": "Ao Ashi Season 2",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a42310",
+   "need": [
+    "s"
+   ],
+   "title": "Cyberpunk: Edgerunners",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a61990",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a42310"
+   ],
+   "title": "Cyberpunk: Edgerunners 2",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a34572",
+   "need": [
+    "s"
+   ],
+   "title": "Black Clover",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a61967",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a34572"
+   ],
+   "title": "Black Clover 2nd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a39535",
+   "need": [
+    "s"
+   ],
+   "title": "Mushoku Tensei: Isekai Ittara Honki Dasu",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a55818",
+   "need": [
+    "s"
+   ],
+   "title": "Mushoku Tensei II: Isekai Ittara Honki Dasu - Shugo Jutsushi Fitz",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a59193",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a39535",
+    "a45576",
+    "a55818",
+    "a51179",
+    "a55888"
+   ],
+   "title": "Mushoku Tensei III: Isekai Ittara Honki Dasu",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a37430",
+   "need": [
+    "s"
+   ],
+   "title": "Tensei shitara Slime Datta Ken",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a41487",
+   "need": [
+    "s"
+   ],
+   "title": "Tensei shitara Slime Datta Ken 2nd Season Part 2",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a53580",
+   "need": [
+    "s"
+   ],
+   "title": "Tensei shitara Slime Datta Ken 3rd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a59970",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a37430",
+    "a41487",
+    "a53580"
+   ],
+   "title": "Tensei shitara Slime Datta Ken 4th Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a58939",
+   "need": [
+    "s"
+   ],
+   "title": "Sakamoto Days",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a60285",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a58939"
+   ],
+   "title": "Sakamoto Days Part 2",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a52034",
+   "need": [
+    "s"
+   ],
+   "title": "Oshi no Ko",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a55791",
+   "need": [
+    "s"
+   ],
+   "title": "Oshi no Ko 2nd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a60058",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a52034",
+    "a55791"
+   ],
+   "title": "Oshi no Ko 3rd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a31964",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a35262",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia: Hero Note",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a33486",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia 2nd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a36456",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia 3rd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a38408",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia 4th Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a41587",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia 5th Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a49918",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia 6th Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a57519",
+   "need": [
+    "s"
+   ],
+   "title": "Boku no Hero Academia: Memories",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a48561",
+   "need": [
+    "s"
+   ],
+   "title": "Jujutsu Kaisen 0 Movie",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a40748",
+   "need": [
+    "s"
+   ],
+   "title": "Jujutsu Kaisen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a51009",
+   "need": [
+    "s"
+   ],
+   "title": "Jujutsu Kaisen 2nd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a57658",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a48561",
+    "a40748",
+    "a51009"
+   ],
+   "title": "Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a38671",
+   "need": [
+    "s"
+   ],
+   "title": "Enen no Shouboutai",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a40956",
+   "need": [
+    "s"
+   ],
+   "title": "Enen no Shouboutai: Ni no Shou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a51818",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a38671",
+    "a40956"
+   ],
+   "title": "Enen no Shouboutai: San no Shou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a37349",
+   "need": [
+    "s"
+   ],
+   "title": "Goblin Slayer",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a39576",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a37349"
+   ],
+   "title": "Goblin Slayer: Goblin's Crown",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a33082",
+   "need": [
+    "s"
+   ],
+   "title": "Kingsglaive: Final Fantasy XV",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a33080",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a33082"
+   ],
+   "title": "Brotherhood: Final Fantasy XV",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a28121",
+   "need": [
+    "s"
+   ],
+   "title": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a37348",
+   "need": [
+    "s"
+   ],
+   "title": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka Movie: Orion no Ya",
+   "p": "anime",
+   "at": "2026-12-18T21:09:12.822Z"
   }
  ]
 }
