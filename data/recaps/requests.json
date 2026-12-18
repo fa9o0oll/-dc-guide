@@ -1575,6 +1575,421 @@
    "title": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka Movie: Orion no Ya",
    "p": "anime",
    "at": "2026-12-18T21:09:12.822Z"
+  },
+  {
+   "k": "a37347",
+   "need": [
+    "s"
+   ],
+   "title": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka II",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a40454",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a28121",
+    "a37348",
+    "a37347"
+   ],
+   "title": "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka III",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a40496",
+   "need": [
+    "s"
+   ],
+   "title": "Maou Gakuin no Futekigousha: Shijou Saikyou no Maou no Shiso, Tensei shite Shison-tachi no Gakkou e ",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a48417",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a40496"
+   ],
+   "title": "Maou Gakuin no Futekigousha II: Shijou Saikyou no Maou no Shiso, Tensei shite Shison-tachi no Gakkou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a28825",
+   "need": [
+    "s"
+   ],
+   "title": "Himouto! Umaru-chan",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a35376",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a28825"
+   ],
+   "title": "Himouto! Umaru-chan R",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a37779",
+   "need": [
+    "s"
+   ],
+   "title": "Yakusoku no Neverland",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a39617",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a37779"
+   ],
+   "title": "Yakusoku no Neverland 2nd Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a18153",
+   "need": [
+    "s"
+   ],
+   "title": "Kyoukai no Kanata",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a25015",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a18153"
+   ],
+   "title": "Kyoukai no Kanata Movie 1: I'll Be Here - Kako-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a33783",
+   "need": [
+    "s"
+   ],
+   "title": "Godzilla 1: Kaijuu Wakusei",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a36816",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a33783"
+   ],
+   "title": "Godzilla 2: Kessen Kidou Zoushoku Toshi",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a32937",
+   "need": [
+    "s"
+   ],
+   "title": "Kono Subarashii Sekai ni Shukufuku wo! 2",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a38040",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a32937"
+   ],
+   "title": "Kono Subarashii Sekai ni Shukufuku wo! Movie: Kurenai Densetsu",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a2966",
+   "need": [
+    "s"
+   ],
+   "title": "Ookami to Koushinryou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a6007",
+   "need": [
+    "s"
+   ],
+   "title": "Ookami to Koushinryou II: Ookami to Kohakuiro no Yuuutsu",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a5341",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a2966",
+    "a6007"
+   ],
+   "title": "Ookami to Koushinryou II",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a13601",
+   "need": [
+    "s"
+   ],
+   "title": "Psycho-Pass",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a23281",
+   "need": [
+    "s"
+   ],
+   "title": "Psycho-Pass 2",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a21339",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a13601",
+    "a23281"
+   ],
+   "title": "Psycho-Pass Movie 1",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a31757",
+   "need": [
+    "s"
+   ],
+   "title": "Kizumonogatari II: Nekketsu-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a15689",
+   "need": [
+    "s"
+   ],
+   "title": "Nekomonogatari: Kuro",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a5081",
+   "need": [
+    "s"
+   ],
+   "title": "Bakemonogatari",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a11597",
+   "need": [
+    "s"
+   ],
+   "title": "Nisemonogatari",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a17074",
+   "need": [
+    "s"
+   ],
+   "title": "Monogatari Series: Second Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a28025",
+   "need": [
+    "s"
+   ],
+   "title": "Tsukimonogatari",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a31181",
+   "need": [
+    "s"
+   ],
+   "title": "Owarimonogatari",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a21855",
+   "need": [
+    "s"
+   ],
+   "title": "Hanamonogatari",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a57864",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a31757",
+    "a15689",
+    "a5081",
+    "a11597",
+    "a17074",
+    "a28025",
+    "a31181",
+    "a21855"
+   ],
+   "title": "Monogatari Series: Off & Monster Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a20785",
+   "need": [
+    "s"
+   ],
+   "title": "Mahouka Koukou no Rettousei",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a40497",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a20785"
+   ],
+   "title": "Mahouka Koukou no Rettousei: Raihousha-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a237",
+   "need": [
+    "s"
+   ],
+   "title": "Koukyoushihen Eureka Seven",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a12471",
+   "need": [
+    "s"
+   ],
+   "title": "Eureka Seven AO",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a34776",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a237",
+    "a12471"
+   ],
+   "title": "Eureka Seven AO: One More Time - Lord Don't Slow Me Down",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a24439",
+   "need": [
+    "s"
+   ],
+   "title": "Kekkai Sensen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a34451",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a24439"
+   ],
+   "title": "Kekkai Sensen & Beyond",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a22319",
+   "need": [
+    "s"
+   ],
+   "title": "Tokyo Ghoul",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a27899",
+   "need": [
+    "s"
+   ],
+   "title": "Tokyo Ghoul A",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a36511",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a22319",
+    "a27899"
+   ],
+   "title": "Tokyo Ghoul:re",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a22687",
+   "need": [
+    "s"
+   ],
+   "title": "Terra Formars",
+   "p": "anime",
+   "at": "2026-12-18T21:09:17.476Z"
   }
  ]
 }
