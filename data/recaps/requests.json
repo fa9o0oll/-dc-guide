@@ -181,7 +181,8 @@
   {
    "k": "a38536",
    "need": [
-    "p"
+    "p",
+    "s"
    ],
    "after": [
     "a35333"
@@ -2408,6 +2409,215 @@
    "title": "Baki",
    "p": "anime",
    "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a39555",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a34443"
+   ],
+   "title": "Baki: Dai Raitaisai-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a3446",
+   "need": [
+    "s"
+   ],
+   "title": "Biohazard: Degeneration",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a42976",
+   "need": [
+    "s"
+   ],
+   "title": "Biohazard: Infinite Darkness",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a9544",
+   "need": [
+    "s"
+   ],
+   "title": "Biohazard: Damnation",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a31853",
+   "need": [
+    "s"
+   ],
+   "title": "Biohazard: Vendetta",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a54398",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a3446",
+    "a42976",
+    "a9544",
+    "a31853"
+   ],
+   "title": "Biohazard: Death Island",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a6702",
+   "need": [
+    "s"
+   ],
+   "title": "Fairy Tail",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a22043",
+   "need": [
+    "s"
+   ],
+   "title": "Fairy Tail (2014)",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a35972",
+   "need": [
+    "s"
+   ],
+   "title": "Fairy Tail: Final Series",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a49785",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a6702",
+    "a22043",
+    "a35972"
+   ],
+   "title": "Fairy Tail: 100-nen Quest",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a40052",
+   "need": [
+    "s"
+   ],
+   "title": "Great Pretender",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a57184",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a40052"
+   ],
+   "title": "Great Pretender: Razbliuto",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a20583",
+   "need": [
+    "s"
+   ],
+   "title": "Haikyuu!!",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a28891",
+   "need": [
+    "s"
+   ],
+   "title": "Haikyuu!! Second Season",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a32935",
+   "need": [
+    "s"
+   ],
+   "title": "Haikyuu!! Karasuno Koukou vs. Shiratorizawa Gakuen Koukou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a38883",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a20583",
+    "a28891",
+    "a32935"
+   ],
+   "title": "Haikyuu!! To the Top",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a33421",
+   "need": [
+    "s"
+   ],
+   "title": "Yi Ren Zhi Xia",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a37090",
+   "need": [
+    "s"
+   ],
+   "title": "Yi Ren Zhi Xia Recap",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a38325",
+   "need": [
+    "s"
+   ],
+   "title": "Yi Ren Zhi Xia: Fanwai Pian",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "a49915",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a33421",
+    "a37090",
+    "a35333",
+    "a38536",
+    "a38325"
+   ],
+   "title": "Yi Ren Zhi Xia 4",
+   "p": "anime",
+   "at": "2026-12-18T21:09:20.403Z"
   }
  ]
 }
