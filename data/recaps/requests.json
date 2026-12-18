@@ -2618,6 +2618,205 @@
    "title": "Yi Ren Zhi Xia 4",
    "p": "anime",
    "at": "2026-12-18T21:09:20.403Z"
+  },
+  {
+   "k": "g6707",
+   "need": [
+    "s"
+   ],
+   "title": "Tales from the Borderlands",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g214139",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g6707"
+   ],
+   "title": "New Tales from the Borderlands",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g113104",
+   "need": [
+    "s"
+   ],
+   "title": "The King of Fighters XV",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g22952",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g113104"
+   ],
+   "title": "The King of Fighters 2002: Unlimited Match",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g153054",
+   "need": [
+    "s"
+   ],
+   "title": "Demon Slayer: Kimetsu no Yaiba - The Hinokami Chronicles",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g337907",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g153054"
+   ],
+   "title": "Demon Slayer: Kimetsu no Yaiba - The Hinokami Chronicles 2",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g113378",
+   "need": [
+    "s"
+   ],
+   "title": "Granblue Fantasy: Versus",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g22788",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g113378"
+   ],
+   "title": "Granblue Fantasy: Relink",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g11397",
+   "need": [
+    "s"
+   ],
+   "title": "Yakuza 0",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g12595",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g11397"
+   ],
+   "title": "Yakuza Kiwami",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g6804",
+   "need": [
+    "s"
+   ],
+   "title": "One Piece: Pirate Warriors 3",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g18443",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g6804"
+   ],
+   "title": "One Piece: Burning Blood",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g5606",
+   "need": [
+    "s"
+   ],
+   "title": "Assassin's Creed Unity",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g8263",
+   "need": [
+    "s"
+   ],
+   "title": "Assassin's Creed Syndicate",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g1266",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g5606",
+    "g8263"
+   ],
+   "title": "Assassin's Creed III",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g8187",
+   "need": [
+    "s"
+   ],
+   "title": "Just Cause 3",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g103261",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g8187"
+   ],
+   "title": "Just Cause 4",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g5503",
+   "need": [
+    "s"
+   ],
+   "title": "Batman: Arkham Knight",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "g2003",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "g5503"
+   ],
+   "title": "Batman: Arkham Origins",
+   "p": "games",
+   "at": "2026-12-18T21:09:26.020Z"
   }
  ]
 }
