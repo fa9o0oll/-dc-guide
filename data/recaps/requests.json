@@ -1990,6 +1990,424 @@
    "title": "Terra Formars",
    "p": "anime",
    "at": "2026-12-18T21:09:17.476Z"
+  },
+  {
+   "k": "a31430",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a22687"
+   ],
+   "title": "Terra Formars: Revenge",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a67",
+   "need": [
+    "s"
+   ],
+   "title": "Basilisk: Kouga Ninpou Chou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a35964",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a67"
+   ],
+   "title": "Basilisk: Ouka Ninpouchou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a10490",
+   "need": [
+    "s"
+   ],
+   "title": "Blood-C",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a10681",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a10490"
+   ],
+   "title": "Blood-C Movie: The Last Dark",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a17513",
+   "need": [
+    "s"
+   ],
+   "title": "Diabolik Lovers",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a29974",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a17513"
+   ],
+   "title": "Diabolik Lovers More,Blood",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a161",
+   "need": [
+    "s"
+   ],
+   "title": "Peace Maker Kurogane",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a33185",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a161"
+   ],
+   "title": "Peace Maker Kurogane Movie 1: Omou Michi",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a12753",
+   "need": [
+    "s"
+   ],
+   "title": "Phi Brain: Kami no Puzzle - Orpheus Order-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a15651",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a12753"
+   ],
+   "title": "Phi Brain: Kami no Puzzle - Shukuteki! Rätsel-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a1292",
+   "need": [
+    "s"
+   ],
+   "title": "Afro Samurai",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a13709",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a1292"
+   ],
+   "title": "Afro Samurai Movie",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a5355",
+   "need": [
+    "s"
+   ],
+   "title": "Sengoku Basara",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a6634",
+   "need": [
+    "s"
+   ],
+   "title": "Sengoku Basara Ni",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a9745",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a5355",
+    "a6634"
+   ],
+   "title": "Sengoku Basara Movie: The Last Party",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a11757",
+   "need": [
+    "s"
+   ],
+   "title": "Sword Art Online",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a21881",
+   "need": [
+    "s"
+   ],
+   "title": "Sword Art Online II",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a31765",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a11757",
+    "a21881"
+   ],
+   "title": "Sword Art Online Movie: Ordinal Scale",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a4898",
+   "need": [
+    "s"
+   ],
+   "title": "Kuroshitsuji",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a6707",
+   "need": [
+    "s"
+   ],
+   "title": "Kuroshitsuji II",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a22145",
+   "need": [
+    "s"
+   ],
+   "title": "Kuroshitsuji: Book of Circus",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a31812",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a4898",
+    "a6707",
+    "a22145"
+   ],
+   "title": "Kuroshitsuji Movie: Book of the Atlantic",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a29803",
+   "need": [
+    "s"
+   ],
+   "title": "Overlord",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a35073",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a29803"
+   ],
+   "title": "Overlord II",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a21843",
+   "need": [
+    "s"
+   ],
+   "title": "Shingeki no Bahamut: Genesis",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a34642",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a21843"
+   ],
+   "title": "Shingeki no Bahamut: Genesis - Short Story",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a9919",
+   "need": [
+    "s"
+   ],
+   "title": "Ao no Exorcist",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a33506",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a9919"
+   ],
+   "title": "Ao no Exorcist: Kyoto Fujouou-hen",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a33",
+   "need": [
+    "s"
+   ],
+   "title": "Kenpuu Denki Berserk",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a10218",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a33"
+   ],
+   "title": "Berserk: Ougon Jidai-hen I - Haou no Tamago",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a1482",
+   "need": [
+    "s"
+   ],
+   "title": "D.Gray-man",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a32370",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a1482"
+   ],
+   "title": "D.Gray-man Hallow",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a6746",
+   "need": [
+    "s"
+   ],
+   "title": "Durarara!!",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a23199",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a6746"
+   ],
+   "title": "Durarara!!x2 Shou",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a15809",
+   "need": [
+    "s"
+   ],
+   "title": "Hataraku Maou-sama!",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a48413",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a15809"
+   ],
+   "title": "Hataraku Maou-sama!!",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a32827",
+   "need": [
+    "s"
+   ],
+   "title": "B: The Beginning",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a37994",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "a32827"
+   ],
+   "title": "B: The Beginning Succession",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
+  },
+  {
+   "k": "a34443",
+   "need": [
+    "s"
+   ],
+   "title": "Baki",
+   "p": "anime",
+   "at": "2026-12-18T21:09:18.824Z"
   }
  ]
 }
