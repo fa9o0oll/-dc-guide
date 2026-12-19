@@ -331,7 +331,8 @@ console.log('== «أنمياتي» ودليل مارفل');
   check('بلا أخطاء في الصفحة', !errs.length, errs);
   await ctx.close(); }
 { const eps2 = { ...range(1, 1, 9), ...range(2, 1, 9) };
-  const { ctx, page, errs } = await open('marvel', { 'marvelg.progress': { v: 1, works: {}, eps: { 'what-if-2021': eps2 }, shield: {} } });
+  // جهاز صُحّح سجله من قبل (E124) ثم أُزيلت «شاهدته» عن الموسمين: ملخص المسلسل نفسه
+  const { ctx, page, errs } = await open('marvel', { 'marvelg.progress': { v: 1, works: {}, eps: { 'what-if-2021': eps2 }, shield: {} }, 'marvelg.progress.aw': '1' });
   const c = await page.$eval('#unf', e => ({ skin: e.dataset.skin, cards: [...e.querySelectorAll('.rc-c')].map(x => x.innerText.replace(/\s+/g, ' ')), cap: !!e.querySelector('.rc-cap') })).catch(() => null);
   check('دليل مارفل: What If…? بعد موسمين، بمربع تعليق «يُتبع…»', c && c.skin === 'marvel' && c.cap && c.cards.some(t => /What If/.test(t) && /الموسم الثالث ينتظرك/.test(t)), c);
   await page.click('#unf .rc-c'); await page.waitForTimeout(700);
@@ -342,6 +343,15 @@ console.log('== «أنمياتي» ودليل مارفل');
   const go = await page.$('#sheet .rc-go'); if (go) { await go.click(); await page.waitForTimeout(900); }
   const w = await page.evaluate(() => { const o = [...document.querySelectorAll('.rc-d .rc-p.open .rc-pn')].map(x => x.textContent); return { o, open: !!document.querySelector('.rc-d[open]') }; });
   check('دليل مارفل: «اقرأ ملخصه» في تفاصيل What If…? يفتح القارئ على موسمه الثاني', !!go && w.open && w.o.includes('الموسم الثاني'), w);
+  check('بلا أخطاء في الصفحة', !errs.length, errs);
+  await ctx.close(); }
+// E124: الموسمان اكتملت حلقاتهما فصارا «شاهدته» عند التحميل، فالمسلسل من خط عالمه: «اقرأ ملخصه» يفتح ملخص عالم مارفل السينمائي على What If…? نفسه
+{ const eps2 = { ...range(1, 1, 9), ...range(2, 1, 9) };
+  const { ctx, page, errs } = await open('marvel', { 'marvelg.progress': { v: 1, works: {}, eps: { 'what-if-2021': eps2 }, shield: {} } });
+  await page.evaluate(() => document.querySelector('[data-act=open][data-id="what-if-2021"]')?.click()); await page.waitForSelector('#sheet .rc-go', { timeout: 4000 }).catch(() => {});
+  const go = await page.$('#sheet .rc-go'); if (go) { await go.click(); await page.waitForTimeout(900); }
+  const w = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('marvelg.progress')).works, head: document.querySelector('.rc-d[open] h2')?.textContent, o: [...document.querySelectorAll('.rc-d .rc-p.open .rc-pn')].map(x => x.textContent) }));
+  check('E124: والموسمان «شاهدته» من حلقاتهما، و«اقرأ ملخصه» يفتح ملخص عالمه على What If…? وموسمه الثاني', w.st['what-if-2021#1'] === 'watched' && w.st['what-if-2021#2'] === 'watched' && /عالم مارفل السينمائي/.test(w.head || '') && w.o.some(t => /What If/.test(t) && /الموسم الثاني/.test(t)), w);
   check('بلا أخطاء في الصفحة', !errs.length, errs);
   await ctx.close(); }
 

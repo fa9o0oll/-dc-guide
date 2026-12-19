@@ -57,7 +57,10 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
   // والسحب لا يُحسب كاملاً إلا إن بقي النشاط كما كان حتى آخر صفحة: تغيّرٌ والصفحات تُسحب قد ينقل مسلسلاً بين صفحتين فيغيب عنهما، وغيابه يُقرأ إزالةً منك.
   // وعطل في صفحة بعد أن وصلت صفحات في هذا الطلب لا يضيّعها: يعود ناقصاً ليُكمل، وإن تعطلت أول صفحة يُرمى الخطأ فيقال.
   // يعيد { items, complete, mark, part, n: صفحات هذا الطلب }. والناقص يحمل ما وصل حتى الآن كله
-  async pull(tok, m, until = 0, part = null) { const P = part && m && part.m === m ? part : { m, wp: 1, lp: 1, w: {}, wl: {} }; let n = 0;
+  // والأفلام التي شاهدتها (E124، mv: { رقم TMDB: آخر مشاهدة }) بعد المسلسلات وقائمة مشاهدتها: تُضاف «شاهدته» إلى محور الأفلام ولا تُزال منه،
+  // وعطلها وحدها لا يُفسد سحب المسلسلات (لا يُحسب به السحب ناقصاً): تُترك هذه المرة وتُعاد في السحب التالي
+  async pull(tok, m, until = 0, part = null) { const P = part && m && part.m === m ? part : { m, wp: 1, lp: 1, mp: 1, w: {}, wl: {}, mv: {} }; let n = 0;
+    P.mp ??= 1; P.mv ||= {};   // سحب بدأ قبل E124 يُكمل ومعه الأفلام
     const walk = async (path, limit, key, each) => { for (let p = P[key]; p <= 80; p++) { if (until && now() > until) return;
         const { ok, status, j, pages } = await call(`${path}${path.includes('?') ? '&' : '?'}page=${p}&limit=${limit}`, { tok });
         if (status === 401) throw fail('auth', 'انتهى الربط'); if (!ok) throw fail('svc', 'Trakt ' + status);
@@ -65,12 +68,15 @@ export const TRAKT = { name: 'Trakt', kind: 'code', ready: () => !!traktId(),
     try { if (P.wp) await walk('/sync/watched/shows?extended=progress', 100, 'wp', a => Object.assign(P.w, parseWatched(a)));
       if (!P.wp && P.lp) await walk('/sync/watchlist/shows', 250, 'lp', a => { for (const x of a) { const id = +x.show?.ids?.tmdb; if (id) P.wl[id] = [Date.parse(x.listed_at) || 1, String(x.show.title || ''), +x.show.year || 0]; } }); }
     catch (e) { if (!n || e.code === 'auth') throw e; }
+    if (!P.wp && !P.lp && P.mp) try { await walk('/sync/watched/movies', 100, 'mp', a => { for (const x of a) { const id = +x.movie?.ids?.tmdb; if (id) P.mv[id] = Math.max(P.mv[id] || 0, Date.parse(x.last_watched_at) || 1); } }); }
+      catch (e) { if (e.code === 'auth') throw e; P.mp = 0; }
     const items = {}; for (const [id, r] of Object.entries(P.w)) items[id] = { ...r };
     for (const [id, [at, nm, y]] of Object.entries(P.wl)) (items[id] ||= { e: {}, u: [], n: 0, nm, y }).l = at;
-    if (P.wp || P.lp) return { items, complete: false, mark: '', part: P.wp > 80 || P.lp > 80 ? null : P, n };
+    const mv = { ...P.mv };
+    if (P.wp || P.lp || P.mp) return { items, mv, complete: false, mark: '', part: P.wp > 80 || P.lp > 80 || P.mp > 80 ? null : P, n };
     const m2 = m ? await this.act(tok).catch(() => null) : '';   // بلا ختم نشاط (m فارغ) لا شيء يُقارن به: كامل كما كان
-    if (m2 === null) return { items, complete: false, mark: '', part: P, n };   // تعذّر السؤال الأخير وحده: الصفحات محفوظة ويُعاد السؤال
-    return m2 === m ? { items, complete: true, mark: m, part: null, n } : { items, complete: false, mark: '', part: null, n }; },
+    if (m2 === null) return { items, mv, complete: false, mark: '', part: P, n };   // تعذّر السؤال الأخير وحده: الصفحات محفوظة ويُعاد السؤال
+    return m2 === m ? { items, mv, complete: true, mark: m, part: null, n } : { items, mv, complete: false, mark: '', part: null, n }; },
   // ops: [[المسار، الجسم، الوسم]]. يعيد ما تمّ [{ tag, nf }] (nf: ما لم يعرفه Trakt)، ويتوقف عند deadline
   async push(tok, ops, deadline = 0) { const done = [];
     for (const [path, body, tag] of ops) { if (deadline && now() > deadline) break; if (done.length) await sleep(GAP());
@@ -172,6 +178,10 @@ export function sStatus(st) { const K = knownAll(st), sh = st.sh, nf = st.nf || 
   return { wait: sum(w), nf: sum(x), w: top(w), x: top(x), gap: st.gap?.[0] || 0 }; }
 
 // مكتبتك في Trakt من السحب: السحب الكامل يعيد بناءها، والناقص يضيف إليها فقط. { رقم TMDB: [الاسم، السنة] }
+// أفلامك في Trakt (E124): تُجمع ولا تُستبدل (الإزالة هناك لا تنتقل)، وmvRev وقت آخر جديد فيها فيقرؤها محور الأفلام (syncFilms) مرة لكل جديد
+export function mvFrom(st, R) { const mv = st.mv ||= {}; let got = 0;
+  for (const [id, at] of Object.entries(R.mv || {})) if (/^\d+$/.test(id) && +at > (mv[id] || 0)) { mv[id] = +at; got++; }
+  if (got) st.mvRev = Math.max(now(), (st.mvRev || 0) + 1); return got; }
 export function libFrom(st, R) { const lib = R.complete ? {} : { ...(st.lib || {}) };
   for (const [id, r] of Object.entries(R.items || {})) if (Object.keys(r.e || {}).length || r.l) lib[id] = [String(r.nm || '').slice(0, 200), +r.y || 0];
   if (R.complete || st.lib) st.lib = lib; }
@@ -208,7 +218,7 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
   { const built = new Set((st.known.films || []).map(String)); for (const [id, at] of Object.entries(st.kx)) if (built.has(id) || now() - at > KX_TTL) delete st.kx[id]; }
   const t = await tok.get(); if (!g && !t) return { rev: st.rev, changes: [] };   // المزامنة الدورية وTrakt غير مربوط: لا شيء يُكتب
   if (t?.dead) st.err = 'auth';
-  else if (t) { try { if (!st.lib) st.mark = '';   // المكتبة (E108) تحتاج سحباً كاملاً مرة، ولو لم يتغير شيء في Trakt
+  else if (t) { try { if (!st.lib || !st.mv) st.mark = '';   // المكتبة (E108) وأفلامك فيه (E124) تحتاجان سحباً كاملاً مرة، ولو لم يتغير شيء في Trakt
       if ((pull || !st.sh) && knownAll(st).size) { const tA = now(), A = await TRAKT.act(t), t0 = now();
         // السحب يسبق الدفع (accounts.mjs)، إلا حين يكون ما تغيّر في Trakt منذ آخر نظرة تعديلَنا نحن وحده (mine) وعندنا ما يُرسل (E118):
         // يُرسل في الحال، وسحب التأكيد في مزامنة بعدها بلا تعديل. فخرم حلقة بعد حلقة لا ينتظر كل مرة سحب مكتبتك كلها. والمزامنة الدورية (بلا بوابة) تسحب دائماً
@@ -218,7 +228,7 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
         const stale = force || (Object.keys(st.pend).some(k => !/\|0-/.test(k)) && now() - (st.pl?.[3] || 0) > 60e3);
         if (A && st.sh && A === st.mark && !stale) st.okAt = Math.max(st.okAt || 0, tA);   // لم يتغير منذ آخر سحب كامل: ما نعرفه عنه صحيح حتى هذه اللحظة
         else if (!ours) { const R = await TRAKT.pull(t, A, deadline ? deadline - 2500 : 0, st.part);
-          sMerge(st, R); libFrom(st, R); st.mark = R.mark; st.part = R.part; st.pl = [now() - t0, R.n, R.complete ? 1 : 0, now()]; } }
+          sMerge(st, R); libFrom(st, R); mvFrom(st, R); st.mark = R.mark; st.part = R.part; st.pl = [now() - t0, R.n, R.complete ? 1 : 0, now()]; } }
       if (st.shOk) { const { ops, plan } = sOps(st); if (ops.length) { let done; try { done = await TRAKT.push(t, ops, deadline); } catch (e) { sDone(st, plan, e.done || []); throw e; } sDone(st, plan, done);
           if (done.length) st.mine = await TRAKT.act(t, now() + 3000).catch(() => ''); } }
       st.err = ''; st.at = now(); }

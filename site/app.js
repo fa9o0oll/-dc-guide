@@ -67,7 +67,8 @@ async function boot() {
     $('#veil')?.remove();
     $('#main').innerHTML = `<p class="empty">تعذّر تحميل البيانات. حدّث الصفحة، وإذا استمر الخطأ فالسبب: ${esc(e.message)}</p>`; return;
   }
-  renderUnibar(); syncShield(); render(); lift();
+  let awN = 0; try { if (TRK && !localStorage.getItem(AW)) { awN = autoWatch().length; if (awN) save(); localStorage.setItem(AW, '1'); } } catch {}   // E124
+  renderUnibar(); syncShield(); render(); lift(); if (awN) setTimeout(() => toast(awSay(awN)), 900);
   awake(() => { // ما يتصل بالخارج لا يبدأ في صفحة يجهّزها المتصفح في الخلفية حتى تُفتح
   // Trakt (E87): ما وصل منه يُطبَّق على السجل، والصفحة ترسل إليه سجلّها أول مرة وأرقام مسلسلاتها
   // وأفلامه مع قائمة أفلامي وLetterboxd (E90): mرقم الفيلم في TMDB بحاله { s }، والحلقات و«سأشاهده» على المسلسل { on }
@@ -769,7 +770,7 @@ const listMark = (k, was) => { const t = !k.includes('#') && tvOf(k), on = store
 const fmOf = id => { const w = TRK && D.works.get(id); return w?.kind === 'film' && w.tmdb ? w.tmdb : 0; };
 const fState = s => s === 'watched' ? 'watched' : s === 'list' || s === 'watching' ? 'next' : null;
 const filmMark = (k, was) => { const f = !k.includes('#') && fmOf(k), to = fState(store.works[k]); if (f && to !== fState(was)) accMark('m' + f, { s: to }); };
-const FSRC = { letterboxd: 'يومياتك في Letterboxd', site: 'قائمة أفلامي', dc: 'دليل DC', marvel: 'دليل مارفل' };
+const FSRC = { letterboxd: 'يومياتك في Letterboxd', trakt: 'سجلك في Trakt', site: 'قائمة أفلامي', dc: 'دليل DC', marvel: 'دليل مارفل' };
 // ---------- تقييمك للفيلم من 5 بأنصاف النجوم (E122، site/rate.js): يُسأل عنه حين تضغط «شاهدته» على فيلم، ويُغيَّر من زره في بطاقته وتفاصيله.
 // في السجل rate[العمل] = { r: 1..10، d: يوم المشاهدة }، ويُرسل مع حال الفيلم إلى محور الأفلام فيصل قائمة أفلامي وملف الاستيراد إلى Letterboxd
 const rateOf = k => store.rate?.[k] || null;
@@ -791,14 +792,26 @@ function filmApply(changes) { const by = new Map([...D.works.keys()].map(id => [
   for (const [id, v] of all) if (v) store.works[id] = v; else delete store.works[id];
   save(); render(true); stats(); const from = [...new Set([...all, ...rated].map(x => FSRC[x[2]]).filter(Boolean))], n = new Set([...all, ...rated].map(x => x[0])).size;
   toast(`وصل من ${from.length ? from.join(' و') : 'قائمة أفلامي'} تحديث ${cnt(n, 'film')}`); }
-function traktApply(changes) { const by = new Map([...D.works.keys()].map(id => [tvOf(id), id]).filter(([t]) => t)), got = new Set();
+// ---------- مسلسل اكتملت حلقاته «شاهدته» (E124، صاحب الموقع: «اعمال شفتها في تي في تايم … لما نقلتها ل تراكت ماهي موسومه ب شاهدته»):
+// الموسم (أو المسلسل كله في موضعه) يصير «شاهدته» حين تكتمل حلقاته، بما وصل من Trakt أو بما خرمته هنا، إلا ما اخترت له «تجاوز».
+// ويُحسم حين تكتمل وحدها لا في كل تحميل (فإزالتك «شاهدته» بعدها تبقى)، وما اكتمل من قبل يُصحَّح مرة في كل جهاز (AW)
+const AW = KEY + '.aw';
+// only: Map رقم العمل ← مواسم اكتملت فيها حلقة الآن (Set)، فلا يُمَسّ موسم آخر منه أزلت «شاهدته» عنه؛ والمسلسل كله في موضعه يمسّه كل موسم. وبلا only: الدليل كله
+function autoWatch(only) { if (!TRK) return []; const got = [];
+  for (const p of D.placements) { const w = D.works.get(p.work); if (!w?.seasons?.length || isSoon(w)) continue;
+    if (only) { const ss = only.get(w.id); if (!ss || (p.season && !ss.has(p.season))) continue; }
+    const k = sKey(p), was = store.works[k]; if (was === 'watched' || was === 'skip') continue;
+    const tot = seasonTotal(w, p.season); if (tot && seasonDone(w.id, p.season) >= tot) { store.works[k] = 'watched'; listMark(k, was); got.push(k); } }
+  return got; }
+const awSay = n => `عُلّم «شاهدته» على ما اكتملت حلقاته: ${cnt(n, 'work')}`;
+function traktApply(changes) { const by = new Map([...D.works.keys()].map(id => [tvOf(id), id]).filter(([t]) => t)), got = new Set(), fresh = new Map();
   for (const c of changes) { const id = by.get(+c.id); if (!id) continue; let n = 0;
-    for (const k of c.e || []) { const [s, e] = k.split('-').map(Number); if (!epDone(id, s, e)) { setEp(id, s, e, true, true); n++; } }
+    for (const k of c.e || []) { const [s, e] = k.split('-').map(Number); if (!epDone(id, s, e)) { setEp(id, s, e, true, true); n++; if (!fresh.has(id)) fresh.set(id, new Set()); fresh.get(id).add(s); } }
     for (const k of c.x || []) { const [s, e] = k.split('-').map(Number); if (epDone(id, s, e)) { setEp(id, s, e, false, true); n++; } }
     if (c.l === 1 && !store.works[id]) { store.works[id] = 'list'; n++; } else if (c.l === 0 && store.works[id] === 'list') { delete store.works[id]; n++; }
     if (n) got.add(id); }
-  if (!got.size) return; save(); render(true); stats(); const tab = $('#seasonTabs .on'); if (tab) showSeason(tab.dataset.id, +tab.dataset.season);
-  toast(`وصل من Trakt تحديث ${cnt(got.size, 'show')}`); }
+  if (!got.size) return; const aw = fresh.size ? autoWatch(fresh) : []; save(); render(true); stats(); const tab = $('#seasonTabs .on'); if (tab) showSeason(tab.dataset.id, +tab.dataset.season);
+  toast(`وصل من Trakt تحديث ${cnt(got.size, 'show')}${aw.length ? '، و' + awSay(aw.length) : ''}`); }
 // قسم Trakt في «سجلّي»: كلمة سر الموقع مرة في المتصفح، ثم «اربط» (صفحة موافقة Trakt ثم الرجوع إلى هنا)، ثم «مربوط ✓» و«زامن الآن» و«افصل»
 const TK = { msg: '' };
 const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'الآن' : m < 60 ? `قبل ${m} دقيقة` : m < 1440 ? `قبل ${Math.round(m / 60)} ساعة` : `قبل ${Math.round(m / 1440)} يوم`; };
@@ -989,14 +1002,15 @@ document.addEventListener('click', ev => {
       if ($('#fStatus').value) { render(true); break; } // مع تصفية الحالة قد يخرج العمل من القائمة نفسها
       syncStatus(k); stats(); refreshProgress(); refreshPick(); break; }
     case 'goto': { const force = d.force; if (ui.sheet) closeSheet(); if (force) ui.uni = d.uni; setTimeout(() => goTo(d.to === 't' ? 'timeline' : 'cards', d.uni, d.target), force ? 60 : 0); break; }
-    case 'ep': { const on = !epDone(id, season, +d.ep), row = b.closest('.ep'), ov = $('.ov.blur', row); setEp(id, season, +d.ep, on); touched(id); save();
+    case 'ep': { const on = !epDone(id, season, +d.ep), row = b.closest('.ep'), ov = $('.ov.blur', row); setEp(id, season, +d.ep, on); const aw = on ? autoWatch(new Map([[id, new Set([season])]])) : []; touched(id); save();
       row.classList.remove('swept'); row.classList.toggle('done', on); b.innerHTML = tick(on, 'شاهدتها', 'علّمها كمشاهَدة'); b.setAttribute('aria-pressed', on); if (on && ov) unblur(ov);
-      seasonBtn(id, season); stats(); syncEps(id); ui.dirty = true;
+      seasonBtn(id, season); stats(); syncEps(id); ui.dirty = true; if (aw.length) { aw.forEach(syncStatus); refreshProgress(); refreshPick(); toast(awSay(aw.length)); }
       if (on) prevAsk(id, season, +d.ep, row); else prevClose(); break; }
     case 'pvyes': prevYes(d.scope); break;
     case 'rate': askRate(id); break;
     case 'pvno': prevNo(); break;
-    case 'seasonall': { const s = D.episodes.get(id).seasons.find(x => x.n === season), on = !s.episodes.every(e => epDone(id, season, e.n)); s.episodes.filter(e => e.date && e.date <= TODAY).forEach(e => setEp(id, season, e.n, on)); touched(id); save(); showSeason(id, season); stats(); syncEps(id); ui.dirty = true; break; }
+    case 'seasonall': { const s = D.episodes.get(id).seasons.find(x => x.n === season), on = !s.episodes.every(e => epDone(id, season, e.n)); s.episodes.filter(e => e.date && e.date <= TODAY).forEach(e => setEp(id, season, e.n, on));
+      const aw = on ? autoWatch(new Map([[id, new Set([season])]])) : []; touched(id); save(); showSeason(id, season); stats(); syncEps(id); ui.dirty = true; if (aw.length) { aw.forEach(syncStatus); refreshProgress(); refreshPick(); toast(awSay(aw.length)); } break; }
     case 'askyes': { const fn = ask.fn; ask.fn = null; $('#toast').hidden = true; fn?.(); break; }
     case 'askno': ask.fn = null; $('#toast').hidden = true; break;
     case 'reveal': unblur(b); break;

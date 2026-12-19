@@ -938,7 +938,7 @@ function lbxFile(k) { const ids = lbPending()[k], q = v => `"${String(v ?? '').r
 // ومن دليلَي DC ومارفل (E90) أفلامهما بحالها: «سأشاهده» لا ينزل بـ«شاهدته»، ولا تنتقل منهما إزالة أكثر من ثلاثة أفلام دفعة واحدة
 // tkNew: مسلسلات وصلت من مكتبة Trakt للتو (tkFresh) وقيل ذلك في إشعارها: حلقاتها التي تصل بعدها لا يُنبَّه لها مرة ثانية (quiet)
 const tkNew = new Set();
-function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false; const gs = [], gone = [], rated = [];
+function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false, tk = 0; const gs = [], gone = [], rated = [];
   for (const c of changes) { const cur = st(c.id);
     if (/^t\d+$/.test(c.id)) { const f = D.pool.get(c.id); let n = 0;
       if (f) { const keys = new Set(f.sa?.length ? airedKeys(f) : []); n += markEps(f, (c.e || []).filter(k => /^\d+-\d+$/.test(k)), true, true).length + markEps(f, (c.x || []).filter(k => /^\d+-\d+$/.test(k)), false, true).length;
@@ -952,12 +952,12 @@ function accApply(changes) { let n = 0, tv = 0, quiet = 0, lw = false; const gs 
     if ('r' in c && /^m\d+$/.test(c.id)) { const o = P.rate?.[c.id] || {}, r = +c.r || 0, d = c.d || ''; if ((o.r || 0) !== r || (o.d || '') !== d) { setRate(c.id, { r, d }, true); rated.push(c.id); } }   // تقييمك (E122)
     if (c.s ? cur === c.s : !cur) continue;
     if (c.src === 'dc' || c.src === 'marvel') { if (c.s === 'next' && cur === 'watched') continue; (c.s ? gs : gone).push(c); continue; }
-    if (c.s) P.films[c.id] = c.s; else delete P.films[c.id]; n++; }
+    if (c.s) P.films[c.id] = c.s; else delete P.films[c.id]; if (c.src === 'trakt') tk++; else n++; }   // أفلامك في Trakt (E124)
   for (const c of [...gs, ...(gone.length <= 3 ? gone : [])]) if (c.s) P.films[c.id] = c.s; else delete P.films[c.id];
   const g = gs.length + (gone.length <= 3 ? gone.length : 0), from = [...new Set([...gs, ...gone].map(c => c.src === 'dc' ? 'دليل DC' : 'دليل مارفل'))].join(' و');
   if (rated.length) { save(); for (const id of rated) drawMyRate(id); }
-  if (!n && !tv && !g && !quiet) { if (lw) { save(); if (hall === 'tv') { apply(false); drawHero(); } } if (rated.length && !n) toast(rated.length === 1 ? 'وصل تقييمك لفيلم' : `وصل تقييمك لـ${nFilms(rated.length)}`); return; } save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
-  const say = [n ? `وصل من يومياتك في Letterboxd: ${nFilms(n)}` : '', g ? `وصل من ${from}: ${nFilms(g)}` : '', tv ? `وصل من Trakt تحديث ${tv === 1 ? 'مسلسل واحد' : tv === 2 ? 'مسلسلين' : tv <= 10 ? tv + ' مسلسلات' : tv + ' مسلسلاً'}` : ''].filter(Boolean).join('، و');
+  if (!n && !tv && !g && !quiet && !tk) { if (lw) { save(); if (hall === 'tv') { apply(false); drawHero(); } } if (rated.length && !n) toast(rated.length === 1 ? 'وصل تقييمك لفيلم' : `وصل تقييمك لـ${nFilms(rated.length)}`); return; } save(); renderGrid(); moodChips(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
+  const say = [n ? `وصل من يومياتك في Letterboxd: ${nFilms(n)}` : '', tk ? `وصل من سجلك في Trakt: ${nFilms(tk)}` : '', g ? `وصل من ${from}: ${nFilms(g)}` : '', tv ? `وصل من Trakt تحديث ${tv === 1 ? 'مسلسل واحد' : tv === 2 ? 'مسلسلين' : tv <= 10 ? tv + ' مسلسلات' : tv + ' مسلسلاً'}` : ''].filter(Boolean).join('، و');
   if (say) toast(say); }
 // ---------- Trakt للمسلسلات (E87، E106): يُربط مرة من أي بوابة (موافقة في صفحة Trakt ثم الرجوع إلى هنا)، فتتزامن حلقات مسلسلات القائمة بالاتجاهين:
 // كل حلقة تخرمها هنا تصل سجل المشاهدة هناك، وما تشاهده هناك يُخرم هنا، و«التالي في المشاهدة» قائمة المشاهدة. ومسلسلات دليلَي DC ومارفل معها

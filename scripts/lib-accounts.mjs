@@ -124,7 +124,7 @@ export async function linkPoll(S, k) { const p = await S.get('pend/' + k); if (!
   const t = await SVC[k].poll(p); if (!t) return { wait: p.every }; await S.set('tok/' + k, t); await S.del('pend/' + k); return { done: true }; }
 export async function unlink(S, k) { await S.del('tok/' + k); await S.del('pend/' + k); if (k === 'letterboxd') { const fl = await S.get('films'); if (fl) { fl.lb = { known: {}, wl: {}, r: {} }; delete fl.err?.letterboxd; await S.set('films', fl); } return; }
   // Trakt: يُنسى ظله، فإن رُبط من جديد بدأ بمصالحة تجمع ولا تمحو (والمحور يبقى)
-  if (k === 'trakt') { const se = await S.get('series'); if (se) { Object.assign(se, { sh: null, shOk: 0, mark: '', mine: '', part: null, pl: null, okAt: 0, rm: {}, gap: null, pend: {}, nf: {}, err: '', at: 0 }); await S.set('series', se); await S.del('head/series'); } return; } const st = await S.get('anime'); if (st) { delete st.shadow?.[k]; delete st.mark?.[k]; delete st.err?.[k]; await S.set('anime', st); } }
+  if (k === 'trakt') { const se = await S.get('series'); if (se) { Object.assign(se, { sh: null, shOk: 0, mark: '', mine: '', part: null, pl: null, okAt: 0, rm: {}, gap: null, pend: {}, nf: {}, err: '', at: 0, mv: {}, mvRev: 0 }); await S.set('series', se); await S.del('head/series'); } return; } const st = await S.get('anime'); if (st) { delete st.shadow?.[k]; delete st.mark?.[k]; delete st.err?.[k]; await S.set('anime', st); } }
 async function token(S, k) { let t = await S.get('tok/' + k); if (!t) return null;
   if (t.refresh && t.exp - now() < 10 * 60e3) { try { t = await SVC[k].refresh(t); await S.set('tok/' + k, t); } catch (e) { if (e.code === 'auth') { t.dead = 1; await S.set('tok/' + k, t); } } }
   return t.dead ? { dead: 1 } : t; }
@@ -238,6 +238,9 @@ export async function syncFilms(S, { guide = 'films', edits = [], full = null, s
       if (!cur) st.items[id] = { s, t: 0, src: g, rev: ++st.rev }; else if (s === 'watched' && cur.s === 'next') Object.assign(cur, { s, src: g, rev: ++st.rev }); }
     if (g !== 'site') (st.gb ||= {})[g] ||= now(); }
   for (const e of edits) { const k = String(e.id || ''); if (!/^m\d+$/.test(k)) continue; put(k.slice(1), fval(e), +e.t || now(), g); if ('r' in e) putR(k.slice(1), e.r, e.d, +e.t || now(), g); }
+  // أفلامك في Trakt (E124، يسحبها محور المسلسلات mv): «شاهدته» بوقت آخر مشاهدة هناك، فلا تغلب ما عُلّم هنا بعدها (سأشاهده أو إزالة)،
+  // ولا تُنزل فيلماً عن «شاهدته». تُقرأ مرة لكل جديد فيها (mvRev)، ومصدرها trakt فيصل البوابات الثلاث
+  { const se = await S.get('series'); if (se?.mv && (se.mvRev || 0) > (st.mvAt || 0)) { for (const [id, at] of Object.entries(se.mv)) if (/^\d+$/.test(id) && st.items[id]?.s !== 'watched') put(id, { s: 'watched' }, Math.min(+at || 1, now()), 'trakt'); st.mvAt = se.mvRev; } }
   if (t && pull && !(fresh && now() - (st.at.letterboxd || 0) < fresh)) { try { const top = {}; for (const i of await lbFetch(t.user)) { st.lb.known[i.tmdb] = 1; if (st.items[i.tmdb]?.s !== 'watched') put(String(i.tmdb), { s: 'watched' }, i.at || now(), 'letterboxd');
         if (i.rating && (!top[i.tmdb] || top[i.tmdb].at < i.at)) top[i.tmdb] = i; }
       // تقييمك في أحدث ما سجّلته من كل فيلم

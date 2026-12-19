@@ -52,6 +52,8 @@ globalThis.fetch = async (u, init = {}) => { const url = new URL(u), m = init.me
     if (url.pathname === '/sync/watched/shows') { if (url.searchParams.get('extended') !== 'progress') return res([]); const pg = +url.searchParams.get('page'); TR.gets.push(pg);
       if (TR.slow) await new Promise(ok => setTimeout(ok, TR.slow)); if (TR.bump === pg) { TR.bump = 0; TR.act++; } if (TR.fail === pg) { TR.fail = 0; return res({ error: 'server' }, 502); } return pageOf(trProgress(), url); }
     if (url.pathname === '/sync/watchlist/shows') return pageOf([...TR.wl].map(([id, at]) => ({ listed_at: at, type: 'show', show: { title: 'Show ' + id, year: 2020, ids: { tmdb: id } } })), url);
+    // أفلامك في Trakt (E124): تُسحب بعد المسلسلات وقائمة مشاهدتها، وعطلها وحده لا يُفسد سحب المسلسلات
+    if (url.pathname === '/sync/watched/movies') { if (TR.mvFail) return res({ error: 'server' }, 502); return pageOf([...TR.movies].map(([id, at]) => ({ plays: 1, last_watched_at: at, last_updated_at: at, movie: { title: 'Movie ' + id, year: 2019, ids: { tmdb: id } } })), url); }
     TR.posts.push([url.pathname, Date.now()]); sent.push(['tr', url.pathname, b]);
     const nf = { shows: [] }, at = x => x === 'released' ? '2000-01-01T00:00:00.000Z' : x || new Date().toISOString();
     for (const it of b.shows || []) { const id = it.ids.tmdb, sh = TR.shows.get(id); if (TR.unknown.has(id) || (!sh && !url.pathname.includes('watchlist'))) { nf.shows.push({ ids: { tmdb: id } }); continue; }
@@ -69,7 +71,7 @@ globalThis.fetch = async (u, init = {}) => { const url = new URL(u), m = init.me
 const LBX = [], GH = { list: [{ tmdb: 27205, kind: 'movie', title: 'Inception', year: 2010, at: '2026-01-01T00:00:00.000Z' }], sha: 1, commits: [] };
 // Trakt المحاكى (E87): سجل المشاهدة بصيغة extended=progress (كل حلقة معروضة وcompleted، والحلقات الخاصة لا تعود فيه)، صفحات من اثنين ليُفحص تتبّعها
 // slow: مهلة كل صفحة من السجل (ليُفحص السحب الذي ينتهي وقته)، وbump: صفحة يتغيّر الحساب وهي تُقرأ، وfail: صفحة يتعطل Trakt عندها، وnoAct: بلا ختم نشاط (E118)
-const TR = { shows: new Map(), wl: new Map(), act: 1, refresh: 'ref-trakt-1', refs: 1, challenge: '', down: false, posts: [], gets: [], dups: [], unknown: new Set([404]), slow: 0, bump: 0, fail: 0, noAct: false };
+const TR = { shows: new Map(), wl: new Map(), movies: new Map(), mvFail: false, act: 1, refresh: 'ref-trakt-1', refs: 1, challenge: '', down: false, posts: [], gets: [], dups: [], unknown: new Set([404]), slow: 0, bump: 0, fail: 0, noAct: false };
 const trShow = (id, aired, w = {}) => { TR.shows.set(id, { aired, w: new Map(Object.entries(w)) }); TR.act++; };
 const trProgress = () => [...TR.shows].filter(([, x]) => x.w.size).map(([id, x]) => ({ last_watched_at: [...x.w.values()].sort().at(-1), show: { title: 'Show ' + id, year: 2020, ids: { trakt: id + 7000, tmdb: id }, aired_episodes: x.aired.reduce((a, b) => a + b, 0) },
   seasons: x.aired.map((n, i) => ({ number: i + 1, aired: n, episodes: [...Array(n)].map((_, e) => { const w = x.w.get(`${i + 1}-${e + 1}`); return { number: e + 1, completed: !!w, last_watched_at: w || null }; }) })) }));
@@ -417,6 +419,22 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
     // ما لا يعرفه Trakt يقال
     r = await films({ since: r.j.rev, known: [500, 600, 700, 800, 404], edits: [{ id: 'tv404|1-1', on: 1, t: Date.now() }] }); r = await films({ since: r.j.rev });
     check('وما لم يعرفه Trakt يقال في حال التبادل (nf: 404) ولا يُحسب منتظراً', r.j.links.trakt.q.nf >= 1 && r.j.links.trakt.q.x.some(([id]) => id === 404) && !r.j.links.trakt.q.w.some(([id]) => id === 404), r.j.links.trakt.q); }
+  // E124: أفلامك في Trakt (ما نقلته من TV Time) تصل محور الأفلام «شاهدته» بمصدرها trakt، فتصل الدليلين وقائمة أفلامي.
+  // بوقت آخر مشاهدة هناك: ما عُلّم هنا بعدها يبقى، وما قبلها يصير «شاهدته»؛ وعطلها وحده لا يُفسد سحب المسلسلات
+  { const fmv = x => Object.fromEntries(x.j.changes.filter(c => /^m\d+$/.test(c.id)).map(c => [c.id, c]));
+    TR.movies.set(1726, '2019-05-01T20:00:00.000Z'); TR.movies.set(271110, '2016-05-06T20:00:00.000Z'); TR.movies.set(10138, '2012-05-04T20:00:00.000Z'); TR.act++;
+    r = await dc({ since: r.j.rev, edits: [{ id: 'm271110', s: 'next', t: Date.parse('2026-01-01T00:00:00Z') }, { id: 'm10138', s: 'next', t: Date.parse('2011-01-01T00:00:00Z') }] });
+    let hub = (await S.get('films')).items, se = await S.get('series');
+    check('E124: أفلامك في Trakt تُسحب بعد المسلسلات وتصل محور الأفلام «شاهدته» بمصدرها (1726)', hub[1726]?.s === 'watched' && hub[1726].src === 'trakt' && J(Object.keys(se.mv || {}).sort()) === J(['10138', '1726', '271110']) && se.pl?.[2] === 1, [hub[1726], se.mv, se.pl]);
+    check('E124: و«سأشاهده» عُلّم هنا بعد مشاهدته هناك يبقى (271110)، وما عُلّم قبلها يصير «شاهدته» (10138)', hub[271110]?.s === 'next' && hub[10138]?.s === 'watched' && hub[10138].src === 'trakt', [hub[271110], hub[10138]]);
+    const mvm = await call('/sync', { body: { guide: 'marvel', build: 'b1', since: { s: 0, f: 0 } } }), fq = await call('/sync', { body: { guide: 'films', since: { f: 0, s: 0 } } });
+    check('E124: ودليل مارفل وقائمة أفلامي يصلهما ما في Trakt بمصدره', fmv(mvm).m1726?.s === 'watched' && fmv(mvm).m1726.src === 'trakt' && (fq.j.needFull || fmv(fq).m1726?.src === 'trakt'), [fmv(mvm).m1726, fq.j.needFull, fmv(fq).m1726]);
+    const rev0 = (await S.get('films')).rev; r = await dc({ since: r.j.rev });
+    check('E124: وتُقرأ مرة لكل جديد فيها: مزامنة بلا جديد لا تمسّ المحور', (await S.get('films')).rev === rev0, [(await S.get('films')).rev, rev0]);
+    TR.mvFail = true; TR.act++; r = await dc({ since: r.j.rev }); se = await S.get('series'); TR.mvFail = false;
+    check('E124: وعطل أفلام Trakt وحده لا يجعل سحب المسلسلات ناقصاً ولا يقال خطأً', se.pl?.[2] === 1 && !se.part && r.j.links.trakt.err === '', [se.pl, se.part, r.j.links.trakt.err]);
+    TR.movies.set(284054, new Date().toISOString()); TR.act++; r = await dc({ since: r.j.rev }); hub = (await S.get('films')).items;
+    check('E124: وفيلم شاهدته هناك بعدها يصل في المزامنة التالية', hub[284054]?.s === 'watched' && hub[284054].src === 'trakt', hub[284054]); }
   const tk = await S.get('tok/trakt'); await S.set('tok/trakt', { ...tk, exp: Date.now() + 60e3 }); sent.length = 0; r = await dc({ since: r.j.rev }); const tk2 = await S.get('tok/trakt');
   check('الرمز يُجدَّد قبل انتهائه بلا سر، ورمز التجديد الجديد يُحفظ في الحال (لمرة واحدة)', J(sent.find(x => x[0] === 'tr-token')) === J(['tr-token', 'refresh_token', '', '', 'https://watch.example/api/accounts/callback/trakt'])
     && tk2.refresh === TR.refresh && tk2.refresh !== tk.refresh && tk2.exp > Date.now() + 86400e3 && r.status === 200, [sent.filter(x => x[0] === 'tr-token'), tk2.refresh, TR.refresh]);
