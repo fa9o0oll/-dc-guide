@@ -2817,6 +2817,204 @@
    "title": "Batman: Arkham Origins",
    "p": "games",
    "at": "2026-12-18T21:09:26.020Z"
+  },
+  {
+   "k": "t84958",
+   "need": [
+    "s1",
+    "s2"
+   ],
+   "title": "Loki",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t85271",
+   "need": [
+    "s1"
+   ],
+   "title": "WandaVision",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t88396",
+   "need": [
+    "s1"
+   ],
+   "title": "The Falcon and the Winter Soldier",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t88329",
+   "need": [
+    "s1"
+   ],
+   "title": "Hawkeye",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t92749",
+   "need": [
+    "s1"
+   ],
+   "title": "Moon Knight",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t122226",
+   "need": [
+    "s1"
+   ],
+   "title": "Echo",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t92783",
+   "need": [
+    "s1"
+   ],
+   "title": "She-Hulk: Attorney at Law",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t92782",
+   "need": [
+    "s1"
+   ],
+   "title": "Ms. Marvel",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t114472",
+   "need": [
+    "s1"
+   ],
+   "title": "Secret Invasion",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t61550",
+   "need": [
+    "s1",
+    "s2"
+   ],
+   "title": "Marvel's Agent Carter",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t1403",
+   "need": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+   ],
+   "title": "Marvel's Agents of S.H.I.E.L.D.",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t68716",
+   "need": [
+    "s1"
+   ],
+   "title": "Marvel's Inhumans",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t66190",
+   "need": [
+    "s1",
+    "s2"
+   ],
+   "title": "Marvel's Cloak & Dagger",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t67466",
+   "need": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "title": "Marvel's Runaways",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t61889",
+   "need": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "title": "Marvel's Daredevil",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t38472",
+   "need": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "title": "Marvel's Jessica Jones",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t62126",
+   "need": [
+    "s1",
+    "s2"
+   ],
+   "title": "Marvel's Luke Cage",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t62127",
+   "need": [
+    "s1",
+    "s2"
+   ],
+   "title": "Marvel's Iron Fist",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t62285",
+   "need": [
+    "s1"
+   ],
+   "title": "Marvel's The Defenders",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
+  },
+  {
+   "k": "t67178",
+   "need": [
+    "s1",
+    "s2"
+   ],
+   "title": "Marvel's The Punisher",
+   "p": "marvel",
+   "at": "2026-12-19T21:45:14.267Z"
   }
  ]
 }
