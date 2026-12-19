@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-18T21:19:09.925Z",
+ "generatedAt": "2026-12-19T09:20:27.073Z",
  "counts": {
   "works": 1523,
   "withEntry": 948,
   "inWorld": 619,
-  "worlds": 324,
+  "worlds": 325,
   "chains": 130,
   "withRelated": 568,
   "missing": 168,
   "uncurated": 377,
   "curatedGaps": 13,
-  "collectionGaps": 103,
+  "collectionGaps": 102,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 71,
-  "infoEntries": 1202,
-  "bytes": 514647,
-  "seconds": 34
+  "infoEntries": 1203,
+  "bytes": 514492,
+  "seconds": 35
  },
  "missing": [
   {
@@ -11972,19 +11972,6 @@
    "lack": []
   },
   {
-   "k": "m153518",
-   "t": "The Angry Birds Movie",
-   "col": "The Angry Birds",
-   "world": "Angry Birds universe",
-   "extra": [
-    "t46848 Angry Birds Toons",
-    "t154647 Angry Birds: Summer Madness"
-   ],
-   "lack": [
-    "m1300926 m1300926"
-   ]
-  },
-  {
    "k": "m137106",
    "t": "The Lego Movie",
    "col": "The Lego Movie",
@@ -15455,8 +15442,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -20391,15 +20378,6 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
@@ -20409,12 +20387,12 @@
    ]
   },
   {
-   "g": "Q2158362",
-   "name": "Superman in film",
-   "why": "catalog",
-   "size": 32,
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
    "types": [
-    "portrayal of subject on film"
+    "Wikimedia list article"
    ]
   },
   {
@@ -20422,6 +20400,15 @@
    "name": "Spider-Man in film",
    "why": "catalog",
    "size": 14,
+   "types": [
+    "portrayal of subject on film"
+   ]
+  },
+  {
+   "g": "Q2158362",
+   "name": "Superman in film",
+   "why": "catalog",
+   "size": 32,
    "types": [
     "portrayal of subject on film"
    ]
