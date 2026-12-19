@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T09:20:27.073Z",
+ "generatedAt": "2026-12-19T21:23:15.767Z",
  "counts": {
   "works": 1523,
   "withEntry": 948,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 71,
   "infoEntries": 1203,
-  "bytes": 514492,
-  "seconds": 35
+  "bytes": 515033,
+  "seconds": 571
  },
  "missing": [
   {
@@ -12530,8 +12530,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -13859,8 +13859,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -15442,8 +15442,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -16982,8 +16982,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -20414,21 +20414,21 @@
    ]
   },
   {
-   "g": "Q65071834",
-   "name": "list of Sony Pictures Animation productions",
-   "why": "list",
-   "size": 24,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q26196748",
    "name": "DreamWorks Animation feature films",
    "why": "catalog",
    "size": 46,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q65071834",
+   "name": "list of Sony Pictures Animation productions",
+   "why": "list",
+   "size": 24,
+   "types": [
+    "Wikimedia list article"
    ]
   }
  ],

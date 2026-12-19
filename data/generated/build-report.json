@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T09:11:16.010Z",
+ "generatedAt": "2026-12-19T21:07:39.633Z",
  "total": 318,
  "enriched": 318,
  "pending": 0,
@@ -10,7 +10,7 @@
  "withRtLink": 211,
  "withArabicOverview": 173,
  "withArabicTitle": 97,
- "withProviders": 91,
+ "withProviders": 90,
  "providers": 7,
  "seasonsWithOwnProviders": 15,
  "series": 115,
