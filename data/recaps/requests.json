@@ -434,6 +434,7 @@
   {
    "k": "m436969",
    "need": [
+    "p",
     "s"
    ],
    "title": "The Suicide Squad",
@@ -1052,7 +1053,8 @@
   {
    "k": "t110492",
    "need": [
-    "s1"
+    "s1",
+    "s2"
    ],
    "title": "Peacemaker",
    "p": "dc",
@@ -3024,6 +3026,27 @@
    "title": "The Punisher: One Last Kill",
    "p": "marvel",
    "at": "2026-12-19T21:45:19.285Z"
+  },
+  {
+   "k": "t2098",
+   "need": [
+    "s1",
+    "s2",
+    "s3",
+    "s4"
+   ],
+   "title": "Batman: The Animated Series",
+   "p": "dc",
+   "at": "2026-12-19T21:46:04.540Z"
+  },
+  {
+   "k": "m14919",
+   "need": [
+    "p"
+   ],
+   "title": "Batman: Mask of the Phantasm",
+   "p": "dc",
+   "at": "2026-12-19T21:46:04.540Z"
   }
  ]
 }
