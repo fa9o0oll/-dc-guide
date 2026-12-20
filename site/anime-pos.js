@@ -46,9 +46,10 @@ export const released = a => a && a.st !== 'soon' && !a.pending;
 // (مما عُرض)، وإلا فبدايته لمن لم يبدأ. gap: أول ما لم تكمله من القصة الرئيسية وقد أكملت ما بعده فيها (شاهدت بترتيب الصدور مثلاً، أو تخطيت
 // جزءاً): «فاتك» لا «التالي»، وإليه تذهب البوصلة فلا يفوتك شيء، وما لا تريده تنقله إلى «تركته» فتنتقل إلى ما بعده (E115).
 // تستعمله بوابة العالم (site/anime-gate.js) و«البوصلة» في أعلى أنمياتي، فمكانه هنا مع النموذج لا في وحدة البوابة المؤجلة
-export function nextOf(w, by, me) { const order = (w.story || w.ids).filter(id => by.has(id)), M = model(w, by);
-  const watching = order.find(id => me(id)?.s === 'watching'); if (watching) return { id: watching, how: 'watching' };
-  const done = id => me(id)?.s === 'completed', started = order.some(done), open = id => !done(id) && me(id)?.s !== 'dropped' && released(by.get(id));
+// vs (E125): محطات جولة البوصلة (أرقام الأعمال) تُحسب كأنها شوهدت، فيكون التالي ما بعدها
+export function nextOf(w, by, me, vs = null) { const order = (w.story || w.ids).filter(id => by.has(id)), M = model(w, by);
+  const watching = order.find(id => me(id)?.s === 'watching' && !vs?.has(id)); if (watching) return { id: watching, how: 'watching' };
+  const done = id => me(id)?.s === 'completed', started = order.some(done), open = id => !done(id) && me(id)?.s !== 'dropped' && released(by.get(id)) && !vs?.has(id);
   const mainIds = M.lines[0]?.ids || [], m1 = mainIds.find(open), pick = m1 || order.find(open); if (!pick) return started ? { id: 0, how: 'done' } : null;
   const gap = !!m1 && mainIds.slice(mainIds.indexOf(m1) + 1).some(done);
   return { id: pick, how: !started ? 'start' : gap ? 'gap' : 'next' }; }

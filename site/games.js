@@ -407,13 +407,14 @@ recapCtx({ portal: 'games', skin: 'games', pass: () => pass(), noun: ['سلسل�
   drop: it => { const ids = (it.s.story?.order?.length ? it.s.story.order : it.s.members.map(m => m.id)).filter(id => !['done', 'seen'].includes(lst(id))); setPass(ids, true); drawShelf($('#unf'));
     toast('لن تظهر في «لم تكتمل»', () => { setPass(ids, false); drawShelf($('#unf')); }); } });
 function setPass(ids, on) { for (const id of ids) { if (on) (P.skip ||= {})[id] = 1; else if (P.skip) delete P.skip[id]; } if (P.skip && !Object.keys(P.skip).length) delete P.skip; save(); }
-function grNext(s) { const ord = s.story?.order?.length ? s.story.order.map(id => s.members.find(m => m.id === id)).filter(Boolean) : s.members;
+// vs (E125): محطات جولة البوصلة (مواضع الألعاب في السلسلة) تُحسب كأنها خُتمت
+function grNext(s, vs = null) { const ord = s.story?.order?.length ? s.story.order.map(id => s.members.find(m => m.id === id)).filter(Boolean) : s.members;
   // ما في قائمتك من السلسلة وحده: فيها نسخ «لعبة العام» وألعاب جوال لم تقصدها
   const steps = ord.filter(m => D.byId.has(m.id) && (isOpen() || !m.adult)).map(m => { const l = lst(m.id); return { m, i: s.members.indexOf(m), soon: !!m.status && m.status !== 'released', done: l === 'done' || l === 'seen', now: l === 'play', pass: passed(m.id) }; });
-  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length }, open = x => !x.done && !x.pass;
+  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length }, open = x => !x.done && !x.pass && !vs?.has(String(x.i));
   const started = done > 0 || rel.some(x => x.now || x.pass), i = rel.findIndex(open);
   if (i >= 0) { const x = rel[i]; return { ...base, x, started, how: x.now ? 'watching' : !started ? 'start' : rel.slice(i + 1).some(y => y.done || y.now) ? 'gap' : 'next' }; }
-  const soon = steps.find(x => x.soon); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' }; }
+  const soon = steps.find(x => x.soon && !vs?.has(String(x.i))); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' }; }
 function journeyG(gs) { const by = new Map(gs.map(s => [String(s.id), s])), when = new Map(), up = (k, t) => { if (k && t > (when.get(k) || 0)) when.set(k, t); };
   for (const [k, v] of Object.entries(stamps('games'))) { const m = /^[gd]\|(\d+)$/.exec(k); if (m && v?.[0]) up(m[1], +v[1] || 0); }
   let here = null; try { here = JSON.parse(store.get(GHERE) || 'null'); } catch {}
@@ -422,16 +423,18 @@ function journeyG(gs) { const by = new Map(gs.map(s => [String(s.id), s])), when
   if (here?.k && by.has(here.k) && !(recent[0]?.[1] > here.t) && live(by.get(here.k))) return by.get(here.k);
   for (const [id] of recent) { const s = by.get(String(seriesOf(+id))); if (live(s)) return s; }
   return gs.find(s => grNext(s).how === 'watching') || gs.find(live) || null; }
-const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom });
+// المحطات (E125): «السابق» قبل البوصلة، فظهوره يضيّق البحث ولا يزيح القرص
+const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom, back: () => CP.go(cpBack), redo: () => cpSoon(), words: { after: 'بعدها', opt: 'بعدها (اختيارية)', soon: 'القادمة' } });
 const grTop = () => scrollY < ($('#series').offsetTop || 0) + innerHeight * .2;
 function cpGames() { if (!D.games.length) return CP.set(null);
-  const gs = groups(), series = ui.view === 'series', s = (series && !grTop() && gs.find(x => String(x.id) === grIn)) || journeyG(gs); if (!s) return CP.set(null);
-  const n = grNext(s), t = n.x ? n.x.m.title : s.name, sec = () => $(`#series section.fr[data-k="${s.id}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[n.x.i] || null : null;
-  CP.set({ how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: GHOW[n.how], title: t, s, n, sec, el, dir: el ? '' : 'fwd',
-    label: n.how === 'done' ? `ختمت كل ما صدر من ${s.name}` : n.how === 'soon' ? `أكملت ما صدر من ${s.name}. القادمة: ${t}` : `${GHOW[n.how]} في ${s.name}: ${t}` });
-  if (series) markGr(gs); }
+  const gs = groups(), series = ui.view === 'series';
+  const a = CP.show((vs, base) => { const s = base?.s || (series && !grTop() && gs.find(x => String(x.id) === grIn)) || journeyG(gs); if (!s) return null;
+    const n = grNext(s, vs), t = n.x ? n.x.m.title : s.name, sec = () => $(`#series section.fr[data-k="${s.id}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[n.x.i] || null : null;
+    return { how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: GHOW[n.how], title: t, s, n, sec, el, dir: el ? '' : 'fwd', ctx: 's|' + s.id, key: n.x ? String(n.x.i) : '', where: `في ${s.name}`,
+      label: n.how === 'done' ? `ختمت كل ما صدر من ${s.name}` : n.how === 'soon' ? `أكملت ما صدر من ${s.name}. القادمة: ${t}` : `${GHOW[n.how]} في ${s.name}: ${t}` }; });
+  if (series) markGr(gs, a); }
 // العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى التي تشير إليها البوصلة ولو لم تبدأها؛ و«تجاوزتها» على ما تجاوزته، وزر إعادته في رأسها
-function markGr(gs) { const a = CP.cur; for (const e of $$('#series :is([data-nx],[data-ps])')) { delete e.dataset.nx; delete e.dataset.ps; } const by = new Map(gs.map(s => [String(s.id), s]));
+function markGr(gs, a) { for (const e of $$('#series :is([data-nx],[data-ps])')) { delete e.dataset.nx; delete e.dataset.ps; } const by = new Map(gs.map(s => [String(s.id), s]));
   for (const sec of $$('#series section.fr[data-k]')) { const s = by.get(sec.dataset.k); if (!s) continue; const parts = sec.querySelectorAll('.reel > .part'), back = $('.fr-back', sec);
     const ps = P.skip ? s.members.map((m, i) => passed(m.id) ? i : -1).filter(i => i >= 0) : [];
     for (const i of ps) { const el = parts[i], p = el && $('.p', el); if (el) el.dataset.ps = 1; if (p) p.dataset.ps = 'تجاوزتها'; }
@@ -439,13 +442,16 @@ function markGr(gs) { const a = CP.cur; for (const e of $$('#series :is([data-nx
     const n = s === a?.s ? a.n : grNext(s); if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && s !== a?.s)) continue;
     const el = parts[n.x.i], p = el && $('.p', el); if (!el) continue; el.dataset.nx = n.how; if (p) p.dataset.nx = GHOW[n.how]; } }
 const hereG = s => store.set(GHERE, JSON.stringify({ k: String(s.id), t: Date.now() }));
+// الضغط محطة في جولة البوصلة (E125): تنتقل إلى ما بعدها وأنت في الطريق، و«السابق» يعيدك إلى ما قبلها
 async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.label); return; }
-  CP.spin(); if (ui.view !== 'series') { ui.dup = null; setView('series'); await new Promise(r => requestAnimationFrame(r)); }
+  grIn = String(a.s.id); if (!CP.step(a)) CP.spin(); await goGr(a, true); }
+async function cpBack() { const s = CP.prev(); if (s) { grIn = String(s.s.id); await goGr(s, false); } }
+async function goGr(a, say) { if (ui.view !== 'series') { ui.dup = null; setView('series'); await new Promise(r => requestAnimationFrame(r)); }
   const sec = $(`#series section.fr[data-k="${a.s.id}"]`), el = sec?.querySelectorAll('.reel > .part')[a.n.x.i]; if (!el) return;
-  grIn = String(a.s.id); await land(el, { sec, reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
-  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); cpGames();
+  grIn = String(a.s.id); cpGames(); await land(el, { sec, reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
+  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); grIn = String(a.s.id); cpGames();
   // وصلت: وما لا تريدها تتجاوزها من الإشعار فتنتقل البوصلة إلى ما بعدها
-  if (a.n.how !== 'soon') { const s = a.s, id = a.n.x.m.id, t = `\u2068${a.title}\u2069`; toast(`${GHOW[a.n.how]}: ${t}`, () => { setPass([id], true); hereG(s); grIn = String(s.id); cpGames(); toast(`تجاوزت ${t}`, () => { setPass([id], false); cpGames(); }); }, 0, 'تجاوزها'); } }
+  if (say && a.n.how !== 'soon') { const s = a.s, id = a.n.x.m.id, t = `\u2068${a.title}\u2069`; toast(`${a.station > 1 ? `المحطة ${a.station}` : GHOW[a.n.how]}: ${t}`, () => { setPass([id], true); hereG(s); grIn = String(s.id); cpGames(); toast(`تجاوزت ${t}`, () => { setPass([id], false); cpGames(); }); }, 0, 'تجاوزها'); } }
 function unpass(key) { const s = groups().find(x => String(x.id) === String(key)); if (!s) return; const back = s.members.map(m => m.id).filter(passed); if (!back.length) return; setPass(back, false); hereG(s); cpGames();
   toast(back.length === 1 ? 'عادت إلى ترتيب السلسلة' : `عادت ${nGames(back.length)} إلى ترتيب السلسلة`, () => { setPass(back, true); cpGames(); }); }
 { let io = null;
@@ -900,7 +906,7 @@ document.addEventListener('click', e => { if (!qm.hidden && !e.target.closest('#
   else if (act === 'close-add') addDlg.close();
   else if (act === 'close-acc') accDlg.close();
   else if (act === 'view') { ui.dup = null; setView(t.dataset.v); }
-  else if (act === 'cp') cpGo();   // «التالي لك» (E115)
+  else if (act === 'cp') CP.go(cpGo);   // «التالي لك» (E115، ومحطاتها E125)
   else if (act === 'unpass') unpass(t.dataset.k);
   else if (act === 'meant') { $('#q').value = t.dataset.q; ui.q = t.dataset.q; apply(false); $('#q').focus(); }
   else if (act === 'meant-add') { $('#add-q').value = t.dataset.q; $('#add-form').requestSubmit(); }

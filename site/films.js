@@ -529,14 +529,15 @@ const grs = () => { const k = `${D.films.length}|${isOpen()}|${Object.keys(D.wor
 const doneF = f => isTv(f) ? ['done', 'caught'].includes(tvState(f)) : st(f.id) === 'watched';
 const passed = s => !!P.skip?.[keyOfStep(s)];
 function setPass(steps, on) { for (const s of steps) { const k = keyOfStep(s); if (!k) continue; if (on) (P.skip ||= {})[k] = 1; else if (P.skip) delete P.skip[k]; } if (P.skip && !Object.keys(P.skip).length) delete P.skip; save(); }
-function frNext(g) {
+// vs (E125): محطات جولة البوصلة (مواضع الخطوات) تُحسب كأنها شوهدت
+function frNext(g, vs = null) {
   // في ترتيب مراجَع: كل خطواته بتوصياتها؛ وفي العوالم والمجموعات الآلية: ما في قائمتك منها وحده (فيها ما لم تقصده من أفلام قصيرة ووثائقيات)
   const steps = g.order.map((s, i) => { const f = listedOf(s), o = infoOf(s); return { s, i, f, o, soon: s.rec === 'soon' || (o.date ? o.date > today : !o.year), done: !!f && doneF(f), now: !!f && isTv(f) && tvState(f) === 'watching', skip: s.rec === 'skip', opt: s.rec === 'optional', pass: passed(s) }; }).filter(x => g.curated || x.f);
-  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length }, open = x => !x.done && !x.pass;
+  const rel = steps.filter(x => !x.soon), done = rel.filter(x => x.done).length, base = { done, total: rel.length }, open = x => !x.done && !x.pass && !vs?.has(String(x.i));
   const started = done > 0 || rel.some(x => x.now || x.pass), main = rel.filter(x => !x.skip && !x.opt), i = main.findIndex(open);
   if (i >= 0) { const x = main[i]; return { ...base, x, started, how: x.now ? 'watching' : !started ? 'start' : main.slice(i + 1).some(y => y.done || y.now) ? 'gap' : 'next' }; }
   const ex = rel.find(x => x.opt && open(x)); if (ex) return { ...base, x: ex, started, how: 'extra' };
-  const soon = steps.find(x => x.soon); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
+  const soon = steps.find(x => x.soon && !vs?.has(String(x.i))); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
 }
 const groupKeyOf = id => { const f = D.byId.get(id); return f ? D.frOf.get(f.id) || groupOf(f)?.key || '' : ''; };
 function touched(id) { const k = groupKeyOf(id); if (k) try { localStorage.setItem(FHERE, JSON.stringify({ k, t: Date.now() })); } catch {} }
@@ -550,17 +551,19 @@ function journeyF(gs) { const by = new Map(gs.map(g => [g.key, g])), when = new 
   if (here?.k && by.has(here.k) && !(recent[0]?.[1] > here.t) && live(by.get(here.k))) return by.get(here.k);
   for (const [id] of recent) { const g = by.get(groupKeyOf(id)); if (live(g)) return g; }
   return gs.find(g => frNext(g).how === 'watching') || gs.find(live) || null; }
-const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom });
+// المحطات (E125): «السابق» قبل البوصلة، فظهوره يضيّق البحث ولا يزيح القرص؛ وفي «دراماتي» المحطات دراماتك الجارية واحدةً بعد أخرى
+const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bottom, back: () => CP.go(DRAMA ? cpBackD : cpBack), redo: () => cpSoon() });
 const frTop = () => scrollY < ($('#series').offsetTop || 0) + innerHeight * .2;
 function cpFilms() { if (!D.films.length) return CP.set(null);
-  const gs = grs(), series = ui.view === 'series', g = (series && !frTop() && gs.find(x => x.key === frIn)) || journeyF(gs); if (!g) return CP.set(null);
-  const n = frNext(g), t = n.x ? infoOf(n.x.s).title || '' : g.name, i = n.x?.i;
-  const sec = () => $(`#series section.fr[data-k="${CSS.escape(g.key)}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[i] || null : null;
-  CP.set({ how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: FHOW[n.how], title: t, g, n, sec, el, dir: el ? '' : 'fwd',
-    label: n.how === 'done' ? `أكملت كل ما عُرض من ${g.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${g.name}. القادم: ${t}` : `${FHOW[n.how]} في ${g.name}: ${t}` });
-  if (series) markFr(); }
+  const gs = grs(), series = ui.view === 'series';
+  const a = CP.show((vs, base) => { const g = base?.g || (series && !frTop() && gs.find(x => x.key === frIn)) || journeyF(gs); if (!g) return null;
+    const n = frNext(g, vs), t = n.x ? infoOf(n.x.s).title || '' : g.name, i = n.x?.i;
+    const sec = () => $(`#series section.fr[data-k="${CSS.escape(g.key)}"]`), el = n.x && series ? () => sec()?.querySelectorAll('.reel > .part')[i] || null : null;
+    return { how: n.how, k1: 'var(--acc)', p: n.total ? n.done / n.total : 0, cap: FHOW[n.how], title: t, g, n, sec, el, dir: el ? '' : 'fwd', ctx: 'g|' + g.key, key: n.x ? String(i) : '', where: `في ${g.name}`,
+      label: n.how === 'done' ? `أكملت كل ما عُرض من ${g.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${g.name}. القادم: ${t}` : `${FHOW[n.how]} في ${g.name}: ${t}` }; });
+  if (series) markFr(a); }
 // العلامة في «السلاسل»: على ما يليك في كل سلسلة بدأتها، وعلى السلسلة التي تشير إليها البوصلة ولو لم تبدأها؛ و«تجاوزته» على ما تجاوزته، وزر إعادته في رأسها
-function markFr() { const a = CP.cur; for (const e of $$('#series :is([data-nx],[data-ps])')) { delete e.dataset.nx; delete e.dataset.ps; }
+function markFr(a) { for (const e of $$('#series :is([data-nx],[data-ps])')) { delete e.dataset.nx; delete e.dataset.ps; }
   const by = new Map(grs().map(g => [g.key, g]));
   for (const sec of $$('#series section.fr[data-k]')) { const g = by.get(sec.dataset.k); if (!g) continue; const parts = sec.querySelectorAll('.reel > .part'), back = $('.fr-back', sec);
     const ps = P.skip ? g.order.map((s, i) => passed(s) ? i : -1).filter(i => i >= 0) : [];
@@ -569,13 +572,16 @@ function markFr() { const a = CP.cur; for (const e of $$('#series :is([data-nx],
     const n = g === a?.g ? a.n : frNext(g); if (!n.x || n.how === 'soon' || n.how === 'done' || (!n.started && g !== a?.g)) continue;
     const el = parts[n.x.i], p = el && $('.p', el); if (!el) continue; el.dataset.nx = n.how; if (p) p.dataset.nx = FHOW[n.how]; } }
 const hereF = g => { try { localStorage.setItem(FHERE, JSON.stringify({ k: g.key, t: Date.now() })); } catch {} };
+// الضغط محطة في جولة البوصلة (E125): تنتقل إلى ما بعدها وأنت في الطريق، و«السابق» يعيدك إلى ما قبلها
 async function cpGo() { const a = CP.cur; if (!a) return; if (!a.n.x) { toast(a.label); return; }
-  CP.spin(); if (ui.view !== 'series') { setView('series'); await new Promise(r => requestAnimationFrame(r)); }
+  frIn = a.g.key; if (!CP.step(a)) CP.spin(); await goFr(a, true); }
+async function cpBack() { const s = CP.prev(); if (s) { frIn = s.g.key; await goFr(s, false); } }
+async function goFr(a, say) { if (ui.view !== 'series') { setView('series'); await new Promise(r => requestAnimationFrame(r)); }
   const sec = $(`#series section.fr[data-k="${CSS.escape(a.g.key)}"]`), el = sec?.querySelectorAll('.reel > .part')[a.n.x.i]; if (!el) return;
-  frIn = a.g.key; await land(el, { sec, reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
-  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); cpFilms();
+  frIn = a.g.key; cpFilms(); await land(el, { sec, reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
+  el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700); frIn = a.g.key; cpFilms();
   // وصلت: وما لا تريده تتجاوزه من الإشعار فتنتقل البوصلة إلى ما بعده
-  if (a.n.how !== 'soon') { const g = a.g, st = a.n.x.s, t = `\u2068${a.title}\u2069`; toast(`${FHOW[a.n.how]}: ${t}`, () => { setPass([st], true); hereF(g); frIn = g.key; cpFilms(); toast(`تجاوزت ${t}`, () => { setPass([st], false); cpFilms(); }); }, 'تجاوزه'); } }
+  if (say && a.n.how !== 'soon') { const g = a.g, st = a.n.x.s, t = `\u2068${a.title}\u2069`; toast(`${a.station > 1 ? `المحطة ${a.station}` : FHOW[a.n.how]}: ${t}`, () => { setPass([st], true); hereF(g); frIn = g.key; cpFilms(); toast(`تجاوزت ${t}`, () => { setPass([st], false); cpFilms(); }); }, 'تجاوزه'); } }
 function unpass(key) { const g = grs().find(x => x.key === key); if (!g) return; const back = g.order.filter(passed); if (!back.length) return; setPass(back, false); hereF(g); cpFilms();
   toast(back.length === 1 ? 'عاد إلى ترتيب السلسلة' : `عادت ${nWorks(back.length)} إلى ترتيب السلسلة`, () => { setPass(back, true); cpFilms(); }); }
 // ---------- «التالي لك» في «دراماتي» (E116): على حلقات الدراما التي تشاهدها، بالترتيب الصارم نفسه (E115): أول حلقة معروضة لم تشاهدها قبل آخر ما شاهدت
@@ -585,28 +591,35 @@ const DHOW = { gap: 'فاتتك', next: 'حلقتك التالية', start: 'ا�
 function dNext(f) { const keys = airedKeys(f), e = epsOf(f.id), last = keys.findLastIndex(k => e[k]), gap = last > 0 ? keys.slice(0, last).find(k => !e[k]) : null;
   const k = gap || keys.slice(last + 1).find(k => !e[k]) || null, seen = keys.filter(x => e[x]).length;
   return { how: !k ? '' : gap ? 'gap' : seen || P.films[f.id] === 'now' ? 'next' : 'start', k, ep: k ? k.split('-').map(Number) : null, seen, aired: keys.length }; }
-function journeyD() { const by = new Map(D.films.map(f => [f.id, f])), when = new Map(), up = (id, t) => { if (by.has(id) && t > (when.get(id) || 0)) when.set(id, t); };
+// vs (E125): دراما مررت بها في جولة البوصلة عند حلقتها (المفتاح الدراما وحلقتها التالية)، فالتالي الدراما الجارية التي بعدها؛
+// وإن خرمت تلك الحلقة تغيّر مفتاحها فعادت الدراما وانتهت الجولة، وتعود البوصلة إلى حلقتك التالية فيها
+const dAt = (f, n = dNext(f)) => `${f.id}|${n.k || ''}`;
+function journeyD(vs = null) { const by = new Map(D.films.map(f => [f.id, f])), when = new Map(), up = (id, t) => { if (by.has(id) && t > (when.get(id) || 0)) when.set(id, t); };
   for (const [k, v] of Object.entries(stamps('films'))) { const m = /^e\|([^|]+)/.exec(k) || (v?.[0] === 'now' && /^f\|([^|]+)$/.exec(k)); if (m && v?.[0]) up(m[1], +v[1] || 0); }   // وعلامة «أشاهده» (E119)
   for (const [id, t] of Object.entries(P.lw || {})) up(id, +t || 0);
-  const live = f => ['gap', 'next'].includes(dNext(f).how);
+  const live = f => { if (!f) return false; const n = dNext(f); return ['gap', 'next'].includes(n.how) && !vs?.has(dAt(f, n)); };
   return [...when].sort((a, b) => b[1] - a[1]).map(([id]) => by.get(id)).find(live) || D.films.filter(f => !f.adult || isOpen()).find(live)
-    || D.films.filter(f => P.films[f.id] === 'next').sort(SORTS.list[1]).find(f => dNext(f).how === 'start') || null; }
-function cpDrama() { const f = journeyD(); if (!f) { CP.set(null); return markD(); }
-  const n = dNext(f), [s, e] = n.ep, inTv = ui.view === 'tv', el = () => { const x = document.getElementById('f-' + f.id); return x && !x.hidden ? x : null; };
-  CP.set({ how: n.how, k1: 'var(--acc)', p: n.aired ? n.seen / n.aired : 0, cap: DHOW[n.how], title: f.title, f, n, el: inTv ? el : null, sec: inTv ? el : null, dir: 'fwd',
-    label: `${DHOW[n.how]} في ${f.title}: ${epName(s, e)}` }); markD(); }
+    || D.films.filter(f => P.films[f.id] === 'next').sort(SORTS.list[1]).find(f => { const n = dNext(f); return n.how === 'start' && !vs?.has(dAt(f, n)); }) || null; }
+function cpDrama() { const inTv = ui.view === 'tv';
+  const a = CP.show(vs => { const f = journeyD(vs); if (!f) return null;
+    const n = dNext(f), [s, e] = n.ep, el = () => { const x = document.getElementById('f-' + f.id); return x && !x.hidden ? x : null; };
+    return { how: n.how, k1: 'var(--acc)', p: n.aired ? n.seen / n.aired : 0, cap: DHOW[n.how], title: f.title, f, n, el: inTv ? el : null, sec: inTv ? el : null, dir: 'fwd', ctx: 'drama', key: dAt(f, n),
+      label: `${DHOW[n.how]} في ${f.title}: ${epName(s, e)}` }; });
+  markD(a); }
 // العلامة على تذكرة الدراما التي تشير إليها البوصلة، وعلى ثقب حلقتها إن كان في نافذة الثقوب
-function markD() { for (const x of $$('#grid [data-nx]')) delete x.dataset.nx; for (const x of $$('#grid .holes .nxk')) x.classList.remove('nxk');
-  const a = CP.cur, el = a && document.getElementById('f-' + a.f.id); if (!el) return; el.dataset.nx = a.how; const p = $('.poster', el); if (p) p.dataset.nx = a.cap;
+function markD(a) { for (const x of $$('#grid [data-nx]')) delete x.dataset.nx; for (const x of $$('#grid .holes .nxk')) x.classList.remove('nxk');
+  const el = a && document.getElementById('f-' + a.f.id); if (!el) return; el.dataset.nx = a.how; const p = $('.poster', el); if (p) p.dataset.nx = a.cap;
   el.querySelector(`.holes i[data-k="${a.n.k}"]`)?.classList.add('nxk'); }
-async function cpGoD() { const a = CP.cur; if (!a) return; CP.spin(); const f = a.f, [s, e] = a.n.ep, k = a.n.k;
+async function cpGoD() { const a = CP.cur; if (!a) return; if (!CP.step(a)) CP.spin(); cpDrama(); await goD(a, true); }
+async function cpBackD() { const s = CP.prev(); if (s) { cpDrama(); await goD(s, false); } }
+async function goD(a, say) { const f = a.f, n = dNext(f), [s, e] = n.ep || [], k = n.k;
   if (ui.view !== 'tv') { setView('tv'); await new Promise(r => requestAnimationFrame(r)); }
   let el = document.getElementById('f-' + f.id); if (!el) return;
   if (el.hidden) { Object.assign(ui, { q: '', tst: 'todo', genre: '', decade: '', prov: '' }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); el = document.getElementById('f-' + f.id); if (!el || el.hidden) return; }
   await land(el, { reduce: calm, bg: getComputedStyle(document.body).getPropertyValue('--bg').trim() });
   el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1700);
   // وصلت: والإشعار يخرم الحلقة إن شاهدتها، فتمضي البوصلة إلى ما بعدها
-  toast(`${a.cap}: \u2068${f.title}\u2069، ${epName(s, e)}`, () => { if (markEps(f, [k], true).length) toast(`شاهدت ${epName(s, e)}`, () => markEps(f, [k], false)); }, 'شاهدتها'); }
+  if (say && k) toast(`${DHOW[n.how]}: \u2068${f.title}\u2069، ${epName(s, e)}`, () => { if (markEps(f, [k], true).length) toast(`شاهدت ${epName(s, e)}`, () => markEps(f, [k], false)); }, 'شاهدتها'); }
 // السلسلة التي أمامك، وكل رسم لـ«السلاسل» وكل حفظ يحدّثان البوصلة
 let cpT = 0; const cpSoon = () => { cancelAnimationFrame(cpT); cpT = requestAnimationFrame(DRAMA ? cpDrama : cpFilms); };
 { let io = null; const soon = cpSoon;
@@ -1330,7 +1343,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-act]
   else if (act === 'meant') { $('#q').value = t.dataset.q; ui.q = t.dataset.q.toLowerCase(); apply(false); $('#q').focus(); }
   else if (act === 'reset') { Object.assign(ui, { q: '', status: 'todo', tst: 'todo', genre: '', decade: '', prov: '', series: false }); $('#q').value = ''; $('#chips').innerHTML = chipsHTML(); apply(false); }
   else if (act === 'view') setView(t.dataset.v);
-  else if (act === 'cp') DRAMA ? cpGoD() : cpGo();   // «التالي لك» (E115، وفي «دراماتي» على الحلقات)
+  else if (act === 'cp') CP.go(DRAMA ? cpGoD : cpGo);   // «التالي لك» (E115، وفي «دراماتي» على الحلقات؛ ومحطاتها E125)
   else if (act === 'unpass') unpass(t.dataset.k);
   else if (act === 'reroll') reroll(false);
   else if (act === 'to-order') $('#wslot')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });

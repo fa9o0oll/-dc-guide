@@ -29,12 +29,13 @@ const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513"><r
   check('model من الوحدة نفسها', model(w, by).lines[0].ids.length === 4); }
 
 const browser = await chromium.launch();
-async function open(url, { seed = {}, w = 1366, h = 860, touch = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, locale: 'ar-SA' });
+async function open(url, { seed = {}, w = 1366, h = 860, touch = false, calm = false, clock = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, locale: 'ar-SA', reducedMotion: calm ? 'reduce' : 'no-preference' });
   await ctx.route(/image\.tmdb\.org|images\.igdb\.com|cdn\.myanimelist\.net/, r => r.fulfill({ contentType: 'image/svg+xml', body: svg }));
   await ctx.route(u => !u.href.startsWith(base) && !/image\.tmdb\.org|images\.igdb\.com|cdn\.myanimelist\.net/.test(u.href), r => r.abort());
   await ctx.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, seed);
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load|ERR_/.test(m.text())) errs.push(m.text()); });
+  if (clock) await page.clock.install();
   await page.goto(base + url);
   return { ctx, page, errs };
 }
@@ -59,7 +60,7 @@ const marks = page => page.evaluate(() => [...document.querySelectorAll('#main [
   check('العلامة على بطاقتها وحدها في هذا العالم', await dceu() === `c-dceu-${ZS}:gap`, await dceu());
   await page.click('#cp'); await page.waitForTimeout(1500);
   check('الضغط يوصل إليها في البطاقات', await onScreen(page, `#c-dceu-${ZS}`));
-  s = await cp(page); check('وصلت: الإبرة تستقر', s.dir === 'here', s);
+  s = await cp(page); check('وصلت: والبوصلة على المحطة الثانية (E125)', s.label === 'بعده، المحطة 2 في عالم دي سي الممتد: Birds of Prey' && await dceu() === `c-dceu-${ZS}:gap`, [s, await dceu()]);
   await page.click('.views button[data-view=timeline]'); await page.waitForTimeout(500); await page.click('#cp'); await page.waitForTimeout(1500);
   check('وفي الخط الزمني', await onScreen(page, `#t-dceu-${ZS}`) && await dceu() === `t-dceu-${ZS}:gap`, await dceu());
   check('معيّنها في الخط الزمني ينبض', await page.evaluate(id => getComputedStyle(document.getElementById(id), '::before').animationName === 'nx-beat', `t-dceu-${ZS}`));
@@ -179,6 +180,132 @@ for (const [g, key] of [['marvel', 'marvelg.progress'], ['fate', 'fateg.progress
     await page.click(`#series section.fr[data-k="${sid}"] .fr-back`); await page.waitForTimeout(500);
     check('أرجعتها من رأس السلسلة: تعود البوصلة إليها', (h => h?.id === inl[1].id)(await hit()) && await page.evaluate(() => !JSON.parse(localStorage.getItem('gamesg.progress')).skip));
     check('بلا أخطاء', !errs.length, errs); await ctx.close(); } }
+
+// ---------- المحطات (E125): الضغط مرة أخرى إلى ما بعده كأنك تجاوزت ما قبله (ولا يتغير السجل)، و«السابق»، والعدّاد، و«من الأول»
+// حال البوصلة وزر «السابق» بجانبها (بعدها في الدليلين، وقبلها في الأشرطة والبوابة)
+const tourOf = (page, sel = '#cp') => page.evaluate(s => { const b = document.querySelector(s), k = [b.previousElementSibling, b.nextElementSibling].find(e => e?.classList.contains('cp-bk')), r = b.querySelector('.cp-d').getBoundingClientRect();
+  return { label: b.getAttribute('aria-label') || '', on: b.classList.contains('tour'), wrap: b.classList.contains('wrap'), odo: b.querySelector('.cp-o').textContent.trim(), loop: !!b.querySelector('.cp-o svg'), x: Math.round(r.left), cap: b.querySelector('small').textContent,
+    back: k && !k.hidden && getComputedStyle(k).display !== 'none' ? { n: k.querySelector('b').textContent, label: k.getAttribute('aria-label'), w: k.getBoundingClientRect().width, h: k.getBoundingClientRect().height } : null }; }, sel);
+// بطاقة العمل باسمه على الشاشة
+const titleOn = (page, t, scope = '#main') => page.evaluate(([t, scope]) => { const e = [...document.querySelectorAll(scope + ' .card')].find(c => c.querySelector('h3')?.textContent.replace(/[\u2066-\u2069\u200e\u200f]/g, '').trim() === t), r = e?.getBoundingClientRect(); return !!e && r.bottom > 60 && r.top < innerHeight; }, [t, scope]);
+{ console.log('\n== المحطات (E125): دليل DC');
+  const W = ['wonder-woman-2017', 'wonder-woman-1984-2020', 'man-of-steel-2013', 'batman-v-superman-dawn-of-justice-2016', 'suicide-squad-2016', 'justice-league-2017', 'aquaman-2018', 'shazam-2019'];
+  const seed = { 'dcg.progress': { v: 1, works: Object.fromEntries(W.map(k => [k, 'watched'])), eps: {}, shield: true }, 'dcg.progress.here': { u: 'dceu', t: Date.now() }, 'rate.ask': 0 };
+  const { ctx, page, errs } = await open('/dc/', { seed, calm: true, clock: true });
+  await page.waitForSelector('.card'); await page.waitForTimeout(700);
+  const ZS = 'zack-snyder-s-justice-league-2021', BOP = 'birds-of-prey-2020', press = async (n = 1) => { for (let i = 0; i < n; i++) await page.click('#cp'); await page.waitForTimeout(500); };
+  const mark = () => page.evaluate(() => [...document.querySelectorAll('#main [data-nx]')].filter(e => /^c-dceu-/.test(e.id)).map(e => e.id + ':' + e.dataset.nx).join());
+  const works = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('dcg.progress')).works));
+  const before = await works();
+  let t = await tourOf(page); check('قبل الضغط: الأول بكلمته، بلا عدّاد ولا «السابق»', !t.on && !t.back && t.label.startsWith('فاتك في عالم دي سي الممتد'), t);
+  await press(); t = await tourOf(page); const x1 = t.x;
+  check('الأولى: إليه، والبوصلة «بعده» على المحطة 2 بعدّادها، ولا «السابق» بعد', await onScreen(page, `#c-dceu-${ZS}`) && t.on && t.odo === '2' && t.cap === 'بعده' && !t.back && t.label === 'بعده، المحطة 2 في عالم دي سي الممتد: Birds of Prey', t);
+  await press(); t = await tourOf(page); const third = t.label.split(': ').slice(1).join(': ');
+  check('الثانية: إلى ما بعده، والعدّاد 3', await onScreen(page, `#c-dceu-${BOP}`) && t.odo === '3' && t.label.startsWith('بعده، المحطة 3 في عالم دي سي الممتد: ') && !!third, t);
+  check('و«السابق» يظهر برقم المحطة 1 واسمها، بحجم لمسة، ولا يزيح القرص', t.back?.n === '1' && t.back.label === "السابق، المحطة 1: Zack Snyder's Justice League" && t.back.w >= 40 && t.back.h >= 40 && t.x === x1, t);
+  check('ولا يتغير السجل، وعلامة «التالي لك» باقية على الأول', await works() === before && await mark() === `c-dceu-${ZS}:gap`, [await mark()]);
+  await page.click('#cp + .cp-bk'); await page.waitForTimeout(500); t = await tourOf(page);
+  check('«السابق»: يعيدك إليه، والعدّاد يرجع 2 ويختفي الزر', await onScreen(page, `#c-dceu-${ZS}`) && t.odo === '2' && !t.back && t.label.endsWith(': Birds of Prey'), t);
+  await press(2); t = await tourOf(page);
+  check('ضغطتان سريعتان: محطتان (الثالثة على الشاشة، والعدّاد 4، و«السابق» إلى 2)', t.odo === '4' && t.back?.n === '2' && await titleOn(page, third, '#u-dceu'), [t, third]);
+  // آخر المحطات: «من الأول»، وضغطها يعيدك إلى الأول وتبدأ جولة جديدة
+  for (let i = 0; i < 40 && !(await tourOf(page)).wrap; i++) await press();
+  t = await tourOf(page); check('بعد آخر محطة: «من الأول» برمز الدوران', t.wrap && t.loop && t.cap === 'من الأول' && t.label.startsWith('من الأول في عالم دي سي الممتد: Zack Snyder'), t);
+  await press(); t = await tourOf(page);
+  check('وضغطها يعيدك إلى الأول، والجولة من جديد', await onScreen(page, `#c-dceu-${ZS}`) && t.odo === '2' && !t.back && t.label.endsWith(': Birds of Prey'), t);
+  // شاهدت المحطة: الجولة لا تغيّر شيئاً فتنتهي، والأول بكلمته
+  await page.click(`#c-dceu-${ZS} [data-act=status][data-s=watched]`); await page.waitForTimeout(400); t = await tourOf(page);
+  check('شاهدت المحطة التي أنت فيها: تعود البوصلة إلى ما يليك بكلمته، بلا عدّاد', !t.on && !t.back && t.label === 'التالي لك في عالم دي سي الممتد: Birds of Prey', t);
+  // عالم آخر تمرّ به لا يمحو جولتك: تعود حين ترجع إليه
+  await press(); t = await tourOf(page); const at = t.label;
+  await page.evaluate(() => document.getElementById('u-nolan').scrollIntoView()); await page.waitForTimeout(600); t = await tourOf(page);
+  check('في عالم آخر: البوصلة لعالمه، بلا جولة', !t.on && /ثلاثية فارس الظلام: Batman Begins/.test(t.label), t);
+  await page.evaluate(id => document.getElementById(id).scrollIntoView({ block: 'center' }), `c-dceu-${BOP}`); await page.waitForTimeout(600); t = await tourOf(page);
+  check('ورجعت إلى عالمك: تعود جولتك كما تركتها', t.on && t.label === at, [t, at]);
+  // عشر دقائق بلا ضغط: تنتهي الجولة وحدها
+  await page.clock.fastForward('11:00'); await page.waitForTimeout(300); t = await tourOf(page);
+  check('عشر دقائق بلا ضغط: تنتهي الجولة', !t.on && t.label === 'التالي لك في عالم دي سي الممتد: Birds of Prey', t);
+  // طريقة عرض أخرى جولة أخرى: الضغط فيها يبدأ من الأول
+  await press(); await page.click('.views button[data-view=timeline]'); await page.waitForTimeout(500); t = await tourOf(page);
+  check('الخط الزمني: جولته من الأول', !t.on && t.label === 'التالي لك في عالم دي سي الممتد: Birds of Prey', t);
+  check('بلا أخطاء', !errs.length, errs); await ctx.close();
+  // الجوال: البوصلة و«السابق» في الشريط بلا تمدد، والقرص لا يتحرك
+  for (const [w, h] of [[390, 844], [320, 700]]) { const { ctx, page } = await open('/dc/', { seed, w, h, touch: true, calm: true }); await page.waitForSelector('.card'); await page.waitForTimeout(500);
+    await page.click('#cp'); await page.waitForTimeout(400); const a = await tourOf(page); await page.click('#cp'); await page.waitForTimeout(400); const b = await tourOf(page);
+    const r = await page.evaluate(() => { const k = document.querySelector('#cp + .cp-bk').getBoundingClientRect(), d = document.querySelector('.dock').getBoundingClientRect(); return { k: [k.left, k.right], d: [d.left, d.right], sw: document.documentElement.scrollWidth, iw: innerWidth }; });
+    check(`${w}px: «السابق» في الشريط بجانبها، والقرص ثابت، بلا تمدد`, !!b.back && b.odo === '3' && a.x === b.x && r.k[0] >= r.d[0] && r.k[1] <= r.d[1] && r.sw <= r.iw, [a.x, b.x, r, b]);
+    await ctx.close(); } }
+
+// ---------- البحث في عالم واحد: ما يطابقه في عوالم أخرى (صاحب الموقع لم يجد Spider-Man: Beyond the Spider-Verse في عالم مارفل السينمائي)
+{ console.log('\n== البحث: ما يطابقه في عوالم أخرى');
+  const { ctx, page, errs } = await open('/marvel/', { calm: true }); await page.waitForSelector('.card'); await page.waitForTimeout(500);
+  await page.click('#unibar [data-act=uni][data-uni=mcu]'); await page.waitForTimeout(400);
+  await page.fill('#q', 'Beyond'); await page.waitForTimeout(700);
+  const bar = () => page.evaluate(() => { const b = document.querySelector('#main .else-bar'); return b && { p: b.querySelector('p').textContent, go: [...b.querySelectorAll('.else-go button')].map(x => x.textContent.trim()) }; });
+  let b = await bar(); check('لا شيء في عالم مارفل السينمائي: يقولها، ويدلك على عالمه', b?.p.startsWith('لا شيء يطابق «Beyond» في عالم مارفل السينمائي') && b.go.some(x => x.startsWith('Spider-Man: Beyond the Spider-Verse') && x.endsWith('عالم سبايدر فيرس')), b);
+  await page.click('#main .else-go button:has-text("Spider-Man: Beyond the Spider-Verse")'); await page.waitForTimeout(800);
+  check('وزره ينقلك إلى بطاقته في عالمه', await onScreen(page, '#c-spiderverse-spider-man-beyond-the-spider-verse-2027') && await page.evaluate(() => document.querySelector('#unibar [data-uni=spiderverse]')?.getAttribute('aria-pressed') === 'true' || !!document.querySelector('#u-spiderverse')));
+  await page.click('#unibar [data-act=uni][data-uni=mcu]'); await page.waitForTimeout(300); await page.fill('#q', 'Spider'); await page.waitForTimeout(700); b = await bar();
+  check('وفي عالمه نتائج: سطر «وفي عوالم أخرى» فوقها، وزر يبحث في كل العوالم', b?.p.startsWith('وفي عوالم أخرى ما يطابق البحث') && b.go.includes('ابحث في كل العوالم') && await page.evaluate(() => !!document.querySelector('#u-mcu .card')), b);
+  await page.click('#main .else-all'); await page.waitForTimeout(600);
+  check('«ابحث في كل العوالم» يبقي البحث ويفتحها', await page.$eval('#q', e => e.value) === 'Spider' && await page.evaluate(() => !!document.querySelector('#u-spiderverse .card') && !document.querySelector('#main .else-bar')));
+  check('بلا أخطاء', !errs.length, errs); await ctx.close(); }
+
+// ---------- المحطات في سلاسل الأفلام والألعاب، ودراماتي، وبوابة عالم الأنمي
+{ console.log('\n== المحطات (E125): قائمة أفلامي');
+  const fr = JSON.parse(fs.readFileSync(path.join(siteDir, 'films/data/franchises.json'))).items, g = fr['28'], main = g.order.map((x, i) => i).filter(i => g.order[i].rec === 'watch'), [, i2] = main;
+  const { ctx, page, errs } = await open('/films/', { seed: { 'filmsg.progress': { films: { ['m' + g.order[0].m]: 'watched' } }, 'films.here': { k: '28', t: Date.now() }, 'films.hall': 'series' }, calm: true });
+  await page.waitForSelector('#cp:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(800);
+  const hitAt = () => page.evaluate(() => { const e = document.querySelector('#series section.fr[data-k="28"] .part.cp-hit'); return e ? [...e.parentElement.querySelectorAll(':scope > .part')].indexOf(e) : -1; });
+  await page.click('#cp'); await page.waitForTimeout(500); let t = await tourOf(page);
+  check('الأولى: إلى ما يليك، والبوصلة على المحطة 2', await hitAt() === i2 && t.odo === '2' && t.cap === 'بعده', [await hitAt(), t]);
+  await page.waitForTimeout(1800); await page.click('#cp'); await page.waitForTimeout(500); t = await tourOf(page); const h2 = await hitAt();
+  check('الثانية: إلى ما بعده في السلسلة، وإشعارها «المحطة 2»، و«السابق» قبل البوصلة', h2 > i2 && t.back?.n === '1' && await page.evaluate(() => document.querySelector('#toast')?.textContent.startsWith('المحطة 2:') && document.querySelector('#cp').previousElementSibling?.classList.contains('cp-bk')), [h2, t]);
+  await page.waitForTimeout(1800); await page.click('.bar .cp-bk'); await page.waitForTimeout(500);
+  check('«السابق» يعيدك إلى المحطة 1', await hitAt() === i2 && !(await tourOf(page)).back, await hitAt());
+  check('بلا تمدد أفقي في الشريط', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  check('بلا أخطاء', !errs.length, errs); await ctx.close(); }
+{ console.log('\n== المحطات (E125): ألعابي');
+  const j = JSON.parse(fs.readFileSync(path.join(siteDir, 'games/data/games.json'))), mine = new Set(j.games.map(x => x.id));
+  const [sid, S] = Object.entries(j.series).find(([, s]) => s.members.filter(x => mine.has(x.id) && (!x.status || x.status === 'released')).length >= 4) || [];
+  if (!S) check('سلسلة فيها أربع من قائمتك', false);
+  else { const inl = S.members.filter(x => mine.has(x.id) && (!x.status || x.status === 'released'));
+    const { ctx, page, errs } = await open('/games/', { seed: { 'gamesg.progress': { games: { [inl[0].id]: { s: 'done' } } }, 'games.here': { k: sid, t: Date.now() } }, calm: true });
+    await page.waitForSelector('#grid > *:not(.load)', { timeout: 20000 }); await page.waitForTimeout(800);
+    const hit = () => page.evaluate(id => +document.querySelector(`#series section.fr[data-k="${id}"] .part.cp-hit`)?.dataset.id || 0, sid);
+    await page.click('#cp'); await page.waitForTimeout(500); await page.waitForTimeout(1800); await page.click('#cp'); await page.waitForTimeout(500); const t = await tourOf(page);
+    check(`${S.name}: الثانية إلى ${inl[2].title}، وكلمتها «بعدها»`, await hit() === inl[2].id && t.cap === 'بعدها' && t.label.startsWith('بعدها، المحطة 3 في ') && t.back?.n === '1', [await hit(), t]);
+    await page.waitForTimeout(1800); await page.click('.bar .cp-bk'); await page.waitForTimeout(500);
+    check('«السابق» إلى الأولى', await hit() === inl[1].id, await hit());
+    check('بلا أخطاء', !errs.length, errs); await ctx.close(); } }
+{ console.log('\n== المحطات (E125): دراماتي (دراماتك الجارية واحدة بعد أخرى)');
+  const A = 't70593', B = 't93405', now = Date.now();
+  const { ctx, page, errs } = await open('/drama/', { seed: { 'filmsg.progress': { films: {}, eps: { [A]: { '1-1': 1, '1-2': 1 }, [B]: { '1-1': 1 } }, lw: { [A]: now - 6e4, [B]: now - 36e5 } }, 'adult.auto': 0 }, calm: true });
+  await page.waitForSelector('#cp:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(800);
+  let t = await tourOf(page); check('البوصلة على آخر دراما شاهدت منها', !t.on && t.label === 'حلقتك التالية في Kingdom: الحلقة 3 من الموسم 1', t);
+  await page.click('#cp'); await page.waitForTimeout(600); t = await tourOf(page);
+  check('الأولى: إلى تذكرتها وإشعار حلقتها، والمحطة 2 الدراما الجارية التي بعدها', await onScreen(page, '#f-' + A, '.bar') && t.label === 'بعده، المحطة 2: Squid Game' && await page.evaluate(() => /^حلقتك التالية: \u2068Kingdom\u2069، الحلقة 3 من الموسم 1/.test(document.querySelector('#toast')?.textContent || '')), [t, await page.evaluate(() => document.querySelector('#toast')?.textContent)]);
+  await page.waitForTimeout(1800); await page.click('#cp'); await page.waitForTimeout(600); t = await tourOf(page);
+  check('الثانية: إليها، وما بعدها «من الأول»', await onScreen(page, '#f-' + B, '.bar') && t.wrap && t.label === 'من الأول: Kingdom' && t.back?.n === '1', t);
+  check('بلا أخطاء', !errs.length, errs); await ctx.close(); }
+{ console.log('\n== المحطات (E125): بوابة عالم الأنمي');
+  const cat = JSON.parse(fs.readFileSync(path.join(siteDir, 'anime/data/catalog.json'))), by = new Map(cat.anime.map(x => [x.id, x]));
+  const w = cat.worlds.find(x => model(x, by).lines[0].ids.length >= 5 && x.id === 5081) || cat.worlds.find(x => model(x, by).lines[0].ids.length >= 5);
+  const M0 = model(w, by).lines[0].ids, a = { [M0[0]]: { s: 'completed', p: 1 }, [M0[2]]: { s: 'completed', p: 1 } };
+  const { ctx, page, errs } = await open('/anime/', { seed: { 'animeg.progress': { v: 1, a }, 'anime.here': { w: w.id, t: Date.now() } }, calm: true });
+  await page.waitForSelector('.cel', { timeout: 20000 }); await page.waitForTimeout(600);
+  const nodeOn = id => page.evaluate(id => { const e = document.querySelector(`#wsheet-body .gn-b[data-id="${id}"]`), r = e?.getBoundingClientRect(); return !!e && r.top >= 0 && r.bottom <= innerHeight; }, id);
+  const nameOf = id => page.evaluate(id => document.querySelector(`#wsheet-body .gn-b[data-id="${id}"] .gn-n`)?.textContent.trim(), id);
+  await page.click('#cp'); await page.waitForFunction(() => document.querySelector('#gcp')?.classList.contains('tour'), null, { timeout: 9000 }).catch(() => {}); await page.waitForTimeout(400);
+  let t = await tourOf(page, '#gcp'); const n3 = await nameOf(M0[3]);
+  check('من الشريط: البوابة تنزل إلى ما فاتك، وهو المحطة الأولى، وبوصلتها على الثانية', await nodeOn(M0[1]) && t.odo === '2' && t.label === `بعده، المحطة 2: ${n3}`, [t, n3]);
+  await page.click('#gcp'); await page.waitForTimeout(600); t = await tourOf(page, '#gcp');
+  check('ضغطة البوابة: إلى ما بعده، و«السابق» في غلافها قبلها', await nodeOn(M0[3]) && t.odo === '3' && t.back?.n === '1' && await page.evaluate(() => document.querySelector('.cp-gw > .cp-bk + #gcp') !== null), t);
+  await page.click('#wsheet .cp-bk'); await page.waitForTimeout(600);
+  check('«السابق» يعيدك إليه', await nodeOn(M0[1]) && !(await tourOf(page, '#gcp')).back);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.click('#cp'); await page.waitForFunction(() => document.querySelector('#gcp')?.classList.contains('tour'), null, { timeout: 9000 }).catch(() => {}); await page.waitForTimeout(400);
+  t = await tourOf(page, '#gcp'); check('أغلقت البوابة وعدت من الشريط: جولة جديدة من الأول', await nodeOn(M0[1]) && t.odo === '2' && !t.back, t);
+  check('بلا أخطاء', !errs.length, errs); await ctx.close(); }
 
 await browser.close(); server.close();
 console.log(fails.length ? `\n✗ ${fails.length} فشل: ${fails.join(' | ')}` : '\n✓ كل فحوص «التالي لك» نجحت');

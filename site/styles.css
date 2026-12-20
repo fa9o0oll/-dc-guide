@@ -116,6 +116,14 @@ main:focus{outline:none}
 .meant-bar{margin:4px var(--pad, 0) 14px;padding:10px 14px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--c1) 45%,transparent);color:var(--dim);font-size:.92rem}
 .meant-bar button,.meant-bar b{display:inline;padding:0 2px;border:0;background:none;color:var(--c1);font:inherit;font-weight:700}
 .meant-bar button{text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* ما يطابق البحث في العوالم الأخرى وأنت في عالم واحد (E125): زر لكل عمل باسم عالمه، وزر يفتح كل العوالم بالبحث نفسه */
+.else-bar{margin:4px var(--pad, 0) 14px;padding:10px 14px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--c1) 45%,transparent);color:var(--dim);font-size:.92rem}
+.else-bar p{margin:0 0 8px}
+.else-go{display:flex;flex-wrap:wrap;gap:8px}
+.else-go button{display:inline-grid;gap:2px;min-height:44px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--c1) 40%,transparent);border-radius:10px;background:color-mix(in srgb,var(--c1) 8%,transparent);color:var(--ink);font:inherit;font-weight:600;text-align:start;cursor:pointer}
+.else-go button small{font-size:.74rem;font-weight:500;color:var(--c1)}
+.else-go .else-all{align-content:center;background:none;color:var(--c1);font-weight:700}
+.else-go button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
 
 /* ---------- افتتاحية العالم: مشهد لا بطاقة */
 /* القسم البعيد عن الشاشة لا يُرسم حتى يقترب (E100): دليل DC كان يقضي ثلثي وقت فتحه في تخطيط أعماله كلها دفعة واحدة.
@@ -417,6 +425,10 @@ textarea{width:100%;min-height:120px;background:rgba(0,0,0,.4);color:#9ff0c0;bor
 .node.skip::before{border-style:dashed;border-color:var(--dim)}
 .dock .cp{border-inline-end:1px solid var(--hair);padding-inline:12px 16px;min-height:50px;color:var(--ink)}
 .dock .cp:focus-visible{outline:2px solid var(--k1);outline-offset:-4px}
+/* «السابق» (E125) بعد البوصلة: الفاصل ينتقل إلى ما بعده، فيبقيان معاً */
+.dock .cp-bk{margin-inline:2px 9px}
+.dock .cp:has(+.cp-bk:not([hidden])){border-inline-end-color:transparent}
+.dock .cp-bk::after{content:"";position:absolute;inset-block:-5px;inset-inline-end:-9px;width:1px;background:var(--hair)}
 @media (max-width:760px){.dock .cp .cp-t{display:none}.dock .cp{padding-inline:9px}}
 :is(.ord,.node .n)[data-nx]::after,.row .what[data-nx]::before{content:attr(data-nx);display:inline-block;padding:1px 9px;border-radius:99px;background:var(--c1);color:#0b0b0b;font-size:.72rem;font-weight:700;line-height:1.6;vertical-align:1px;white-space:nowrap}
 :is(.ord,.node .n)[data-nx]::after{margin-inline-start:8px}

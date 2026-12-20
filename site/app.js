@@ -238,11 +238,20 @@ function worksFor(q) { if (wz?.q === q) return wz; const f = fold(q), all = [...
   return wz = { q, f, ids: new Set(r.hits.map(h => h.id)), meant: r.hits[0] || null }; }
 const meantBar = () => { const q = $('#q').value.trim(), z = q && worksFor(q);
   return z?.ids && z.meant ? `<p class="meant-bar">لا عمل باسم «${esc(q)}». هل تقصد <button data-act="meant" data-q="${esc(z.meant.title)}"><bdi>${esc(z.meant.title)}</bdi></button>؟ وهذه أقرب الأعمال إليه.</p>` : ''; };
+// وما يطابق البحث في العوالم الأخرى وأنت في عالم واحد (E125، صاحب الموقع بحث عن Spider-Man: Beyond the Spider-Verse في عالم مارفل السينمائي
+// فلم يجده، وهو في «عالم سبايدر فيرس»): أوله بأزرار تنقلك إليه في عالمه، وزر يفتح كل العوالم بالبحث نفسه. none: لا شيء هنا يطابقه
+const elseBar = none => { const q = $('#q').value.trim(); if (!q || ui.uni === 'all') return none ? '<p class="empty">لا توجد أعمال تطابق البحث أو التصفية الحالية.</p>' : '';
+  const pre = ui.view === 'timeline' ? 't' : 'c', seen = new Set(), hits = D.placements.filter(p => p.universe !== ui.uni && match(p, true) && !seen.has(p.work) && seen.add(p.work)), u = uniOf(ui.uni);
+  if (!hits.length) return none ? '<p class="empty">لا توجد أعمال تطابق البحث أو التصفية الحالية.</p>' : '';
+  const n = hits.length, go = hits.slice(0, 4).map(p => `<button data-act="goto" data-to="${pre}" data-target="${domId(pre, p)}" data-uni="${p.universe}" data-force="1"><bdi>${esc(titleOf(p))}</bdi><small>${esc(uniOf(p.universe)?.name || '')}</small></button>`).join('');
+  return `<div class="else-bar"><p>${none ? `لا شيء يطابق «${esc(q)}» في ${esc(u?.name || 'هذا العالم')}، ووجدته في عوالم أخرى:` : `وفي عوالم أخرى ما يطابق البحث (${cnt(n, 'work')}):`}</p><div class="else-go">${go}${n > 1 ? '<button class="else-all" data-act="uni" data-uni="all">ابحث في كل العوالم</button>' : ''}</div></div>`; };
 
 // ---------- التصفية
-function visible(p) {
+// تُمرَّر إلى filter مباشرة، فلا وسيط ثانٍ لها (filter يعطي الموضع). وmatch(p, true): في كل العوالم، لما يطابق البحث خارج العالم الذي اخترته
+function visible(p) { return match(p, false); }
+function match(p, any) {
   const w = D.works.get(p.work), q = $('#q').value.trim(), t = $('#fType').value, s = $('#fStatus').value;
-  if (ui.uni !== 'all' && p.universe !== ui.uni) return false;
+  if (!any && ui.uni !== 'all' && p.universe !== ui.uni) return false;
   if (q) { const z = worksFor(q); if (z.ids ? !z.ids.has(w.id) : !lit(w, z.f)) return false; }
   if (t && w.kind !== t && w.medium !== t) return false;
   if (s === 'upcoming') return isSoon(w) || ['episode', 'season', 'announced'].includes(nextInfo(w)?.kind);
@@ -301,8 +310,8 @@ function card(p) {
 }
 function renderCards() {
   const secs = sections();
-  $('#main').innerHTML = secs.length ? meantBar() + pickHTML(0) + secs.map(({ u, all, list }) => `<section class="uni" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)};--n:${list.length}">${uniHead(u, all)}<div class="grid">${list.map(card).join('')}</div></section>`).join('')
-    : '<p class="empty">لا توجد أعمال تطابق البحث أو التصفية الحالية.</p>';
+  $('#main').innerHTML = secs.length ? meantBar() + elseBar() + pickHTML(0) + secs.map(({ u, all, list }) => `<section class="uni" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)};--n:${list.length}">${uniHead(u, all)}<div class="grid">${list.map(card).join('')}</div></section>`).join('')
+    : elseBar(true);
 }
 
 // ---------- الخط الزمني
@@ -325,8 +334,8 @@ const avLine = (p, cls = '') => { const st = avStart(p); return st ? `<div class
 const tlNote = u => u.id === 'arrow' ? '<p class="tl-note">المسلسلات هنا مرتبة حسب سنة بدايتها فقط. المشاهدة الفعلية متداخلة بين مواسمها وحلقاتها. <button data-act="view" data-view="arrow">افتح ترتيب المشاهدة بالحلقات</button></p>' : '';
 function renderTimeline() {
   const secs = sections();
-  $('#main').innerHTML = secs.length ? meantBar() + secs.map(({ u, all, list }) => `<section class="uni tlv" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)};--n:${list.length}">${uniHead(u, all)}${tlNote(u)}<div class="tl">${list.map(node).join('')}</div></section>`).join('')
-    : '<p class="empty">لا توجد أعمال تطابق البحث أو التصفية الحالية.</p>';
+  $('#main').innerHTML = secs.length ? meantBar() + elseBar() + secs.map(({ u, all, list }) => `<section class="uni tlv" id="u-${u.id}" data-uni="${u.id}" style="${themeVars(u.id)};--n:${list.length}">${uniHead(u, all)}${tlNote(u)}<div class="tl">${list.map(node).join('')}</div></section>`).join('')
+    : elseBar(true);
 }
 // تغيير الحالة أو تعليم حلقة يحدّث العناصر المعنية في مكانها: لا إعادة رسم للصفحة ولا إعادة تحميل للصور
 function syncStatus(k) {
@@ -511,17 +520,18 @@ function goTo(view, uni, targetId) {
 // الأساسي فأول اختياري، فإن انتهى ما عُرض فأول قادم. وزر «تجاوز» على التالي نفسه في الخط الزمني (وعلى ما تجاوزته ليعود)، وفي البطاقات كما كان
 const NX = { watching: 'تشاهده الآن', next: 'التالي لك', gap: 'فاتك', start: 'ابدأ هنا', extra: 'التالي (اختياري)', first: 'لم تشاهده بعد', soon: 'أكملت ما عُرض', done: 'أكملت هذا العالم' };
 const optional = p => /اختياري/.test(p.label || ''), minor = p => optional(p) || /بديل/.test(p.label || '');
-const unseen = p => !['watched', 'skip'].includes(statusOf(p));
+// vs (E125): محطات جولة البوصلة (مفاتيح sKey) تُحسب كأنها شوهدت، فيكون التالي ما بعدها
+const unseen = (p, vs) => !['watched', 'skip'].includes(statusOf(p)) && !vs?.has(sKey(p));
 // steps: [{ p, opt, minor }] بترتيب القصة. serial: للقصة تسلسل (فيكون «ابدأ هنا» و«فاتك»)، وإلا فهي مجموعة بترتيب صدورها
-function nextOf(steps, serial = true) {
+function nextOf(steps, serial = true, vs = null) {
   const rel = steps.filter(x => !isSoon(D.works.get(x.p.work))), done = rel.filter(x => statusOf(x.p) === 'watched').length, base = { done, total: rel.length };
-  const started = done > 0 || rel.some(x => ['skip', 'watching'].includes(statusOf(x.p))), main = rel.filter(x => !x.minor), i = main.findIndex(x => unseen(x.p));
+  const started = done > 0 || rel.some(x => ['skip', 'watching'].includes(statusOf(x.p))), main = rel.filter(x => !x.minor), i = main.findIndex(x => unseen(x.p, vs));
   if (i >= 0) { const x = main[i], ahead = main.slice(i + 1).some(y => ['watched', 'watching'].includes(statusOf(y.p)));
     return { ...base, x, started, how: statusOf(x.p) === 'watching' ? 'watching' : !serial ? 'first' : !started ? 'start' : ahead ? 'gap' : 'next' }; }
-  const ex = rel.find(x => x.opt && unseen(x.p)); if (ex) return { ...base, x: ex, started, how: 'extra' };
-  const soon = steps.find(x => isSoon(D.works.get(x.p.work))); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
+  const ex = rel.find(x => x.opt && unseen(x.p, vs)); if (ex) return { ...base, x: ex, started, how: 'extra' };
+  const soon = steps.find(x => isSoon(D.works.get(x.p.work)) && !vs?.has(sKey(x.p))); return { ...base, x: soon || null, started, how: soon ? 'soon' : 'done' };
 }
-const nextIn = uid => nextOf(D.placements.filter(p => p.universe === uid).sort((a, b) => a.position - b.position).map(p => ({ p, opt: optional(p), minor: minor(p) })), !!uniOf(uid)?.serial);
+const nextIn = (uid, vs = null) => nextOf(D.placements.filter(p => p.universe === uid).sort((a, b) => a.position - b.position).map(p => ({ p, opt: optional(p), minor: minor(p) })), !!uniOf(uid)?.serial, vs);
 // رحلتك الحالية: آخر عالم متسلسل علّمت فيه شيئاً (هذا الجهاز يحفظه، وطوابع المزامنة تأتي بما علّمته على غيره)، ما دام فيه ما يليك
 const HERE = KEY + '.here';
 let SER = null;
@@ -536,31 +546,32 @@ function journey() {
 let aimU = '';
 const atTop = () => scrollY < ($('#main')?.offsetTop || 0) + innerHeight * .35;
 const capOf = (how, whole) => how === 'done' ? `أكملت ${whole}` : NX[how];
-function aim() {
-  if (ui.view === 'arrow') return G.order?.kind === 'paths' ? aimPath() : aimSteps();
-  const su = uniOf(sceneUni), uid = ui.uni !== 'all' ? ui.uni : (!atTop() && su?.serial ? sceneUni : '') || journey() || sceneUni || D.universes[0]?.id, u = uniOf(uid);
-  aimU = uid; if (!u) return null;
-  const n = nextIn(uid), p = n.x?.p, pre = ui.view === 'timeline' ? 't' : 'c', title = p ? titleOf(p) : u.name;
-  return { how: n.how, k1: THEMES[uid]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا العالم'), title, n,
+// vs وbase (E125): ما تشير إليه البوصلة لو شوهدت محطات جولتها، في عالم الأول نفسه. ctx سياق الجولة: العالم وطريقة العرض، وkey هوية المحطة
+function aim(vs = null, base = null) {
+  if (ui.view === 'arrow') return G.order?.kind === 'paths' ? aimPath(vs) : aimSteps(vs);
+  const su = uniOf(sceneUni), uid = base?.uid || (ui.uni !== 'all' ? ui.uni : (!atTop() && su?.serial ? sceneUni : '') || journey() || sceneUni || D.universes[0]?.id), u = uniOf(uid);
+  if (!base) aimU = uid; if (!u) return null;
+  const n = nextIn(uid, vs), p = n.x?.p, pre = ui.view === 'timeline' ? 't' : 'c', title = p ? titleOf(p) : u.name;
+  return { how: n.how, k1: THEMES[uid]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا العالم'), title, n, uid, ctx: `u|${uid}|${pre}`, key: p ? sKey(p) : '', where: `في ${u.name}`,
     label: n.how === 'done' ? `أكملت كل ما عُرض من ${u.name}` : n.how === 'soon' ? `أكملت ما عُرض من ${u.name}. القادم: ${title}` : `${NX[n.how]} في ${u.name}: ${title}`,
     el: p ? () => document.getElementById(domId(pre, p)) : null, sec: () => document.getElementById('u-' + uid) };
 }
-function aimSteps() { const a = D.arrow, k1 = THEMES.arrow?.c1, sec = () => $('#main section.uni'), name = G.order.here; if (!a) return null;
+function aimSteps(vs = null) { const a = D.arrow, k1 = THEMES.arrow?.c1, sec = () => $('#main section.uni'), name = G.order.here; if (!a) return null;
   // كل سطر بترتيبه (كتلة حلقات أو جزء من تقاطع) وما شاهدت منه: التالي أول سطر لم تكمله (بدأته: «تشاهده الآن»، وشاهدت مما بعده: «فاتك»).
   // ومسلسل علّمته «تجاوز» في بطاقته تُتخطى أسطره كلها
   const pass = (w, se) => store.works[w] === 'skip' || store.works[`${w}#${se}`] === 'skip';
   const rows = a.steps.flatMap(s => s.kind === 'crossover' ? s.parts.map((q, i) => ({ s, i, n: epDone(q.work, q.season, q.episode) ? 1 : 0, of: 1, show: q.show, pass: pass(q.work, q.season) }))
     : s.blocks.map((b, i) => ({ s, i, n: rangeDone(b), of: b.count, show: b.show, pass: pass(b.work, b.season) })));
-  const i = rows.findIndex(r => r.n < r.of && !r.pass), hit = rows[i], done = avDone(), p = a.totalEpisodes ? done / a.totalEpisodes : 0;
+  const rk = r => `${r.s.id}:${r.i}`, i = rows.findIndex(r => r.n < r.of && !r.pass && !vs?.has(rk(r))), hit = rows[i], done = avDone(), p = a.totalEpisodes ? done / a.totalEpisodes : 0;
   if (!hit) return { how: 'done', k1, p, cap: 'أكملت الترتيب', title: name, label: `أكملت ${name}`, el: null, sec };
   const how = !done ? 'start' : hit.n ? 'watching' : rows.slice(i + 1).some(r => r.n > 0) ? 'gap' : 'next', title = `الخطوة ${hit.s.n}: ${hit.show}`;
-  return { how, k1, p, cap: NX[how], title, label: `${NX[how]} في ${name}: ${title}`, el: () => $$('.row', document.getElementById(hit.s.id))[hit.i], sec };
+  return { how, k1, p, cap: NX[how], title, label: `${NX[how]} في ${name}: ${title}`, ctx: 'arrow', key: rk(hit), where: `في ${name}`, el: () => $$('.row', document.getElementById(hit.s.id))[hit.i], sec };
 }
-function aimPath() { const o = D.order; if (!o?.paths?.length) return null; const cur = o.paths.find(x => x.id === ui.path) || o.paths[0];
+function aimPath(vs = null) { const o = D.order; if (!o?.paths?.length) return null; const cur = o.paths.find(x => x.id === ui.path) || o.paths[0];
   const at = st => D.placements.find(p => p.work === st.work && (p.season ?? null) === (st.season ?? null));
-  const steps = cur.steps.map((st, i) => ({ p: at(st), i, opt: !!st.optional, minor: !!st.optional })).filter(x => x.p), n = nextOf(steps), p = n.x?.p;
+  const steps = cur.steps.map((st, i) => ({ p: at(st), i, opt: !!st.optional, minor: !!st.optional })).filter(x => x.p), n = nextOf(steps, true, vs), p = n.x?.p;
   const title = p ? `الخطوة ${n.x.i + 1}: ${titleOf(p)}` : cur.name;
-  return { how: n.how, k1: THEMES[steps[0]?.p.universe]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا المسار'), title, n,
+  return { how: n.how, k1: THEMES[steps[0]?.p.universe]?.c1, p: n.total ? n.done / n.total : 0, cap: capOf(n.how, 'هذا المسار'), title, n, ctx: 'path|' + cur.id, key: p ? sKey(p) : '', where: `في مسار «${cur.name}»`,
     label: n.how === 'done' ? `أكملت كل ما عُرض من مسار «${cur.name}»` : `${n.how === 'soon' ? 'أكملت ما عُرض. القادم' : NX[n.how]} في مسار «${cur.name}»: ${title}`,
     el: p ? () => document.getElementById(domId('t', p)) : null, sec: () => $('#main section.uni') };
 }
@@ -575,14 +586,18 @@ function markNext(a) {
     const n = uid === aimU ? a.n : nextIn(uid); if (!n?.x || n.how === 'soon' || (!n.started && uid !== aimU)) continue;
     const el = document.getElementById(domId(pre, n.x.p)); if (el) tag(el, n.how, lab); }
 }
-const CP = compass($('#cp'), { inset: () => $('#stick').getBoundingClientRect().bottom });
-function nx() { if (!D.universes.length) return; const a = aim(); markNext(a); CP.set(a); }
+// المحطات (E125): «السابق» بعد البوصلة، فظهوره يضيّق شريط العوالم ولا يزيح القرص
+const CP = compass($('#cp'), { inset: () => $('#stick').getBoundingClientRect().bottom, back: () => CP.go(goBack), bk: 'after', redo: () => nx() });
+function nx() { if (!D.universes.length) return; markNext(CP.show(aim)); }
 { let top = null; addEventListener('scroll', () => { if (!D.universes.length || ui.view === 'arrow' || ui.uni !== 'all') return; const t = atTop(); if (t !== top) { top = t; nx(); } }, { passive: true }); }
+// الضغط: محطة في الجولة، فتنتقل البوصلة إلى ما بعدها وأنت في الطريق إليها (E125)
 async function goNext() {
   if (ui.sheet) closeSheet();
   const a = CP.cur; if (!a) return;
   if (!a.el) { toast(a.label); return; }
-  CP.spin();
+  if (!CP.step(a)) CP.spin(); nx(); await reach(a); }
+async function goBack() { if (ui.sheet) closeSheet(); const s = CP.prev(); if (!s) return; nx(); await reach(s); }
+async function reach(a) {
   let el = a.el();
   // ما أخفته التصفية أو البحث يعود بإزالتهما (كما يفعل «البطاقة» و«الخط الزمني» في الفهرس)
   if (!el && ui.view !== 'arrow') { $('#q').value = ''; $('#fType').value = ''; $('#fStatus').value = ''; render(); el = a.el(); }
@@ -1018,7 +1033,7 @@ document.addEventListener('click', ev => {
     case 'avblock': { let all = true; for (let e = +d.from; e <= +d.to; e++) all &&= epDone(id, season, e); for (let e = +d.from; e <= +d.to; e++) setEp(id, season, e, !all); touched(id); save(); avRefresh(b.closest('.step')); stats(); break; }
     case 'avgo': { if (ui.sheet) closeSheet(); ui.view = 'arrow'; render(); const t = document.getElementById(d.step); if (t) { t.scrollIntoView({ block: 'start', behavior: 'instant' }); flash(t); } break; }
     case 'jump': openJump(); break;
-    case 'next': goNext(); break;   // «التالي لك» (E115)
+    case 'next': CP.go(goNext); break;   // «التالي لك» (E115، ومحطاتها E125)
     case 'backup': openBackup(); break;
     case 'bkcopy': navigator.clipboard?.writeText($('#bk').value).then(() => toast('تم النسخ'), () => { $('#bk').select(); toast('حدّد النص وانسخه يدوياً'); }); break;
     case 'bkimport': importCode(); break;

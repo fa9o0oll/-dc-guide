@@ -177,7 +177,7 @@ document.body.insertAdjacentHTML('beforeend', `${SPRITE}
   <p><button class="syncb" data-sync-open><span data-sync-label></span></button></p></footer>
 <dialog id="addd" aria-labelledby="add-h"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><div class="scroll" id="add-body"></div></dialog>
 <dialog id="sheet" aria-label="بطاقة العمل"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><button class="close sback" data-act="back" aria-label="رجوع إلى البطاقة السابقة" hidden>${ic('back')}</button><div class="scroll" id="sheet-body"></div></dialog>
-<dialog id="wsheet" aria-label="السلسلة"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><button class="cp-gate" id="gcp" data-act="gcp" hidden></button><div class="scroll" id="wsheet-body"></div></dialog>
+<dialog id="wsheet" aria-label="السلسلة"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><span class="cp-gw"><button class="cp-gate" id="gcp" data-act="gcp" hidden></button></span><div class="scroll" id="wsheet-body"></div></dialog>
 <dialog id="imp" aria-labelledby="imp-h"><button class="close" data-act="close" aria-label="إغلاق">${ic('x')}</button><div class="scroll" id="imp-body"></div></dialog>
 <div class="toast" id="toast" role="status"></div>`);
 portalBack('anime');
@@ -878,16 +878,22 @@ const CP = compass($('#cp'), { inset: () => $('.bar').getBoundingClientRect().bo
 function cpMain() { if (!D.worlds?.length) return CP.set(null); const w = curWorld(); if (!w) return CP.set(null);
   const nx = nextOf(w, D.by, me), a = D.by.get(nx.id), { all, done } = wnow(w), t = title(a);
   CP.set({ how: nx.how, k1: themeOf(w, D.by, D.genres).c1, p: all.length ? done / all.length : 0, cap: CPHOW[nx.how], title: t, label: wname(w) === t ? `${CPHOW[nx.how]}: ${t}` : `${CPHOW[nx.how]} في ${wname(w)}: ${t}`, el: null, dir: 'fwd', wid: w.id }); }
-const GCP = compass($('#gcp'), { scroller: $('#wsheet-body'), inset: () => 64 });
-function cpGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet').open) return GCP.set(null); const nx = nextOf(w, D.by, me); if (!nx) return GCP.set(null);
+// بوصلة البوابة ومحطاتها (E125): «السابق» قبلها في غلافها (.cp-gw المثبّت من جهة اليسار)، فظهوره لا يزيح القرص
+const GCP = compass($('#gcp'), { scroller: $('#wsheet-body'), inset: () => 64, back: () => GCP.go(gcpBack), bk: 'before', redo: () => cpGate() });
+const gnode = id => $(`#wsheet-body .gn-b[data-id="${id}"]`)?.closest('.gn') || null;
+function cpGate() { const w = D.wby.get(wopen); if (!w || !GM || !$('#wsheet').open) return GCP.set(null);
   const { all, done } = wnow(w), p = all.length ? done / all.length : 0;
-  if (nx.how === 'done') return GCP.set({ how: 'done', k1: 'var(--c1)', p: 1, cap: CPHOW.done, title: '', label: 'أكملت كل ما عُرض من هذا العالم', el: null });
-  const t = title(D.by.get(nx.id));
-  GCP.set({ how: nx.how, k1: 'var(--c1)', p, cap: CPHOW[nx.how], title: t, label: `${CPHOW[nx.how]}: ${t}`, el: () => $('#wsheet-body .gn.here'), sec: () => $('#gw-line') }); }
-// إلى «أنت هنا»: وإن أخفاه دليل الخطوط (خط واحد ظاهر) عادت الخطوط كلها
-async function gateGo() { const a = GCP.cur; if (!a?.el || !GM) return; let el = a.el();
+  GCP.show(vs => { const nx = nextOf(w, D.by, me, vs); if (!nx) return null;
+    if (nx.how === 'done') return { how: 'done', k1: 'var(--c1)', p: 1, cap: CPHOW.done, title: '', label: 'أكملت كل ما عُرض من هذا العالم', el: null, ctx: 'w' + w.id, key: '' };
+    const t = title(D.by.get(nx.id));
+    return { how: nx.how, k1: 'var(--c1)', p, cap: CPHOW[nx.how], title: t, label: `${CPHOW[nx.how]}: ${t}`, el: () => gnode(nx.id), sec: () => $('#gw-line'), ctx: 'w' + w.id, key: nx.id }; }); }
+// الضغط محطة في جولة البوابة: تنتقل إلى ما بعدها وأنت في الطريق، و«السابق» يعيدك إلى ما قبلها
+async function gcpNext() { const a = GCP.cur; if (!a?.el || !GM) return; if (!GCP.step(a)) GCP.spin(); cpGate(); await gateGo(a); }
+async function gcpBack() { const s = GCP.prev(); if (!s || !GM) return; cpGate(); await gateGo(s); }
+// إلى ما تشير إليه: وإن أخفاه دليل الخطوط (خط واحد ظاهر) عادت الخطوط كلها
+async function gateGo(a) { if (!a?.el || !GM) return; let el = a.el();
   if (!el) { const w = D.wby.get(wopen), sec = $('#gw-line'); GM.setView('line', -1); if (w && sec) sec.outerHTML = GM.timelineHTML(w); el = a.el(); }
-  if (!el) return; GCP.spin(); await land(el, { scroller: $('#wsheet-body'), reduce: calm, bg: getComputedStyle($('#wsheet')).getPropertyValue('--bg').trim() });
+  if (!el) return; await land(el, { scroller: $('#wsheet-body'), reduce: calm, bg: getComputedStyle($('#wsheet')).getPropertyValue('--bg').trim() });
   el.classList.remove('cp-hit'); void el.offsetWidth; el.classList.add('cp-hit'); setTimeout(() => el.classList.remove('cp-hit'), 1800); }
 
 // ---------- «قائمتي وحساباتي»: الاستيراد من ملف MyAnimeList، والربط بـSIMKL، ونسخة احتياطية
@@ -991,8 +997,8 @@ document.addEventListener('click', async e => { const t = e.target.closest('[dat
     case 'world': if ($('#sheet').open && $('#wsheet').open && wopen === +d.w) shutCards($('#sheet')); else { stash(); openWorld(+d.w, true, t.closest('.wc') || t); } break;   // سلسلته هي المفتوحة تحته: إغلاق البطاقة يكشفها
     case 'gw-order': case 'gw-line': { const w = D.wby.get(wopen), sec = $('#gw-line'); if (!w || !GM || !sec) break; if (d.act === 'gw-order') GM.setView('order', d.o); else GM.setView('line', +d.l);
       const y = $('#wsheet-body').scrollTop; sec.outerHTML = GM.timelineHTML(w); $('#wsheet-body').scrollTop = y; cpGate(); break; }
-    case 'cp': { const a = CP.cur; if (!a?.wid) break; CP.spin(); openWorld(a.wid, true, t, () => setTimeout(gateGo, calm ? 0 : 650)); break; }   // «التالي لك» (E115)
-    case 'gcp': gateGo(); break;
+    case 'cp': { const a = CP.cur; if (!a?.wid) break; CP.spin(); openWorld(a.wid, true, t, () => setTimeout(() => { GCP.end(); cpGate(); GCP.go(gcpNext); }, calm ? 0 : 650)); break; }   // «التالي لك» (E115): أول محطة في البوابة (E125)
+    case 'gcp': GCP.go(gcpNext); break;
     case 'close': shutCards(t.closest('dialog')); break;
     case 'back': history.back(); break;   // البطاقة السابقة (E77)
     case 'import': openImport(); break;
@@ -1029,7 +1035,7 @@ document.addEventListener('dragleave', e => e.target.closest?.('#drop')?.classLi
 document.addEventListener('drop', e => { const z = e.target.closest?.('#drop'); if (z) { e.preventDefault(); z.classList.remove('over'); readFile(e.dataTransfer.files[0]); } });
 // الرجوع (زر المتصفح أو إيماءة الجوال) يغلق النافذة المفتوحة، وEsc مثله. والبطاقة المفتوحة من بطاقة يرجع منها إلى التي قبلها (E77)، و× يغلقها كلها
 for (const d of $$('dialog')) { d.addEventListener('cancel', e => { e.preventDefault(); shut(d); });
-  d.addEventListener('close', () => { if (d.open) return; if (d.id === 'sheet') { open = 0; pkOpen = 0; } if (d.id === 'wsheet') { wopen = 0; d.classList.remove('in'); } if (d.id === 'imp') IMP.acc = null; });   // ما أُغلق وأُعيد فتحه في اللحظة نفسها مفتوح
+  d.addEventListener('close', () => { if (d.open) return; if (d.id === 'sheet') { open = 0; pkOpen = 0; } if (d.id === 'wsheet') { wopen = 0; d.classList.remove('in'); GCP.end(); } if (d.id === 'imp') IMP.acc = null; });   // ما أُغلق وأُعيد فتحه في اللحظة نفسها مفتوح
   d.addEventListener('click', e => { if (e.target === d) shutCards(d); }); }
 addEventListener('popstate', () => { if (shutAll) { shutAll = false; return shut($('#sheet')); }   // × من بطاقة فوق بطاقات: وصل إلى أولها، فتُغلق
   apply(at()); if (leaving && !history.state?.p) { const f = leaving; leaving = null; f(); } });
