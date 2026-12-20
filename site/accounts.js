@@ -14,13 +14,20 @@ const jget = (k, d) => { try { return JSON.parse(ls.get(k)) ?? d; } catch { retu
 let cx = null, timer = 0, busy = false, again = false, last = 0, tried = 0, acted = Date.now(), looked = 0, looking = false, dirty = 0, more = 0, follow = 0;
 const saved = jget(ON, null), state = { links: saved?.links || null, err: '', pass: false, busy: false, lb: null };
 export const accPass = () => { for (const k of PASSES) { const v = ls.get(k); if (v) return v; } return ''; };
-export const accSetPass = pw => { ls.set('animeg.pass', pw); state.pass = false; };
+// كلمة السر بلوحة مفاتيح عربية (E125: صاحب الموقع كتبها والكيبورد على العربي، فصار كل طلب «تعذّر الاتصال بالخادم»، لأن الحروف
+// العربية لا تمرّ في ترويسة الطلب x-pass): لا تُحفظ ولا تُرسل، ويُنبَّه في الحقل نفسه وهو يكتب فلا يُرسل النموذج حتى تُكتب بحروف لاتينية.
+// وما حُفظ منها قبلُ يُمحى عند أول طلب وتُطلب من جديد
+const NONLAT = /[^\x00-\xff]/;
+export const LAYOUT = 'لوحة المفاتيح على العربية: بدّلها إلى الإنجليزية (Alt+Shift) واكتب كلمة السر من جديد.';
+document.addEventListener('input', e => { const i = e.target; if (i?.type !== 'password') return; const bad = NONLAT.test(i.value); if (bad === !!i.validationMessage) return; i.setCustomValidity(bad ? LAYOUT : ''); if (bad) i.reportValidity(); }, true);
+export const accSetPass = pw => { if (NONLAT.test(pw)) { state.pass = true; return false; } ls.set('animeg.pass', pw); state.pass = false; return true; };
 export const accState = () => ({ ...state, pending: Object.keys(jget(Q, {})[cx?.guide] || {}).length });
 // الخدمات التي تخص هذه البوابة وحدها (svcs): «أنمياتي» لا تطلب الخادم لأن Letterboxd مربوط، ولا الأفلام لأن MAL مربوط
 const anyOn = () => !!state.links && (cx?.svcs || Object.keys(state.links)).some(k => state.links[k]?.on || state.links[k]?.dead);
 const tell = () => cx?.onState?.(accState());
 // keep: الطلب يكمل ولو غادرت الصفحة (keepalive، وحدّه 64 كيلوبايت، فلا يُطلب لجسم أكبر)
-async function call(path, body, keep = false) { const pass = accPass(); if (!pass) { state.pass = true; tell(); throw Object.assign(new Error('اكتب كلمة سر الموقع أولاً.'), { pass: true }); }
+async function call(path, body, keep = false) { let pass = accPass(); if (NONLAT.test(pass)) { for (const k of PASSES) if (NONLAT.test(ls.get(k) || '')) ls.del(k); pass = accPass(); }
+  if (!pass) { state.pass = true; tell(); throw Object.assign(new Error('اكتب كلمة سر الموقع أولاً.'), { pass: true }); }
   const text = body ? JSON.stringify(body) : undefined;
   let r; try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'x-pass': pass, ...(body ? { 'content-type': 'application/json' } : {}) }, body: text, ...(keep && text.length < 48e3 ? { keepalive: true } : {}) }); }
   catch { throw Object.assign(new Error('تعذّر الاتصال بالخادم.'), { net: true }); }

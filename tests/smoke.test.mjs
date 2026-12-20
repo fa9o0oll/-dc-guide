@@ -318,6 +318,9 @@ for (const [name, width, height, mobile] of [['desktop', 1440, 900, false], ['fo
       if (path === '/films/sent') { for (const id of b.ids) KNOWN.add(id); return J({ known: KNOWN.size, wl: 0 }); } return J({}); });
     await tap('.top [data-act=acct]'); await page.waitForSelector('#lbx[open] .lbx-pass');
     check('الأفلام: زر Letterboxd في الرأس يفتح نافذته، وبلا كلمة سر في المتصفح تُطلب أولاً', await page.locator('#lbx .lbx-pass input[type=password]').count() === 1);
+    // كلمة السر بلوحة مفاتيح عربية (E125): ينبّه الحقل ولا يُرسل النموذج، ولا تُحفظ
+    await page.fill('#lbx .lbx-pass input', 'زي-ثب'); await page.press('#lbx .lbx-pass input', 'Enter'); await page.waitForTimeout(300);
+    check('كلمة السر بحروف عربية: الحقل يقول إن لوحة المفاتيح على العربية، ولا تُرسل ولا تُحفظ', /لوحة المفاتيح على العربية/.test(await page.$eval('#lbx .lbx-pass input', i => i.validationMessage)) && await page.locator('#lbx .lbx-pass').count() === 1 && await page.evaluate(() => !localStorage.getItem('animeg.pass')));
     await page.fill('#lbx .lbx-pass input', 'pw-lb'); await page.press('#lbx .lbx-pass input', 'Enter'); await page.waitForSelector('#lbx .lbx-link');
     await page.fill('#lbx .lbx-link input', 'https://letterboxd.com/fa9o0oll/'); await page.press('#lbx .lbx-link input', 'Enter'); await page.waitForSelector('#lbx .lbx-on');
     await page.waitForFunction(id => JSON.parse(localStorage.getItem('filmsg.progress') || '{"films":{}}').films[id] === 'watched', NEWW.id, { timeout: 8000 }).catch(() => {});
