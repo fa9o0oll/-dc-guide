@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-20T09:28:14.497Z",
+ "generatedAt": "2026-12-20T11:20:55.537Z",
  "counts": {
   "works": 1530,
   "withEntry": 954,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 71,
   "infoEntries": 1197,
-  "bytes": 514623,
-  "seconds": 38
+  "bytes": 514355,
+  "seconds": 37
  },
  "missing": [
   {
@@ -12712,8 +12712,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: Legacy",
+    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -17164,8 +17164,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
