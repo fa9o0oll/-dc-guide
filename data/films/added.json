@@ -7389,5 +7389,61 @@
   "title": "The Upside",
   "year": 2019,
   "at": "2026-12-17T17:08:41.424Z"
+ },
+ {
+  "tmdb": 209112,
+  "kind": "movie",
+  "title": "Batman v Superman: Dawn of Justice",
+  "year": 2016,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
+ },
+ {
+  "tmdb": 464052,
+  "kind": "movie",
+  "title": "Wonder Woman 1984",
+  "year": 2020,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
+ },
+ {
+  "tmdb": 791373,
+  "kind": "movie",
+  "title": "Zack Snyder's Justice League",
+  "year": 2021,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
+ },
+ {
+  "tmdb": 949838,
+  "kind": "movie",
+  "title": "72 HOURS",
+  "year": 2026,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
+ },
+ {
+  "tmdb": 1439930,
+  "kind": "movie",
+  "title": "The Punisher: One Last Kill",
+  "year": 2026,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
+ },
+ {
+  "tmdb": 1003596,
+  "kind": "movie",
+  "title": "Avengers: Doomsday",
+  "year": 2026,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
+ },
+ {
+  "tmdb": 495764,
+  "kind": "movie",
+  "title": "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+  "year": 2020,
+  "at": "2026-12-20T05:12:51.467Z",
+  "from": "letterboxd"
  }
 ]
