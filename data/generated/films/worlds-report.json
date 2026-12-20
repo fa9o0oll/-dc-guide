@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-20T05:21:54.249Z",
+ "generatedAt": "2026-12-20T09:28:14.497Z",
  "counts": {
   "works": 1530,
   "withEntry": 954,
@@ -17,8 +17,8 @@
   "chronoMissed": 27,
   "chronoAuto": 71,
   "infoEntries": 1197,
-  "bytes": 514625,
-  "seconds": 24
+  "bytes": 514623,
+  "seconds": 38
  },
  "missing": [
   {
@@ -11978,7 +11978,7 @@
    "k": "m454626",
    "t": "Sonic the Hedgehog",
    "col": "Sonic the Hedgehog",
-   "world": "Sonic triple trouble",
+   "world": "Sonic the Hedgehog",
    "extra": [
     "t44 Adventures of Sonic the Hedgehog",
     "t2404 Sonic the Hedgehog",
@@ -12712,8 +12712,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: Defenders of the Realm",
+    "sibling:Mortal Kombat: Legacy",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -14041,8 +14041,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -20593,19 +20593,19 @@
    ]
   },
   {
-   "g": "Q2158362",
-   "name": "Superman in film",
+   "g": "Q2307877",
+   "name": "Spider-Man in film",
    "why": "catalog",
-   "size": 32,
+   "size": 14,
    "types": [
     "portrayal of subject on film"
    ]
   },
   {
-   "g": "Q2307877",
-   "name": "Spider-Man in film",
+   "g": "Q2158362",
+   "name": "Superman in film",
    "why": "catalog",
-   "size": 14,
+   "size": 32,
    "types": [
     "portrayal of subject on film"
    ]
