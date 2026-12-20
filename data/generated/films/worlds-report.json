@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-20T02:39:19.754Z",
+ "generatedAt": "2026-12-20T05:21:54.249Z",
  "counts": {
-  "works": 1523,
-  "withEntry": 948,
-  "inWorld": 619,
+  "works": 1530,
+  "withEntry": 954,
+  "inWorld": 625,
   "worlds": 325,
   "chains": 130,
-  "withRelated": 568,
-  "missing": 168,
-  "uncurated": 377,
+  "withRelated": 569,
+  "missing": 171,
+  "uncurated": 383,
   "curatedGaps": 13,
-  "collectionGaps": 102,
+  "collectionGaps": 104,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 71,
-  "infoEntries": 1203,
-  "bytes": 515052,
-  "seconds": 719
+  "infoEntries": 1197,
+  "bytes": 514625,
+  "seconds": 24
  },
  "missing": [
   {
@@ -6549,6 +6549,98 @@
      ]
     }
    ]
+  },
+  {
+   "k": "m791373",
+   "t": "Zack Snyder's Justice League",
+   "y": 2021,
+   "worlds": [
+    {
+     "name": "DC Extended Universe",
+     "kind": "franchise",
+     "size": 17,
+     "order": [
+      "Man of Steel",
+      "Batman v Superman: Dawn of Justice",
+      "Suicide Squad",
+      "Wonder Woman",
+      "Justice League",
+      "Aquaman",
+      "Shazam!",
+      "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+      "Wonder Woman 1984",
+      "The Suicide Squad",
+      "Black Adam",
+      "Shazam! Fury of the Gods",
+      "The Flash",
+      "Blue Beetle",
+      "Aquaman and the Lost Kingdom",
+      "Zack Snyder's Justice League",
+      "Peacemaker"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "m1439930",
+   "t": "The Punisher: One Last Kill",
+   "y": 2026,
+   "worlds": [
+    {
+     "name": "Marvel Studios Special Presentations",
+     "kind": "series",
+     "size": 3,
+     "order": [
+      "Werewolf by Night",
+      "The Guardians of the Galaxy Holiday Special",
+      "The Punisher: One Last Kill"
+     ]
+    },
+    {
+     "name": "Marvel Cinematic Universe Phase Six",
+     "kind": "franchise",
+     "size": 6,
+     "order": [
+      "The Fantastic 4: First Steps",
+      "The Punisher: One Last Kill",
+      "Spider-Man: Brand New Day",
+      "VisionQuest",
+      "Avengers: Doomsday",
+      "Avengers: Secret Wars"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "m495764",
+   "t": "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+   "y": 2020,
+   "worlds": [
+    {
+     "name": "DC Extended Universe",
+     "kind": "franchise",
+     "size": 17,
+     "order": [
+      "Man of Steel",
+      "Batman v Superman: Dawn of Justice",
+      "Suicide Squad",
+      "Wonder Woman",
+      "Justice League",
+      "Aquaman",
+      "Shazam!",
+      "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+      "Wonder Woman 1984",
+      "The Suicide Squad",
+      "Black Adam",
+      "Shazam! Fury of the Gods",
+      "The Flash",
+      "Blue Beetle",
+      "Aquaman and the Lost Kingdom",
+      "Zack Snyder's Justice League",
+      "Peacemaker"
+     ]
+    }
+   ]
   }
  ],
  "uncurated": [
@@ -9190,6 +9282,48 @@
    "y": 2022,
    "via": "collection",
    "name": "Knives Out"
+  },
+  {
+   "k": "m209112",
+   "t": "Batman v Superman: Dawn of Justice",
+   "y": 2016,
+   "via": "collection",
+   "name": "Man of Steel"
+  },
+  {
+   "k": "m464052",
+   "t": "Wonder Woman 1984",
+   "y": 2020,
+   "via": "collection",
+   "name": "Wonder Woman"
+  },
+  {
+   "k": "m791373",
+   "t": "Zack Snyder's Justice League",
+   "y": 2021,
+   "via": "world",
+   "name": "DC Extended Universe"
+  },
+  {
+   "k": "m1439930",
+   "t": "The Punisher: One Last Kill",
+   "y": 2026,
+   "via": "world",
+   "name": "Marvel Studios Special Presentations"
+  },
+  {
+   "k": "m1003596",
+   "t": "Avengers: Doomsday",
+   "y": 2026,
+   "via": "collection",
+   "name": "The Avengers"
+  },
+  {
+   "k": "m495764",
+   "t": "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+   "y": 2020,
+   "via": "world",
+   "name": "DC Extended Universe"
   }
  ],
  "chronoAudit": {
@@ -12425,6 +12559,54 @@
     "t202411 Monarch: Legacy of Monsters"
    ],
    "lack": []
+  },
+  {
+   "k": "m209112",
+   "t": "Batman v Superman: Dawn of Justice",
+   "col": "Man of Steel",
+   "world": "DC Extended Universe",
+   "extra": [
+    "m297761 Suicide Squad",
+    "m297762 Wonder Woman",
+    "m141052 Justice League",
+    "m297802 Aquaman",
+    "m287947 Shazam!",
+    "m495764 Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+    "m464052 Wonder Woman 1984",
+    "m436969 The Suicide Squad",
+    "m436270 Black Adam",
+    "m594767 Shazam! Fury of the Gods",
+    "m298618 The Flash",
+    "m565770 Blue Beetle",
+    "m572802 Aquaman and the Lost Kingdom",
+    "m791373 Zack Snyder's Justice League",
+    "t110492 Peacemaker"
+   ],
+   "lack": []
+  },
+  {
+   "k": "m464052",
+   "t": "Wonder Woman 1984",
+   "col": "Wonder Woman",
+   "world": "DC Extended Universe",
+   "extra": [
+    "m49521 Man of Steel",
+    "m209112 Batman v Superman: Dawn of Justice",
+    "m297761 Suicide Squad",
+    "m141052 Justice League",
+    "m297802 Aquaman",
+    "m287947 Shazam!",
+    "m495764 Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+    "m436969 The Suicide Squad",
+    "m436270 Black Adam",
+    "m594767 Shazam! Fury of the Gods",
+    "m298618 The Flash",
+    "m565770 Blue Beetle",
+    "m572802 Aquaman and the Lost Kingdom",
+    "m791373 Zack Snyder's Justice League",
+    "t110492 Peacemaker"
+   ],
+   "lack": []
   }
  ],
  "related": [
@@ -12530,8 +12712,8 @@
     "sibling:Mortal Kombat Legends: Scorpion's Revenge",
     "sibling:Mortal Kombat: Annihilation",
     "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: Legacy",
+    "sibling:Mortal Kombat: Defenders of the Realm",
     "sibling:Mortal Kombat: The Journey Begins"
    ],
    "src": [
@@ -13859,8 +14041,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -17479,6 +17661,16 @@
     "original:The Intouchables"
    ],
    "src": []
+  },
+  {
+   "k": "m495764",
+   "t": "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+   "rel": [
+    "sibling:Birds of Prey"
+   ],
+   "src": [
+    "comic:Birds of Prey"
+   ]
   }
  ],
  "noItem": [
@@ -20356,6 +20548,11 @@
    "k": "t289517",
    "t": "Dead-End Job",
    "y": 2026
+  },
+  {
+   "k": "m949838",
+   "t": "72 HOURS",
+   "y": 2026
   }
  ],
  "excludedGroups": [
@@ -20396,15 +20593,6 @@
    ]
   },
   {
-   "g": "Q2307877",
-   "name": "Spider-Man in film",
-   "why": "catalog",
-   "size": 14,
-   "types": [
-    "portrayal of subject on film"
-   ]
-  },
-  {
    "g": "Q2158362",
    "name": "Superman in film",
    "why": "catalog",
@@ -20414,12 +20602,12 @@
    ]
   },
   {
-   "g": "Q26196748",
-   "name": "DreamWorks Animation feature films",
+   "g": "Q2307877",
+   "name": "Spider-Man in film",
    "why": "catalog",
-   "size": 46,
+   "size": 14,
    "types": [
-    "animated film series"
+    "portrayal of subject on film"
    ]
   },
   {
@@ -20429,6 +20617,15 @@
    "size": 24,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q26196748",
+   "name": "DreamWorks Animation feature films",
+   "why": "catalog",
+   "size": 46,
+   "types": [
+    "animated film series"
    ]
   }
  ],
