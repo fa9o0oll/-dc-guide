@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-20T11:20:55.537Z",
+ "generatedAt": "2026-12-21T10:41:47.404Z",
  "counts": {
   "works": 1530,
-  "withEntry": 954,
-  "inWorld": 625,
-  "worlds": 325,
+  "withEntry": 956,
+  "inWorld": 627,
+  "worlds": 327,
   "chains": 130,
-  "withRelated": 569,
-  "missing": 171,
-  "uncurated": 383,
-  "curatedGaps": 13,
-  "collectionGaps": 104,
+  "withRelated": 568,
+  "missing": 172,
+  "uncurated": 385,
+  "curatedGaps": 15,
+  "collectionGaps": 108,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
-  "chronoAuto": 71,
-  "infoEntries": 1197,
-  "bytes": 514355,
-  "seconds": 37
+  "chronoAuto": 74,
+  "infoEntries": 1212,
+  "bytes": 517497,
+  "seconds": 60
  },
  "missing": [
   {
@@ -51,7 +51,7 @@
     {
      "name": "Friday the 13th",
      "kind": "franchise",
-     "size": 13,
+     "size": 14,
      "order": [
       "Friday the 13th",
       "Friday the 13th Part 2",
@@ -65,6 +65,7 @@
       "Jason X",
       "Freddy vs. Jason",
       "Friday the 13th",
+      "Friday the 13th: The Series",
       "Crystal Lake"
      ]
     }
@@ -2647,6 +2648,24 @@
      "order": [
       "Spartacus",
       "Spartacus: House of Ashur"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t52814",
+   "t": "Halo",
+   "y": 2022,
+   "worlds": [
+    {
+     "name": "Q1747150",
+     "kind": "franchise",
+     "size": 4,
+     "order": [
+      "Halo Legends",
+      "Halo 4: Forward Unto Dawn",
+      "Halo: Nightfall",
+      "Halo"
      ]
     }
    ]
@@ -7639,6 +7658,13 @@
    "name": "Sonic the Hedgehog"
   },
   {
+   "k": "m503736",
+   "t": "Army of the Dead",
+   "y": 2021,
+   "via": "collection",
+   "name": "Army of the Dead"
+  },
+  {
    "k": "m580489",
    "t": "Venom: Let There Be Carnage",
    "y": 2021,
@@ -8533,6 +8559,13 @@
    "y": 2010,
    "via": "world",
    "name": "Spartacus (franchise)"
+  },
+  {
+   "k": "t52814",
+   "t": "Halo",
+   "y": 2022,
+   "via": "world",
+   "name": "Q1747150"
   },
   {
    "k": "t57243",
@@ -9906,6 +9939,26 @@
     ]
    },
    {
+    "group": "Mortal Kombat",
+    "order": [
+     "Mortal Kombat",
+     "Mortal Kombat: The Journey Begins",
+     "Mortal Kombat: Defenders of the Realm",
+     "Mortal Kombat: Annihilation",
+     "Mortal Kombat: Conquest",
+     "Mortal Kombat: Legacy",
+     "Mortal Kombat Legends: Scorpion's Revenge",
+     "Mortal Kombat",
+     "Mortal Kombat Legends: Battle of the Realms",
+     "Mortal Kombat Legends: Cage Match",
+     "Mortal Kombat Legends: Snow Blind",
+     "Mortal Kombat II"
+    ],
+    "moved": [
+     "Mortal Kombat Legends: Cage Match ← prequel Mortal Kombat Legends: Snow Blind [wikipedia]"
+    ]
+   },
+   {
     "group": "The Purge",
     "order": [
      "The First Purge",
@@ -10069,11 +10122,13 @@
     "order": [
      "Fear Street: 1666",
      "Fear Street: 1978",
+     "Fear Street: Prom Queen",
      "Fear Street: 1994"
     ],
     "moved": [
      "Fear Street: 1978 ← year Fear Street: 1994 [wikipedia,title,tmdb]",
-     "Fear Street: 1666 ← year Fear Street: 1994 / Fear Street: 1978 [title,tmdb]"
+     "Fear Street: 1666 ← year Fear Street: 1994 / Fear Street: 1978 [title,tmdb]",
+     "Fear Street: Prom Queen ← year Fear Street: 1994 [wikipedia,tmdb]"
     ]
    },
    {
@@ -10204,6 +10259,7 @@
      "Friday the 13th: The Final Chapter",
      "Friday the 13th: A New Beginning",
      "Jason Lives - Friday the 13th Part VI",
+     "Friday the 13th: The Series",
      "Friday the 13th Part VII - The New Blood",
      "Friday the 13th Part VIII: Jason Takes Manhattan",
      "Jason Goes to Hell: The Final Friday",
@@ -10237,6 +10293,18 @@
     ],
     "moved": [
      "Dream Productions ← between Inside Out / Inside Out 2 [wikipedia]"
+    ]
+   },
+   {
+    "group": "Sing",
+    "order": [
+     "Sing: Holiday Dance-Off",
+     "Sing",
+     "Sing 2",
+     "Sing: Thriller"
+    ],
+    "moved": [
+     "Sing: Holiday Dance-Off ← prequel Sing [wikipedia,tmdb]"
     ]
    },
    {
@@ -10376,6 +10444,17 @@
     ]
    },
    {
+    "group": "Army of the Dead",
+    "order": [
+     "Dawn of the Dead",
+     "Army of Thieves",
+     "Army of the Dead"
+    ],
+    "moved": [
+     "Army of Thieves ← prequel Army of the Dead [wikipedia,tmdb]"
+    ]
+   },
+   {
     "group": "The Witcher",
     "order": [
      "The Hexer",
@@ -10471,11 +10550,12 @@
      "The Karate Kid",
      "The Karate Kid Part II",
      "The Karate Kid",
+     "The Karate Kid",
      "Karate Kid: Legends"
     ],
     "moved": [
-     "The Karate Kid Part III ← prequel The Karate Kid / The Karate Kid Part II / The Next Karate Kid / The Karate Kid [wikipedia]",
-     "The Next Karate Kid ← prequel The Karate Kid / The Karate Kid Part II / The Karate Kid / Karate Kid: Legends [wikipedia]"
+     "The Karate Kid Part III ← prequel The Karate Kid / The Karate Kid Part II / The Karate Kid / The Next Karate Kid [wikipedia]",
+     "The Next Karate Kid ← prequel The Karate Kid / The Karate Kid Part II / The Karate Kid / The Karate Kid [wikipedia]"
     ]
    },
    {
@@ -10944,6 +11024,38 @@
  },
  "curatedGaps": [
   {
+   "cur": "mortal-kombat",
+   "k": "m931285",
+   "t": "Mortal Kombat II",
+   "world": "Mortal Kombat",
+   "kind": "franchise",
+   "gap": [
+    "m9312 Mortal Kombat",
+    "m72886 Mortal Kombat: The Journey Begins",
+    "t6212 Mortal Kombat: Defenders of the Realm",
+    "m9823 Mortal Kombat: Annihilation",
+    "t237 Mortal Kombat: Conquest",
+    "t61579 Mortal Kombat: Legacy",
+    "m664767 Mortal Kombat Legends: Scorpion's Revenge",
+    "m1007401 Mortal Kombat Legends: Snow Blind",
+    "m1034062 Mortal Kombat Legends: Cage Match"
+   ]
+  },
+  {
+   "cur": "mario",
+   "k": "m1226863",
+   "t": "The Super Mario Galaxy Movie",
+   "world": "Mario",
+   "kind": "franchise",
+   "gap": [
+    "m28152 Super Mario Brothers: Great Mission to Rescue Princess Peach",
+    "t14613 The Super Mario Bros. Super Show!",
+    "t14396 The Adventures of Super Mario Bros. 3",
+    "t26732 Super Mario World",
+    "m9607 Super Mario Bros."
+   ]
+  },
+  {
    "cur": "harry-potter",
    "k": "m671",
    "t": "Harry Potter and the Philosopher's Stone",
@@ -11010,6 +11122,16 @@
    ]
   },
   {
+   "cur": "fear-street",
+   "k": "m591275",
+   "t": "Fear Street: 1666",
+   "world": "Fear Street",
+   "kind": "franchise",
+   "gap": [
+    "m1001414 Fear Street: Prom Queen"
+   ]
+  },
+  {
    "cur": "middle-earth",
    "k": "m1090869",
    "t": "The Lord of the Rings: The Hunt for Gollum",
@@ -11069,22 +11191,6 @@
    "gap": [
     "t2762 Rambo: The Force of Freedom"
    ]
-  },
-  {
-   "cur": "mortal-kombat",
-   "k": "m460465",
-   "t": "Mortal Kombat",
-   "world": "Mortal Kombat",
-   "kind": "franchise",
-   "gap": [
-    "m9312 Mortal Kombat",
-    "m72886 Mortal Kombat: The Journey Begins",
-    "m9823 Mortal Kombat: Annihilation",
-    "t237 Mortal Kombat: Conquest",
-    "t61579 Mortal Kombat: Legacy",
-    "m664767 Mortal Kombat Legends: Scorpion's Revenge",
-    "m1007401 Mortal Kombat Legends: Snow Blind"
-   ]
   }
  ],
  "collectionGaps": [
@@ -11095,6 +11201,7 @@
    "world": "Friday the 13th",
    "extra": [
     "m13207 Friday the 13th",
+    "t2263 Friday the 13th: The Series",
     "t213562 Crystal Lake"
    ],
    "lack": []
@@ -11179,7 +11286,10 @@
    "t": "Sing",
    "col": "Sing",
    "world": "Sing",
-   "extra": [],
+   "extra": [
+    "m1371727 Sing: Thriller",
+    "m1866031 Sing: Holiday Dance-Off"
+   ],
    "lack": [
     "m1108794 m1108794"
    ]
@@ -11984,7 +12094,18 @@
     "t2404 Sonic the Hedgehog",
     "m16355 Sonic the Hedgehog: The Movie",
     "t10926 Sonic X",
-    "t62211 Sonic Boom"
+    "t62211 Sonic Boom",
+    "t115577 Sonic Prime"
+   ],
+   "lack": []
+  },
+  {
+   "k": "m503736",
+   "t": "Army of the Dead",
+   "col": "Army of the Dead",
+   "world": "Army of the Dead",
+   "extra": [
+    "m924 Dawn of the Dead"
    ],
    "lack": []
   },
@@ -12413,6 +12534,36 @@
    ]
   },
   {
+   "k": "m1011477",
+   "t": "Karate Kid: Legends",
+   "col": "The Karate Kid",
+   "world": "The Karate Kid",
+   "extra": [
+    "t10200 The Karate Kid"
+   ],
+   "lack": []
+  },
+  {
+   "k": "m882598",
+   "t": "Smile",
+   "col": "Smile",
+   "world": "Smile",
+   "extra": [],
+   "lack": [
+    "m1397729 m1397729"
+   ]
+  },
+  {
+   "k": "m1100782",
+   "t": "Smile 2",
+   "col": "Smile",
+   "world": "Smile",
+   "extra": [],
+   "lack": [
+    "m1397729 m1397729"
+   ]
+  },
+  {
    "k": "m439079",
    "t": "The Nun",
    "col": "The Nun",
@@ -12707,15 +12858,7 @@
   {
    "k": "m931285",
    "t": "Mortal Kombat II",
-   "rel": [
-    "sibling:Mortal Kombat",
-    "sibling:Mortal Kombat Legends: Scorpion's Revenge",
-    "sibling:Mortal Kombat: Annihilation",
-    "sibling:Mortal Kombat: Conquest",
-    "sibling:Mortal Kombat: Legacy",
-    "sibling:Mortal Kombat: Defenders of the Realm",
-    "sibling:Mortal Kombat: The Journey Begins"
-   ],
+   "rel": [],
    "src": [
     "games:Mortal Kombat"
    ]
@@ -12789,7 +12932,6 @@
    "k": "m241259",
    "t": "Alice Through the Looking Glass",
    "rel": [
-    "sibling:Alice in Wonderland",
     "sibling:Alice",
     "sibling:Alice in Wonderland",
     "sibling:Alice's Adventures in Wonderland",
@@ -12857,13 +12999,10 @@
   {
    "k": "m1226863",
    "t": "The Super Mario Galaxy Movie",
-   "rel": [
-    "sibling:Super Mario Brothers: Great Mission to Rescue Princess Peach"
-   ],
+   "rel": [],
    "src": [
     "game:Super Mario Galaxy",
-    "game:Super Mario Galaxy 2",
-    "games:Mario"
+    "game:Super Mario Galaxy 2"
    ]
   },
   {
@@ -15476,9 +15615,7 @@
   {
    "k": "m460465",
    "t": "Mortal Kombat",
-   "rel": [
-    "sibling:Mortal Kombat: Defenders of the Realm"
-   ],
+   "rel": [],
    "src": [
     "games:Mortal Kombat",
     "game:Mortal Kombat X"
@@ -15584,7 +15721,6 @@
    "k": "m454626",
    "t": "Sonic the Hedgehog",
    "rel": [
-    "sibling:Sonic Prime",
     "sibling:Sonic Underground"
    ],
    "src": [
@@ -15624,8 +15760,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -15798,16 +15934,6 @@
     "original:Breaking Bad*"
    ],
    "src": []
-  },
-  {
-   "k": "m502356",
-   "t": "The Super Mario Bros. Movie",
-   "rel": [
-    "sibling:Super Mario Brothers: Great Mission to Rescue Princess Peach"
-   ],
-   "src": [
-    "games:Mario"
-   ]
   },
   {
    "k": "m205596",
@@ -17601,7 +17727,7 @@
    "t": "Pyramid Game",
    "rel": [],
    "src": [
-    "comic:Pyramid Game"
+    "manga:Pyramid Game"
    ]
   },
   {
@@ -19230,11 +19356,6 @@
    "y": 2021
   },
   {
-   "k": "m503736",
-   "t": "Army of the Dead",
-   "y": 2021
-  },
-  {
    "k": "m618162",
    "t": "The Harder They Fall",
    "y": 2021
@@ -19628,11 +19749,6 @@
    "k": "t48891",
    "t": "Brooklyn Nine-Nine",
    "y": 2013
-  },
-  {
-   "k": "t52814",
-   "t": "Halo",
-   "y": 2022
   },
   {
    "k": "t60625",
