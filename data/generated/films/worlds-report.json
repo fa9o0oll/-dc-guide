@@ -1,24 +1,24 @@
 {
- "generatedAt": "2026-12-21T10:41:47.404Z",
+ "generatedAt": "2026-12-22T10:20:59.105Z",
  "counts": {
   "works": 1530,
-  "withEntry": 956,
-  "inWorld": 627,
-  "worlds": 327,
-  "chains": 130,
+  "withEntry": 959,
+  "inWorld": 631,
+  "worlds": 332,
+  "chains": 124,
   "withRelated": 568,
-  "missing": 172,
-  "uncurated": 385,
-  "curatedGaps": 15,
-  "collectionGaps": 108,
+  "missing": 175,
+  "uncurated": 388,
+  "curatedGaps": 18,
+  "collectionGaps": 111,
   "chronoAgree": 27,
   "chronoConflict": 1,
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 74,
-  "infoEntries": 1212,
-  "bytes": 517497,
-  "seconds": 60
+  "infoEntries": 1236,
+  "bytes": 525794,
+  "seconds": 140
  },
  "missing": [
   {
@@ -2066,7 +2066,7 @@
    "worlds": [
     {
      "name": "Sons of Anarchy",
-     "kind": "chain",
+     "kind": "franchise",
      "size": 2,
      "order": [
       "Sons of Anarchy",
@@ -2160,11 +2160,12 @@
    "y": 2005,
    "worlds": [
     {
-     "name": "Supernatural universe",
-     "kind": "universe",
-     "size": 2,
+     "name": "Supernatural",
+     "kind": "franchise",
+     "size": 3,
      "order": [
       "Supernatural",
+      "Supernatural: The Anime Series",
       "The Winchesters"
      ]
     }
@@ -2460,13 +2461,14 @@
    "y": 2010,
    "worlds": [
     {
-     "name": "Downton Abbey universe",
-     "kind": "universe",
-     "size": 3,
+     "name": "Downton Abbey",
+     "kind": "franchise",
+     "size": 4,
      "order": [
       "Downton Abbey",
       "Downton Abbey",
-      "Downton Abbey: A New Era"
+      "Downton Abbey: A New Era",
+      "Downton Abbey: The Grand Finale"
      ]
     }
    ]
@@ -2497,11 +2499,14 @@
    "worlds": [
     {
      "name": "Suits",
-     "kind": "chain",
-     "size": 2,
+     "kind": "franchise",
+     "size": 5,
      "order": [
       "Suits",
-      "Pearson"
+      "Suits",
+      "Suits",
+      "Pearson",
+      "Suits LA"
      ]
     }
    ]
@@ -2627,7 +2632,7 @@
    "worlds": [
     {
      "name": "Vikings",
-     "kind": "chain",
+     "kind": "franchise",
      "size": 2,
      "order": [
       "Vikings",
@@ -2754,6 +2759,23 @@
      "order": [
       "Fargo",
       "Fargo"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t60625",
+   "t": "Rick and Morty",
+   "y": 2013,
+   "worlds": [
+    {
+     "name": "Rick and Morty",
+     "kind": "franchise",
+     "size": 3,
+     "order": [
+      "Rick and Morty",
+      "Rick and Morty: The Anime",
+      "President Curtis"
      ]
     }
    ]
@@ -4093,18 +4115,42 @@
    ]
   },
   {
+   "k": "t73375",
+   "t": "Tom Clancy's Jack Ryan",
+   "y": 2018,
+   "worlds": [
+    {
+     "name": "Jack Ryan",
+     "kind": "franchise",
+     "size": 7,
+     "order": [
+      "The Hunt for Red October",
+      "Patriot Games",
+      "Clear and Present Danger",
+      "The Sum of All Fears",
+      "Jack Ryan: Shadow Recruit",
+      "Tom Clancy's Jack Ryan",
+      "Tom Clancy's Jack Ryan: Ghost War"
+     ]
+    }
+   ]
+  },
+  {
    "k": "t73586",
    "t": "Yellowstone",
    "y": 2018,
    "worlds": [
     {
      "name": "Yellowstone",
-     "kind": "chain",
-     "size": 3,
+     "kind": "franchise",
+     "size": 6,
      "order": [
       "Yellowstone",
       "1883",
-      "1923"
+      "1923",
+      "Marshals",
+      "The Madison",
+      "Dutton Ranch"
      ]
     }
    ]
@@ -4149,16 +4195,18 @@
    "y": 2018,
    "worlds": [
     {
-     "name": "Karate Kid universe",
-     "kind": "universe",
-     "size": 6,
+     "name": "The Karate Kid",
+     "kind": "franchise",
+     "size": 8,
      "order": [
       "The Karate Kid",
       "The Karate Kid Part II",
       "The Karate Kid Part III",
+      "The Karate Kid",
       "The Next Karate Kid",
       "The Karate Kid",
-      "Cobra Kai"
+      "Cobra Kai",
+      "Karate Kid: Legends"
      ]
     }
    ]
@@ -5620,7 +5668,7 @@
    "worlds": [
     {
      "name": "Vikings",
-     "kind": "chain",
+     "kind": "franchise",
      "size": 2,
      "order": [
       "Vikings",
@@ -5769,11 +5817,12 @@
    "y": 2022,
    "worlds": [
     {
-     "name": "Supernatural universe",
-     "kind": "universe",
-     "size": 2,
+     "name": "Supernatural",
+     "kind": "franchise",
+     "size": 3,
      "order": [
       "Supernatural",
+      "Supernatural: The Anime Series",
       "The Winchesters"
      ]
     }
@@ -5827,6 +5876,23 @@
       "Critical Role",
       "The Legend of Vox Machina",
       "The Mighty Nein"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "t135959",
+   "t": "That '90s Show",
+   "y": 2023,
+   "worlds": [
+    {
+     "name": "That '70s Show",
+     "kind": "franchise",
+     "size": 3,
+     "order": [
+      "That '70s Show",
+      "That '80s Show",
+      "That '90s Show"
      ]
     }
    ]
@@ -5949,12 +6015,15 @@
    "worlds": [
     {
      "name": "Yellowstone",
-     "kind": "chain",
-     "size": 3,
+     "kind": "franchise",
+     "size": 6,
      "order": [
       "Yellowstone",
       "1883",
-      "1923"
+      "1923",
+      "Marshals",
+      "The Madison",
+      "Dutton Ranch"
      ]
     }
    ]
@@ -8432,7 +8501,7 @@
    "t": "Supernatural",
    "y": 2005,
    "via": "world",
-   "name": "Supernatural universe"
+   "name": "Supernatural"
   },
   {
    "k": "t1639",
@@ -8516,7 +8585,7 @@
    "t": "Downton Abbey",
    "y": 2010,
    "via": "world",
-   "name": "Downton Abbey universe"
+   "name": "Downton Abbey"
   },
   {
    "k": "t34524",
@@ -8594,6 +8663,13 @@
    "y": 2014,
    "via": "world",
    "name": "Fargo universe"
+  },
+  {
+   "k": "t60625",
+   "t": "Rick and Morty",
+   "y": 2013,
+   "via": "world",
+   "name": "Rick and Morty"
   },
   {
    "k": "t60708",
@@ -8792,6 +8868,13 @@
    "name": "Killing Eve"
   },
   {
+   "k": "t73375",
+   "t": "Tom Clancy's Jack Ryan",
+   "y": 2018,
+   "via": "world",
+   "name": "Jack Ryan"
+  },
+  {
    "k": "t73586",
    "t": "Yellowstone",
    "y": 2018,
@@ -8817,7 +8900,7 @@
    "t": "Cobra Kai",
    "y": 2018,
    "via": "world",
-   "name": "Karate Kid universe"
+   "name": "The Karate Kid"
   },
   {
    "k": "t79501",
@@ -9048,7 +9131,7 @@
    "t": "The Winchesters",
    "y": 2022,
    "via": "world",
-   "name": "Supernatural universe"
+   "name": "Supernatural"
   },
   {
    "k": "t131927",
@@ -9070,6 +9153,13 @@
    "y": 2022,
    "via": "world",
    "name": "Exandria"
+  },
+  {
+   "k": "t135959",
+   "t": "That '90s Show",
+   "y": 2023,
+   "via": "world",
+   "name": "That '70s Show"
   },
   {
    "k": "t138501",
@@ -10149,7 +10239,11 @@
     "order": [
      "The First Omen",
      "The Omen",
-     "Damien - Omen II"
+     "Damien - Omen II",
+     "The Final Conflict",
+     "Omen IV: The Awakening",
+     "The Omen",
+     "Damien"
     ],
     "moved": [
      "The First Omen ← prequel The Omen [wikipedia,tmdb]"
@@ -10551,6 +10645,7 @@
      "The Karate Kid Part II",
      "The Karate Kid",
      "The Karate Kid",
+     "Cobra Kai",
      "Karate Kid: Legends"
     ],
     "moved": [
@@ -10563,10 +10658,11 @@
     "order": [
      "Annabelle: Creation",
      "Annabelle",
-     "The Nun",
      "Annabelle Comes Home",
-     "The Nun II",
+     "The Conjuring: First Communion",
      "The Conjuring",
+     "The Nun",
+     "The Nun II",
      "The Conjuring 2",
      "The Nurse",
      "The Curse of La Llorona",
@@ -10578,7 +10674,8 @@
      "Annabelle: Creation ← prequel Annabelle [wikipedia,tmdb]",
      "The Nun ← prequel The Conjuring 2 [wikipedia]",
      "Annabelle Comes Home ← prequel The Conjuring [wikipedia]",
-     "The Nun II ← prequel The Conjuring 2 [wikipedia,wikidata,tmdb]"
+     "The Nun II ← prequel The Conjuring 2 [wikipedia,wikidata,tmdb]",
+     "The Conjuring: First Communion ← prequel The Conjuring [wikipedia,tmdb]"
     ]
    },
    {
@@ -10668,15 +10765,17 @@
     ]
    },
    {
-    "group": "Downton Abbey universe",
+    "group": "Downton Abbey",
     "order": [
      "Downton Abbey",
      "Downton Abbey: A New Era",
+     "Downton Abbey: The Grand Finale",
      "Downton Abbey"
     ],
     "moved": [
      "Downton Abbey ← before Downton Abbey: A New Era [wikipedia,tmdb]",
-     "Downton Abbey: A New Era ← year Downton Abbey [wikipedia]"
+     "Downton Abbey: A New Era ← before Downton Abbey: The Grand Finale [wikipedia]",
+     "Downton Abbey: The Grand Finale ← year Downton Abbey [wikidata,tmdb]"
     ]
    },
    {
@@ -10723,7 +10822,10 @@
     "order": [
      "1883",
      "1923",
-     "Yellowstone"
+     "Yellowstone",
+     "Marshals",
+     "The Madison",
+     "Dutton Ranch"
     ],
     "moved": [
      "1883 ← prequel Yellowstone [wikipedia,wikidata,title,tmdb]",
@@ -10743,18 +10845,14 @@
     ]
    },
    {
-    "group": "Karate Kid universe",
+    "group": "That '70s Show",
     "order": [
-     "The Karate Kid Part III",
-     "The Next Karate Kid",
-     "The Karate Kid",
-     "The Karate Kid Part II",
-     "The Karate Kid",
-     "Cobra Kai"
+     "That '80s Show",
+     "That '70s Show",
+     "That '90s Show"
     ],
     "moved": [
-     "The Karate Kid Part III ← prequel The Karate Kid / The Karate Kid Part II / The Next Karate Kid / The Karate Kid [wikipedia]",
-     "The Next Karate Kid ← prequel The Karate Kid / The Karate Kid Part II / The Karate Kid / Cobra Kai [wikipedia]"
+     "That '80s Show ← year That '70s Show [wikipedia,tmdb]"
     ]
    },
    {
@@ -11042,6 +11140,16 @@
    ]
   },
   {
+   "cur": "alice",
+   "k": "m12155",
+   "t": "Alice in Wonderland",
+   "world": "Alice in Wonderland",
+   "kind": "franchise",
+   "gap": [
+    "t154820 Alice's Wonderland Bakery"
+   ]
+  },
+  {
    "cur": "mario",
    "k": "m1226863",
    "t": "The Super Mario Galaxy Movie",
@@ -11142,6 +11250,17 @@
    ]
   },
   {
+   "cur": "omen",
+   "k": "m437342",
+   "t": "The First Omen",
+   "world": "The Omen",
+   "kind": "franchise",
+   "gap": [
+    "m806 The Omen",
+    "t19033 Damien"
+   ]
+  },
+  {
    "cur": "hellboy",
    "k": "m1487",
    "t": "Hellboy",
@@ -11190,6 +11309,19 @@
    "kind": "franchise",
    "gap": [
     "t2762 Rambo: The Force of Freedom"
+   ]
+  },
+  {
+   "cur": "paddington",
+   "k": "m346648",
+   "t": "Paddington 2",
+   "world": "Paddington",
+   "kind": "franchise",
+   "gap": [
+    "t7447 Paddington Bear",
+    "t40792 Paddington Bear",
+    "t11732 The Adventures of Paddington Bear",
+    "t96650 The Adventures of Paddington"
    ]
   }
  ],
@@ -11495,6 +11627,36 @@
    "lack": [
     "m1714034 m1714034"
    ]
+  },
+  {
+   "k": "m10137",
+   "t": "Stuart Little",
+   "col": "Stuart Little",
+   "world": "Stuart Little",
+   "extra": [],
+   "lack": [
+    "m30178 Stuart Little 3: Call of the Wild"
+   ]
+  },
+  {
+   "k": "m10996",
+   "t": "Stuart Little 2",
+   "col": "Stuart Little",
+   "world": "Stuart Little",
+   "extra": [],
+   "lack": [
+    "m30178 Stuart Little 3: Call of the Wild"
+   ]
+  },
+  {
+   "k": "m30178",
+   "t": "Stuart Little 3: Call of the Wild",
+   "col": "Stuart Little",
+   "world": "Stuart Little",
+   "extra": [
+    "t10840 Stuart Little: The Animated Series"
+   ],
+   "lack": []
   },
   {
    "k": "m297762",
@@ -12095,6 +12257,7 @@
     "m16355 Sonic the Hedgehog: The Movie",
     "t10926 Sonic X",
     "t62211 Sonic Boom",
+    "m979296 Sonic Drone Home",
     "t115577 Sonic Prime"
    ],
    "lack": []
@@ -12539,7 +12702,8 @@
    "col": "The Karate Kid",
    "world": "The Karate Kid",
    "extra": [
-    "t10200 The Karate Kid"
+    "t10200 The Karate Kid",
+    "t77169 Cobra Kai"
    ],
    "lack": []
   },
@@ -12577,7 +12741,8 @@
     "m480414 The Curse of La Llorona",
     "m521029 Annabelle Comes Home",
     "m423108 The Conjuring: The Devil Made Me Do It",
-    "m1038392 The Conjuring: Last Rites"
+    "m1038392 The Conjuring: Last Rites",
+    "m1544162 The Conjuring: First Communion"
    ],
    "lack": []
   },
@@ -14180,8 +14345,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -15760,8 +15925,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -17891,11 +18056,6 @@
    "y": 2018
   },
   {
-   "k": "m1786818",
-   "t": "Sicario 3",
-   "y": null
-  },
-  {
    "k": "m85350",
    "t": "Boyhood",
    "y": 2014
@@ -19751,11 +19911,6 @@
    "y": 2013
   },
   {
-   "k": "t60625",
-   "t": "Rick and Morty",
-   "y": 2013
-  },
-  {
    "k": "t61056",
    "t": "How to Get Away with Murder",
    "y": 2014
@@ -19868,11 +20023,6 @@
   {
    "k": "t73107",
    "t": "Barry",
-   "y": 2018
-  },
-  {
-   "k": "t73375",
-   "t": "Tom Clancy's Jack Ryan",
    "y": 2018
   },
   {
@@ -20709,19 +20859,19 @@
    ]
   },
   {
-   "g": "Q2307877",
-   "name": "Spider-Man in film",
+   "g": "Q2158362",
+   "name": "Superman in film",
    "why": "catalog",
-   "size": 14,
+   "size": 32,
    "types": [
     "portrayal of subject on film"
    ]
   },
   {
-   "g": "Q2158362",
-   "name": "Superman in film",
+   "g": "Q2307877",
+   "name": "Spider-Man in film",
    "why": "catalog",
-   "size": 32,
+   "size": 14,
    "types": [
     "portrayal of subject on film"
    ]
