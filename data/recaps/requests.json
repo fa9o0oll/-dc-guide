@@ -3078,11 +3078,60 @@
   {
    "k": "m1003596",
    "need": [
+    "p",
     "s"
    ],
    "title": "Avengers: Doomsday",
    "p": "marvel",
-   "at": "2026-12-20T04:36:46.601Z"
+   "at": "2026-12-20T04:36:46.601Z",
+   "after": [
+    "m24428",
+    "m99861",
+    "m299536",
+    "m299534"
+   ]
+  },
+  {
+   "k": "m399566",
+   "need": [
+    "s"
+   ],
+   "title": "Godzilla vs. Kong",
+   "p": "films",
+   "at": "2026-12-22T14:33:52.942Z"
+  },
+  {
+   "k": "m823464",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m399566"
+   ],
+   "title": "Godzilla x Kong: The New Empire",
+   "p": "films",
+   "at": "2026-12-22T14:33:52.942Z"
+  },
+  {
+   "k": "m546554",
+   "need": [
+    "s"
+   ],
+   "title": "Knives Out",
+   "p": "films",
+   "at": "2026-12-22T14:33:52.942Z"
+  },
+  {
+   "k": "m661374",
+   "need": [
+    "p"
+   ],
+   "after": [
+    "m546554"
+   ],
+   "title": "Glass Onion: A Knives Out Mystery",
+   "p": "films",
+   "at": "2026-12-22T14:33:52.942Z"
   }
  ]
 }
