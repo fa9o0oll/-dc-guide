@@ -23,9 +23,9 @@
  },
  "episodes": {
   "series": 486,
-  "episodes": 23666,
-  "arabic": 22261,
-  "ours": 12354,
+  "episodes": 23677,
+  "arabic": 22262,
+  "ours": 12355,
   "failed": []
  },
  "franchiseProblems": [
@@ -43,6 +43,6 @@
   "adult": 0,
   "arabicOverviews": 1422,
   "ourArabic": 641,
-  "noPoster": 7
+  "noPoster": 8
  }
 }
