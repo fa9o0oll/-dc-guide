@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-23T09:57:16.303Z",
+ "generatedAt": "2026-12-24T02:20:10.365Z",
  "total": 318,
  "enriched": 318,
  "pending": 0,
@@ -8,13 +8,13 @@
  "withBackdrop": 312,
  "withImdbId": 313,
  "withRtLink": 211,
- "withArabicOverview": 174,
- "withArabicTitle": 99,
+ "withArabicOverview": 175,
+ "withArabicTitle": 100,
  "withProviders": 90,
  "providers": 7,
  "seasonsWithOwnProviders": 15,
  "series": 115,
  "episodes": 4326,
- "arabicEpisodeOverviews": 804,
+ "arabicEpisodeOverviews": 809,
  "problems": []
 }
