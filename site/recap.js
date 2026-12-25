@@ -43,13 +43,14 @@ function doc(src) { if (!DOC.has(src)) DOC.set(src, has(src, 'x') || [...toks(sr
 const RAW = 'https://raw.githubusercontent.com/fa9o0oll/-dc-guide/main/data/recaps/', KIND = { t: 'tv', m: 'movie', a: 'anime', g: 'game' }, RAWD = new Map();
 const rawDoc = src => { if (!RAWD.has(src)) RAWD.set(src, fetch(`${RAW}${KIND[src[0]]}/${src.slice(1)}.json?t=${Math.floor(Date.now() / 3e5)}`).then(r => r.ok ? r.json() : null).catch(() => null)); return RAWD.get(src); };
 function merge(d, r) { if (!r) return d; if (!d) return r; const o = { ...d }, u = (a, b) => [...new Set([...(a || []), ...(b || [])])];
-  if (r.s) { o.s = { ...(d.s || {}) }; for (const [n, x] of Object.entries(r.s)) { const b = o.s[n] || {}; o.s[n] = { ...b, ...(!b.sum && x.sum ? { sum: x.sum } : {}), ...(!b.pre && x.pre ? { pre: x.pre } : {}), src: u(b.src, x.src) }; } }
-  else { if (!d.sum && r.sum) o.sum = r.sum; if (!d.pre && r.pre) o.pre = r.pre; o.src = u(d.src, r.src); }
+  if (r.s) { o.s = { ...(d.s || {}) }; for (const [n, x] of Object.entries(r.s)) { const b = o.s[n] || {}; o.s[n] = { ...b, ...(!b.sum && x.sum ? { sum: x.sum, ...(x.rem ? { rem: x.rem } : {}) } : {}), ...(!b.pre && x.pre ? { pre: x.pre } : {}), src: u(b.src, x.src) }; } }
+  else { if (!d.sum && r.sum) { o.sum = r.sum; if (r.rem) o.rem = r.rem; } if (!d.pre && r.pre) o.pre = r.pre; o.src = u(d.src, r.src); }
   if (r.anth) o.anth = r.anth; return o; }
 const bit = (d, src, t) => { if (!d) return null; if (src[0] === 't') { const s = d.s?.[t.slice(1)]; return t[0] === 's' ? s?.sum : s?.pre; } return t === 's' ? d.sum : d.pre; };
 const srcs = (d, src, t) => { if (!d) return []; if (src[0] === 't') return d.s?.[t.slice(1)]?.src || []; return d.src || []; };
 const ready = () => Promise.all([...new Set(Object.values(DIRS))].map(index));
 // صور الجزء ومقاطعه كما بناها build-recaps.mjs: للمسلسل في موسمه، ولغيره في الملف نفسه
+const remOf = (d, src, t) => (!d ? null : src[0] === 't' ? d.s?.[t.slice(1)]?.rem : d.rem) || null;
 const media = (d, src, t) => !d ? {} : src[0] === 't' ? (d.s?.[t.slice(1)] || {}) : d;
 const TM = 'https://image.tmdb.org/t/p/', pic = (src, x, size = 'w780') => !x ? '' : src[0] === 'g' ? `https://images.igdb.com/igdb/image/upload/t_${size === 'w300' ? 'screenshot_med' : '720p'}/${x}.jpg` : TM + size + x;
 // اسم الشخصية كما كُتب («Rudeus Greyrat») وكما في MyAnimeList («Greyrat, Rudeus»): حروفه بلا ترتيب
@@ -183,6 +184,7 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
   const lack = [...new Set(want.filter(([s, t]) => !bit(docs.get(s), s, t) && !docs.get(s)?.anth).map(([s]) => s))];
   if (lack.length) { await Promise.all(lack.map(async s => { const r = await rawDoc(s); if (r) { const m2 = merge(docs.get(s), r); docs.set(s, m2); DOC.set(s, Promise.resolve(m2)); } })); if (mode !== 'r:' + key) return; }
   const anth = it.parts.some(p => p.src && docs.get(p.src)?.anth); let total = 0, missing = 0; const sources = new Set(), chars = new Map(), X = { seen: new Set(), names: new Map(), chars };
+  const preRem = !!(it.next?.pk && !anth && !it.next.mid && bit(docs.get(it.next.src), it.next.src, it.next.pk)?.rem?.length);
   for (const [i, p] of it.parts.entries()) { const li = box.querySelector(`.rc-p[data-i="${i}"]`), pb = li?.querySelector('.rc-pb'); if (!pb) continue; const d = docs.get(p.src); let m = media(d, p.src, p.sk);
     for (const [n, u] of Object.entries(m.ch || {})) chars.set(nkey(n), u);
     if (m.po) li.querySelector('.rc-po').innerHTML = `<img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, m.po, 'w154'))}">`;
@@ -191,7 +193,8 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
     const t0 = bit(d, p.src, p.sk), t = p.part ? cut(t0, p.part) : t0;
     if (t && !m.st && C.eps && p.src[0] !== 'm' && p.src[0] !== 'g') { const list = await C.eps(it, { ...p, part: null }).catch(() => []); if (mode !== 'r:' + key) return;
       const st = {}; for (const e of list || []) if (e.still) st[e.n] = [e.still, e.t || '']; if (Object.keys(st).length) m = { ...m, st }; }
-    if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it, X); total += r.words; pb.innerHTML = r.html + (p.part ? '' : vids(m.v, p, t));
+    if (t) { for (const u of srcs(d, p.src, p.sk)) sources.add(u); const r = beats(t, p, m, it, X), rem = p.part || (preRem && i === it.parts.length - 1) ? null : remOf(d, p.src, p.sk); total += r.words + remWords(rem);   // جزء توقفت في منتصفه: لا «تذكّر» له (يكشف بقيته)، وآخر جزء تجمعه «قبل أن تكمل»
+      pb.innerHTML = r.html + (p.part ? '' : vids(m.v, p, t)) + (rem ? `<section class="rc-remb"><h4 class="rc-remt">تذكّر</h4>${remHTML(rem, chars, e => m.st?.[e]?.[0] ? pic(p.src, m.st[e][0]) : '')}</section>` : '');
       const got = p.part ? Math.max(0, ...t.flatMap(b => b.e || [])) : 0;
       if (p.part && got < p.part.upto && C.eps) C.eps(it, p).then(list => { const rest = (list || []).filter(e => e.n > got && e.n <= p.part.upto); if (mode !== 'r:' + key || !rest.length) return;
         pb.insertAdjacentHTML('beforeend', `<p class="rc-note sm">وما بعدها حتى حيث توقفت:</p>${epsList(rest)}`); }).catch(() => {});
@@ -203,11 +206,12 @@ async function fill(it) { const sk = SKIN[C.skin] || SKIN.films, kicker = it.kic
   const nd = it.next ? docs.get(it.next.src) : null, pre = it.next?.pk && !anth ? bit(nd, it.next.src, it.next.pk) : null, ps = box.querySelector('.rc-pre');
   for (const [n, u] of Object.entries(media(nd, it.next?.src || 't', it.next?.pk || 'p0').ch || {})) chars.set(nkey(n), u);
   const preBody = (h) => `<h3 id="rc-pre-h">${h}</h3><h4>أين توقفت القصة</h4>${paras(pre.at)}
-${pre.who?.length ? `<h4>تذكّر</h4><ul class="rc-who">${pre.who.map(([n, d]) => { const u = chars.get(nkey(n)); return `<li><span class="rc-av"${u ? '' : ` data-l="${esc((n.match(/\p{L}/u) || ['؟'])[0].toUpperCase())}"`} aria-hidden="true">${u ? `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(u)}">` : ''}</span><span><b><bdi dir="ltr">${esc(n)}</bdi></b><span>${ar(d)}</span></span></li>`; }).join('')}</ul>` : ''}
+${pre.rem?.length ? `<section class="rc-remb"><h4 class="rc-remt">تذكّر</h4>${remHTML(pre.rem, chars, e => { const [k, n] = [].concat(e), src = typeof k === 'string' ? k : it.next.src, st = (typeof k === 'string' ? docs.get(k) : nd?.s?.[k])?.st?.[n]?.[0]; return st ? pic(src, st) : ''; })}</section>` : ''}
+${pre.who?.length ? `<h4>${pre.rem?.length ? 'وأين صار كل واحد' : 'تذكّر'}</h4><ul class="rc-who">${pre.who.map(([n, d]) => { const u = chars.get(nkey(n)); return `<li><span class="rc-av"${u ? '' : ` data-l="${esc((n.match(/\p{L}/u) || ['؟'])[0].toUpperCase())}"`} aria-hidden="true">${u ? `<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(u)}">` : ''}</span><span><b><bdi dir="ltr">${esc(n)}</bdi></b><span>${ar(d)}</span></span></li>`; }).join('')}</ul>` : ''}
 ${pre.open?.length ? `<h4>ما زال معلّقاً</h4><ul class="rc-open">${pre.open.map(x => `<li>${ar(x)}</li>`).join('')}</ul>` : ''}`;
   // موضعك في منتصف جزء: ما قبل الجزء أول ذلك الجزء (حيث بدأ)، ثم حلقاته كما شاهدتها، فلا يأتي «قبله» بعد ما شاهدته منه
   const midPart = it.next?.mid ? box.querySelector(`.rc-p[data-i="${it.parts.length - 1}"] .rc-pb`) : null;
-  if (pre) { total += words(pre.at) + words((pre.who || []).flat().join(' ')) + words((pre.open || []).join(' ')); for (const u of srcs(nd, it.next.src, it.next.pk)) sources.add(u);
+  if (pre) { total += words(pre.at) + remWords(pre.rem) + words((pre.who || []).flat().join(' ')) + words((pre.open || []).join(' ')); for (const u of srcs(nd, it.next.src, it.next.pk)) sources.add(u);
     if (midPart) { midPart.insertAdjacentHTML('afterbegin', `<div class="rc-pre rc-pre-in">${preBody(`حيث بدأ <span>${ar(it.parts[it.parts.length - 1].short || '')}</span>`)}</div>`); ps.remove(); }
     else ps.innerHTML = preBody(`قبل أن تكمل <span>${ar(it.next.n)}</span>`); }
   else if (it.next?.pk && !anth && !midPart) { missing++; ps.innerHTML = `<h3 id="rc-pre-h">قبل أن تكمل <span>${ar(it.next.n)}</span></h3><p class="rc-note">${C.pass?.() ? 'ما تحتاج أن تتذكره قبله يُكتب الآن، ويظهر هنا خلال ساعات.' : 'لم يُكتب بعد ما تحتاج أن تتذكره قبله.'}</p>`; }
@@ -237,14 +241,27 @@ function beatVids(b, p) { const last = p.part && (b.e || []).includes(p.part.upt
   const v = [].concat(b.v || []).map(x => typeof x === 'string' ? { k: x } : x).filter(x => x?.k && !(last && x.a && x.y !== 'Clip'));
   return v.length ? `<div class="rc-vids rc-bv">${v.map(x => vidBtn(x, vlab(x.y, !!b.e?.length))).join('')}</div>` : ''; }
 // مشاهد جزء: كل مشهد بعنوانه وحلقاته ولقطتها (ولقطات حلقاته الأخرى صغيرة تحتها)، وللأفلام (وأفلام الأنمي) والألعاب صور العمل بترتيبها
+// «تذكّر» (E130، «يشكل ابداعي وابتكاري وجميل للعين»): ما يثبت في الذاكرة من الجزء (بعد مشاهده)، أو من كل ما سبق («قبل أن تكمل»). كل معلومة لوحة:
+// لقطتها ممتدة تحت عنوانها وذائبة فيه، ونوعها بعلامته، والخيط الآتي من عمل سابق معقود باسمه. وتتناوب اللوحات العريضة والجانبية (أول كل ثلاث عريضة، ولا تبقى جانبية وحدها)
+const RK = { power: ['قدرة', '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>'], weak: ['نقطة ضعف', '<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6zM13 6l-3 6h4l-3 6"/>'], secret: ['سر', '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4 20 20 4"/>'],
+  why: ['لماذا؟', '<path d="M9 9a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1.3-1.6 2.5M12 17.5v.5M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/>'], vow: ['عهد', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>'], item: ['في يد من؟', '<path d="m12 2 8 5v10l-8 5-8-5V7zM4 7l8 5 8-5M12 12v10"/>'],
+  bond: ['ما بينهما', '<path d="M8 4a5 5 0 1 0 0 10A5 5 0 0 0 8 4zM16 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>'], link: ['خيط من', '<path d="M4 6a2 2 0 1 0 0 .1M20 18a2 2 0 1 0 0 .1M6 6c8 0 2 12 12 12"/>'] };
+const smart = (u, w, h) => String(u).replace(/\/revision\/latest(?:\/scale-to-width-down\/\d+)?(?=\?|$)/, `/revision/latest/smart/width/${w}/height/${h}`);
+function remHTML(l, chars, still) { const n = l.length;
+  return `<p class="rc-remn">${count(n, ['شيء واحد يبقى معك', 'شيئان يبقيان معك', 'أشياء تبقى معك', 'شيئاً يبقى معك'])}</p><ul class="rc-rem" data-zoom-set>${l.map((x, i) => { const wide = i % 3 === 0 || (i === n - 1 && i % 3 === 1), wk = /^https:\/\/static\.wikia\.nocookie\.net\//.test(x.u || '') ? x.u : '', st = !wk && x.e != null ? still(x.e) : '', face = !wk && !st && x.c ? chars.get(nkey(x.c)) : '', u = wk ? smart(wk, wide ? 760 : 460, wide ? 400 : 560) : st || face, [lab, ic] = RK[x.k] || RK.secret;
+    return `<li class="rc-mem${wide ? ' w' : ''}${u ? '' : ' nu'}${face ? ' fc' : ''}" data-k="${esc(x.k || '')}">${u ? `<button type="button" class="rc-mi" data-zoom${wk ? `="${esc(wk)}"` : ''} data-zoom-title="${esc(x.h)}"><img alt="" loading="lazy" decoding="async"${st ? '' : ' referrerpolicy="no-referrer"'} src="${esc(u)}"></button>` : `<span class="rc-mi" aria-hidden="true"><svg viewBox="0 0 24 24">${ic}</svg></span>`}
+<div class="rc-mt"><span class="rc-mk"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${lab}${x.k === 'link' && x.f ? ` <bdi dir="ltr">${esc(x.f)}</bdi>` : ''}</span><h5>${ar(x.h)}</h5><p>${ar(x.p)}</p>${x.f && x.k !== 'link' ? `<span class="rc-mf">من <bdi dir="ltr">${esc(x.f)}</bdi></span>` : ''}</div></li>`; }).join('')}</ul>`; }
+const remWords = l => words((l || []).map(x => x.h + ' ' + x.p).join(' '));
 function beats(t, p, m, it, X = { seen: new Set(), names: new Map(), chars: new Map() }) { const list = typeof t === 'string' ? [{ p: t }] : t, st = m.st || {}, img = m.img || []; let w = 0, k = 0, html = '';
   const ep = e => p.src[0] === 't' ? `الحلقة ${e}` : `الحلقة ${e}`;
   for (const [i, b] of list.entries()) { w += words(b.p) + words(b.h);
-    const es = (b.e || []).filter(e => st[e]?.[0]), main = es[0] != null ? st[es[0]] : !b.e && img.length && (p.src[0] === 'm' || p.src[0] === 'g' || p.src[0] === 'a') ? [img[k++ % img.length], ''] : null;
+    const own = [].concat(b.i || []).filter(u => /^https:\/\/static\.wikia\.nocookie\.net\//.test(u));   // لقطات الحدث نفسه (E129)، من موسوعة الفيلم
+    const es = (b.e || []).filter(e => st[e]?.[0]), main = own.length ? null : es[0] != null ? st[es[0]] : !b.e && img.length && (p.src[0] === 'm' || p.src[0] === 'g' || p.src[0] === 'a') ? [img[k++ % img.length], ''] : null;
     const cap = es.length ? es.map(e => `${ep(e)}${st[e][1] ? ': ' + st[e][1] : ''}`)[0] : '';
     const range = b.e?.length ? (b.e.length === 1 ? ep(b.e[0]) : `الحلقات ${Math.min(...b.e)}–${Math.max(...b.e)}`) : '';
     const shot = main ? `<figure class="rc-fig"><button type="button" class="rc-shot" data-zoom data-zoom-title="${esc(cap || it.title)}"><img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, main[0]))}"></button>${es.length > 1 ? `<span class="rc-thumbs">${es.slice(1, 4).map(e => `<button type="button" class="rc-th" data-zoom data-zoom-title="${esc(ep(e) + (st[e][1] ? ': ' + st[e][1] : ''))}"><img alt="" loading="lazy" decoding="async" src="${esc(pic(p.src, st[e][0], 'w300'))}"></button>`).join('')}</span>` : ''}${cap ? `<figcaption dir="auto">${ar(cap)}</figcaption>` : ''}</figure>` : '';
-    html += `<article class="rc-beat${main ? '' : ' np'}">${b.h || range ? `<h4>${b.h ? `<span>${ar(b.h)}</span>` : ''}${range ? `<small>${esc(range)}</small>` : ''}</h4>` : ''}${shot}${faces(b, m, X)}${paras(b.p)}${beatVids(b, p)}</article>`; }
+    const evt = own.length ? `<figure class="rc-fig rc-evt"><button type="button" class="rc-shot" data-zoom data-zoom-title="${esc(b.h || it.title)}"><img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(own[0])}"></button>${own.length > 1 ? `<span class="rc-thumbs">${own.slice(1, 3).map(u => `<button type="button" class="rc-th" data-zoom data-zoom-title="${esc(b.h || it.title)}"><img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(u)}"></button>`).join('')}</span>` : ''}</figure>` : '';
+    html += `<article class="rc-beat${main || evt ? '' : ' np'}">${b.h || range ? `<h4>${b.h ? `<span>${ar(b.h)}</span>` : ''}${range ? `<small>${esc(range)}</small>` : ''}</h4>` : ''}${evt || shot}${faces(b, m, X)}${paras(b.p)}${beatVids(b, p)}</article>`; }
   return { html: `<div class="rc-beats" data-zoom-set>${html}</div>`, words: w }; }
 // مقاطع رسمية للجزء الذي شاهدته: صورته وزر تشغيل، والمشغّل لا يُحمَّل إلا حين تضغط. وما التحق بمشهد لا يتكرر هنا
 function vids(v, p, t) { const used = new Set((Array.isArray(t) ? t : []).flatMap(b => [].concat(b.v || []).map(x => typeof x === 'string' ? x : x?.k))), l = (v || []).filter(x => !used.has(x.k)); if (!l.length) return '';
@@ -367,6 +384,44 @@ const CSS = `
 .rc-pre p{margin:0 0 .7em;line-height:1.95;max-width:62ch}
 .rc-who,.rc-open{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px}
 .rc-who li{display:grid;gap:1px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--rc-ink) 5%,transparent)}
+/* «تذكّر» (E130) */
+.rc-remb{container-type:inline-size;margin:22px 0 20px;position:relative}
+.rc-remb .rc-remt,.rc-pre .rc-remt{display:flex;align-items:center;gap:12px;margin:0;font-family:var(--rc-disp);font-size:clamp(1.9rem,9cqi,2.7rem);line-height:1.25;font-weight:800;color:transparent;background:linear-gradient(100deg,var(--rc-a),var(--rc-b));-webkit-background-clip:text;background-clip:text}
+.rc-remt::after{content:"";flex:1;height:12px;background:radial-gradient(circle at 6px 6px,var(--rc-a) 0 3px,#0000 3.5px) 0 0/28px 12px repeat-x,linear-gradient(var(--rc-a),var(--rc-a)) 0 5.5px/100% 1px no-repeat;opacity:.55;-webkit-mask:linear-gradient(to left,#000,#0000);mask:linear-gradient(to left,#000,#0000)}
+.rc-remb .rc-remn{margin:0 0 12px;color:var(--rc-mute);font-size:.84rem;line-height:1.6}
+.rc-rem{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rc-mem{--mk:var(--rc-a);position:relative;isolation:isolate;overflow:hidden;min-height:178px;border-radius:16px;background:color-mix(in srgb,var(--mk) 9%,var(--rc-bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mk) 34%,transparent)}
+.rc-mem[data-k=weak],.rc-mem[data-k=vow],.rc-mem[data-k=link],.rc-mem[data-k=bond]{--mk:var(--rc-b)}
+.rc-mi{position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;width:46%;padding:0;border:0;background:none;cursor:zoom-in;-webkit-mask:linear-gradient(to left,#0000 0,#000 58%);mask:linear-gradient(to left,#0000 0,#000 58%)}
+.rc-mi img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.rc-mi[data-zoom]::after{display:none}
+.rc-mt{display:grid;gap:6px;align-content:center;min-height:178px;box-sizing:border-box;padding:16px 16px 16px 0;padding-inline:16px 36%;pointer-events:none}
+.rc-mk{display:inline-flex;align-items:center;gap:6px;justify-self:start;flex-wrap:wrap;color:var(--mk);font-size:.76rem;font-weight:700;line-height:1.5}
+.rc-mk svg,.rc-mi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rc-mk bdi,.rc-mf bdi{font-weight:600}
+.rc-mem[data-k=link] .rc-mk{padding-bottom:4px;border-bottom:1.5px dashed color-mix(in srgb,var(--mk) 65%,transparent)}
+.rc-remb h5{margin:0;font-family:var(--rc-disp);font-size:1.2rem;line-height:1.45;font-weight:700;color:var(--rc-ink);text-wrap:balance}
+.rc-remb .rc-mt p{margin:0;font-size:.9rem;line-height:1.8;color:color-mix(in srgb,var(--rc-ink) 80%,transparent);text-shadow:0 1px 6px var(--rc-bg)}
+.rc-mf{justify-self:start;font-size:.74rem;color:var(--mk)}
+.rc-mem.w .rc-mi{inset:0 0 auto;width:100%;height:auto;aspect-ratio:19/10;-webkit-mask:linear-gradient(#000 45%,#0000 98%);mask:linear-gradient(#000 45%,#0000 98%)}
+.rc-mem.w .rc-mt{padding:34cqi 16px 18px;align-content:end}
+.rc-mem.w h5{font-size:1.42rem}
+.rc-mem.nu .rc-mi{display:grid;place-items:center;cursor:default;color:color-mix(in srgb,var(--mk) 42%,transparent)}
+.rc-mem.nu .rc-mi svg{width:min(120px,70%);height:auto;stroke-width:1}
+.rc-mem.nu.w .rc-mt{padding-top:16px;padding-inline-end:36%;align-content:center}.rc-mem.nu.w .rc-mi{inset:0;inset-inline-start:auto;width:46%;aspect-ratio:auto}
+.rc-mem.fc.w .rc-mi{inset-block:0;inset-inline:auto 0;width:46%;height:100%;aspect-ratio:auto;-webkit-mask:linear-gradient(to left,#0000 0,#000 58%);mask:linear-gradient(to left,#0000 0,#000 58%)}
+.rc-mem.fc.w .rc-mt{padding-top:16px;padding-inline-end:36%;align-content:center}
+@container (min-width:600px){.rc-rem{grid-template-columns:1fr 1fr;gap:14px}.rc-mem.w{grid-column:1/-1}.rc-mem.w .rc-mi,.rc-mem.fc.w .rc-mi{inset-block:0;inset-inline:auto 0;width:68%;height:100%;aspect-ratio:auto;-webkit-mask:linear-gradient(to left,#0000 0,#000 52%);mask:linear-gradient(to left,#0000 0,#000 52%)}
+  .rc-mem.w,.rc-mem.w .rc-mt{min-height:250px}.rc-mem.w .rc-mt{padding:22px;padding-inline-end:52%;align-content:center}.rc-mem.w h5{font-size:1.6rem}.rc-mem.fc.w .rc-mi{width:44%}}
+.rcap[data-skin=films] .rc-mem{border-radius:6px}
+.rcap[data-skin=films] .rc-mem::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:9px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--mk) 75%,transparent) 0 2.2px,#0000 2.8px) 0 6px/9px 14px repeat-y}
+.rcap[data-skin=films] .rc-mt{padding-inline-start:20px}
+.rcap[data-skin=marvel] .rc-mem,.rcap[data-skin=dc] .rc-mem{border-radius:2px;box-shadow:0 0 0 2px #000,5px 5px 0 #000;background:radial-gradient(circle,color-mix(in srgb,var(--mk) 24%,transparent) 1px,transparent 1.7px) 0 0/8px 8px,#14151b}
+.rcap[data-skin=marvel] .rc-mk,.rcap[data-skin=dc] .rc-mk{padding:1px 9px;background:var(--rc-cap);color:var(--rc-capi);border:0!important;transform:skewX(-6deg)}
+.rcap[data-skin=anime] .rc-mem{border-radius:3px;clip-path:polygon(0 0,100% 10px,100% 100%,0 calc(100% - 10px))}
+.rcap[data-skin=anime] .rc-mem:nth-child(even){clip-path:polygon(0 10px,100% 0,100% calc(100% - 10px),0 100%)}
+.rcap[data-skin=games] .rc-mem{border-radius:2px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.rcap[data-skin=fate] .rc-mem{border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 .rc-who b{font-weight:600}
 .rc-who span{color:var(--rc-dim);font-size:.9rem;line-height:1.7}
 .rc-open li{position:relative;padding-inline-start:18px;line-height:1.8}
@@ -423,6 +478,8 @@ const CSS = `
 .rc-fig{margin:0 0 10px}
 .rc-shot{display:block;width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--rc-a) 12%,#000);aspect-ratio:16/9;cursor:zoom-in}
 .rc-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.rc-evt .rc-shot,.rc-evt .rc-th{aspect-ratio:2/1}
+.rcap[data-skin=films] .rc-evt .rc-thumbs{margin:13px -6px 0}
 .rc-thumbs{display:flex;gap:6px;margin-top:6px}
 .rc-th,.rc-es{flex:1 1 0;min-width:0;padding:0;border:0;border-radius:7px;overflow:hidden;aspect-ratio:16/9;background:#0006;cursor:zoom-in}
 .rc-th img,.rc-es img{width:100%;height:100%;object-fit:cover;display:block}
