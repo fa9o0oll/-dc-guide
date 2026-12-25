@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T10:25:51.171Z",
+ "generatedAt": "2026-12-25T10:35:48.548Z",
  "counts": {
   "works": 1533,
   "withEntry": 962,
@@ -16,9 +16,9 @@
   "chronoReviewed": 2,
   "chronoMissed": 27,
   "chronoAuto": 74,
-  "infoEntries": 1237,
-  "bytes": 526916,
-  "seconds": 140
+  "infoEntries": 1238,
+  "bytes": 527028,
+  "seconds": 37
  },
  "missing": [
   {
@@ -10110,8 +10110,7 @@
      "Harry Potter and the Half-Blood Prince",
      "Harry Potter and the Deathly Hallows: Part 1",
      "Harry Potter and the Deathly Hallows: Part 2",
-     "Harry Potter 20th Anniversary: Return to Hogwarts",
-     "Harry Potter"
+     "Harry Potter 20th Anniversary: Return to Hogwarts"
     ],
     "moved": [
      "Fantastic Beasts and Where to Find Them ← prequel Harry Potter and the Philosopher's Stone / Harry Potter and the Chamber of Secrets / Harry Potter and the Prisoner of Azkaban / Harry Potter and the Goblet of Fire [wikipedia,wikidata,tmdb]",
@@ -13523,8 +13522,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "story:Quantum of Solace",
-    "novels:James Bond"
+    "novels:James Bond",
+    "story:Quantum of Solace"
    ]
   },
   {
@@ -14363,8 +14362,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -14818,8 +14817,10 @@
     "sibling:Gintama",
     "sibling:Gintama: The Final Chapter - Be Forever Yorozuya",
     "sibling:Gintama: The Movie",
+    "sibling:Gintama 2: Rules Are Made to Be Broken",
     "sibling:Gintama: The Very Final",
-    "sibling:Gintama the Movie 2026: Yoshiwara in Flames"
+    "sibling:Gintama the Movie 2026: Yoshiwara in Flames",
+    "sibling:Gintama 2: The Exceedingly Strange Gintama-chan"
    ],
    "src": [
     "manga:Gintama"
@@ -17489,8 +17490,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
@@ -20891,21 +20892,21 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
    "size": 66,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
    ]
   },
   {
@@ -20927,21 +20928,21 @@
    ]
   },
   {
-   "g": "Q65071834",
-   "name": "list of Sony Pictures Animation productions",
-   "why": "list",
-   "size": 24,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q26196748",
    "name": "DreamWorks Animation feature films",
    "why": "catalog",
    "size": 46,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q65071834",
+   "name": "list of Sony Pictures Animation productions",
+   "why": "list",
+   "size": 24,
+   "types": [
+    "Wikimedia list article"
    ]
   }
  ],
