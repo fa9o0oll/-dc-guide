@@ -5,10 +5,10 @@
     "position": 1,
     "label": "مقدمة 1 (شبه رسمي)",
     "note": "مغامرة أكشن وكوميديا سوداء لفرقة المهمات المستحيلة (تاسك فورس إكس)؛ تمثل المقدمة التأسيسية لقصص وشخصيات العالم الجديد.",
-    "spoiler": "يشهد مقتل ريك فلاغ الابن على يد بيس ميكر، وهو الحدث المحرك للموسم الأول والثاني من Peacemaker ومسلسل Creature Commandos.",
+    "spoiler": "يشهد مقتل ريك فلاق الابن على يد بيس ميكر، وهو الحدث المحرك للموسم الأول والثاني من Peacemaker ومسلسل Creature Commandos.",
     "canon": {
       "status": "canon",
-      "note": "أُنتج ضمن DCEU؛ جيمس غان صرّح (أكتوبر 2026) أنه معتمد في DCU مع استثناء صغير يخص هارلي كوين.",
+      "note": "أُنتج ضمن DCEU؛ جيمس قان صرّح (أكتوبر 2026) أنه معتمد في DCU مع استثناء صغير يخص هارلي كوين.",
       "source": "https://gizmodo.com/james-gunn-reveals-if-the-suicide-squad-is-canon-to-his-dc-universe-2000832570"
     }
   },
@@ -34,7 +34,7 @@
     "note": "قصة أصل عائلية مستقلة وخفيفة، وتستمر نفس النسخة من البطل في عالم DCU الجديد.",
     "canon": {
       "status": "retro-canon",
-      "note": "أُنتج ضمن DCEU؛ غان قال إنه «يتماشى» مع DCU مع احتمال تعديلات بسيطة.",
+      "note": "أُنتج ضمن DCEU؛ قان قال إنه «يتماشى» مع DCU مع احتمال تعديلات بسيطة.",
       "source": "https://www.slashfilm.com/1952273/james-gunn-confirms-blue-beetle-dcu-canon-retcons"
     }
   },
@@ -153,14 +153,14 @@
     "work": "birds-of-prey-2020",
     "position": 10,
     "label": "9",
-    "note": "مغامرة حركية تركز على مسار هارلي كوين المستقل في شوارع غوثام."
+    "note": "مغامرة حركية تركز على مسار هارلي كوين المستقل في شوارع قوثام."
   },
   {
     "universe": "dceu",
     "work": "the-suicide-squad-2021",
     "position": 11,
     "label": "10",
-    "note": "من أقوى أعمال العالم، ويمثل الجسر المباشر نحو عالم جيمس غان الجديد."
+    "note": "من أقوى أعمال العالم، ويمثل الجسر المباشر نحو عالم جيمس قان الجديد."
   },
   {
     "universe": "dceu",
@@ -212,7 +212,7 @@
     "work": "the-batman-2022",
     "position": 1,
     "label": "1",
-    "note": "تحفة بوليسية مظلمة تركز على السنة الثانية لباتمان (روبرت باتينسون) كمحقق في غوثام."
+    "note": "تحفة بوليسية مظلمة تركز على السنة الثانية لباتمان (روبرت باتينسون) كمحقق في قوثام."
   },
   {
     "universe": "reeves",
@@ -226,7 +226,7 @@
     "work": "batman-begins-2005",
     "position": 1,
     "label": "1",
-    "note": "بداية تدريب بروس واين وظهوره الأول في غوثام."
+    "note": "بداية تدريب بروس واين وظهوره الأول في قوثام."
   },
   {
     "universe": "nolan",
@@ -268,7 +268,7 @@
     "work": "batman-returns-1992",
     "position": 2,
     "label": "2",
-    "note": "تكملة ممتازة بطابع قوطي مظلم في أجواء شتاء غوثام."
+    "note": "تكملة ممتازة بطابع قوطي مظلم في أجواء شتاء قوثام."
   },
   {
     "universe": "burton",
@@ -492,7 +492,7 @@
     "work": "batman-beyond-1999",
     "position": 11,
     "label": "11 (المستقبل 2039)",
-    "note": "ينتقل بالخط الزمني إلى مستقبل هذا العالم (عام 2039) مع جيل جديد في نيو-غوثام (52 حلقة)."
+    "note": "ينتقل بالخط الزمني إلى مستقبل هذا العالم (عام 2039) مع جيل جديد في نيو-قوثام (52 حلقة)."
   },
   {
     "universe": "dcau",
@@ -541,7 +541,7 @@
     "work": "batman-bad-blood-2016",
     "position": 6,
     "label": "6",
-    "note": "يوسع فريق وعائلة باتمان في مدينة غوثام."
+    "note": "يوسع فريق وعائلة باتمان في مدينة قوثام."
   },
   {
     "universe": "dcamu",
@@ -598,7 +598,7 @@
     "work": "batman-hush-2019",
     "position": 14,
     "label": "14",
-    "note": "لغز جنائي مشوق في غوثام يسبق المعركة الختامية للعالم."
+    "note": "لغز جنائي مشوق في قوثام يسبق المعركة الختامية للعالم."
   },
   {
     "universe": "dcamu",
@@ -648,7 +648,7 @@
     "work": "batman-the-long-halloween-part-two-2021",
     "position": 4,
     "label": "4",
-    "note": "الجزء الثاني: الفصل المكمل والحاسم للتحقيق الجنائي في غوثام.",
+    "note": "الجزء الثاني: الفصل المكمل والحاسم للتحقيق الجنائي في قوثام.",
     "spoiler": "يكشف هوية قاتل العطلات ويشهد التحول المأساوي للمدعي العام هارفي دينت إلى تو-فيس (Two-Face)."
   },
   {
@@ -880,7 +880,7 @@
     "work": "gotham-2014",
     "position": 7,
     "label": "منفرد",
-    "note": "يركز على المحقق جيم غوردون ونشأة عالم الجريمة في غوثام (5 مواسم، 100 حلقة)."
+    "note": "يركز على المحقق جيم قوردون ونشأة عالم الجريمة في قوثام (5 مواسم، 100 حلقة)."
   },
   {
     "universe": "tv_st",
@@ -1097,7 +1097,7 @@
     "work": "batman-under-the-red-hood-2010",
     "position": 15,
     "label": "منفرد",
-    "note": "أعظم فيلم أنميشن منفرد لباتمان؛ صراع أخلاقي ونفسي عميق ضد حارس غامض في غوثام.",
+    "note": "أعظم فيلم أنميشن منفرد لباتمان؛ صراع أخلاقي ونفسي عميق ضد حارس غامض في قوثام.",
     "spoiler": "يكشف الفيلم أن شخصية ريد هود هو روبن الثاني (جايسون تود) بعد إحيائه عبر حفرة لازاروس (ينبوع البعث)."
   },
   {
@@ -1126,7 +1126,7 @@
     "work": "batman-year-one-2011",
     "position": 19,
     "label": "منفرد",
-    "note": "اقتباس وفيّ جداً لأول سنة لبروس واين وجيم غوردون في غوثام."
+    "note": "اقتباس وفيّ جداً لأول سنة لبروس واين وجيم قوردون في قوثام."
   },
   {
     "universe": "anim_mv_st",
@@ -1147,7 +1147,7 @@
     "work": "batman-the-dark-knight-returns-part-1-2012",
     "position": 22,
     "label": "منفرد",
-    "note": "الجزء الأول: عودة بروس واين في سن الخامسة والخمسين لإنقاذ مدينة غوثام."
+    "note": "الجزء الأول: عودة بروس واين في سن الخامسة والخمسين لإنقاذ مدينة قوثام."
   },
   {
     "universe": "anim_mv_st",
@@ -1273,7 +1273,7 @@
     "work": "batman-the-doom-that-came-to-gotham-2023",
     "position": 59,
     "label": "منفرد",
-    "note": "غموض ورعب كوني في مدينة غوثام خلال عشرينيات القرن الماضي."
+    "note": "غموض ورعب كوني في مدينة قوثام خلال عشرينيات القرن الماضي."
   },
   {
     "universe": "anim_mv_st",
@@ -1323,7 +1323,7 @@
     "work": "batman-knightfall-part-2-2026",
     "position": 68,
     "label": "منفرد",
-    "note": "الجزء الثاني (2026): الفصل المكمل لملحمة Knightfall والصراع على حماية غوثام.",
+    "note": "الجزء الثاني (2026): الفصل المكمل لملحمة Knightfall والصراع على حماية قوثام.",
     "spoiler": "يتناول فترة تولي جان بول فالي (أزرائيل) عباءة الوطواط ورحلة تعافي بروس واين."
   },
   {
@@ -1342,7 +1342,7 @@
     "work": "mister-miracle-tba",
     "position": 12,
     "label": "قادم",
-    "note": "مسلسل أنميشن للكبار عن سكوت فري (Scott Free) وزوجته بيغ باردا (Big Barda). أكّد جيمس غان أنه من أحداث عالم DCU نفسه.",
+    "note": "مسلسل أنميشن للكبار عن سكوت فري (Scott Free) وزوجته بيق باردا (Big Barda). أكّد جيمس قان أنه من أحداث عالم DCU نفسه.",
     "upcoming": {
       "stage": "production",
       "source": "https://www.gamesradar.com/entertainment/dc-tv-shows/darkseid-is-officially-on-the-way-to-dcu-as-james-gunn-confirms-upcoming-mister-miracle-show-is-canon/"
@@ -1375,7 +1375,7 @@
     "work": "swamp-thing-tba",
     "position": 15,
     "label": "قيد التطوير",
-    "note": "فيلم رعب عن سوامب ثينغ (Swamp Thing) من إخراج جيمس مانغولد. أُعلن ضمن خطة DCU الأولى، ولا جديد مؤكداً عنه.",
+    "note": "فيلم رعب عن سوامب ثينق (Swamp Thing) من إخراج جيمس مانقولد. أُعلن ضمن خطة DCU الأولى، ولا جديد مؤكداً عنه.",
     "upcoming": {
       "stage": "development",
       "source": "https://www.gamesradar.com/upcoming-dc-movies/"
@@ -1397,7 +1397,7 @@
     "work": "my-adventures-with-green-lantern-tba",
     "position": 21,
     "label": "قادم",
-    "note": "جيسيكا كروز (Jessica Cruz) طالبة ثانوية يختارها خاتم غرين لانترن. أكّد منتجه أنه يدور في الخط الزمني نفسه لمسلسل My Adventures with Superman.",
+    "note": "جيسيكا كروز (Jessica Cruz) طالبة ثانوية يختارها خاتم قرين لانترن. أكّد منتجه أنه يدور في الخط الزمني نفسه لمسلسل My Adventures with Superman.",
     "upcoming": {
       "stage": "production",
       "source": "https://www.superherohype.com/news/593900-my-adventures-with-superman-green-lantern-universe-jake-wyatt-stoked"
@@ -1441,7 +1441,7 @@
     "work": "dynamic-duo-2028",
     "position": 69,
     "label": "قادم",
-    "note": "بدايات ديك غرايسون وجيسون تود، وصداقة يختبرها اختلاف نظرتيهما للمستقبل. فيلم أنميشن بتقنية الدمى، ولم يُعلن رسمياً انتماؤه لأي عالم. تأجّل من يونيو إلى سبتمبر 2028.",
+    "note": "بدايات ديك قرايسون وجيسون تود، وصداقة يختبرها اختلاف نظرتيهما للمستقبل. فيلم أنميشن بتقنية الدمى، ولم يُعلن رسمياً انتماؤه لأي عالم. تأجّل من يونيو إلى سبتمبر 2028.",
     "upcoming": {
       "stage": "production",
       "source": "https://comicbookmovie.com/batman/batman-animated/dynamic-duo-release-date-delayed-as-boardwalk-empires-steve-buscemi-lands-villainous-role-a230051"
@@ -1463,7 +1463,7 @@
     "work": "the-people-v-gorilla-grodd-tba",
     "position": 11,
     "label": "قادم",
-    "note": "كوميديا في قالب وثائقي جرائم ساخر من ثماني حلقات: جيمي أولسن، مصوّر ديلي بلانيت، يعيد فتح قضية الغوريلا غرود. من أحداث عالم DCU، وبطاقم فيلم Superman نفسه.",
+    "note": "كوميديا في قالب وثائقي جرائم ساخر من ثماني حلقات: جيمي أولسن، مصوّر ديلي بلانيت، يعيد فتح قضية الغوريلا قرود. من أحداث عالم DCU، وبطاقم فيلم Superman نفسه.",
     "upcoming": {
       "stage": "production",
       "source": "https://press.wbd.com/us/media-release/hbo-max-orders-new-comedy-series-people-v-gorilla-grodd"
@@ -1485,7 +1485,7 @@
     "work": "joker-laugh-riot-tba",
     "position": 26,
     "label": "قادم",
-    "note": "بعد مقتل باتمان، يطارد الجوكر القاتل في عالم غوثام السفلي. أُعلن في يونيو 2026، وهو قصة مستقلة عن عالم DCU.",
+    "note": "بعد مقتل باتمان، يطارد الجوكر القاتل في عالم قوثام السفلي. أُعلن في يونيو 2026، وهو قصة مستقلة عن عالم DCU.",
     "upcoming": {
       "stage": "development",
       "source": "https://comicbookmovie.com/dc-studios/dc-studios-announces-absolute-batman-joker-laugh-riot-and-krypto-tv-shows-at-annecy-a228500"
@@ -1496,7 +1496,7 @@
     "work": "batman-beyond-the-movie-1999",
     "position": 2,
     "label": "منفرد",
-    "note": "نسخة مجمّعة من الحلقات الأولى لمسلسل Batman Beyond، تحكي كيف صار تيري ماكغينيس باتمان الجديد."
+    "note": "نسخة مجمّعة من الحلقات الأولى لمسلسل Batman Beyond، تحكي كيف صار تيري ماكقينيس باتمان الجديد."
   },
   {
     "universe": "anim_mv_st",
@@ -1524,7 +1524,7 @@
     "work": "gotham-girls-2000",
     "position": 1,
     "label": "منفرد",
-    "note": "حلقات فلاش قصيرة على الإنترنت بأسلوب مسلسلات بروس تيم، عن نساء غوثام."
+    "note": "حلقات فلاش قصيرة على الإنترنت بأسلوب مسلسلات بروس تيم، عن نساء قوثام."
   },
   {
     "universe": "arrow",
@@ -1587,7 +1587,7 @@
     "work": "birds-of-prey-2002",
     "position": 4,
     "label": "منفرد",
-    "note": "مسلسل واقعي قصير العمر عن هنتريس وأوراكل وداينا في نيو غوثام بعد غياب باتمان."
+    "note": "مسلسل واقعي قصير العمر عن هنتريس وأوراكل وداينا في نيو قوثام بعد غياب باتمان."
   },
   {
     "universe": "tv_st",
@@ -1783,7 +1783,7 @@
     "work": "dc-super-hero-girls-super-hero-high-2016",
     "position": 30,
     "label": "منفرد",
-    "note": "أول أفلام DC Super Hero Girls: وصول سوبرغيرل إلى ثانوية الأبطال."
+    "note": "أول أفلام DC Super Hero Girls: وصول سوبرقيرل إلى ثانوية الأبطال."
   },
   {
     "universe": "anim_mv_st",
@@ -1811,7 +1811,7 @@
     "work": "lego-batman-the-movie-dc-super-heroes-unite-2013",
     "position": 1,
     "label": "منفرد",
-    "note": "أول أفلام ليغو دي سي: الجوكر وليكس لوثر ضد فرقة العدالة."
+    "note": "أول أفلام ليقو دي سي: الجوكر وليكس لوثر ضد فرقة العدالة."
   },
   {
     "universe": "lego",
@@ -1846,14 +1846,14 @@
     "work": "lego-dc-comics-super-heroes-justice-league-gotham-city-breakout-2016",
     "position": 6,
     "label": "منفرد",
-    "note": "باتمان في إجازة، وسوبرمان والفرقة يحرسون غوثام بدلاً منه."
+    "note": "باتمان في إجازة، وسوبرمان والفرقة يحرسون قوثام بدلاً منه."
   },
   {
     "universe": "lego",
     "work": "lego-dc-super-hero-girls-galactic-wonder-2017",
     "position": 7,
     "label": "منفرد",
-    "note": "حلقة خاصة قصيرة من ليغو DC Super Hero Girls."
+    "note": "حلقة خاصة قصيرة من ليقو DC Super Hero Girls."
   },
   {
     "universe": "lego",
@@ -1944,7 +1944,7 @@
     "work": "teen-titans-go-and-dc-super-hero-girls-mayhem-in-the-multiverse-2022",
     "position": 54,
     "label": "منفرد",
-    "note": "لقاء تايتنز غو وبطلات DC Super Hero Girls عبر الأكوان."
+    "note": "لقاء تايتنز قو وبطلات DC Super Hero Girls عبر الأكوان."
   },
   {
     "universe": "anim_mv_st",
@@ -2021,7 +2021,7 @@
     "work": "dc-showcase-green-arrow-2010",
     "position": 10,
     "label": "منفرد",
-    "note": "عرض DC Showcase قصير: غرين آرو في المطار."
+    "note": "عرض DC Showcase قصير: قرين آرو في المطار."
   },
   {
     "universe": "shorts",
@@ -2070,7 +2070,7 @@
     "work": "super-best-friends-forever-2012",
     "position": 17,
     "label": "منفرد",
-    "note": "فقرات DC Nation قصيرة: سوبرغيرل وباتغيرل وواندر غيرل."
+    "note": "فقرات DC Nation قصيرة: سوبرقيرل وباتقيرل وواندر قيرل."
   },
   {
     "universe": "shorts",
@@ -2119,7 +2119,7 @@
     "work": "thunder-and-lightning-2013",
     "position": 24,
     "label": "منفرد",
-    "note": "فقرات DC Nation قصيرة: عائلة بلاك لايتنينغ."
+    "note": "فقرات DC Nation قصيرة: عائلة بلاك لايتنينق."
   },
   {
     "universe": "shorts",
@@ -2168,7 +2168,7 @@
     "work": "metal-men-2013",
     "position": 31,
     "label": "منفرد",
-    "note": "فقرات DC Nation قصيرة: روبوتات الدكتور ماغنوس."
+    "note": "فقرات DC Nation قصيرة: روبوتات الدكتور ماقنوس."
   },
   {
     "universe": "shorts",
@@ -2210,7 +2210,7 @@
     "work": "green-arrow-2014",
     "position": 37,
     "label": "منفرد",
-    "note": "فقرات DC Nation قصيرة: غرين آرو وقوسه الذكي."
+    "note": "فقرات DC Nation قصيرة: قرين آرو وقوسه الذكي."
   },
   {
     "universe": "shorts",
