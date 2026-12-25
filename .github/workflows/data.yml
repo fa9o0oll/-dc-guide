@@ -13,3 +13,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/probe-shots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: /tmp/o

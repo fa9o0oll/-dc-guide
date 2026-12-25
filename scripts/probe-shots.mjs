@@ -1,10 +1,7 @@
-// مؤقت على فرع العمل: صفحات لقطات الأفلام في الموسوعات وأسماء ملفاتها وشروحها (E129)
-const UA = 'watch-guide-recaps (github.com/fa9o0oll/-dc-guide)';
-const api = async (w, p) => (await fetch(`https://${w}.fandom.com/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', ...p }), { headers: { 'User-Agent': UA } })).json();
-const L = [['marvelcinematicuniverse', 'Iron Man (film)'], ['marvelcinematicuniverse', 'Avengers: Infinity War'], ['dcextendeduniverse', 'Man of Steel (film)'], ['dcextendeduniverse', 'Wonder Woman (film)'], ['dcmovies', 'The Dark Knight'], ['saw', 'Saw (film)'], ['saw', 'Saw'], ['marvel-movies', 'Venom (film)'], ['mortalkombat', 'Mortal Kombat (2021 film)']];
-for (const [w, t] of L) try {
-  const s = await api(w, { action: 'query', list: 'allpages', apprefix: t, aplimit: '30' }); console.log(`\n##### ${w} | ${t}\npages:`, (s.query?.allpages || []).map(x => x.title).join(' ; '));
-  for (const g of [`${t}/Gallery`, t]) { const r = await api(w, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: g }); const p = r.query?.pages?.[0], x = p?.revisions?.[0]?.slots?.main?.content || '';
-    console.log(`== ${g} -> ${p?.title} ${p?.missing ? 'MISSING' : x.length}`); const lines = x.split('\n'); const im = lines.filter(l => /\.(jpe?g|png|webp)/i.test(l) || /^==/.test(l)); console.log('imgs', im.filter(l => !/^==/.test(l)).length);
-    console.log(im.filter((l, i) => i < 40 || i % 6 === 0).slice(0, 110).map(l => l.slice(0, 170)).join('\n')); }
-} catch (e) { console.log(w, t, e.message); }
+// مؤقت على فرع العمل: لقطات كل فيلم له ملخص (E129)
+import fs from 'node:fs'; import { wikiShots, filmTitles, wikiFiles } from './lib-wiki.mjs'; import { loadRecaps } from './lib-recaps.mjs';
+const G = JSON.parse(fs.readFileSync('data/recaps/wikis.json')).groups, F = new Map(JSON.parse(fs.readFileSync('site/films/data/films.json')).films.map(x => [x.id, x])), out = {};
+for (const r of loadRecaps('.').filter(r => r.kind === 'movie' && r.doc.sum)) { const k = r.key, g = G.find(x => x.keys.includes(k)); if (!g) { console.log('NOWIKI', k, r.doc.t); continue; }
+  try { const y = +String(F.get(k)?.date || '').slice(0, 4) || null, s = await wikiShots(g.w, filmTitles(r.doc.t, y, [].concat(g.film?.[k] || [])), { title: r.doc.t, skip: g.skip ? new RegExp(g.skip, 'i') : null }); out[k] = s; console.log(k, r.doc.t, '->', g.w, s?.t, s?.l.length || 0); } catch (e) { console.log('ERR', k, e.message); } }
+fs.mkdirSync('/tmp/o', { recursive: true }); fs.writeFileSync('/tmp/o/shots.json', JSON.stringify(out));
+console.log('<<<IM'); for (const [f, c] of out.m1726?.l || []) console.log(f + (c ? ' | ' + c : '')); console.log('IM>>>');

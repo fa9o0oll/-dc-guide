@@ -3,6 +3,7 @@
 //   node scripts/recaps-care.mjs check           يفحص كل ملفات data/recaps (الصيغة واللغة والمصادر)، ويخرج بخطأ إن وجد شيئاً
 //   node scripts/recaps-care.mjs short [عدد|مفتاح] ما كُتب مختصراً دون حد الكمال (E128)، الأشد نقصاً أولاً: حروفه وأقل ما يُقبل، ومشاهد جمعت حلقات (وبمفتاح: العمل وحده ولو كان كاملاً)
 //   node scripts/recaps-care.mjs show <مفتاح>    ما كُتب لعمل: t60574 (مسلسل) أو m603 (فيلم) أو a5114 (أنمي) أو g1020 (لعبة)
+//   node scripts/recaps-care.mjs shots <مفتاح فيلم> مشاهده، ولقطات معرضه في موسوعته بترتيبها، ليُختار لكل حدث لقطته i (E129)؛ وبلا مفتاح: الأفلام التي لها معرض ولم تُختر لقطاتها
 //   node scripts/recaps-care.mjs clips [مفتاح|عدد]  مشاهد كل جزء بجانب مقاطعه الرسمية التي يحفظها البناء، ليُختار لكل حدث مقطعه (E121)
 // الطلب: { k: مفتاح العمل، need: ما ينقصه ("s1" ملخص الموسم 1، "p3" ما قبل الموسم 3، و"s" و"p" لغير المسلسل)، after: مفاتيح ما قبله في سلسلته
 // (لـ"p" في غير المسلسل)، title، p: البوابة، at }. وعمل +18 (ad) برقمه وحده.
@@ -50,6 +51,14 @@ if (cmd === 'check') {
     for (const [n, p, min] of parts) { const x = fullness(r.kind, p, min || 0); if (x && (one || x.n < x.want)) out.push({ k: r.key, part: n, title: r.doc.t, ...x, min: min || null, pct: Math.round(100 * x.n / x.want), file: path.relative(root, r.file) }); } }
   out.sort((a, b) => a.pct - b.pct); for (const x of out.slice(0, max)) console.log(JSON.stringify(x));
   console.log(JSON.stringify({ short: out.length, works: new Set(out.map(x => x.k)).size }));
+} else if (cmd === 'shots') {
+  let sh = {}; try { sh = JSON.parse(fs.readFileSync(path.join(root, 'data/generated/recaps/shots.json'), 'utf8')); } catch {}
+  const films = all.filter(x => x.kind === 'movie' && !x.errs.length && Array.isArray(x.doc.sum)), r = arg && films.find(x => x.key === arg);
+  if (arg && !r) { console.log(`لا ملخص بمشاهد لـ${arg}`); process.exit(1); }
+  if (r) { console.log(`## ${r.key} — ${r.doc.t}  (${sh[r.key]?.t || 'لا معرض له بعد: يُجمع في البناء إن كانت له مجموعة في wikis.json'})`);
+    r.doc.sum.forEach((b, i) => console.log(`  [${i}] ${b.h || ''}${b.i ? `  ← ${[].concat(b.i).join(' ؛ ')}` : ''}  ${b.p.replace(/\s+/g, ' ').slice(0, 110)}…`));
+    for (const [f, c] of sh[r.key]?.l || []) console.log(`    • ${f}${c ? `  (${c})` : ''}`); }
+  else for (const x of films) { const n = sh[x.key]?.l?.length || 0, set = x.doc.sum.filter(b => b.i).length; if (set < x.doc.sum.length) console.log(JSON.stringify({ k: x.key, title: x.doc.t, beats: x.doc.sum.length, set, shots: n })); }
 } else if (cmd === 'clips') {
   // مقاطع المشاهد (E121): لكل جزء له ملخص ومقاطع رسمية (Clip، وإلا ما سواه) لم يُختر منها شيء: مشاهده بأرقامها، ومقاطعه بأرقامها ونوعها واسمها،
   // فيُختار لكل حدث مقطعه (v في المشهد). arg: مفتاح عمل وحده (m155)، أو عدد الأجزاء (الافتراضي 8)
@@ -67,4 +76,4 @@ if (cmd === 'check') {
       p.sum.forEach((b, i) => console.log(`  [${i}]${b.e ? ` ح${b.e.join(',')}` : ''} ${b.h || ''}${b.v ? `  ← ${[].concat(b.v).join(' ')}` : ''}  ${b.p.replace(/\s+/g, ' ').slice(0, 110)}…`));
       for (const x of [...new Map(cand.map(x => [x[0], x])).values()]) console.log(`    • ${x[0]}  ${x[1]}  ${x[2]}${x[4] ? `  (${x[4]})` : ''}`); } }
   console.log(JSON.stringify({ shown, left }));
-} else { console.log('الأوامر: pending [عدد] | check | show <مفتاح> | short [عدد أو مفتاح] | clips [مفتاح أو عدد]'); process.exit(1); }
+} else { console.log('الأوامر: pending [عدد] | check | show <مفتاح> | short [عدد أو مفتاح] | shots [مفتاح فيلم] | clips [مفتاح أو عدد]'); process.exit(1); }

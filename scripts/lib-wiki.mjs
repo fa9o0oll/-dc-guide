@@ -143,6 +143,27 @@ export function rankFilm(page, names, { cur, list, byTag, pre = new Set(), one =
 // تصنيفاتها، فلا يُحرس إلا من الجديد الذي قد لا تلحقه التصنيفات (lag: ما عُرض في آخر 120 يوماً أو لم يُعرض بعد)
 export function untaggedOk(c, info, { guard = null, lag = null } = {}) { const g = c.catted ? lag : guard; if (!g) return true; const l = info?.latest; return !!l && l.slice(0, 10) < g; }
 
+// ---------- لقطات الفيلم لمشاهده (E129): «الصور والمقاطع اللي تشرح الشيء اللي انت قاعد تتكلم عنه في الحدث المعين». من معرض الفيلم في
+// موسوعته («Iron Man (film)/Gallery» قسم Screenshots) أو صفحته، بترتيبها في الفيلم وأسمائها («Tony Stark Chest Wound.png») وشروحها،
+// فيختار منها كاتب الملخص لقطة كل حدث (i في المشهد). ولا ملصق ولا كواليس ولا مشهد محذوف ولا اسم ممثل، ولا اسم لا يقول ما في الصورة
+// («IMG 23»، «…-movie-screencaps.com-58»).
+const SHOT_SEC = /poster|promo|publicity|marketing|behind|production|concept|\bart\b|merch|toys?\b|video|trailer|cast|crew|credit|release|premiere|home|sound|music|cover|logo|product|deleted|reception|trivia|link|reference|appearance|character/i;
+const SHOT_BAD = /poster|promo|banner|deleted|title ?card|opening ?title|wallpaper|teaser|trailer|collage|\blogo\b|\blgo\b|textless|\bposing\b/i, SHOT_JUNK = new Set(['movie', 'film', 'screencaps', 'screencap', 'screenshot', 'com', 'www', 'still', 'stills', 'scene', 'image', 'img', 'pic', 'photo', 'capture', 'png', 'jpg', 'jpeg', 'the', 'and', 'new', 'dsc']);
+const plain = x => String(x || '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]*>|'{2,}/g, '').replace(/^[|\s]+|[|\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 120);
+export function parseShots(text, { title = '', deny = null, skip = null, max = 1200 } = {}) { const out = [], seen = new Set(), stem = new Map(), own = new Set(words(title)); let sec = '', box = true;
+  const add = (f0, cap0) => { const f = fileKey(f0), cap = plain(String(cap0 || '').replace(/^(?:\s*(?:thumb|left|right|center|none|frame|frameless|\d+px|\{\{[^{}]*\}\})\s*\|)+/i, '').replace(/^(?:thumb|left|right|center|none|frame|\d+px)$/i, ''));
+    if (seen.has(f) || !usable(f, cap, skip, deny) || SHOT_BAD.test(f) || SHOT_BAD.test(cap)) return; seen.add(f);
+    const w = words(f.replace(/\.[a-z]+$/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2')).filter(x => x.length > 2 && /[a-z]/.test(x) && !SHOT_JUNK.has(x) && !(x.length >= 8 && /\d/.test(x)));
+    if (!cap && !w.some(x => !own.has(x)) && w.length < 2) return; const k = w.join(' ') + '|' + cap, n = (stem.get(k) || 0) + 1; stem.set(k, n); if (n > 3) return;   // «… 1»، «… 2»: ثلاث من كل تسمية
+    out.push(cap ? [f, cap] : [f]); };
+  for (const line of String(text || '').split('\n')) { const h = /^(={2,5})\s*(.*?)\s*\1\s*$/.exec(line.trim()); if (h) { sec = h[2]; box = false; continue; }
+    if (box || (SHOT_SEC.test(sec) && !/screen ?shot|still/i.test(sec))) continue;
+    const inl = [...line.matchAll(/\[\[(?:File|Image):([^|\]]+\.(?:jpe?g|png|webp))((?:\|(?:[^\[\]]|\[\[[^\]]*\]\])*)?)\]\]/gi)];
+    if (inl.length) { for (const m of inl) add(m[1], m[2].replace(/^\|/, '')); continue; }
+    const g = /^\s*(?:(?:File|Image):)?([^|\[\]{}<>=*]+?\.(?:jpe?g|png|webp))\s*(?:\|(.*))?$/i.exec(line); if (g) add(g[1], g[2]); }
+  return out.slice(0, max); }
+// عناوين صفحة الفيلم التي تُجرَّب في موسوعته، ومعرض كل منها قبلها
+export const filmTitles = (t, y, more = []) => [...new Set([...more, `${t} (film)`, ...(y ? [`${t} (${y} film)`, `${t} (${y})`] : []), t])];
 // ---------- الشبكة (البناء وحده)
 async function api(w, params) { const u = `https://${w}.fandom.com/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', ...params });
   for (let i = 0; i < 3; i++) { const r = await fetch(u, { headers: { 'User-Agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
@@ -167,9 +188,15 @@ export async function wikiPages(w, titles, { images = false, keep = null } = {})
       out[t] = o; } }
   return out; }
 // الملفات: { الملف: [صورتها بعرض 400، أول رفع، آخر تعديل] }
-export async function wikiFiles(w, files) { const out = {};
+export async function wikiFiles(w, files, width = 400) { const out = {};
   for (let i = 0; i < files.length; i += 25) { const ch = files.slice(i, i + 25);
-    const r = await api(w, { action: 'query', prop: 'imageinfo', iiprop: 'timestamp|url', iiurlwidth: '400', iilimit: '20', titles: ch.map(f => 'File:' + f).join('|') });
+    const r = await api(w, { action: 'query', prop: 'imageinfo', iiprop: 'timestamp|url', iiurlwidth: String(width), iilimit: '20', titles: ch.map(f => 'File:' + f).join('|') });
     for (const p of r.query?.pages || []) { const ii = p.imageinfo || []; if (!ii.length) continue; const ts = ii.map(x => x.timestamp).filter(Boolean).sort();
       out[fileKey(p.title)] = [ii[0].thumburl || ii[0].url, ts[0] || '', ts[ts.length - 1] || '']; } }
   return out; }
+// لقطات فيلم: أول صفحة له فيها لقطات (معرضها ثم نصها). { t: الصفحة، l: [[الملف، شرحه]] } أو null
+export async function wikiShots(w, titles, opt = {}) { const want = titles.flatMap(t => [`${t}/Gallery`, t]), { pages, norm, red } = await query(w, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: want.slice(0, 20).join('|') });
+  const text = t => { let x = norm[t] || t; x = red[x] || x; const p = pages.get(x); return p && !p.missing ? [x, p.revisions?.[0]?.slots?.main?.content || ''] : null; };
+  for (const t of titles) { const g = text(`${t}/Gallery`), m = text(t); if (!g && !m) continue; const a = g ? parseShots(g[1], opt) : [], have = new Set(a.map(x => x[0])), l = [...a, ...(m ? parseShots(m[1], opt) : []).filter(x => !have.has(x[0]))];
+    if (l.length) return { t: (g || m)[0], l }; }
+  return null; }
