@@ -193,12 +193,18 @@ async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes
 // ({ المفتاح: { t، at، l: [[الملف، شرحه]]، u: { الملف: صورته } } })، وتُجدَّد كل ستين يوماً. فيختار الكاتب لقطة كل حدث (i)، ويُتحقق هنا أنها منها.
 // وصفحة الفيلم بغير اسمه المعتاد تُكتب في film بمجموعته («"m49521": "Man of Steel"»). وفيلم اختيرت لقطاته لا تظهر فيه صورة عامة
 const SHOTS = path.join(root, 'data/generated/recaps/shots.json'), shots = read('data/generated/recaps/shots.json') || {}, shotNote = { films: 0, set: 0, bad: 0 };
-async function filmShots(r) { const k = `m${r.id}`, g = WBY.get(k), old = shots[k]; if (!g) return old || null; const f = FBY.get(k), used = [...new Set((Array.isArray(r.doc.sum) ? r.doc.sum : []).flatMap(b => [].concat(b.i || [])))];
+async function filmShots(r) { const k = `m${r.id}`, g = WBY.get(k), old = shots[k]; if (!g) return old || null; const f = FBY.get(k), used = [...new Set([...(Array.isArray(r.doc.sum) ? r.doc.sum : []), ...(r.doc.rem || [])].flatMap(b => [].concat(b.i || [])).concat(PREI.get(k) || []))];
   if (!OFF) try { if (!old || Date.now() - Date.parse(old.at) > 60 * 864e5) { const cast = await castSet([k]), y = +String(f?.date || await filmDate(r.id) || '').slice(0, 4) || null;
       const s = await wikiShots(g.w, filmTitles(r.doc.t, y, [].concat(g.film?.[k] || [])), { title: r.doc.t, skip: g.skipRe, deny: x => actorIn(x, cast) }); shots[k] = { t: s?.t || null, at: TODAY, l: s?.l || old?.l || [], u: old?.u || {} }; }
     const need = used.filter(x => !shots[k].u[x] && shots[k].l.some(l => l[0] === x)); if (need.length) for (const [n, i] of Object.entries(await wikiFiles(g.w, need, 900))) shots[k].u[n] = i[0]; }
   catch (e) { notes.fail++; console.log(`RECAP shots ${k}: ${e.message}`); }
   if (shots[k]?.l?.length) shotNote.films++; return shots[k] || null; }
+// «تذكّر» (E130) بلقطاته: i اسم ملف (وفي pre «m1726/الملف» من فيلم شاهده) ← u صورته مقصوصة على ما فيها
+const PREI = new Map(); for (const r of good) for (const x of r.doc.pre?.rem || []) if (x.i) { const [k, ...f] = x.i.split('/'); PREI.set(k, [...(PREI.get(k) || []), f.join('/')]); }
+async function remShots(list, key) { if (!list?.some(x => x.i)) return null; const out = [];
+  for (const x of list) { if (!x.i) { out.push(x); continue; } const { i, ...rest } = x, own = /^m\d+\//.test(i), k = own ? i.split('/')[0] : key, f = own ? i.slice(k.length + 1) : i, src = good.find(r => r.key === k && r.doc.sum);
+    const u = src && (shots[k]?.u?.[f] || (own ? (await filmShots(src))?.u?.[f] : null)); if (u) shotNote.set++; else { shotNote.bad++; console.log(`RECAP ${key}: لقطة «تذكّر» «${f}» ليست في معرض ${k}، فلم تُعرض`); } out.push(u ? { ...rest, u } : rest); }
+  return out; }
 // مشاهد الفيلم بلقطاتها: i أسماء ملفات ← روابطها، وما ليس من معرضه يسقط
 function beatShots(sum, sh, key) { if (!Array.isArray(sum) || !sum.some(b => b.i)) return null;
   return sum.map(b => { if (!b.i) return b; const { i, ...rest } = b, u = [].concat(i).map(f => { const x = sh?.u?.[f]; if (x) shotNote.set++; else { shotNote.bad++; console.log(`RECAP ${key}: اللقطة «${f}» ليست في معرض الفيلم، فلم تُعرض`); } return x; }).filter(Boolean); return u.length ? { ...rest, i: u } : rest; }); }
@@ -211,8 +217,9 @@ async function movieMedia(r) { const id = r.id, m = {};
   m.img = [...new Set([...(img || []), f?.backdrop].filter(Boolean))]; if (!m.img.length) delete m.img;
   if (r.doc.sum) { const vl = await net(`m${id}/vl`, async () => listVids((await tm(`/movie/${id}/videos`, { include_video_language: 'en,ar,null' })).results));
     const clips = beatClips(r.doc.sum, [vl], { key: `m${id}` }), sh = await filmShots(r), sum = beatShots(clips || r.doc.sum, sh, `m${id}`) || clips; if (sum) m.sum = sum;
-    if (sum?.some(b => b.i)) delete m.img;
+    if (sum?.some(b => b.i)) delete m.img; const rem = await remShots(r.doc.rem, `m${id}`); if (rem) m.rem = rem;
     const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = (vl ? pickVids(asTm(vl.filter(x => !used.has(x[0])))) : cache[`m${id}/v`]) || []; if (v.length) m.v = v; }
+  const pr = await remShots(r.doc.pre?.rem, `m${id}`); if (pr) m.pre = { ...r.doc.pre, rem: pr };
   // صور الشخصيات من موسوعة سلسلته أو عالمه: من فيلم شاهده، ولا علامة فيها لما لم يشاهده (filmFaces)
   const g = WBY.get(`m${id}`); if (g) { const ch = await filmFaces(`m${id}`, g, r.doc); if (ch && Object.keys(ch).length) m.ch = ch; }
   return m; }

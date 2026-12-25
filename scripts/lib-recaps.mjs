@@ -12,6 +12,10 @@
 //   i: لقطة الحدث في مشهد فيلم (E129): اسم ملفها (أو حتى ثلاثة) في معرض الفيلم من موسوعته (recaps-care.mjs shots يعرضها)،
 //   c: [شخصيات تظهر صورتها في هذا المشهد بأسمائها اللاتينية كما كُتبت] للحظاتها المهمة (خطف، موت، عودة، كشف). وصورة كل شخصية
 //   تظهر وحدها عند أول ذكر لها بالصيغة «الاسم العربي» (Latin Name)، إن كان لها رسم (الأنمي: AniList ثم MyAnimeList؛ لا صور لممثلين).
+// rem: «تذكّر» (E130): ما يثبت في الذاكرة من هذا الجزء [{ k: نوعه (REM)، h: المعلومة نفسها في عنوان، p: سببها أو دليلها في سطرين،
+//   f: اسم العمل السابق الذي جاء منه الخيط، وصورتها واحدة مما يلي: i: لقطة من معرض الفيلم (وفي pre: «m1726/اسم الملف»)، أو e: حلقة لقطتها
+//   (رقمها في هذا الجزء، وفي pre: [الموسم أو مفتاح الجزء، رقمها])، وإلا c: صاحبها (اسم لاتيني) فصورته }].
+//   وفي pre أيضاً (pre.rem): أهم ذلك من كل ما سبق، فيظهر في «قبل أن تكمل» فوق شخصياتها.
 // pre: ما تحتاجه قبل هذا الجزء، بعد كل ما قبله: { at: أين توقفت القصة (فقرات)، who: [[الاسم بحروفه، من هو وأين يقف]]، open: [خيط معلّق] }.
 //   في المسلسل: pre الموسم 5 يُقرأ قبل الموسم 5. وفي غيره: pre الجزء يُقرأ قبله.
 // src: روابط المصادر (https). anth: 1 لمسلسل حلقاته مستقلة (لا يحتاج ملخصاً). at: يوم الكتابة.
@@ -22,12 +26,23 @@ import path from 'node:path';
 export const KINDS = { tv: 't', movie: 'm', anime: 'a', game: 'g' };
 export const PORTAL = { tv: 'films', movie: 'films', anime: 'anime', game: 'games' };   // بيانات أي بوابة يُكتب فيها
 const AR = /[؀-ۿ]/, TAG = /<[a-z/!]/i, URL_OK = /^https:\/\/[^\s"<>]+$/, YT = /^[\w-]{6,20}$/, IMG_FILE = /^[^<>|\[\]{}\/]{1,180}\.(?:jpe?g|png|webp)$/i;
-const MAX = { sum: 250000, beat: 7000, beats: 400, at: 6000, who: 30, whoT: 500, open: 20, openT: 500 };
+const MAX = { sum: 250000, beat: 7000, beats: 400, at: 6000, who: 30, whoT: 500, open: 20, openT: 500, rem: 24, remH: 90, remT: 600 };
+// «تذكّر» (E130): أنواع المعلومات
+export const REM = ['power', 'weak', 'secret', 'why', 'vow', 'item', 'bond', 'link'];   // قدرة، نقطة ضعف، سر أو هوية، لماذا انتهى كما انتهى، وعد أو صفقة أو لعنة، شيء ومن يملكه، علاقة، خيط من عمل سابق
+function rems(l, w, errs, kind, pre) { if (!Array.isArray(l) || !l.length || l.length > MAX.rem) return errs.push(`${w}: من معلومة إلى ${MAX.rem}`);
+  l.forEach((x, i) => { const at = `${w}[${i}]`; if (!x || typeof x !== 'object' || Array.isArray(x)) return errs.push(`${at}: ليس كائناً`);
+    const extra = Object.keys(x).filter(k => !['k', 'h', 'p', 'c', 'f', 'i', 'e'].includes(k)); if (extra.length) errs.push(`${at}: حقول غير معروفة ${extra.join(', ')}`);
+    if (!REM.includes(x.k)) errs.push(`${at}.k: ${REM.join(' أو ')}`); if (x.k === 'link' && !x.f) errs.push(`${at}.f: الخيط باسم العمل الذي جاء منه`);
+    if (x.i != null && (kind !== 'movie' || typeof x.i !== 'string' || !(pre ? /^m\d{1,8}\// : /^/).test(x.i) || !IMG_FILE.test(pre ? x.i.replace(/^m\d+\//, '') : x.i))) errs.push(`${at}.i: لقطة من معرض الفيلم${pre ? ' بمفتاحه («m1726/اسم الملف»)' : ''}`);
+    if (x.e != null && !(pre ? Array.isArray(x.e) && x.e.length === 2 && (Number.isInteger(x.e[0]) || /^[tag]\d{1,8}$/.test(x.e[0])) && Number.isInteger(x.e[1]) : Number.isInteger(x.e))) errs.push(`${at}.e: ${pre ? '[الموسم أو مفتاح الجزء، رقم الحلقة]' : 'رقم حلقة'}`);
+    if (typeof x.h !== 'string' || !AR.test(x.h) || x.h.length > MAX.remH || TAG.test(x.h)) errs.push(`${at}.h: المعلومة في عنوان عربي حتى ${MAX.remH} حرفاً`);
+    if (typeof x.p !== 'string' || !AR.test(x.p) || x.p.trim().length < 40 || x.p.length > MAX.remT || TAG.test(x.p)) errs.push(`${at}.p: شرحها بالعربية من 40 إلى ${MAX.remT} حرف`);
+    for (const k of ['c', 'f']) if (x[k] != null && (typeof x[k] !== 'string' || !/\p{Script=Latin}/u.test(x[k]) || x[k].length > 70 || TAG.test(x[k]))) errs.push(`${at}.${k}: ${k === 'c' ? 'اسم شخصية لاتيني واحد' : 'اسم عمل سابق بحروفه اللاتينية'}`); }); }
 
 // يعيد قائمة الأخطاء في جزء واحد (sum وpre وsrc)
 function part(p, where, errs, single, kind) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return errs.push(`${where}: ليس كائناً`);
-  const keys = Object.keys(p).filter(k => !['sum', 'pre', 'src', ...(single ? ['t', 'at', 'anth'] : [])].includes(k));
+  const keys = Object.keys(p).filter(k => !['sum', 'rem', 'pre', 'src', ...(single ? ['t', 'at', 'anth'] : [])].includes(k));
   if (keys.length) errs.push(`${where}: حقول غير معروفة ${keys.join(', ')}`);
   if (p.sum != null) {
     if (Array.isArray(p.sum)) {   // مشاهد بترتيبها
@@ -44,11 +59,13 @@ function part(p, where, errs, single, kind) {
       if (n && n < 160) errs.push(`${where}.sum: قصير جداً (${n} حرفاً)`); if (n > MAX.sum) errs.push(`${where}.sum: أطول من ${MAX.sum}`);
     } else if (typeof p.sum !== 'string' || !AR.test(p.sum)) errs.push(`${where}.sum: نص عربي أو مشاهد`);
     else { if (p.sum.length < 160) errs.push(`${where}.sum: قصير جداً (${p.sum.length} حرفاً)`); if (p.sum.length > MAX.sum) errs.push(`${where}.sum: أطول من ${MAX.sum}`); if (TAG.test(p.sum)) errs.push(`${where}.sum: فيه وسم HTML`); } }
+  if (p.rem != null) { if (p.sum == null) errs.push(`${where}.rem: «تذكّر» الجزء بلا ملخصه`); rems(p.rem, `${where}.rem`, errs, kind, false); }
   if (p.pre != null) { const r = p.pre;
     if (typeof r !== 'object' || Array.isArray(r)) errs.push(`${where}.pre: ليس كائناً`);
     else {
-      const extra = Object.keys(r).filter(k => !['at', 'who', 'open'].includes(k)); if (extra.length) errs.push(`${where}.pre: حقول غير معروفة ${extra.join(', ')}`);
+      const extra = Object.keys(r).filter(k => !['at', 'rem', 'who', 'open'].includes(k)); if (extra.length) errs.push(`${where}.pre: حقول غير معروفة ${extra.join(', ')}`);
       if (typeof r.at !== 'string' || !AR.test(r.at) || r.at.length < 80) errs.push(`${where}.pre.at: فقرة عربية مطلوبة`); else if (r.at.length > MAX.at || TAG.test(r.at)) errs.push(`${where}.pre.at: طويلة أو فيها وسم`);
+      if (r.rem != null) rems(r.rem, `${where}.pre.rem`, errs, kind, true);
       if (r.who != null) { if (!Array.isArray(r.who) || r.who.length > MAX.who || r.who.some(x => !Array.isArray(x) || x.length !== 2 || typeof x[0] !== 'string' || !x[0].trim() || typeof x[1] !== 'string' || !AR.test(x[1]) || x[1].length > MAX.whoT || TAG.test(x.join(''))))
         errs.push(`${where}.pre.who: [[الاسم، وصفه بالعربية]] حتى ${MAX.who}`); }
       if (r.open != null) { if (!Array.isArray(r.open) || r.open.length > MAX.open || r.open.some(x => typeof x !== 'string' || !AR.test(x) || x.length > MAX.openT || TAG.test(x)))
@@ -109,7 +126,7 @@ export function loadRecaps(root) {
 // m: ما يجلبه البناء من صور ومقاطع (build-recaps.mjs): للمسلسل لكل موسم { st: { حلقة: [لقطة، اسمها] }, v: [{ k, n }] }، ولغيره { st, v, img, ch }
 export const slim = (kind, doc, m = {}) => kind === 'tv'
   ? { t: doc.t, ...(doc.anth ? { anth: 1 } : {}), s: Object.fromEntries(Object.entries(doc.s || {}).map(([n, p]) => [n, { ...p, ...(m.s?.[n] || {}) }])) }
-  : { t: doc.t, ...(doc.sum ? { sum: doc.sum } : {}), ...(doc.pre ? { pre: doc.pre } : {}), src: doc.src || [], ...m };
+  : { t: doc.t, ...(doc.sum ? { sum: doc.sum } : {}), ...(doc.rem ? { rem: doc.rem } : {}), ...(doc.pre ? { pre: doc.pre } : {}), src: doc.src || [], ...m };
 // أرقام الحلقات التي ذكرتها مشاهد جزء
 export const epsOf = p => Array.isArray(p?.sum) ? [...new Set(p.sum.flatMap(b => b.e || []))].sort((a, b) => a - b) : [];
 
@@ -133,7 +150,7 @@ export function matchChar(name, list) { const k = nk(name), t = toks(name); if (
   const bare = String(name).replace(/\([^)]*\)/g, ' ').trim(); return bare && bare !== String(name).trim() ? matchChar(bare, list) : null; }
 // كل اسم في نص الجزء يحتاج صورة (مشاهده و«تذكّر» وشخصيات c)، بترتيب وروده
 export const namesOf = p => !p ? [] : [...new Set([...(Array.isArray(p.sum) ? p.sum.flatMap(b => [...namesIn(b.p).map(x => x[0]), ...(b.c || [])]) : namesIn(p.sum).map(x => x[0])),
-  ...namesIn(p.pre?.at).map(x => x[0]), ...(p.pre?.who || []).map(w => w[0])])];
+  ...[...(p.rem || []), ...(p.pre?.rem || [])].map(x => x.c).filter(Boolean), ...namesIn(p.pre?.at).map(x => x[0]), ...(p.pre?.who || []).map(w => w[0])])];
 // { الاسم كما كُتب: الرسم } من قائمة العمل
 export function charsFor(p, list) { const out = {}; if (!list?.length || !p) return out;
   for (const n of namesOf(p)) { const c = matchChar(n, list); if (c?.u) out[n] = c.u; }
