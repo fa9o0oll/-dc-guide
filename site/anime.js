@@ -764,12 +764,16 @@ const xov = e => e.oa ? `<p class="ov">${esc(e.oa)}</p>` : e.ov ? `<span class="
 // ---------- صور الحلقة (E105): صورتها في ملف الحلقات أولاً، ثم كل ما في TMDB لها، تُطلب حين تُفتح الحلقة (/api/anime-stills،
 // netlify/functions/anime-stills.mjs) وتُحفظ للجلسة. كلها في مجموعة واحدة للمكبّر (zoom.js: data-zoom-set): تُكبَّر بلمسة ويُتنقّل بينها بالسحب.
 // والصورة بنسبتها الحقيقية (aspect-ratio: auto)، فيفتحها المكبّر كاملة بلا قص
+// نسبة الصورة الكبيرة كما حُمّلت (SHAPE) تُحفظ للجلسة: كل رسم بعدها يحجز ارتفاعها الصحيح من أول لحظة. بغيرها تُحجز 16/9 حتى تُحمَّل، فإن كانت أطول
+// (حلقات 4:3 القديمة) كبرت فوق ما يُقرأ، والرجوع إلى البطاقة ينزل عن موضعه (E77)
+const SHAPE = new Map(), pathOf = u => (/\/[\w-]+\.(?:jpe?g|png|webp)$/.exec(u || '') || [''])[0];
+document.addEventListener('load', e => { const i = e.target; if (i.matches?.('.xgm img') && i.naturalWidth) SHAPE.set(pathOf(i.src), [i.naturalWidth, i.naturalHeight]); }, true);
 const STILLS = new Map(), nPics = n => count(n, ['صورة واحدة', 'صورتان', 'صور', 'صورة', 'صورة']);
 const stillKey = e => `${X.tv}/${e.se}/${e.ep}`, stillsOf = e => { const v = STILLS.get(stillKey(e)); return Array.isArray(v) ? v : null; };
 function galHTML(e) { const more = stillsOf(e), first = e.st && (more?.find(x => x[0] === e.st) || [e.st]), all = [...(first ? [first] : []), ...(more || []).filter(x => x[0] !== e.st)], n = all.length; if (!n) return '';
   const name = `الحلقة ${num(e.n)}${e.ta || e.t ? `: ${e.ta || e.t}` : ''}`;
-  const tile = (x, i) => `<button type="button" class="${i ? 'xgs' : 'xgm'}" data-zoom="${D.base}original${x[0]}" data-zoom-title="${esc(name)}" aria-label="${n > 1 ? `كبّر الصورة ${num(i + 1)} من ${num(n)}` : 'كبّر صورة الحلقة'}"${x[1] ? ` style="--r:${x[1]}/${x[2]}"` : ''}>`
-    + `<img ${i ? 'loading="lazy" ' : ''}decoding="async" alt="" src="${D.base}${i ? 'w185' : 'w300'}${x[0]}"${i ? '' : ` srcset="${D.base}w300${x[0]} 300w, ${D.base}original${x[0]} 1280w" sizes="(max-width:560px) 92vw, 300px"`}></button>`;
+  const tile = (x, i) => { const [w, h] = (!i && SHAPE.get(x[0])) || x.slice(1); return `<button type="button" class="${i ? 'xgs' : 'xgm'}" data-zoom="${D.base}original${x[0]}" data-zoom-title="${esc(name)}" aria-label="${n > 1 ? `كبّر الصورة ${num(i + 1)} من ${num(n)}` : 'كبّر صورة الحلقة'}"${w ? ` style="--r:${w}/${h}"` : ''}>`
+    + `<img ${i ? 'loading="lazy" ' : ''}decoding="async" alt="" src="${D.base}${i ? 'w185' : 'w300'}${x[0]}"${i ? '' : ` srcset="${D.base}w300${x[0]} 300w, ${D.base}original${x[0]} 1280w" sizes="(max-width:560px) 92vw, 300px"`}></button>`; };
   const note = !more ? '' : n > 1 ? `${nPics(n)} للحلقة من ${ltr('TMDB')}، تكبر بلمسة` : `لا صور أخرى لهذه الحلقة في ${ltr('TMDB')}`;
   return `<div class="xg" data-zoom-set>${tile(all[0], 0)}${n > 1 ? `<div class="xgt">${all.slice(1).map((x, i) => tile(x, i + 1)).join('')}</div>` : ''}${note ? `<p class="lbl">${note}</p>` : ''}</div>`; }
 const xdHTML = e => { const g = galHTML(e); return `<div class="xd${g ? '' : ' bare'}">${g}

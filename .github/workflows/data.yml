@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [anime-probe]
+        t: [anime-probe, anime-ui, anime, anime-stills, anime-add, anime-ask, zoom, compass, genres, sync, accounts, upcoming, recap, smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
