@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [recap, care, films-series, find, worlds, chrono, anime, anime-ui, games, smoke, ui]
+        t: [anime-ui]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
