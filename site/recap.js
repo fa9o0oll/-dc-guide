@@ -426,6 +426,7 @@ const CSS = `
 .rc-shot{display:block;width:100%;padding:0;border:0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--rc-a) 12%,#000);aspect-ratio:16/9;cursor:zoom-in}
 .rc-shot img{width:100%;height:100%;object-fit:cover;display:block}
 .rc-evt .rc-shot,.rc-evt .rc-th{aspect-ratio:2/1}
+.rcap[data-skin=films] .rc-evt .rc-thumbs{margin:13px -6px 0}
 .rc-thumbs{display:flex;gap:6px;margin-top:6px}
 .rc-th,.rc-es{flex:1 1 0;min-width:0;padding:0;border:0;border-radius:7px;overflow:hidden;aspect-ratio:16/9;background:#0006;cursor:zoom-in}
 .rc-th img,.rc-es img{width:100%;height:100%;object-fit:cover;display:block}

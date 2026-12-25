@@ -8,7 +8,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
 import { checkRecap, matchChar, charsFor, clipEp, fullness } from '../scripts/lib-recaps.mjs';
-import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks, catInfo, actorIn, fileSeason, parseShots, ownFace } from '../scripts/lib-wiki.mjs';
+import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks, catInfo, actorIn, fileSeason, parseShots, ownFace, faceCrop } from '../scripts/lib-wiki.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
 const fails = [], check = (n, ok, d = '') => { console.log(`${ok ? '  ✓' : '  ✗'} ${n}${ok ? '' : ' — ' + JSON.stringify(d).slice(0, 900)}`); if (!ok) fails.push(n); };
@@ -35,6 +35,7 @@ r = checkRecap('movie', 155, { t: 'TDK', sum: [{ h: 'أ', p: AR, i: 'Joker Inter
   check('ولا رابط ولا ملف غير صورة ولا أربع، ولا لقطة معرض في مسلسل', bad('https://x.com/a.png') && bad('clip.webm') && bad(['a.png', 'b.png', 'c.png', 'd.png']) && bad([]) && checkRecap('tv', 1, { t: 'X', s: { 1: { sum: [{ h: 'أ', e: [1], p: AR, i: 'a.png' }], src: good.s[1].src } } }).errs.some(e => /\.i:/.test(e)), ''); }
 { const g = parseShots(['==Promotional==', '<gallery>', 'Hero Poster.jpg|Poster', '</gallery>', '==Screenshots==', '<gallery widths=200>', 'File:Tony Stark Chest Wound.png', 'TStark-CaveHat-IM.jpg|Stark in the [[Cave|cave]]', 'Iron Man Deleted Scene.png', 'IMG 0023.png', '</gallery>', '===Behind the Scenes===', '<gallery>', 'Favreau On Set.jpg', '</gallery>'].join('\n'), { title: 'Iron Man' });
   check('معرض الفيلم: لقطات قسمه بترتيبها وشروحها، بلا ملصق ولا كواليس ولا مشهد محذوف ولا اسم لا يقول ما فيه', JSON.stringify(g) === JSON.stringify([['Tony Stark Chest Wound.png'], ['TStark-CaveHat-IM.jpg', 'Stark in the cave']]), g);
+  check('قص الوجه من لقطته العريضة', faceCrop('https://static.wikia.nocookie.net/w/images/d/df/A.jpg/revision/latest/scale-to-width-down/400?cb=2') === 'https://static.wikia.nocookie.net/w/images/d/df/A.jpg/revision/latest/smart/width/300/height/400?cb=2', '');
   const L = [['Obadiah Stane Hugs Tony Stark.jpeg'], ['James Rhodes & Tony Stark.png'], ['James Rhodes (2008).png'], ['ObadiahStane-IM.jpg'], ['Iron Man.png'], ['Tony Stark (Iron Man 2008).png']], o = (...n) => ownFace(n, L, 'Iron Man');
   check('وصورة الشخصية منها حين يكون اسمها وحده في الملف، ولا صورة لها مع غيرها ولا اسم الفيلم نفسه', o('James Rhodes', 'War Machine') === 'James Rhodes (2008).png' && o('Obadiah Stane') === 'ObadiahStane-IM.jpg' && o('Tony Stark', 'Iron Man') === 'Tony Stark (Iron Man 2008).png' && o('Raza') === null, [o('James Rhodes'), o('Obadiah Stane'), o('Tony Stark', 'Iron Man')]); }
 

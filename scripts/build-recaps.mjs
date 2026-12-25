@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRecaps, slim, PORTAL, charsFor, clipEp, matchChar, namesOf } from './lib-recaps.mjs';
-import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, wikiShots, filmTitles, ownFace, actorIn, actorKey, nameKeys, fileSeason } from './lib-wiki.mjs';
+import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, wikiShots, filmTitles, ownFace, faceCrop, actorIn, actorKey, nameKeys, fileSeason } from './lib-wiki.mjs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // RECAPS_ROOT: مجلد آخر (للفحص)
@@ -145,9 +145,12 @@ async function filmFaces(key, g, doc) { const names = namesOf(doc); if (!names.l
   for (const pg of Object.values(pages)) for (const x of [pg.t, ...(pg.rd || [])].flatMap(nameKeys)) ctx.chars.add(x);
   const deny = (f, me) => actorIn(f, ctx.cast, me);
   const ranked = Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, rankFilm(pg, by.get(pg.t), { cur: key, ...ctx, skip: g.skipRe, deny }).slice(0, 6)]));
-  const l = shots[key]?.l, own = Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, ranked[n][0]?.cur ? null : ownFace([n, pg.t, ...(pg.rd || [])], l, doc.t)]));   // لا صورة لها بعلامة هذا الفيلم: لقطتها فيه (E129)
+  // لا صورة لها بعلامة هذا الفيلم: لقطتها فيه (E129)، مقصوصة على وجهها. وما لا يصيبه اسم الملف يُكتب في مجموعته: face: { "m1726": { "Ho Yinsen": "الملف" } }
+  const l = shots[key]?.l, set = Object.fromEntries(Object.entries(g.face?.[key] || {}).filter(([n]) => names.includes(n))), own = { ...Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, ranked[n][0]?.cur ? null : ownFace([n, pg.t, ...(pg.rd || [])], l, doc.t)])), ...set };
   const info = await wikiInfo(g, [...Object.values(ranked).flatMap(r => r.map(c => c.f)), ...Object.values(own).filter(Boolean)]);
-  return wikiFaces(key, doc, pages, (pg, n) => (own[n] && info(own[n])?.u ? own[n] : null) || ranked[n].find(c => info(c.f)?.u && (!c.need || untaggedOk(c, info(c.f), ctx)))?.f || null, info); }
+  const out = wikiFaces(key, doc, { ...Object.fromEntries(Object.keys(set).map(n => [n, { t: n }])), ...pages }, (pg, n) => (own[n] && info(own[n])?.u ? own[n] : null) || ranked[n]?.find(c => info(c.f)?.u && (!c.need || untaggedOk(c, info(c.f), ctx)))?.f || null, info);
+  for (const n of Object.keys(out)) if (own[n] && info(own[n])?.u === out[n]) out[n] = faceCrop(out[n]);
+  return out; }
 
 // ---------- المسلسل: لكل موسم فيه ملخص: لقطات حلقاته وملصق الموسم ومقطعاه
 async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes/t${id}.json`), out = { s: {} };
