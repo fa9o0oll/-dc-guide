@@ -5,27 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  trial:
-    runs-on: ubuntu-latest
-    continue-on-error: true   # تجربة: فشل متوقع لا يُفشل التشغيل، فلا يصل بريد. النتيجة تُقرأ من حالة كل job
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm i --no-save playwright >/dev/null && npx playwright install chromium-headless-shell >/dev/null
-      - env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-          RECAPS_ONLY: m1726
-        run: node scripts/build-recaps.mjs
-      - run: node scripts/probe-shots.mjs
   test:
     runs-on: ubuntu-latest
     continue-on-error: true   # تجربة: فشل متوقع لا يُفشل التشغيل، فلا يصل بريد. النتيجة تُقرأ من حالة كل job
     strategy:
       fail-fast: false
       matrix:
-        t: [anime-ui]
+        t: [anime-probe]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
