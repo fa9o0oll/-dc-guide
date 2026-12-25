@@ -9,6 +9,7 @@
 //   (فقرات يفصلها سطر فارغ)، أو نص واحد. وصور كل مشهد لقطات حلقاته (يجلبها البناء)، ولغير المسلسل والأنمي صور العمل بترتيبها.
 //   ولكل مشهد (E121، «تعطي صورة للشخصية هذه وانت قاعد تتكلم عنها، ونفس الشيء بالنسبة للمقاطع بما يناسب الحدث»):
 //   v: مقطع رسمي لحدث المشهد نفسه (رقمه في YouTube من مقاطع العمل الرسمية التي يحفظها البناء: data/generated/recaps/media.json، المفتاح <العمل>/vl)،
+//   i: لقطة الحدث في مشهد فيلم (E129): اسم ملفها (أو حتى ثلاثة) في معرض الفيلم من موسوعته (recaps-care.mjs shots يعرضها)،
 //   c: [شخصيات تظهر صورتها في هذا المشهد بأسمائها اللاتينية كما كُتبت] للحظاتها المهمة (خطف، موت، عودة، كشف). وصورة كل شخصية
 //   تظهر وحدها عند أول ذكر لها بالصيغة «الاسم العربي» (Latin Name)، إن كان لها رسم (الأنمي: AniList ثم MyAnimeList؛ لا صور لممثلين).
 // pre: ما تحتاجه قبل هذا الجزء، بعد كل ما قبله: { at: أين توقفت القصة (فقرات)، who: [[الاسم بحروفه، من هو وأين يقف]]، open: [خيط معلّق] }.
@@ -20,11 +21,11 @@ import path from 'node:path';
 
 export const KINDS = { tv: 't', movie: 'm', anime: 'a', game: 'g' };
 export const PORTAL = { tv: 'films', movie: 'films', anime: 'anime', game: 'games' };   // بيانات أي بوابة يُكتب فيها
-const AR = /[؀-ۿ]/, TAG = /<[a-z/!]/i, URL_OK = /^https:\/\/[^\s"<>]+$/, YT = /^[\w-]{6,20}$/;
+const AR = /[؀-ۿ]/, TAG = /<[a-z/!]/i, URL_OK = /^https:\/\/[^\s"<>]+$/, YT = /^[\w-]{6,20}$/, IMG_FILE = /^[^<>|\[\]{}\/]{1,180}\.(?:jpe?g|png|webp)$/i;
 const MAX = { sum: 250000, beat: 7000, beats: 400, at: 6000, who: 30, whoT: 500, open: 20, openT: 500 };
 
 // يعيد قائمة الأخطاء في جزء واحد (sum وpre وsrc)
-function part(p, where, errs, single) {
+function part(p, where, errs, single, kind) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return errs.push(`${where}: ليس كائناً`);
   const keys = Object.keys(p).filter(k => !['sum', 'pre', 'src', ...(single ? ['t', 'at', 'anth'] : [])].includes(k));
   if (keys.length) errs.push(`${where}: حقول غير معروفة ${keys.join(', ')}`);
@@ -33,8 +34,9 @@ function part(p, where, errs, single) {
       if (!p.sum.length || p.sum.length > MAX.beats) errs.push(`${where}.sum: من مشهد إلى ${MAX.beats}`);
       let n = 0; p.sum.forEach((b, i) => { const w = `${where}.sum[${i}]`;
         if (!b || typeof b !== 'object' || Array.isArray(b)) return errs.push(`${w}: ليس كائناً`);
-        const extra = Object.keys(b).filter(k => !['h', 'e', 'p', 'v', 'c'].includes(k)); if (extra.length) errs.push(`${w}: حقول غير معروفة ${extra.join(', ')}`);
+        const extra = Object.keys(b).filter(k => !['h', 'e', 'p', 'v', 'c', 'i'].includes(k)); if (extra.length) errs.push(`${w}: حقول غير معروفة ${extra.join(', ')}`);
         if (b.v != null && !(typeof b.v === 'string' ? YT.test(b.v) : Array.isArray(b.v) && b.v.length && b.v.length <= 2 && b.v.every(k => typeof k === 'string' && YT.test(k)))) errs.push(`${w}.v: رقم مقطع YouTube أو اثنان`);
+        if (b.i != null && (kind !== 'movie' || ![].concat(b.i).length || [].concat(b.i).length > 3 || [].concat(b.i).some(f => typeof f !== 'string' || !IMG_FILE.test(f)))) errs.push(`${w}.i: اسم ملف لقطة من معرض الفيلم، أو حتى ثلاثة (للأفلام وحدها)`);
         if (b.c != null && (!Array.isArray(b.c) || !b.c.length || b.c.length > 8 || b.c.some(n => typeof n !== 'string' || !/\p{Script=Latin}/u.test(n) || n.length > 60 || TAG.test(n)))) errs.push(`${w}.c: [أسماء لاتينية] حتى 8`);
         if (typeof b.p !== 'string' || !AR.test(b.p) || b.p.trim().length < 40) errs.push(`${w}.p: نص عربي مطلوب`); else { n += b.p.length; if (b.p.length > MAX.beat || TAG.test(b.p)) errs.push(`${w}.p: طويل أو فيه وسم`); }
         if (b.h != null && (typeof b.h !== 'string' || !b.h.trim() || b.h.length > 140 || TAG.test(b.h))) errs.push(`${w}.h: عنوان قصير`);
@@ -70,10 +72,10 @@ export function checkRecap(kind, id, doc) {
     if (doc.anth === 1) tokens.push('x');
     if (doc.s != null) { if (typeof doc.s !== 'object' || Array.isArray(doc.s)) errs.push(`${where}.s: كائن بأرقام المواسم`);
       else for (const [n, p] of Object.entries(doc.s)) { if (!/^\d{1,3}$/.test(n)) { errs.push(`${where}.s: «${n}» ليس رقم موسم`); continue; }
-        part(p, `${where}.s.${n}`, errs, false); if (p?.sum) tokens.push('s' + +n); if (p?.pre) tokens.push('p' + +n); if (+n === 1 && p?.pre) errs.push(`${where}.s.1.pre: لا شيء قبل الموسم الأول`); } }
+        part(p, `${where}.s.${n}`, errs, false, kind); if (p?.sum) tokens.push('s' + +n); if (p?.pre) tokens.push('p' + +n); if (+n === 1 && p?.pre) errs.push(`${where}.s.1.pre: لا شيء قبل الموسم الأول`); } }
     if (!doc.anth && !tokens.length) errs.push(`${where}: لا ملخص فيه`);
   } else {
-    part(doc, where, errs, true); if (doc.sum) tokens.push('s'); if (doc.pre) tokens.push('p');
+    part(doc, where, errs, true, kind); if (doc.sum) tokens.push('s'); if (doc.pre) tokens.push('p');
     if (!tokens.length) errs.push(`${where}: لا ملخص فيه`);
   }
   // ترتيب ثابت للفهرس: s ثم p ثم x، وبالأرقام

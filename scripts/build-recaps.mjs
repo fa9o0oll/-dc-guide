@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadRecaps, slim, PORTAL, charsFor, clipEp, matchChar, namesOf } from './lib-recaps.mjs';
-import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, actorIn, actorKey, nameKeys, fileSeason } from './lib-wiki.mjs';
+import { wikiPages, wikiFiles, pickImage, titlesFor, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, wikiShots, filmTitles, ownFace, faceCrop, actorIn, actorKey, nameKeys, fileSeason } from './lib-wiki.mjs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 
 const root = process.env.RECAPS_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // RECAPS_ROOT: مجلد آخر (للفحص)
@@ -145,8 +145,12 @@ async function filmFaces(key, g, doc) { const names = namesOf(doc); if (!names.l
   for (const pg of Object.values(pages)) for (const x of [pg.t, ...(pg.rd || [])].flatMap(nameKeys)) ctx.chars.add(x);
   const deny = (f, me) => actorIn(f, ctx.cast, me);
   const ranked = Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, rankFilm(pg, by.get(pg.t), { cur: key, ...ctx, skip: g.skipRe, deny }).slice(0, 6)]));
-  const info = await wikiInfo(g, Object.values(ranked).flatMap(r => r.map(c => c.f)));
-  return wikiFaces(key, doc, pages, (pg, n) => ranked[n].find(c => info(c.f)?.u && (!c.need || untaggedOk(c, info(c.f), ctx)))?.f || null, info); }
+  // لا صورة لها بعلامة هذا الفيلم: لقطتها فيه (E129)، مقصوصة على وجهها. وما لا يصيبه اسم الملف يُكتب في مجموعته: face: { "m1726": { "Ho Yinsen": "الملف" } }
+  const l = shots[key]?.l, set = Object.fromEntries(Object.entries(g.face?.[key] || {}).filter(([n]) => names.includes(n))), own = { ...Object.fromEntries(Object.entries(pages).map(([n, pg]) => [n, ranked[n][0]?.cur ? null : ownFace([n, pg.t, ...(pg.rd || [])], l, doc.t)])), ...set };
+  const info = await wikiInfo(g, [...Object.values(ranked).flatMap(r => r.map(c => c.f)), ...Object.values(own).filter(Boolean)]);
+  const out = wikiFaces(key, doc, { ...Object.fromEntries(Object.keys(set).map(n => [n, { t: n }])), ...pages }, (pg, n) => (own[n] && info(own[n])?.u ? own[n] : null) || ranked[n]?.find(c => info(c.f)?.u && (!c.need || untaggedOk(c, info(c.f), ctx)))?.f || null, info);
+  for (const n of Object.keys(out)) if (own[n] && info(own[n])?.u === out[n]) out[n] = faceCrop(out[n]);
+  return out; }
 
 // ---------- المسلسل: لكل موسم فيه ملخص: لقطات حلقاته وملصق الموسم ومقطعاه
 async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes/t${id}.json`), out = { s: {} };
@@ -185,6 +189,20 @@ async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes
             return !((c.need || c.cur) && e.s == null && guard && !(i.latest && i.latest.slice(0, 10) < guard)); };
           const ch = wikiFaces(`t${id}`, p, pages, (pg, nm) => ranked[nm].find(ok)?.f || null, info); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } } } }
   return out; }
+// ---------- لقطة الحدث في مشهد الفيلم (E129): لقطات كل فيلم له ملخص من معرضه في موسوعته تُحفظ في data/generated/recaps/shots.json
+// ({ المفتاح: { t، at، l: [[الملف، شرحه]]، u: { الملف: صورته } } })، وتُجدَّد كل ستين يوماً. فيختار الكاتب لقطة كل حدث (i)، ويُتحقق هنا أنها منها.
+// وصفحة الفيلم بغير اسمه المعتاد تُكتب في film بمجموعته («"m49521": "Man of Steel"»). وفيلم اختيرت لقطاته لا تظهر فيه صورة عامة
+const SHOTS = path.join(root, 'data/generated/recaps/shots.json'), shots = read('data/generated/recaps/shots.json') || {}, shotNote = { films: 0, set: 0, bad: 0 };
+async function filmShots(r) { const k = `m${r.id}`, g = WBY.get(k), old = shots[k]; if (!g) return old || null; const f = FBY.get(k), used = [...new Set((Array.isArray(r.doc.sum) ? r.doc.sum : []).flatMap(b => [].concat(b.i || [])))];
+  if (!OFF) try { if (!old || Date.now() - Date.parse(old.at) > 60 * 864e5) { const cast = await castSet([k]), y = +String(f?.date || await filmDate(r.id) || '').slice(0, 4) || null;
+      const s = await wikiShots(g.w, filmTitles(r.doc.t, y, [].concat(g.film?.[k] || [])), { title: r.doc.t, skip: g.skipRe, deny: x => actorIn(x, cast) }); shots[k] = { t: s?.t || null, at: TODAY, l: s?.l || old?.l || [], u: old?.u || {} }; }
+    const need = used.filter(x => !shots[k].u[x] && shots[k].l.some(l => l[0] === x)); if (need.length) for (const [n, i] of Object.entries(await wikiFiles(g.w, need, 900))) shots[k].u[n] = i[0]; }
+  catch (e) { notes.fail++; console.log(`RECAP shots ${k}: ${e.message}`); }
+  if (shots[k]?.l?.length) shotNote.films++; return shots[k] || null; }
+// مشاهد الفيلم بلقطاتها: i أسماء ملفات ← روابطها، وما ليس من معرضه يسقط
+function beatShots(sum, sh, key) { if (!Array.isArray(sum) || !sum.some(b => b.i)) return null;
+  return sum.map(b => { if (!b.i) return b; const { i, ...rest } = b, u = [].concat(i).map(f => { const x = sh?.u?.[f]; if (x) shotNote.set++; else { shotNote.bad++; console.log(`RECAP ${key}: اللقطة «${f}» ليست في معرض الفيلم، فلم تُعرض`); } return x; }).filter(Boolean); return u.length ? { ...rest, i: u } : rest; }); }
+
 // ---------- الفيلم: صوره لمشاهده بترتيبها (بلا كتابة عليها أولاً) ومقطعه
 async function movieMedia(r) { const id = r.id, m = {};
   const img = await net(`m${id}/img`, async () => { const j = await tm(`/movie/${id}/images`, { include_image_language: 'null,en' });
@@ -192,7 +210,8 @@ async function movieMedia(r) { const id = r.id, m = {};
   const f = FBY.get('m' + id);
   m.img = [...new Set([...(img || []), f?.backdrop].filter(Boolean))]; if (!m.img.length) delete m.img;
   if (r.doc.sum) { const vl = await net(`m${id}/vl`, async () => listVids((await tm(`/movie/${id}/videos`, { include_video_language: 'en,ar,null' })).results));
-    const sum = beatClips(r.doc.sum, [vl], { key: `m${id}` }); if (sum) m.sum = sum;
+    const clips = beatClips(r.doc.sum, [vl], { key: `m${id}` }), sh = await filmShots(r), sum = beatShots(clips || r.doc.sum, sh, `m${id}`) || clips; if (sum) m.sum = sum;
+    if (sum?.some(b => b.i)) delete m.img;
     const used = new Set((sum || []).flatMap(b => (b.v || []).map(x => x.k))), v = (vl ? pickVids(asTm(vl.filter(x => !used.has(x[0])))) : cache[`m${id}/v`]) || []; if (v.length) m.v = v; }
   // صور الشخصيات من موسوعة سلسلته أو عالمه: من فيلم شاهده، ولا علامة فيها لما لم يشاهده (filmFaces)
   const g = WBY.get(`m${id}`); if (g) { const ch = await filmFaces(`m${id}`, g, r.doc); if (ch && Object.keys(ch).length) m.ch = ch; }
@@ -243,15 +262,18 @@ async function gameMedia(r) { const g = GBY.get(r.id), m = {}; if (!g) return m;
 
 const index = { films: {}, anime: {}, games: {} };
 for (const p of Object.keys(index)) { const d = path.join(root, 'site', p, 'data', 'recaps'); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
+const ONLY = process.env.RECAPS_ONLY ? new Set(process.env.RECAPS_ONLY.split(',')) : null;   // للتجربة: أعمال بعينها وحدها («m1726,m10138»)
 let media = 0, faces = 0, finds = 0;
-for (const r of good) { const p = PORTAL[r.kind]; index[p][r.key] = r.tokens.join(' ');
+for (const r of good) { const p = PORTAL[r.kind]; index[p][r.key] = r.tokens.join(' '); if (ONLY && !ONLY.has(r.key)) continue;
   let m = {}; try { m = r.kind === 'tv' ? (r.doc.anth ? {} : await tvMedia(r)) : r.kind === 'movie' ? await movieMedia(r) : r.kind === 'anime' ? await animeMedia(r) : await gameMedia(r); } catch (e) { console.log(`RECAP media ${r.key}: ${e.message}`); }
   if (JSON.stringify(m).length > 2) media++; faces += Object.keys(m.ch || {}).length;
   fs.writeFileSync(path.join(root, 'site', p, 'data', 'recaps', r.key + '.json'), JSON.stringify(slim(r.kind, r.doc, m))); }
 for (const [p, ix] of Object.entries(index)) fs.writeFileSync(path.join(root, 'site', p, 'data', 'recaps.json'), JSON.stringify(ix));
 if (!OFF) { fs.mkdirSync(path.dirname(CACHE), { recursive: true }); fs.writeFileSync(CACHE, JSON.stringify({ ...Object.fromEntries(Object.entries(cache).filter(([k]) => !k.endsWith('/wk'))), ...Object.fromEntries(Object.entries(fresh).filter(([, v]) => v != null)) })); }   // /wk: صيغة الموسوعات القديمة (لكل عمل)، حلّت محلها w|<الموسوعة>
+if (!OFF) { const keys = new Set(good.filter(r => r.kind === 'movie').map(r => r.key)); fs.writeFileSync(SHOTS, '{\n' + Object.entries(shots).filter(([k]) => keys.has(k)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n'); }   // سطر لكل فيلم
 for (const r of bad) for (const e of r.errs) console.log(`RECAP ✗ ${e}`);
 console.log(`RECAPS ${good.length} مكتوبة (مسلسلات ${good.filter(r => r.kind === 'tv').length}، أفلام ${good.filter(r => r.kind === 'movie').length}، أنمي ${good.filter(r => r.kind === 'anime').length}، ألعاب ${good.filter(r => r.kind === 'game').length})، بصورها ${media}${bad.length ? `، و${bad.length} فيها خطأ فلم تُنشر` : ''}${notes.net ? ` · الشبكة ${notes.net - notes.fail}/${notes.net}` : ''}`);
 if (!OFF || process.env.RECAPS_REPORT) fs.writeFileSync(process.env.RECAPS_REPORT || path.join(root, 'data/generated/recaps/wiki-report.json'), JSON.stringify(wikiReport, null, 1));   // RECAPS_REPORT: ملف التقرير بلا شبكة (للمراجعة)
 console.log(`RECAPS صور شخصيات الأعمال الحية والرسوم الغربية: ${wikiNote.faces} في ${wikiNote.works} عملاً${wikiNote.fail ? `، وتعذّرت موسوعة ${wikiNote.fail}` : ''}`);
 console.log(`RECAPS مقاطع المشاهد: ${clipNote.set} اختارها الملخص، و${clipNote.auto} بحلقتها${clipNote.bad ? `، و${clipNote.bad} ليست من مقاطع العمل فلم تُعرض` : ''} · رسوم الشخصيات ${faces}`);
+console.log(`RECAPS لقطات الأحداث: معارض ${shotNote.films} فيلماً، و${shotNote.set} لقطة في مشاهدها${shotNote.bad ? `، و${shotNote.bad} ليست منها فلم تُعرض` : ''}`);
