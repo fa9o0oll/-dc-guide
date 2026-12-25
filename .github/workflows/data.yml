@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [recap, care, films-series, zoom]
+        t: [recap]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
