@@ -21,7 +21,7 @@ import path from 'node:path';
 export const KINDS = { tv: 't', movie: 'm', anime: 'a', game: 'g' };
 export const PORTAL = { tv: 'films', movie: 'films', anime: 'anime', game: 'games' };   // بيانات أي بوابة يُكتب فيها
 const AR = /[؀-ۿ]/, TAG = /<[a-z/!]/i, URL_OK = /^https:\/\/[^\s"<>]+$/, YT = /^[\w-]{6,20}$/;
-const MAX = { sum: 90000, beat: 7000, beats: 160, at: 6000, who: 30, whoT: 500, open: 20, openT: 500 };
+const MAX = { sum: 250000, beat: 7000, beats: 400, at: 6000, who: 30, whoT: 500, open: 20, openT: 500 };
 
 // يعيد قائمة الأخطاء في جزء واحد (sum وpre وsrc)
 function part(p, where, errs, single) {
@@ -80,6 +80,18 @@ export function checkRecap(kind, id, doc) {
   tokens.sort((a, b) => a[0] === b[0] ? (+a.slice(1) || 0) - (+b.slice(1) || 0) : 'spx'.indexOf(a[0]) - 'spx'.indexOf(b[0]));
   return { errs, tokens };
 }
+
+// ---------- الكمال (E128): «خلّها كاملة». أقل طول لجزء شاهده بعدد حروفه، علامة تحذير لا هدف: المقياس الأول أن يُفهم ويغطي ما يحتاجه قبل الجزء التالي (docs/GAMES-CARE.md)
+// ep وepLong وepShort: لكل حلقة، حسب طولها (35 دقيقة فأكثر، ودون 15)؛ وlong: لجزء أنمي فوق longFrom حلقة، وفيه مشهد لكل span حلقات على الأكثر، وما دونه مشهد لكل حلقة؛
+// وfilm للفيلم، وfilmMid لما دون ساعة، وfilmShort لما دون 40 دقيقة
+export const FULL = { ep: 450, epLong: 800, epShort: 250, long: 350, longFrom: 60, span: 3, film: 5000, filmMid: 2500, filmShort: 1000, game: 6000 };
+// p: جزء (sum)، وmin: دقائق الحلقة أو الفيلم إن عُرفت. يعيد null لما لا مشاهد فيه، وإلا { n حروفه، want أقل ما يُقبل، eps، wide: مشاهد جمعت حلقات أكثر مما يُسمح }
+export function fullness(kind, p, min = 0) {
+  const bs = Array.isArray(p?.sum) ? p.sum : p?.sum ? [{ p: p.sum }] : []; if (!bs.length) return null;
+  const n = bs.reduce((k, b) => k + (b.p || '').length, 0), eps = epsOf(p).length, big = kind === 'anime' && eps > FULL.longFrom, tiny = min > 0 && min < 15;
+  const each = big ? FULL.long : min >= 35 ? FULL.epLong : tiny ? FULL.epShort : FULL.ep;
+  const want = kind === 'tv' || eps > 1 ? Math.max(eps, 1) * each : kind === 'game' ? FULL.game : tiny ? FULL.epShort : min && min < 40 ? FULL.filmShort : min && min < 60 ? FULL.filmMid : FULL.film;
+  return { n, want, eps, wide: bs.filter(b => (b.e || []).length > (big ? FULL.span : 1)).length }; }
 
 // كل الملفات: [{ kind, id, key, file, doc, errs, tokens }]
 export function loadRecaps(root) {

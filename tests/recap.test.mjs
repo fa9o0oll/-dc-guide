@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { tvFixture } from './fixtures/films-tv.mjs';
-import { checkRecap, matchChar, charsFor, clipEp } from '../scripts/lib-recaps.mjs';
+import { checkRecap, matchChar, charsFor, clipEp, fullness } from '../scripts/lib-recaps.mjs';
 import { seasonOf, pickImage, epTitles, tagWorks, tagsIn, rankFilm, untaggedOk, catWorks, catInfo, actorIn, fileSeason } from '../scripts/lib-wiki.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(new URL('..', import.meta.url).pathname), siteDir = path.join(root, 'site');
@@ -28,6 +28,11 @@ r = checkRecap('anime', 5114, { t: 'FMA', sum: AR + AR, pre: good.s[3].pre, src:
 r = checkRecap('tv', 42009, { t: 'Black Mirror', anth: 1 }); check('مسلسل مستقل الحلقات: x وحده', !r.errs.length && r.tokens.join() === 'x', r);
 r = checkRecap('movie', 155, { t: 'TDK', sum: [{ h: 'أ', p: AR, v: 'GoodClip123', c: ['The Joker'] }, { h: 'ب', p: AR, v: ['GoodClip123', 'Other_Clip-9'] }], src: good.s[1].src }); check('المشهد يقبل مقطعاً رسمياً أو اثنين (v) وشخصيات تظهر صورتها (c)', !r.errs.length, r.errs);
 r = checkRecap('movie', 155, { t: 'TDK', sum: [{ h: 'أ', p: AR, v: 'bad key!', c: 'Joker' }], src: good.s[1].src }); check('مقطع برقم غير صالح وc بلا قائمة مرفوضان', r.errs.some(e => /\.v:/.test(e)) && r.errs.some(e => /\.c:/.test(e)), r.errs);
+
+// ---------- الكمال (E128)
+{ const eps = (n, per, k = 1) => ({ sum: Array.from({ length: Math.ceil(n / k) }, (_, i) => ({ h: 'أ', e: Array.from({ length: Math.min(k, n - i * k) }, (_, j) => i * k + j + 1), p: 'ا'.repeat(per * k) })) });
+  const a = fullness('anime', eps(24, 450), 24), b = fullness('tv', eps(10, 450), 45), c = fullness('anime', eps(102, 350, 3), 24), d = fullness('anime', eps(24, 450, 2), 24), f = fullness('movie', { sum: [{ p: 'ا'.repeat(2000) }] }, 126);
+  check('حد الكمال: حلقة قصيرة 450 وطويلة 800، والأنمي فوق ستين 350 بثلاث حلقات في المشهد، والفيلم 5000', a.n >= a.want && !a.wide && b.want === 8000 && b.n < b.want && c.want === 35700 && !c.wide && d.wide === 12 && f.want === 5000 && f.n < f.want, { a, b, c, d, f }); }
 
 // ---------- صور الشخصيات ومقاطع المشاهد (E121)
 console.log('== صورة الشخصية عند ذكرها ومقطع الحدث في مشهده (E121)');
