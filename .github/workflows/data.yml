@@ -5,11 +5,29 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  trial:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: which montage || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null); node scripts/probe-shots.mjs
+      - run: npm i --no-save playwright >/dev/null && npx playwright install chromium-headless-shell >/dev/null
+      - env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          RECAPS_ONLY: m1726
+        run: node scripts/build-recaps.mjs
+      - run: node scripts/probe-shots.mjs
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        t: [recap, care, films-series, zoom, smoke]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright @netlify/blobs >/dev/null && npx playwright install chromium-headless-shell >/dev/null
+      - run: node tests/${{ matrix.t }}.test.mjs

@@ -163,6 +163,10 @@ export function parseShots(text, { title = '', deny = null, skip = null, max = 1
     const g = /^\s*(?:(?:File|Image):)?([^|\[\]{}<>=*]+?\.(?:jpe?g|png|webp))\s*(?:\|(.*))?$/i.exec(line); if (g) add(g[1], g[2]); }
   return out.slice(0, max); }
 // عناوين صفحة الفيلم التي تُجرَّب في موسوعته، ومعرض كل منها قبلها
+// صورة الشخصية من لقطات الفيلم نفسه: ملف اسمه اسمها وحده («James Rhodes (2008).png»، «Ho Yinsen.png»)، فلا يظهر ممثل آخر من فيلم بعده
+export function ownFace(names, list, title = '') { const T = new Set(words(title)), ab = words(title).map(x => x[0]).join(''), nm = names.map(n => words(String(n).replace(/\s*\([^)]*\)|\/.*$/g, ''))).filter(w => w.length && !w.every(x => T.has(x)));
+  const hit = l => { const w = words(l[0].replace(/\.[a-z]+$/i, '').replace(/([a-z])([A-Z])/g, '$1 $2')); return nm.some(n => n.every(x => w.includes(x)) && w.every(x => n.includes(x) || T.has(x) || x === ab || x === 'film' || /^(?:19|20)\d\d$/.test(x))); };
+  return (list || []).find(hit)?.[0] || null; }
 export const filmTitles = (t, y, more = []) => [...new Set([...more, `${t} (film)`, ...(y ? [`${t} (${y} film)`, `${t} (${y})`] : []), t])];
 // ---------- الشبكة (البناء وحده)
 async function api(w, params) { const u = `https://${w}.fandom.com/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', ...params });
