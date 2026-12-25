@@ -1,9 +1,14 @@
-// مؤقت على فرع العمل: لوحة صغيرة من لقطات مختارة، تُطبع في السجل
-import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { wikiFiles } from './lib-wiki.mjs';
-const [w, ...files] = fs.readFileSync('scripts/probe-list.txt', 'utf8').trim().split('\n'), u = {}; for (let i = 0; i < files.length; i += 40) Object.assign(u, await wikiFiles(w, files.slice(i, i + 40), 400));
-fs.mkdirSync('/tmp/o', { recursive: true }); let n = 0; const got = [];
-const q = files.map((f, i) => [f, i]); const get = async x => { for (let t = 0; t < 3; t++) try { return await fetch(x, { signal: AbortSignal.timeout(15000) }); } catch { await new Promise(r => setTimeout(r, 800)); } return null; };
-await Promise.all(Array.from({ length: 6 }, async () => { for (let z; (z = q.shift());) { const [f, i] = z, x = u[f]?.[0]; if (!x) { console.log('NOURL', f); continue; } const r = await get(x); if (!r?.ok) { console.log('HTTP', r?.status, f); continue; } fs.writeFileSync(`/tmp/o/${String(i).padStart(3, '0')}.img`, Buffer.from(await r.arrayBuffer())); n++; } }));
-console.log('GOT', n, JSON.stringify(u[files[0]]));
-const L = fs.readdirSync('/tmp/o').sort(); for (let s = 0; s * 24 < L.length; s++) { execFileSync('montage', [...L.slice(s * 24, s * 24 + 24).flatMap(x => ['-label', x.slice(0, 3), `/tmp/o/${x}[0]`]), '-thumbnail', '230x130', '-geometry', '+3+3', '-tile', '4x', '-quality', '55', `/tmp/s${s}.jpg`]);
-  console.log(`B64 ${s} ` + fs.readFileSync(`/tmp/s${s}.jpg`).toString('base64')); }
+// مؤقت على فرع العمل: قارئ «ما فات» لفيلم التجربة كما يظهر في الجوال، بصوره من الشبكة
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'), dir = path.resolve('site'), M = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const doc = JSON.parse(fs.readFileSync('site/films/data/recaps/m1726.json')); console.log('CH ' + JSON.stringify(doc.ch)); console.log('KEYS ' + Object.keys(doc) + ' img:' + !!doc.img + ' i:' + doc.sum.map(b => b.i?.length || 0));
+const srv = http.createServer((q, s) => { let f = path.join(dir, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!f.startsWith(dir) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } let b = fs.readFileSync(f); if (/\.(html|js)$/.test(f)) b = Buffer.from(b.toString('utf8').replaceAll('__BUILD__', 'v1')); s.writeHead(200, { 'content-type': M[path.extname(f)] || 'application/octet-stream' }); s.end(b); }).listen(0);
+const base = `http://127.0.0.1:${srv.address().port}`, br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true, locale: 'ar-SA' });
+await ctx.route(/\/api\//, r => r.abort()); await ctx.addInitScript(() => { localStorage.setItem('adult.auto', '0'); localStorage.setItem('filmsg.progress', JSON.stringify({ films: { m1726: 'watched' }, eps: {}, lw: {} })); });
+const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGEERR Error: ' + e.message)); await p.goto(base + '/films/#m1726'); await p.waitForTimeout(3000);
+const btn = await p.$('#sheet [data-rc-open]'); console.log('BTN ' + !!btn); if (btn) await btn.click(); else await p.evaluate(() => document.querySelector('#unf .rc-c')?.click()); await p.waitForTimeout(1500);
+await p.evaluate(async () => { for (const i of document.querySelectorAll('.rc-d img')) i.loading = 'eager'; await Promise.race([Promise.all([...document.querySelectorAll('.rc-d img')].map(i => i.complete || new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 20000))]); });
+console.log('IMGS ' + JSON.stringify(await p.evaluate(() => { const a = [...document.querySelectorAll('.rc-d img')]; return { n: a.length, evt: document.querySelectorAll('.rc-d .rc-evt img').length, bad: a.filter(i => !i.naturalWidth).map(i => i.src).slice(0, 8), over: document.documentElement.scrollWidth }; })));
+const out = async (n, el) => { const b = await (el || p).screenshot({ type: 'jpeg', quality: 62 }); console.log(`B64 ${n} ` + b.toString('base64')); };
+await out('top'); const bs = await p.$$('.rc-d .rc-p.open .rc-beat'); for (const i of [0, 3, 6, 11, 13, 15]) if (bs[i]) { await bs[i].scrollIntoViewIfNeeded(); await p.waitForTimeout(150); await out('b' + i, bs[i]); }
+await br.close(); srv.close();
