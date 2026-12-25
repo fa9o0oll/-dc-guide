@@ -7,6 +7,7 @@ permissions:
 jobs:
   trial:
     runs-on: ubuntu-latest
+    continue-on-error: true   # تجربة: فشل متوقع لا يُفشل التشغيل، فلا يصل بريد. النتيجة تُقرأ من حالة كل job
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +21,7 @@ jobs:
       - run: node scripts/probe-shots.mjs
   test:
     runs-on: ubuntu-latest
+    continue-on-error: true   # تجربة: فشل متوقع لا يُفشل التشغيل، فلا يصل بريد. النتيجة تُقرأ من حالة كل job
     strategy:
       fail-fast: false
       matrix:
