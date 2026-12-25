@@ -1,7 +1,8 @@
-// مؤقت على فرع العمل: لقطات كل فيلم له ملخص (E129)
-import fs from 'node:fs'; import { wikiShots, filmTitles, wikiFiles } from './lib-wiki.mjs'; import { loadRecaps } from './lib-recaps.mjs';
-const G = JSON.parse(fs.readFileSync('data/recaps/wikis.json')).groups, F = new Map(JSON.parse(fs.readFileSync('site/films/data/films.json')).films.map(x => [x.id, x])), out = {};
-for (const r of loadRecaps('.').filter(r => r.kind === 'movie' && r.doc.sum)) { const k = r.key, g = G.find(x => x.keys.includes(k)); if (!g) { console.log('NOWIKI', k, r.doc.t); continue; }
-  try { const y = +String(F.get(k)?.date || '').slice(0, 4) || null, s = await wikiShots(g.w, filmTitles(r.doc.t, y, [].concat(g.film?.[k] || [])), { title: r.doc.t, skip: g.skip ? new RegExp(g.skip, 'i') : null }); out[k] = s; console.log(k, r.doc.t, '->', g.w, s?.t, s?.l.length || 0); } catch (e) { console.log('ERR', k, e.message); } }
-fs.mkdirSync('/tmp/o', { recursive: true }); fs.writeFileSync('/tmp/o/shots.json', JSON.stringify(out));
-console.log('<<<IM'); for (const [f, c] of out.m1726?.l || []) console.log(f + (c ? ' | ' + c : '')); console.log('IM>>>');
+// مؤقت على فرع العمل: لوحة صغيرة من لقطات مختارة، تُطبع في السجل
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process'; import { wikiFiles } from './lib-wiki.mjs';
+const [w, ...files] = fs.readFileSync('scripts/probe-list.txt', 'utf8').trim().split('\n'), u = {}; for (let i = 0; i < files.length; i += 40) Object.assign(u, await wikiFiles(w, files.slice(i, i + 40), 400));
+fs.mkdirSync('/tmp/o', { recursive: true }); let n = 0; const got = [];
+await Promise.all(files.map(async (f, i) => { const x = u[f]?.[0]; if (!x) return console.log('NOURL', f); const r = await fetch(x); if (!r.ok) return console.log('HTTP', r.status, f); fs.writeFileSync(`/tmp/o/${String(i).padStart(3, '0')}.img`, Buffer.from(await r.arrayBuffer())); got.push(i); n++; }));
+console.log('GOT', n, JSON.stringify(u[files[0]]));
+const L = fs.readdirSync('/tmp/o').sort(); for (let s = 0; s * 24 < L.length; s++) { execFileSync('montage', [...L.slice(s * 24, s * 24 + 24).flatMap(x => ['-label', x.slice(0, 3), `/tmp/o/${x}[0]`]), '-thumbnail', '230x130', '-geometry', '+3+3', '-tile', '4x', '-quality', '55', `/tmp/s${s}.jpg`]);
+  console.log(`B64 ${s} ` + fs.readFileSync(`/tmp/s${s}.jpg`).toString('base64')); }
