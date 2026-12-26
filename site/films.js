@@ -180,7 +180,7 @@ function relist() { D.films.length = 0; D.byId.clear(); D.byTmdb.clear(); for (c
 function toggleEye() { setOpen(!isOpen()); relist(); drawEye(); if (sheet.open && openId && !D.byId.has(openId)) sheet.close(); renderGrid(); if (ui.view === 'series') $('#series').innerHTML = seriesHTML();
   moodChips(); if (!D.byId.has(tonightId)) { tonightId = null; reroll(false); }   // الاقتراح بما يظهر الآن (E78)
   toast(isOpen() ? 'رُفع الفلتر: تظهر الأعمال كلها.' : 'عاد الفلتر.'); }
-const HEAVY = ['overviewEn', 'overviewAr', 'cast', 'countries', 'arSource', 'titleAr', 'directors'];
+const HEAVY = ['overviewEn', 'overviewAr', 'cast', 'countries', 'arSource', 'titleAr', 'arx', 'directors'];
 const split = full => { const light = {}, heavy = {}; for (const [k, v] of Object.entries(full)) (HEAVY.includes(k) ? heavy : light)[k] = v; return [light, heavy]; };
 
 // ---------- البطاقة ----------
@@ -240,14 +240,14 @@ const listKey = f => f._lk ??= (() => { const g = groupOf(f), i = g ? g.order.fi
   return [Math.min(...g.order.map(listedOf).filter(Boolean).map(m => m.ord)), i]; })();
 const SORTS = { list: ['ترتيب قائمتي', (a, b) => { const x = listKey(a), y = listKey(b); return x[0] - y[0] || x[1] - y[1] || a.ord - b.ord; }], new: ['الأحدث صدوراً', (a, b) => (b.date || '0').localeCompare(a.date || '0')], old: ['الأقدم صدوراً', (a, b) => (a.date || '9').localeCompare(b.date || '9')],
   rate: ['الأعلى تقييماً', (a, b) => audSort(b) - audSort(a)], short: ['الأقصر مدة', (a, b) => (a.runtime || 9999) - (b.runtime || 9999)], az: ['أبجدياً', (a, b) => a.title.localeCompare(b.title, 'en')] };
-const hay = f => f._h ??= ' ' + fold([f.title, f.orig, f.year, ...(D.more?.[f.id]?.directors || []), D.more?.[f.id]?.titleAr, f.col && D.cols[f.col]?.name, D.fr[D.frOf.get(f.id)]?.name, ...worldIds(f.id).map(id => D.worlds[id].name)].filter(Boolean).join(' '));
+const hay = f => f._h ??= ' ' + fold([f.title, f.orig, f.year, ...(D.more?.[f.id]?.directors || []), D.more?.[f.id]?.titleAr, D.more?.[f.id]?.arx, f.col && D.cols[f.col]?.name, D.fr[D.frOf.get(f.id)]?.name, ...worldIds(f.id).map(id => D.worlds[id].name)].filter(Boolean).join(' '));
 // البحث في القائمة: كل كلمة مكتوبة جزء من بيانات الفيلم (بعد توحيد الهمزات والتاء المربوطة وعلامات الترقيم)، وإن لم يطابق
 // المكتوب أي فيلم حرفياً تظهر الأقرب إليه بالصوت أو الإملاء (site/find.js) ومعها «هل تقصد…؟»
 let FP = null, fz = null;
 const literal = (f, ws) => ws.every(w => hay(f).includes(w));
 function fuzzyFor(q) { if (fz?.q === q) return fz; const ws = fold(q).split(' ').filter(Boolean);
   if (!ws.length || D.films.some(f => literal(f, ws))) return fz = { q, ws, ids: null };
-  const r = find(FP ??= prepare(D.films, f => [f.title, f.orig, D.more?.[f.id]?.titleAr]), q, { limit: 6, min: 55, spread: 8 });
+  const r = find(FP ??= prepare(D.films, f => [f.title, f.orig, D.more?.[f.id]?.titleAr, D.more?.[f.id]?.arx]), q, { limit: 6, min: 55, spread: 8 });
   return fz = { q, ws, ids: new Set(r.hits.map(h => h.id)), meant: r.hits[0] || null }; }
 // القاعة أولاً (E106): الأفلام في قاعتها والمسلسلات في قاعتها، ولكلٍّ أحوالها
 const TVST = { todo: s => s !== 'done', watching: s => s === 'watching' || s === 'caught', next: s => s === 'next', done: s => s === 'done', all: () => true };
@@ -1160,7 +1160,7 @@ async function mdlImport() { const pw = pass() || $('#md-pw')?.value || ''; if (
   const kr = splitMdl(MD.items || []).kr, step = t => { MD.busy = t; drawMdl(); }; MD.msg = ''; MD.miss = [];
   try { // في القائمة أولاً: الاسم (أو الأصلي) والسنة أو التي تجاورها، ولاحقة الموسم بالمسلسل الأصل
     const tv = [...D.pool.values()].filter(f => f.kind === 'tv'), nm = s => lbNorm(s), byName = new Map();
-    for (const f of tv) for (const t of [f.title, f.orig, D.more?.[f.id]?.titleAr]) if (t) { const k = nm(t); if (k && !byName.has(k)) byName.set(k, []); if (k) byName.get(k).push(f); }
+    for (const f of tv) for (const t of [f.title, f.orig, D.more?.[f.id]?.titleAr, D.more?.[f.id]?.arx]) if (t) { const k = nm(t); if (k && !byName.has(k)) byName.set(k, []); if (k) byName.get(k).push(f); }
     const near = (k, y) => (byName.get(k) || []).find(f => kdrama(f) && (!y || !f.year || Math.abs(f.year - y) <= 1)), hit = [], ask = [];
     kr.forEach((x, i) => { let f = near(nm(x.title), x.year), s0 = 1; const sx = !f && seasonOf(x.title); if (sx) { f = (byName.get(nm(sx.base)) || []).find(kdrama); s0 = sx.n; if (f?.sa?.length && !f.sa.some(r => r[0] === s0)) f = null; }
       if (f) hit.push({ x, f, s0 }); else ask.push({ x, k: i }); });
@@ -1226,7 +1226,7 @@ $('#add-form').addEventListener('submit', async e => { e.preventDefault(); const
   } catch (err) { msg.textContent = err.message; } });
 // ---------- اقتراحات أثناء الكتابة، قبل Enter: من فهرس أشهر الأعمال (data/titles.json) بالبحث المتسامح، فيُفهم «جون ويك»
 // و«intersteller» و«the dark kn»، ثم من بحث TMDB نفسه لما ليس في الفهرس (الجديد والمغمور) إن كانت كلمة السر محفوظة
-let TI = null; const titles = () => TI ??= get('titles.json').then(j => prepare(j.items.map(r => ({ id: (r[1] ? 't' : 'm') + r[0], tmdb: r[0], kind: r[1] ? 'tv' : 'movie', y: r[2], v: r[3], title: r[4], ar: r[5] || '', names: [r[4], r[5], r[6]] }))))
+let TI = null; const titles = () => TI ??= get('titles.json').then(j => prepare(j.items.map(r => ({ id: (r[1] ? 't' : 'm') + r[0], tmdb: r[0], kind: r[1] ? 'tv' : 'movie', y: r[2], v: r[3], title: r[4], ar: r[5] || '', names: r.slice(4) }))))
   .catch(() => { TI = null; return []; });
 const addQ = $('#add-q'), sugEl = $('#add-sug'); let sug = [], sugAt = -1, sugT = 0, sugN = 0;
 function drawSug(list = [], meant = null) { sug = list; sugAt = -1; addQ.removeAttribute('aria-activedescendant');

@@ -231,10 +231,10 @@ function syncNav() {
 // ---------- البحث: حرفياً بعد توحيد الهمزات والتاء المربوطة وعلامات الترقيم، وإن لم يطابق المكتوب أي عمل
 // تظهر الأعمال الأقرب إليه بالصوت أو الإملاء (site/find.js) ومعها «هل تقصد…؟»، فيكفي «باتمن» أو «سوبرمان» أو «spidrman»
 let WP = null, wz = null;
-const lit = (w, f) => (w._f ??= fold(`${w.title} ${w.titleAr || ''}`)).includes(f);
+const lit = (w, f) => (w._f ??= fold(`${w.title} ${w.titleAr || ''} ${w.arx || ''}`)).includes(f);
 function worksFor(q) { if (wz?.q === q) return wz; const f = fold(q), all = [...D.works.values()];
   if (!f || all.some(w => lit(w, f))) return wz = { q, f, ids: null };
-  const r = find(WP ??= prepare(all, w => [w.title, w.titleAr]), q, { limit: 8, min: 55, spread: 8 });
+  const r = find(WP ??= prepare(all, w => [w.title, w.titleAr, w.arx]), q, { limit: 8, min: 55, spread: 8 });
   return wz = { q, f, ids: new Set(r.hits.map(h => h.id)), meant: r.hits[0] || null }; }
 const meantBar = () => { const q = $('#q').value.trim(), z = q && worksFor(q);
   return z?.ids && z.meant ? `<p class="meant-bar">لا عمل باسم «${esc(q)}». هل تقصد <button data-act="meant" data-q="${esc(z.meant.title)}"><bdi>${esc(z.meant.title)}</bdi></button>؟ وهذه أقرب الأعمال إليه.</p>` : ''; };

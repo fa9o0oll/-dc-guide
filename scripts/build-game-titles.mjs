@@ -1,16 +1,17 @@
 // فهرس العناوين لاقتراحات «أضف لعبة» أثناء الكتابة: أشهر ألعاب IGDB (والقادم المنتظر منها) بأسمائها الإنجليزية واختصاراتها (GTA V، TLOU)
 // والعربية من Wikidata، فيقترح الموقع اللعبة وإن كُتب اسمها ناقصاً أو بإملاء خاطئ أو بالحروف العربية (site/find.js): «قود اوف وور»، «eldin ring».
 // يُبنى أسبوعياً (أو إن غاب الملف)، ويبقى السابق كما هو إن تعذّر IGDB أو جاء الفهرس ناقصاً.
-// الصيغة: { built, items: [[معرّف IGDB, السنة, الشهرة 0–100, عائلات المنصات (بتات), الاسم, الاسم العربي?, أسماء أخرى مفصولة بـ | ?]] }
+// الصيغة: { built, items: [[معرّف IGDB, السنة, الشهرة 0–100, عائلات المنصات (بتات), الاسم, الاسم العربي?, أسماء أخرى مفصولة بـ | ?, عنوان المصدر العربي للبحث إن لم يُعرض?]] }
 // بتات العائلات: 1 بلايستيشن، 2 إكس بوكس، 4 نينتندو، 8 كمبيوتر، 16 جوال. GAME_TITLES_FORCE=1 يبنيه مهما كان عمره.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { hasIgdb, igdb } from './lib-igdb.mjs';
 import { meta, gameyIds, famOf, EROTIC } from './lib-games.mjs';
 import { prepare, find } from '../site/find.js';
+import { nameRows } from './lib-names.mjs';
 
 const OUT = 'site/games/data/titles.json', WEEK = 7 * 864e5, now = Math.floor(Date.now() / 1000);
-const old = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
-if (old && Date.now() - Date.parse(old.built) < WEEK && !process.env.GAME_TITLES_FORCE) { console.log(`game titles: current (${old.items.length}, built ${old.built})`); process.exit(0); }
+const old = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null), sound = items => nameRows(items, r => 'g' + r[0]);   // الأسماء بنطقها (E132)
+if (old && Date.now() - Date.parse(old.built) < WEEK && !process.env.GAME_TITLES_FORCE) { const n = sound(old.items); if (n) await writeFile(OUT, JSON.stringify(old)); console.log(`game titles: current (${old.items.length}, built ${old.built})${n ? `, ${n} names by sound` : ''}`); process.exit(0); }
 if (!hasIgdb()) { console.log('game titles: no IGDB keys, keeping the previous index'); process.exit(0); }
 await mkdir('site/games/data', { recursive: true });
 
@@ -46,9 +47,10 @@ try {
 } catch (e) { console.log('game titles: Wikidata skipped,', e.message); }
 const items = [...rows.values()].map(x => { const r = x.row; if (!r[6]) { r.length = 6; if (!r[5]) r.length = 5; } return r; }).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
 console.log(`game titles: ${items.length} games, ${items.filter(r => r[5]).length} with an Arabic name, ${items.filter(r => r[6]).length} with other names`);
+sound(items);
 
 // فحص ذاتي على الفهرس الحقيقي: كتابة عربية وخاطئة وناقصة ومختصرة يجب أن تصل إلى اللعبة المقصودة أولاً
-const P = prepare(items.map(r => ({ id: r[0], y: r[1], v: r[2], names: [r[4], r[5] || '', ...(r[6] ? r[6].split('|') : [])] })));
+const P = prepare(items.map(r => ({ id: r[0], y: r[1], v: r[2], names: [r[4], r[5] || '', ...(r[6] ? r[6].split('|') : []), r[7]] })));
 const want = [['ذا ويتشر 3', /^The Witcher 3/], ['قود اوف وور', /^God of War/], ['eldin ring', /^Elden Ring$/], ['gta v', /^Grand Theft Auto V$/], ['red dead 2', /^Red Dead Redemption 2$/],
   ['zelda breath', /Breath of the Wild/], ['the last of us', /^The Last of Us/], ['ماينكرافت', /^Minecraft/]];
 let ok = 0; for (const [q, re] of want) { const r = find(P, q, { limit: 3 }), hit = re.test(r.hits[0]?.names[0] || ''); ok += hit;
