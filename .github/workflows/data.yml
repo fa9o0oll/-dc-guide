@@ -11,11 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [anime-probe, anime-ui, anime, anime-stills, anime-add, anime-ask, zoom, compass, genres, sync, accounts, upcoming, recap, smoke]
+        t: [games, add-game, find, films-series, add-film, recap, ui, worlds, upcoming, drama, chrono, autowatch, care, anime-ui, smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm i --no-save playwright @netlify/blobs >/dev/null && npx playwright install chromium-headless-shell >/dev/null
+      - run: node scripts/build-titles.mjs && node scripts/build-game-titles.mjs && node tests/names-live.mjs
       - run: node tests/${{ matrix.t }}.test.mjs
