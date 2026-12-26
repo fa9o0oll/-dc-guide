@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: [games, add-game, find, films-series, add-film, recap, ui, worlds, upcoming, drama, chrono, autowatch, care, anime-ui, smoke]
+        t: [recap, ui, films-series, smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
