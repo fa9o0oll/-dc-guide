@@ -206,13 +206,13 @@ const SORTS = { list: ['ترتيب قائمتي', (a, b) => (a.ord ?? -1) - (b.o
   new: ['الأحدث صدوراً', (a, b) => (b.date || '0').localeCompare(a.date || '0')], old: ['الأقدم صدوراً', (a, b) => (a.date || '9').localeCompare(b.date || '9')],
   rate: ['الأعلى تقييماً', (a, b) => (b.critic || b.users || 0) - (a.critic || a.users || 0)], short: ['الأقصر ختماً', (a, b) => (a.ttb?.n || 9999) - (b.ttb?.n || 9999)], az: ['أبجدياً', (a, b) => a.title.localeCompare(b.title, 'en')] };
 const seriesNames = g => (g.series || []).map(id => D.series[id]?.name).filter(Boolean);
-const hay = g => g._h ??= ' ' + fold([g.title, g.titleAr, ...(g.alt || []), g.year, ...(g.dev || []), ...(g.pub || []), ...seriesNames(g), g.universe?.en, g.universe?.ar, ...(g.franchises || []).map(id => D.fr[id]?.name)].filter(Boolean).join(' '));
+const hay = g => g._h ??= ' ' + fold([g.title, g.titleAr, g.arx, ...(g.alt || []), g.year, ...(g.dev || []), ...(g.pub || []), ...seriesNames(g), g.universe?.en, g.universe?.ar, ...(g.franchises || []).map(id => D.fr[id]?.name)].filter(Boolean).join(' '));
 let FP = null, fz = null;
 const stale = () => { for (const g of D.games) delete g._h; FP = fz = null; };
 const literal = (g, ws) => ws.every(w => hay(g).includes(w));
 function fuzzyFor(q) { if (fz?.q === q) return fz; const ws = fold(q).split(' ').filter(Boolean);
   if (!ws.length || D.games.some(g => literal(g, ws))) return fz = { q, ws, ids: null };
-  const r = find(FP ??= prepare(D.games, g => [g.title, g.titleAr, ...(g.alt || [])]), q, { limit: 6, min: 55, spread: 8 });
+  const r = find(FP ??= prepare(D.games, g => [g.title, g.titleAr, g.arx, ...(g.alt || [])]), q, { limit: 6, min: 55, spread: 8 });
   return fz = { q, ws, ids: new Set(r.hits.map(h => h.id)), meant: r.hits[0] || null }; }
 const onPlat = (g, v) => { const [k, x] = v.split(':'), on = rec(g.id).on; return k === 'f' ? [...platsOf(g), on].some(c => c && famOf(c) === x) : platsOf(g).includes(x) || on === x; };
 function match(g) { if (ui.dup && DUP) return DUP.has(g.id);   // مراجعة مكرر: مجموعته وحدها، فوق القائمة والتصفية والبحث
@@ -754,20 +754,22 @@ async function restore(g, prev) { try { const r = await api('/api/add-game', { a
     refresh(g.id); toast(`عادت «${g.title}» إلى مكتبتك`);
   } catch (e) { toast('تعذّرت إعادتها: ' + e.message); } }
 // لعبة عادت من الخادم (أو محفوظة بانتظار البناء القادم) تدخل القائمة المعروضة
-function adopt(g, r, draw) { if (!g || D.pool.has(g.id)) return false; merge(r || {}); g.fresh = true; g.ord = -Date.now(); register(g); stale();
+// لعبة من الخادم قبل بناء الليل: أسماؤها العربية من المصدر كما هي (مترجمة حرفياً غالباً)، فتبقى للبحث ولا تُعرض حتى يكتبها البناء بنطقها (E132)
+const srcNames = g => { if (g.titleAr) { g.arx = g.titleAr; g.titleAr = ''; } for (const w of [g.universe, ...(g.from || []), ...(g.into || [])]) if (w?.en) w.ar = ''; return g; };
+function adopt(g, r, draw) { if (!g || D.pool.has(g.id)) return false; srcNames(g); merge(r || {}); g.fresh = true; g.ord = -Date.now(); register(g); stale();
   if (draw && D.byId.has(g.id)) { $('#grid').insertAdjacentHTML('afterbegin', card(g)); $('#chips').innerHTML = chipsHTML(); } return true; }
 // بطاقة اطلاع: اللعبة كاملة من IGDB عبر الخادم دون إضافتها، مرة واحدة لكل لعبة
 const previews = new Map(); let pvOpen = 0;   // بطاقة الاطلاع المفتوحة، ليُعاد رسمها حين يُكشف غلافها
 async function peek(id, btn, push = true) { if (D.byId.has(id)) { if (addDlg.open) addDlg.close(); return openGame(id, push); }
   if (!pass()) return openAdd(btn?.dataset.q || '');
   const label = btn?.innerHTML, busy = btn && btn.matches('.btn'); if (busy) { btn.disabled = true; btn.textContent = 'يجهّز…'; }
-  try { let r = previews.get(id); if (!r) { r = await api('/api/add-game', { action: 'preview', igdb: id }); previews.set(id, r); } merge(r); const from = push && sheet.open ? GS.leave() : null; openId = null;
+  try { let r = previews.get(id); if (!r) { r = await api('/api/add-game', { action: 'preview', igdb: id }); srcNames(r.game); previews.set(id, r); } merge(r); const from = push && sheet.open ? GS.leave() : null; openId = null;
     markEl($('#sheet-body'), id, r.game.adult); $('#sheet-body').innerHTML = await sheetHTML(r.game, true); $('#sheet-body').scrollTop = 0; pvOpen = id; showSheet(push ? { game: 'preview', pv: id } : null, location.pathname + location.search, from);
   } catch (err) { if (addDlg.open) $('#add-msg').textContent = err.message; else if (err.pw) openAdd(btn?.dataset.q || ''); else toast(err.message); }
   finally { if (busy) { btn.disabled = false; btn.innerHTML = label; } } }
 
 // ---------- اقتراحات أثناء الكتابة، قبل Enter: من فهرس أشهر الألعاب (data/titles.json) بالبحث المتسامح، ثم من بحث IGDB نفسه
-let TI = null; const titles = () => TI ??= get('titles.json').then(j => prepare(j.items.map(r => ({ id: r[0], y: r[1], v: r[2], f: r[3], title: r[4], ar: r[5] || '', names: [r[4], r[5] || '', ...(r[6] ? String(r[6]).split('|') : [])] }))))
+let TI = null; const titles = () => TI ??= get('titles.json').then(j => prepare(j.items.map(r => ({ id: r[0], y: r[1], v: r[2], f: r[3], title: r[4], ar: r[5] || '', names: [r[4], r[5] || '', ...(r[6] ? String(r[6]).split('|') : []), r[7]] }))))
   .catch(() => { TI = null; return []; });
 const addQ = $('#add-q'), sugEl = $('#add-sug'); let sug = [], sugAt = -1, sugT = 0, sugN = 0;
 function drawSug(list = [], meant = null) { sug = list; sugAt = -1; addQ.removeAttribute('aria-activedescendant');

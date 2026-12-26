@@ -11,6 +11,7 @@ import { hasIgdb, igdb } from './lib-igdb.mjs';
 import { gamesFor, IMG } from './lib-games.mjs';
 import { storesFor } from './lib-stores.mjs';
 import { subsFor } from './lib-subs.mjs';
+import { nameWork, nameLinks } from './lib-names.mjs';
 
 const ADDED = 'data/games/added.json', OUT = 'site/games/data/games.json', TEXTS = 'site/games/data/texts.json', STORES = 'data/generated/games/stores-report.json', SUBS = 'data/generated/games/subs-report.json';
 const read = (f, d) => readFile(f, 'utf8').then(JSON.parse).catch(() => d);
@@ -87,6 +88,7 @@ r.games.sort((a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9));
 const TR = await read('data/games/translations.json', {}), PLACES = await read('data/games/places.json', {}), moved = await read('data/games/moved.json', {});
 const built = new Date().toISOString(), { texts, n } = applyCare(r.games, {}, TR, PLACES);
 await writeFile(TEXTS, JSON.stringify({ built, texts }));
+for (const g of r.games) nameLinks(nameWork(g, 'g' + g.id));   // الأسماء بنطقها (E132)
 await writeFile(OUT, JSON.stringify({ built, img: IMG, ...r, ...(Object.keys(moved).length ? { moved } : {}) }));
 { const sib = r.games.filter(g => g.also?.length); if (sib.length) console.log(`games: ${sib.length} with platforms from same-named sibling records: ` + sib.slice(0, 12).map(g => `${nm(g)} (${g.plats.join('.')} + ${g.also.join('.')})`).join(' | ')); }
 console.log(`games: wrote ${OUT}: ${r.games.length} games, ${Object.keys(r.series).length} series, ${Object.values(r.series).filter(s => s.story).length} with a story order`);

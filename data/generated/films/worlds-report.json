@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-25T10:35:48.548Z",
+ "generatedAt": "2026-12-26T10:03:05.134Z",
  "counts": {
   "works": 1533,
   "withEntry": 962,
@@ -11,14 +11,14 @@
   "uncurated": 388,
   "curatedGaps": 18,
   "collectionGaps": 112,
-  "chronoAgree": 27,
+  "chronoAgree": 28,
   "chronoConflict": 1,
   "chronoReviewed": 2,
-  "chronoMissed": 27,
+  "chronoMissed": 26,
   "chronoAuto": 74,
-  "infoEntries": 1238,
-  "bytes": 527028,
-  "seconds": 37
+  "infoEntries": 1239,
+  "bytes": 520495,
+  "seconds": 51
  },
  "missing": [
   {
@@ -9756,6 +9756,19 @@
     ]
    },
    {
+    "cur": "wonka",
+    "view": "either",
+    "t": "Wonka",
+    "w": "prequel",
+    "before": [
+     "Willy Wonka & the Chocolate Factory"
+    ],
+    "src": [
+     "wikipedia",
+     "tmdb"
+    ]
+   },
+   {
     "cur": "weapons",
     "view": "release",
     "t": "Gladys",
@@ -9964,10 +9977,6 @@
    {
     "cur": "oceans",
     "t": "Ocean's Eight"
-   },
-   {
-    "cur": "wonka",
-    "t": "Wonka"
    },
    {
     "cur": "wonka",
@@ -13940,6 +13949,7 @@
    "t": "Willy Wonka & the Chocolate Factory",
    "rel": [
     "derived:Tom and Jerry: Willy Wonka & the Chocolate Factory",
+    "derived:Wonka's The Golden Ticket",
     "sibling:Charlie and the Chocolate Factory*",
     "sibling:Wonka*"
    ],
@@ -13953,7 +13963,8 @@
    "rel": [
     "sibling:Wonka*",
     "sibling:Willy Wonka & the Chocolate Factory*",
-    "sibling:Tom and Jerry: Willy Wonka & the Chocolate Factory"
+    "sibling:Tom and Jerry: Willy Wonka & the Chocolate Factory",
+    "sibling:Wonka's The Golden Ticket"
    ],
    "src": [
     "book:Charlie and the Chocolate Factory"
@@ -13965,7 +13976,8 @@
    "rel": [
     "sibling:Charlie and the Chocolate Factory*",
     "sibling:Willy Wonka & the Chocolate Factory*",
-    "sibling:Tom and Jerry: Willy Wonka & the Chocolate Factory"
+    "sibling:Tom and Jerry: Willy Wonka & the Chocolate Factory",
+    "sibling:Wonka's The Golden Ticket"
    ],
    "src": [
     "book:Charlie and the Chocolate Factory"
@@ -14362,8 +14374,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -15960,8 +15972,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -20892,21 +20904,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
