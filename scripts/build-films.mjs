@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 import { search, shape, shapeCollection, detailPath, detailParams, COUNTRY, processFranchises, basicMovie, basicTv, tvEpisodes, seasonsAired, isAnime } from './lib-films.mjs';
+import { nameWork, say } from './lib-names.mjs';
 if (!hasKey()) { console.error('missing TMDB_API_KEY'); process.exit(1); }
 const root = new URL('../', import.meta.url), SRC = new URL('data/films/', root), OUT = new URL('site/films/data/', root), GEN = new URL('data/generated/films/', root);
 const rd = (u, fb) => fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : fb;
@@ -83,7 +84,8 @@ if (/^refs\/heads\/(?!main$)/.test(process.env.GITHUB_REF || '')) for (const f o
   console.log(`FILMS ep ${f.adult ? '+18 #' + f.tmdb : f.id + ' ' + f.title} | ${f.status} | sa ${JSON.stringify(f.sa || null)} | next ${JSON.stringify(f.next || null)} | seasons ${(x?.seasons || []).map(s => s.n + (s.name && !f.adult ? ' «' + s.name + '»' : '') + ':' + s.episodes.length + (s.episodes[0] && s.episodes[0].n !== 1 ? '@' + s.episodes[0].n : '')).join(', ')} | stills ${all.filter(e => e.still).length}/${all.length} | ar ${all.filter(e => e.overviewAr).length} | nameAr ${all.filter(e => e.nameAr).length} | no-date ${all.filter(e => !e.date).length}`); }
 
 // 4) الكتابة: films.json للبطاقات، more.json للتفاصيل التي تُحمَّل عند الحاجة
-const heavy = ['overviewEn', 'overviewAr', 'cast', 'countries', 'arSource', 'titleAr', 'directors'];
+for (const f of list) { nameWork(f, f.id); if (f.arSource !== 'guide') f.overviewAr = say(f.overviewAr); }   // الأسماء بنطقها (E132)
+const heavy = ['overviewEn', 'overviewAr', 'cast', 'countries', 'arSource', 'titleAr', 'arx', 'directors'];
 const light = list.map(f => Object.fromEntries(Object.entries(f).filter(([k]) => !heavy.includes(k))));
 const more = Object.fromEntries(list.map(f => [f.id, Object.fromEntries(heavy.filter(k => f[k] !== undefined).map(k => [k, f[k]]))]));
 const inList = new Set(list.filter(f => f.kind === 'movie').map(f => f.tmdb));

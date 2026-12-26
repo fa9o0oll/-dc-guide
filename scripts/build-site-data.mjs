@@ -7,6 +7,7 @@ net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 import { guide, root, rdSrc, OUT, GEN } from './lib-guide.mjs';
 import { COUNTRY } from './lib-films.mjs';
+import { nameWork, say } from './lib-names.mjs';
 const works = rdSrc('works.json');
 const outDir = OUT, epDir = new URL('episodes/', OUT);
 fs.mkdirSync(epDir, { recursive: true });
@@ -112,6 +113,7 @@ if (malIds.length) {
   write(prevPath, { generatedAt: new Date().toISOString(), anime });
 }
 const cfg = await tmdb('/configuration');
+for (const r of rows) if (r.tmdb) { nameWork(r, (r.seasons ? 't' : 'm') + r.tmdb); if (r.arSource !== 'guide') r.overviewAr = say(r.overviewAr); }   // الأسماء بنطقها (E132)
 write(new URL('catalog.json', outDir), { generatedAt: new Date().toISOString(), imageBase: cfg.images.secure_base_url, country: COUNTRY, providers, works: rows });
 const ok = rows.filter(r => r.tmdb), series = ok.filter(r => r.seasons);
 const summary = { generatedAt: new Date().toISOString(), total: rows.length, enriched: ok.length, pending: rows.filter(r => r.pending).length, errors: rows.filter(r => r.error).length,

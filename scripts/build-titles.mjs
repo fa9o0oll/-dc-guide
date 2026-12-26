@@ -1,11 +1,12 @@
 // فهرس العناوين لاقتراحات «أضف فيلماً» أثناء الكتابة: أشهر أفلام TMDB ومسلسلاته (والجديد والقادم منها) بأسمائها
 // الإنجليزية والعربية، فيقترح الموقع العمل وإن كُتب اسمه ناقصاً أو بإملاء خاطئ أو بالحروف العربية (site/find.js).
 // يُبنى أسبوعياً (أو إن غاب الملف)، ويبقى السابق كما هو إن تعذّر TMDB أو جاء الفهرس ناقصاً.
-// الصيغة: { built, items: [[معرّف TMDB, النوع (0 فيلم، 1 مسلسل), السنة, الشهرة 0–100, الاسم الإنجليزي, الاسم العربي?, الاسم الأصلي اللاتيني?]] }
+// الصيغة: { built, items: [[معرّف TMDB, النوع (0 فيلم، 1 مسلسل), السنة, الشهرة 0–100, الاسم الإنجليزي, الاسم العربي?, الاسم الأصلي اللاتيني?, عنوان المصدر العربي للبحث إن عُرض غيره?]] }
 // TITLES_FORCE=1 يبنيه مهما كان عمره، وTITLES_PROBE=1 يطبع كيف يجيب بحث TMDB نفسه عن كتابة عربية أو خاطئة (للمقارنة).
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 import { prepare, find } from '../site/find.js';
+import { nameRows } from './lib-names.mjs';
 
 const OUT = 'site/films/data/titles.json', WEEK = 7 * 864e5, today = new Date().toISOString().slice(0, 10);
 const NOISE = '10763,10764,10767';   // الأخبار وتلفزيون الواقع والحوارات: ليست أعمالاً تُتابع في القائمة
@@ -17,7 +18,9 @@ const PLAN = [
   ['tv', { sort_by: 'popularity.desc', 'vote_count.gte': 15, without_genres: NOISE }, 25],
 ];
 const old = await readFile(OUT, 'utf8').then(JSON.parse).catch(() => null);
-if (old && Date.now() - Date.parse(old.built) < WEEK && !process.env.TITLES_FORCE) { console.log(`titles: current (${old.items.length}, built ${old.built})`); process.exit(0); }
+// الأسماء بنطقها (E132)، وعنوان المصدر يبقى للبحث وحده
+const sound = items => nameRows(items, r => (r[1] ? 't' : 'm') + r[0]);
+if (old && Date.now() - Date.parse(old.built) < WEEK && !process.env.TITLES_FORCE) { const n = sound(old.items); if (n) await writeFile(OUT, JSON.stringify(old)); console.log(`titles: current (${old.items.length}, built ${old.built})${n ? `, ${n} names by sound` : ''}`); process.exit(0); }
 if (!hasKey()) { console.log('titles: no TMDB key, keeping the previous index'); process.exit(0); }
 
 const yearOf = r => +(r.release_date || r.first_air_date || '').slice(0, 4) || 0;
@@ -41,11 +44,11 @@ for (const [kind, params, pages] of PLAN) {
     }
   }));
 }
-const items = [...rows.values()].sort((a, b) => b[3] - a[3] || b[2] - a[2]);
+const items = [...rows.values()].sort((a, b) => b[3] - a[3] || b[2] - a[2]); sound(items);
 console.log(`titles: ${items.length} (${items.filter(r => r[1] === 0).length} films, ${items.filter(r => r[1] === 1).length} series), ${items.filter(r => r[5]).length} with an Arabic title`);
 
 // فحص ذاتي على الفهرس الحقيقي: كتابة عربية وخاطئة وناقصة يجب أن تصل إلى العمل المقصود أولاً
-const P = prepare(items.map(r => ({ id: r[0], k: r[1], y: r[2], v: r[3], names: [r[4], r[5], r[6]] })));
+const P = prepare(items.map(r => ({ id: r[0], k: r[1], y: r[2], v: r[3], names: r.slice(4) })));
 const want = [['جون ويك', 245891], ['jon wik', 245891], ['intersteller', 157336], ['انترستلر', 157336], ['ذا دارك نايت', 155], ['shawshenk', 278], ['اوبنهايمر', 872585], ['breaking bad', 1396]];
 let ok = 0; for (const [q, id] of want) { const r = find(P, q, { limit: 3 }), hit = r.hits[0]?.id === id; ok += hit;
   console.log(`  ${hit ? '✓' : '✗'} «${q}» → ${r.hits.map(h => `${h.names[0]} (${h.y}) [${h.how}]`).join(' | ') || '—'}`); }
