@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-26T10:03:05.134Z",
+ "generatedAt": "2026-12-27T10:23:51.083Z",
  "counts": {
   "works": 1533,
   "withEntry": 962,
@@ -16,9 +16,9 @@
   "chronoReviewed": 2,
   "chronoMissed": 26,
   "chronoAuto": 74,
-  "infoEntries": 1239,
-  "bytes": 520495,
-  "seconds": 51
+  "infoEntries": 1240,
+  "bytes": 520588,
+  "seconds": 95
  },
  "missing": [
   {
@@ -4277,7 +4277,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 53,
+     "size": 54,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -4331,6 +4331,7 @@
       "Star Wars: Maul - Shadow Lord",
       "The Mandalorian and Grogu",
       "Star Wars: Starfighter",
+      "Star Wars: Rogue Squadron",
       "Star Wars Detours"
      ]
     }
@@ -4344,7 +4345,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 53,
+     "size": 54,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -4398,6 +4399,7 @@
       "Star Wars: Maul - Shadow Lord",
       "The Mandalorian and Grogu",
       "Star Wars: Starfighter",
+      "Star Wars: Rogue Squadron",
       "Star Wars Detours"
      ]
     }
@@ -5140,7 +5142,7 @@
     {
      "name": "Star Wars",
      "kind": "franchise",
-     "size": 53,
+     "size": 54,
      "order": [
       "Star Wars",
       "The Star Wars Holiday Special",
@@ -5194,6 +5196,7 @@
       "Star Wars: Maul - Shadow Lord",
       "The Mandalorian and Grogu",
       "Star Wars: Starfighter",
+      "Star Wars: Rogue Squadron",
       "Star Wars Detours"
      ]
     }
@@ -14374,8 +14377,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "musical:Wicked",
     "novel:The Wonderful Wizard of Oz",
+    "musical:Wicked",
     "novel:Wicked"
    ]
   },
@@ -17502,8 +17505,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novels:Remembrance of Earth's Past",
-    "novel:The Three-Body Problem"
+    "novel:The Three-Body Problem",
+    "novels:Remembrance of Earth's Past"
    ]
   },
   {
@@ -20904,21 +20907,21 @@
    ]
   },
   {
-   "g": "Q2732470",
-   "name": "list of Pixar films",
-   "why": "list",
-   "size": 28,
-   "types": [
-    "Wikimedia list article"
-   ]
-  },
-  {
    "g": "Q56070713",
    "name": "Walt Disney Animation Studios feature film",
    "why": "catalog",
    "size": 66,
    "types": [
     "animated film series"
+   ]
+  },
+  {
+   "g": "Q2732470",
+   "name": "list of Pixar films",
+   "why": "list",
+   "size": 28,
+   "types": [
+    "Wikimedia list article"
    ]
   },
   {
@@ -20940,21 +20943,21 @@
    ]
   },
   {
-   "g": "Q26196748",
-   "name": "DreamWorks Animation feature films",
-   "why": "catalog",
-   "size": 46,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q65071834",
    "name": "list of Sony Pictures Animation productions",
    "why": "list",
    "size": 24,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q26196748",
+   "name": "DreamWorks Animation feature films",
+   "why": "catalog",
+   "size": 46,
+   "types": [
+    "animated film series"
    ]
   }
  ],

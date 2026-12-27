@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-26T09:55:16.570Z",
+ "generatedAt": "2026-12-27T10:15:20.319Z",
  "total": 318,
  "enriched": 318,
  "pending": 0,
@@ -9,7 +9,7 @@
  "withImdbId": 313,
  "withRtLink": 211,
  "withArabicOverview": 175,
- "withArabicTitle": 100,
+ "withArabicTitle": 60,
  "withProviders": 90,
  "providers": 7,
  "seasonsWithOwnProviders": 15,

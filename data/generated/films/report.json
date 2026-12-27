@@ -24,8 +24,8 @@
  "episodes": {
   "series": 486,
   "episodes": 23690,
-  "arabic": 22304,
-  "ours": 12384,
+  "arabic": 22305,
+  "ours": 12385,
   "failed": []
  },
  "franchiseProblems": [
@@ -37,9 +37,9 @@
   "films": 1047,
   "tv": 486,
   "added": 923,
-  "collections": 212,
+  "collections": 211,
   "franchises": 115,
-  "withProviders": 1017,
+  "withProviders": 1025,
   "adult": 0,
   "arabicOverviews": 1441,
   "ourArabic": 641,
