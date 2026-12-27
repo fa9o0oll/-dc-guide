@@ -89,7 +89,8 @@ export function checkRecap(kind, id, doc) {
     if (doc.anth === 1) tokens.push('x');
     if (doc.s != null) { if (typeof doc.s !== 'object' || Array.isArray(doc.s)) errs.push(`${where}.s: كائن بأرقام المواسم`);
       else for (const [n, p] of Object.entries(doc.s)) { if (!/^\d{1,3}$/.test(n)) { errs.push(`${where}.s: «${n}» ليس رقم موسم`); continue; }
-        part(p, `${where}.s.${n}`, errs, false, kind); if (p?.sum) tokens.push('s' + +n); if (p?.pre) tokens.push('p' + +n); if (+n === 1 && p?.pre) errs.push(`${where}.s.1.pre: لا شيء قبل الموسم الأول`); } }
+        part(p, `${where}.s.${n}`, errs, false, kind); if (p?.sum) tokens.push('s' + +n); if (p?.pre) tokens.push('p' + +n); if (+n === 1 && p?.pre) errs.push(`${where}.s.1.pre: لا شيء قبل الموسم الأول`);
+        for (const x of p?.pre?.rem || []) if (Array.isArray(x?.e) && Number.isInteger(x.e[0]) && x.e[0] >= +n) errs.push(`${where}.s.${n}.pre.rem: «${x.h}» من الموسم ${x.e[0]}، وهذا يُقرأ قبل الموسم ${n} (حرق)`); } }
     if (!doc.anth && !tokens.length) errs.push(`${where}: لا ملخص فيه`);
   } else {
     part(doc, where, errs, true, kind); if (doc.sum) tokens.push('s'); if (doc.pre) tokens.push('p');
