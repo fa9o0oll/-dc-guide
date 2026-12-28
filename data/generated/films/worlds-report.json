@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-27T10:23:51.083Z",
+ "generatedAt": "2026-12-28T11:33:39.120Z",
  "counts": {
   "works": 1533,
   "withEntry": 962,
@@ -17,8 +17,8 @@
   "chronoMissed": 26,
   "chronoAuto": 74,
   "infoEntries": 1240,
-  "bytes": 520588,
-  "seconds": 95
+  "bytes": 527187,
+  "seconds": 29
  },
  "missing": [
   {
@@ -15975,8 +15975,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
