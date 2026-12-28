@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 import { search, shape, shapeCollection, detailPath, detailParams, COUNTRY, processFranchises, basicMovie, basicTv, tvEpisodes, seasonsAired, isAnime } from './lib-films.mjs';
-import { nameWork, say } from './lib-names.mjs';
+import { nameWork, say, sayTitle } from './lib-names.mjs';
 if (!hasKey()) { console.error('missing TMDB_API_KEY'); process.exit(1); }
 const root = new URL('../', import.meta.url), SRC = new URL('data/films/', root), OUT = new URL('site/films/data/', root), GEN = new URL('data/generated/films/', root);
 const rd = (u, fb) => fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : fb;
@@ -74,7 +74,7 @@ await Promise.all(tvs.map(async f => { const u = new URL(f.id + '.json', EPD); l
   try { file = await tvEpisodes(tmdb, f.tmdb); } catch (e) { report.episodes.failed.push(`${f.adult ? '+18 #' + f.tmdb : f.id}: ${e.message}`); file = rd(u, null); }
   if (!file?.seasons?.length) return;
   const tr = rd(new URL(f.id + '.json', TRE), {});
-  for (const x of file.seasons) for (const e of x.episodes) { const k = `${x.n}-${e.n}`; if (tr[k]) { e.overviewAr = tr[k]; e.arSource = 'guide'; report.episodes.ours++; } else delete e.arSource;
+  for (const x of file.seasons) for (const e of x.episodes) { const k = `${x.n}-${e.n}`; if (tr[k]) { e.overviewAr = tr[k]; e.arSource = 'guide'; report.episodes.ours++; } else { delete e.arSource; e.overviewAr = say(e.overviewAr); } e.nameAr = sayTitle(e.nameAr, e.name);   // الأسماء بنطقها (E132)
     report.episodes.episodes++; if (e.overviewAr) report.episodes.arabic++; }
   fs.writeFileSync(u, JSON.stringify(file) + '\n'); f.sa = seasonsAired(file, today); report.episodes.series++; }));
 for (const x of fs.readdirSync(EPD)) if (x.endsWith('.json') && !tvs.some(f => f.id + '.json' === x)) fs.unlinkSync(new URL(x, EPD));

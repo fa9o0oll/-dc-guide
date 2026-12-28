@@ -8,7 +8,14 @@ import { readFileSync } from 'node:fs';
 const rd = f => JSON.parse(readFileSync(new URL('../data/names/' + f, import.meta.url), 'utf8'));
 const { titles: TITLES, links: LINKS } = rd('titles.json'), AR = 'ء-ي';
 const WORDS = rd('words.json').words.map(([from, to]) => [new RegExp(`(?<![${AR}])((?:و|ف)?)${from}(?![${AR}ً-ْ])`, 'g'), to]);
-export const say = s => s ? WORDS.reduce((t, [re, to]) => t.replace(re, (_, w) => w + to), s) : s;
+// data/names/ghayn.json: أسماء أجنبية يكتبها TMDB بالغين، ونكتبها بالقاف («ماغي» ← «ماقي»)، بحروف العطف والجر قبلها
+const G = rd('ghayn.json').names.sort((a, b) => b.length - a.length), GL = G.filter(n => n.length > 3);   // والقصير لا يُلصق به حرف («بلوغ» ليست ب+«لوغ»)
+const GHAYN = new RegExp(`(?<![${AR}])(?:((?:و|ف)?[بلك]?)(${GL.join('|')})|(${G.join('|')}))(?![${AR}ً-ْ])`, 'g');
+export const qaf = s => s ? s.replace(GHAYN, (_, p, n, m) => m ? m.replaceAll('غ', 'ق') : p + n.replaceAll('غ', 'ق')) : s;
+export const say = s => s ? qaf(WORDS.reduce((t, [re, to]) => t.replace(re, (_, w) => w + to), s)) : s;
+// عنوان حلقة: أسماء الأبطال تُبدّل فيه إن ذكرها عنوانها الإنجليزي وحده («سقط الرجل الحديدي» في Homeland ليس آيرون مان)
+const HERO = /avengers|justice league|spider-?man|batman|iron man|ant-?man|black widow|winter soldier|star wars|suicide squad|green lantern/i;
+export const sayTitle = (ar, en) => HERO.test(en || '') ? say(ar) : qaf(ar);
 export const titleOf = key => TITLES[key] || '';
 // عنوان العمل كما يُعرض (titleAr)، وعنوان المصدر للبحث (arx) إن خالفه
 export function nameWork(o, key) { const src = o.arx || o.titleAr || '', now = titleOf(key); delete o.arx; if (!src && !now) return o; o.titleAr = now; if (src && src !== now) o.arx = src; return o; }

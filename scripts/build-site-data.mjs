@@ -7,7 +7,7 @@ net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 import { tmdb, hasKey } from './lib-tmdb.mjs';
 import { guide, root, rdSrc, OUT, GEN } from './lib-guide.mjs';
 import { COUNTRY } from './lib-films.mjs';
-import { nameWork, say } from './lib-names.mjs';
+import { nameWork, say, sayTitle } from './lib-names.mjs';
 const works = rdSrc('works.json');
 const outDir = OUT, epDir = new URL('episodes/', OUT);
 fs.mkdirSync(epDir, { recursive: true });
@@ -49,10 +49,10 @@ async function buildWork(w) {
       const arBy = new Map((ar?.episodes || []).map(e => [e.episode_number, e]));
       return { n: s.season_number, episodes: (en?.episodes || []).map(e => { const a = arBy.get(e.episode_number) || {};
         const arName = (a.name || '').trim(), arOv = (a.overview || '').trim();
-        return { n: e.episode_number, name: e.name || null, nameAr: arName && arName !== e.name && /[؀-ۿ]/.test(arName) && !/^الحلقة\s*\d+$/.test(arName) ? arName : null,
+        return { n: e.episode_number, name: e.name || null, nameAr: arName && arName !== e.name && /[؀-ۿ]/.test(arName) && !/^الحلقة\s*\d+$/.test(arName) ? sayTitle(arName, e.name) : null,
           date: e.air_date || null, runtime: e.runtime || null, still: e.still_path || null,
           rating: e.vote_count >= 1 ? Math.round(e.vote_average * 10) / 10 : null, votes: e.vote_count || 0,
-          overviewEn: (e.overview || '').trim() || null, overviewAr: /[؀-ۿ]/.test(arOv) ? arOv : null }; }) };
+          overviewEn: (e.overview || '').trim() || null, overviewAr: /[؀-ۿ]/.test(arOv) ? say(arOv) : null }; }) };
     }));
     // الحلقات الخاصة (الموسم 0 في TMDB) تُضاف آخر الملف للأعمال الموسومة specials، ولا تدخل في عدد الحلقات
     if (w.specials && (d.seasons || []).some(s => s.season_number === 0)) { const sp = await tmdb(`/tv/${d.id}/season/0`, { language: 'en-US' }).catch(() => null);
