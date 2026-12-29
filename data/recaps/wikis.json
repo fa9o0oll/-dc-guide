@@ -28,6 +28,7 @@
   { "w": "saw", "keys": ["m176", "m215", "m214", "m663", "m11917", "m22804", "m41439", "m298250", "m951491", "m246355"] },
   { "w": "tmnt", "keys": ["m308531"], "v": ["{n} (2014 film series)"] },
   { "w": "tmnt", "keys": ["m614930"], "v": ["{n} (Point Grey)"] },
-  { "w": "mortalkombat", "keys": ["m460465", "m931285"], "v": ["{n}/Film", "{n}"] }
+  { "w": "mortalkombat", "keys": ["m460465", "m931285"], "v": ["{n}/Film", "{n}"] },
+  { "w": "dcau", "keys": ["t2098"], "skip": "tnba|new batman adventures|justice league|\\bjlu?\\b|superman|beyond|static shock|zeta|gotham knights|mystery of the batwoman|subzero|return of the joker" }
  ]
 }
