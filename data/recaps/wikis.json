@@ -11,7 +11,7 @@
   { "w": "alteredcarbon", "keys": ["t68421"] },
   { "w": "bigmouth", "keys": ["t74204"] },
   { "w": "rickandmorty", "keys": ["t60625"] },
-  { "w": "dcu", "keys": ["t219543"], "skip": "\\bPM ?2\\b|peacemaker[ _-]*(?:s|season)[ _-]*2", "alias": { "t219543": ["CC"], "t110492": ["PM1", "PM2", "Peacemaker S2", "Peacemaker Season 2"] } },
+  { "w": "dcu", "keys": ["t219543", "m1061474", "m1081003", "m1400940"], "skip": "\\bPM ?2\\b|peacemaker[ _-]*(?:s|season)[ _-]*2", "alias": { "t219543": ["CC"], "t110492": ["PM1", "PM2", "Peacemaker S2", "Peacemaker Season 2"] } },
   { "w": "peacemaker", "keys": ["t110492"], "skip": "\\bPM ?2\\b|peacemaker[ _-]*(?:s|season)[ _-]*2" },
   { "w": "arcane", "keys": ["t94605"] },
   { "w": "severance-tv", "keys": ["t95396"] },
