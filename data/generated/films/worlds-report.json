@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-28T11:33:39.120Z",
+ "generatedAt": "2026-12-29T11:05:37.175Z",
  "counts": {
-  "works": 1533,
+  "works": 1532,
   "withEntry": 962,
   "inWorld": 632,
   "worlds": 331,
@@ -17,8 +17,8 @@
   "chronoMissed": 26,
   "chronoAuto": 74,
   "infoEntries": 1240,
-  "bytes": 527187,
-  "seconds": 29
+  "bytes": 527754,
+  "seconds": 147
  },
  "missing": [
   {
@@ -11029,13 +11029,17 @@
     ]
    },
    {
-    "group": "col The Hunger Games Prequel",
+    "group": "col Rambo",
     "order": [
-     "The Hunger Games: Sunrise on the Reaping",
-     "The Hunger Games: The Ballad of Songbirds & Snakes"
+     "John Rambo",
+     "First Blood",
+     "Rambo: First Blood Part II",
+     "Rambo III",
+     "Rambo",
+     "Rambo: Last Blood"
     ],
     "moved": [
-     "The Hunger Games: Sunrise on the Reaping ← before The Hunger Games: The Ballad of Songbirds & Snakes [wikipedia,tmdb]"
+     "John Rambo ← prequel First Blood [wikipedia,tmdb]"
     ]
    },
    {
@@ -13534,8 +13538,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "novels:James Bond",
-    "story:Quantum of Solace"
+    "story:Quantum of Solace",
+    "novels:James Bond"
    ]
   },
   {
@@ -15975,8 +15979,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "book:How to Train Your Dragon",
-    "novels:How to Train Your Dragon"
+    "novels:How to Train Your Dragon",
+    "book:How to Train Your Dragon"
    ]
   },
   {
@@ -19170,11 +19174,6 @@
    "k": "m347031",
    "t": "Swiss Army Man",
    "y": 2016
-  },
-  {
-   "k": "m762409",
-   "t": "Night Has Fallen",
-   "y": null
   },
   {
    "k": "t41727",
