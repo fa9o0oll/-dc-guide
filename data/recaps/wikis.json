@@ -29,6 +29,7 @@
   { "w": "tmnt", "keys": ["m308531"], "v": ["{n} (2014 film series)"] },
   { "w": "tmnt", "keys": ["m614930"], "v": ["{n} (Point Grey)"] },
   { "w": "mortalkombat", "keys": ["m460465", "m931285"], "v": ["{n}/Film", "{n}"] },
-  { "w": "dcau", "keys": ["t2098"], "skip": "tnba|new batman adventures|justice league|\\bjlu?\\b|superman|beyond|static shock|zeta|gotham knights|mystery of the batwoman|subzero|return of the joker" }
+  { "w": "dcau", "keys": ["t2098"], "skip": "tnba|new batman adventures|justice league|\\bjlu?\\b|superman|beyond|static shock|zeta|gotham knights|mystery of the batwoman|subzero|return of the joker" },
+  { "w": "knives-out", "keys": ["m546554"], "skip": "glass onion|wake up dead man" }
  ]
 }
