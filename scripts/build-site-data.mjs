@@ -65,7 +65,16 @@ async function buildWork(w) {
   return o;
 }
 
-const rows = await Promise.all(works.map(w => buildWork(w).catch(e => { problems.push(`${w.id}: ${e.message}`); return { id: w.id, error: true }; })));
+// عمل حذف TMDB صفحته (404) يبقى كما كان في آخر بناء، ويُذكر في التقرير ولا يوقف النشر (30 ديسمبر 2026: حُذفت صفحة Armor Wars فتوقف تحديث الموقع كله).
+// وأكثر من خمسة معاً عطل في المصدر لا حذف، فيقف البناء كما كان
+const GONE_MAX = 5, prevBuilt = (() => { try { const c = JSON.parse(fs.readFileSync(new URL('catalog.json', outDir))); return { works: new Map((c.works || []).map(w => [w.id, w])), providers: c.providers || {} }; } catch { return { works: new Map(), providers: {} }; } })();
+const goneRow = w => { const p = prevBuilt.works.get(w.id); if (!p || p.tmdb !== w.ids.tmdb) return null;
+  for (const x of [p.prov, ...(p.seasons || []).map(s => s.prov)]) for (const k of PROV_KEYS) for (const id of x?.[k] || []) if (prevBuilt.providers[id]) providers[id] ||= prevBuilt.providers[id];
+  return { ...p }; };
+let gone = 0;
+const rows = await Promise.all(works.map(w => buildWork(w).catch(e => { const keep = e.status === 404 && goneRow(w);
+  problems.push(`${w.id}: ${e.message}${keep ? ' (حُذف من TMDB، وتبقى بياناته السابقة)' : ''}`);
+  if (keep) { gone++; return keep; } return { id: w.id, error: true }; })));
 // روابط صفحات التقييم الدقيقة (روتن توميتوز/ميتاكريتيك) من ويكي‌داتا عبر معرّف IMDb
 if (guide === 'dc' || guide === 'marvel') try {
   const ids = rows.map(r => r.imdb).filter(Boolean);
@@ -124,4 +133,4 @@ const summary = { generatedAt: new Date().toISOString(), total: rows.length, enr
 fs.mkdirSync(GEN, { recursive: true });
 fs.writeFileSync(new URL('build-report.json', GEN), JSON.stringify(summary, null, 1) + '\n');
 console.log(JSON.stringify(summary, null, 1));
-if (summary.errors) process.exit(1);
+if (summary.errors || gone > GONE_MAX) process.exit(1);
