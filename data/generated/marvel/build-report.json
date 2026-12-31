@@ -1,14 +1,14 @@
 {
- "generatedAt": "2026-12-29T10:57:04.318Z",
+ "generatedAt": "2026-12-31T06:58:00.679Z",
  "total": 287,
  "enriched": 287,
  "pending": 0,
  "errors": 0,
  "withPoster": 285,
- "withBackdrop": 280,
+ "withBackdrop": 281,
  "withImdbId": 285,
  "withRtLink": 192,
- "withArabicOverview": 167,
+ "withArabicOverview": 168,
  "withArabicTitle": 88,
  "withProviders": 76,
  "providers": 8,
@@ -16,5 +16,7 @@
  "series": 121,
  "episodes": 3433,
  "arabicEpisodeOverviews": 205,
- "problems": []
+ "problems": [
+  "armor-wars-tba: TMDB 404 on /movie/1827939 (حُذف من TMDB، وتبقى بياناته السابقة)"
+ ]
 }

@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-29T11:05:37.175Z",
+ "generatedAt": "2026-12-31T07:05:11.094Z",
  "counts": {
   "works": 1532,
   "withEntry": 962,
   "inWorld": 632,
   "worlds": 331,
   "chains": 124,
-  "withRelated": 571,
+  "withRelated": 570,
   "missing": 175,
   "uncurated": 388,
   "curatedGaps": 18,
@@ -17,8 +17,8 @@
   "chronoMissed": 26,
   "chronoAuto": 74,
   "infoEntries": 1240,
-  "bytes": 527754,
-  "seconds": 147
+  "bytes": 520455,
+  "seconds": 61
  },
  "missing": [
   {
@@ -13538,8 +13538,8 @@
     "sibling:Untitled James Bond Film*"
    ],
    "src": [
-    "story:Quantum of Solace",
-    "novels:James Bond"
+    "novels:James Bond",
+    "story:Quantum of Solace"
    ]
   },
   {
@@ -14381,8 +14381,8 @@
     "sibling:Toto: The Dog-Gone Amazing Story of Wizard of Oz"
    ],
    "src": [
-    "novel:The Wonderful Wizard of Oz",
     "musical:Wicked",
+    "novel:The Wonderful Wizard of Oz",
     "novel:Wicked"
    ]
   },
@@ -15979,8 +15979,8 @@
     "derived:Dragons: Gift of the Night Fury"
    ],
    "src": [
-    "novels:How to Train Your Dragon",
-    "book:How to Train Your Dragon"
+    "book:How to Train Your Dragon",
+    "novels:How to Train Your Dragon"
    ]
   },
   {
@@ -16208,14 +16208,6 @@
    "rel": [],
    "src": [
     "games:Borderlands"
-   ]
-  },
-  {
-   "k": "m950387",
-   "t": "A Minecraft Movie",
-   "rel": [],
-   "src": [
-    "game:Minecraft"
    ]
   },
   {
@@ -16548,7 +16540,8 @@
    "k": "t1920",
    "t": "Twin Peaks",
    "rel": [
-    "derived:Twin Peaks: Fire Walk with Me"
+    "derived:Twin Peaks: Fire Walk with Me",
+    "derived:Twin Peaks (2017)"
    ],
    "src": []
   },
@@ -17509,8 +17502,8 @@
     "sibling:The Three-Body Problem"
    ],
    "src": [
-    "novel:The Three-Body Problem",
-    "novels:Remembrance of Earth's Past"
+    "novels:Remembrance of Earth's Past",
+    "novel:The Three-Body Problem"
    ]
   },
   {
@@ -20906,21 +20899,21 @@
    ]
   },
   {
-   "g": "Q56070713",
-   "name": "Walt Disney Animation Studios feature film",
-   "why": "catalog",
-   "size": 66,
-   "types": [
-    "animated film series"
-   ]
-  },
-  {
    "g": "Q2732470",
    "name": "list of Pixar films",
    "why": "list",
    "size": 28,
    "types": [
     "Wikimedia list article"
+   ]
+  },
+  {
+   "g": "Q56070713",
+   "name": "Walt Disney Animation Studios feature film",
+   "why": "catalog",
+   "size": 66,
+   "types": [
+    "animated film series"
    ]
   },
   {
