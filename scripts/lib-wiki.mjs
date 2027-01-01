@@ -203,6 +203,9 @@ export async function wikiFiles(w, files, width = 400) { const out = {};
 // لقطات فيلم: أول صفحة له فيها لقطات (معرضها ثم نصها). { t: الصفحة، l: [[الملف، شرحه]] } أو null
 export async function wikiShots(w, titles, opt = {}) { const want = titles.flatMap(t => [`${t}/Gallery`, t]), { pages, norm, red } = await query(w, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: want.slice(0, 20).join('|') });
   const text = t => { let x = norm[t] || t; x = red[x] || x; const p = pages.get(x); return p && !p.missing ? [x, p.revisions?.[0]?.slots?.main?.content || ''] : null; };
-  for (const t of titles) { const g = text(`${t}/Gallery`), m = text(t); if (!g && !m) continue; const a = g ? parseShots(g[1], opt) : [], have = new Set(a.map(x => x[0])), l = [...a, ...(m ? parseShots(m[1], opt) : []).filter(x => !have.has(x[0]))];
+  // «Suicide Squad (film)» تحويلة إلى «Suicide Squad»، ومعرض التحويلة غير موجود: معرض الصفحة التي وصلت إليها هو معرضه
+  const miss = [...new Set(titles.filter(t => !text(`${t}/Gallery`)).map(t => text(t)?.[0]).filter(Boolean).map(x => `${x}/Gallery`).filter(x => !pages.has(x)))];
+  if (miss.length) { const q = await query(w, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: miss.slice(0, 20).join('|') }); for (const [k, p] of q.pages) pages.set(k, p); Object.assign(norm, q.norm); Object.assign(red, q.red); }
+  for (const t of titles) { const m = text(t), g = text(`${t}/Gallery`) || (m && text(`${m[0]}/Gallery`)); if (!g && !m) continue; const a = g ? parseShots(g[1], opt) : [], have = new Set(a.map(x => x[0])), l = [...a, ...(m ? parseShots(m[1], opt) : []).filter(x => !have.has(x[0]))];
     if (l.length) return { t: (g || m)[0], l }; }
   return null; }

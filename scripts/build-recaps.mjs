@@ -190,12 +190,12 @@ async function tvMedia(r) { const id = r.id, ep = read(`site/films/data/episodes
           const ch = wikiFaces(`t${id}`, p, pages, (pg, nm) => ranked[nm].find(ok)?.f || null, info); if (Object.keys(ch).length) (out.s[n] ||= {}).ch = ch; } } } }
   return out; }
 // ---------- لقطة الحدث في مشهد الفيلم (E129): لقطات كل فيلم له ملخص من معرضه في موسوعته تُحفظ في data/generated/recaps/shots.json
-// ({ المفتاح: { t، at، l: [[الملف، شرحه]]، u: { الملف: صورته } } })، وتُجدَّد كل ستين يوماً. فيختار الكاتب لقطة كل حدث (i)، ويُتحقق هنا أنها منها.
+// ({ المفتاح: { t، at، l: [[الملف، شرحه]]، u: { الملف: صورته } } })، وتُجدَّد كل ستين يوماً (وما قلّت لقطاته عن 15 يُعاد مرة بعد إصلاح معرض التحويلة: g). فيختار الكاتب لقطة كل حدث (i)، ويُتحقق هنا أنها منها.
 // وصفحة الفيلم بغير اسمه المعتاد تُكتب في film بمجموعته («"m49521": "Man of Steel"»). وفيلم اختيرت لقطاته لا تظهر فيه صورة عامة
 const SHOTS = path.join(root, 'data/generated/recaps/shots.json'), shots = read('data/generated/recaps/shots.json') || {}, shotNote = { films: 0, set: 0, bad: 0 };
 async function filmShots(r) { const k = `m${r.id}`, g = WBY.get(k), old = shots[k]; if (!g) return old || null; const f = FBY.get(k), used = [...new Set([...(Array.isArray(r.doc.sum) ? r.doc.sum : []), ...(r.doc.rem || [])].flatMap(b => [].concat(b.i || [])).concat(PREI.get(k) || []))];
-  if (!OFF) try { if (!old || Date.now() - Date.parse(old.at) > 60 * 864e5) { const cast = await castSet([k]), y = +String(f?.date || await filmDate(r.id) || '').slice(0, 4) || null;
-      const s = await wikiShots(g.w, filmTitles(r.doc.t, y, [].concat(g.film?.[k] || [])), { title: r.doc.t, skip: g.skipRe, deny: x => actorIn(x, cast) }); shots[k] = { t: s?.t || null, at: TODAY, l: s?.l || old?.l || [], u: old?.u || {} }; }
+  if (!OFF) try { if (!old || Date.now() - Date.parse(old.at) > 60 * 864e5 || (!old.g && (old.l || []).length < 15)) { const cast = await castSet([k]), y = +String(f?.date || await filmDate(r.id) || '').slice(0, 4) || null;
+      const s = await wikiShots(g.w, filmTitles(r.doc.t, y, [].concat(g.film?.[k] || [])), { title: r.doc.t, skip: g.skipRe, deny: x => actorIn(x, cast) }); shots[k] = { t: s?.t || null, at: TODAY, l: s?.l || old?.l || [], u: old?.u || {}, g: 1 }; }
     const need = used.filter(x => !shots[k].u[x] && shots[k].l.some(l => l[0] === x)); if (need.length) for (const [n, i] of Object.entries(await wikiFiles(g.w, need, 900))) shots[k].u[n] = i[0]; }
   catch (e) { notes.fail++; console.log(`RECAP shots ${k}: ${e.message}`); }
   if (shots[k]?.l?.length) shotNote.films++; return shots[k] || null; }
