@@ -2,6 +2,7 @@
 // node tests/accounts.test.mjs
 process.env.URL = 'https://watch.example'; process.env.ADD_FILM_PASSWORD = 'pw'; process.env.MAL_CLIENT_ID_SYNC = 'mal-client'; process.env.TRAKT_GAP_MS = '20'; process.env.GH_TOKEN = 'gh-test';
 const { memStore, simklOps, syncSeries, val } = await import('../scripts/lib-accounts.mjs');
+const { sChanges } = await import('../scripts/lib-trakt.mjs');
 const { createHash } = await import('node:crypto');
 const fn = await import('../netlify/functions/accounts.mjs');
 let fail = 0; const check = (name, ok, info) => { console.log(`  ${ok ? '✓' : '✗'} ${name}${ok ? '' : ' — ' + JSON.stringify(info)}`); if (!ok) fail++; };
@@ -289,7 +290,7 @@ console.log('\n== المسلسلات ↔ Trakt (E87)');
     check('ومع ما يتغير من مسلسل وقت آخر مشاهدة منه (w)، لترتيب «آخر ما شاهدته» (E108)', c8?.w === Date.parse('2026-12-01T10:00:00.000Z'), c8);
     // E108: حين يُرسل السجل كله يُطلب حال المسلسلات كلها (since.s = 0): يصل ما شوهد في Trakt قبل أن تحفظ الصفحة الحلقات
     const all = byId(await call('/sync', { body: { guide: 'films', build: 'f1', since: { f: r.j.rev.f, s: 0 }, full: {} } }));
-    check('وحال المسلسلات كلها من المحور حين يُطلب من الصفر (since.s = 0)، بلا ما أرسلته القائمة نفسها', J(all.t800?.e) === J(['1-3']) && J(all.t500?.e?.slice().sort()) === J(['1-1', '1-2', '1-3']) && all.t500?.done === true, [all.t800, all.t500]); }
+    check('وحال المسلسلات كلها من المحور حين يُطلب من الصفر (since.s = 0)، ومعها ما عُلّم في القائمة نفسها على جهاز آخر (1-2، E134) بلا إزالة', J(all.t800?.e?.slice().sort()) === J(['1-2', '1-3']) && !all.t800.x.length && J(all.t500?.e?.slice().sort()) === J(['1-1', '1-2', '1-3']) && all.t500?.done === true, [all.t800, all.t500]); }
   // مكتبتك في Trakt (E108): ما شاهدته منه أو في قائمة مشاهدتك وليس في «قائمة أفلامي» يُضاف إليها بإيداع واحد في added.json (from: trakt)،
   // وعنوانه عدده بلا أسماء، ولا يُعاد ما أُضيف، ولا دفعة قبل ثلاث ساعات من سابقتها
   { const fk = new Set([500, 600, 700, 800]), imported = GH.list.filter(x => x.from === 'trakt'), lib = Object.keys((await S.get('series')).lib || {}).map(Number);
@@ -477,6 +478,20 @@ console.log('\n== أفلام دليلَي DC ومارفل ↔ قائمة أفل�
   check('سجل قائمة أفلامي كله يُجمع إلى المحور بعد البدء: يُضاف ما ليس فيه (700)، ولا يعود ما أُزيلت علامته صراحة (603)، ولا ينزل «شاهدته» (13) (E95)', hub[700]?.s === 'watched' && hub[700].src === 'site' && hub[603]?.s === null && hub[13]?.s === 'watched' && !hub[1399], [hub[700], hub[603], hub[13]]);
   d = await call('/sync', { body: { guide: 'dc', build: 'b1', since: d.j.rev } });
   check('ودليل DC يصله ما جُمع من سجل قائمة أفلامي', fm(d).m700?.s === 'watched' && fm(d).m700.src === 'site', d.j.changes);
+  // E134 (صاحب الموقع: «اللي شفته انا احط اني شفته ، فيه شي غلط يعني ؟»): ما عُلّم في دليل DC على جهاز يصل دليل DC على جهاز آخر
+  { const dc = b => call('/sync', { body: { guide: 'dc', build: 'b1', ...b } }), T = Date.now() + 1000;
+    const A = await dc({ since: d.j.rev, edits: [{ id: 'm297761', s: 'watched', r: 4, d: '', t: T }, { id: 'm49521', s: 'watched', t: T }, { id: 'm209112', s: 'watched', t: T }] });
+    check('E134: ما أرسله الجهاز في طلبه لا يعود إليه', !['m297761', 'm49521', 'm209112'].some(k => fm(A)[k]), A.j.changes);
+    const N = await dc({ since: 0 }), O = await dc({ since: d.j.rev });
+    check('E134: وجهاز آخر يفتح دليل DC أول مرة يصله ما عُلّم في الدليل نفسه، بتقييمه', ['m297761', 'm49521', 'm209112'].every(k => fm(N)[k]?.s === 'watched') && fm(N).m297761.r === 4, fm(N));
+    check('E134: وجهاز زامن من قبل يصله الجديد منه', fm(O).m297761?.s === 'watched' && fm(O).m49521?.s === 'watched', fm(O));
+    check('E134: ومن البداية لا تصل إزالة، فلا تمحو إعادة الإرسال علامة', N.j.changes.every(c => c.s || c.e?.length || c.l) && N.j.changes.every(c => !c.x?.length), N.j.changes);
+    const B = await dc({ since: N.j.rev, edits: [{ id: 'm49521', s: null, t: T + 1 }] }), A2 = await dc({ since: A.j.rev }), A3 = await dc({ since: A2.j.rev });
+    check('E134: وإزالة على جهاز تصل الآخر مرة واحدة، ولا تعود إلى من أزالها', !fm(B).m49521 && fm(A2).m49521?.s === null && !fm(A3).m49521, [fm(B).m49521, fm(A2), fm(A3)]);
+    const F = await call('/sync', { body: { guide: 'films', since: f.j.rev, edits: [{ id: 'm11', s: 'watched', t: T }] } }), F2 = await call('/sync', { body: { guide: 'films', since: f.j.rev } });
+    check('E134: وقائمة أفلامي كذلك بين جهازين', !fm(F).m11 && fm(F2).m11?.s === 'watched' && fm(F2).m297761?.s === 'watched', [fm(F).m11, fm(F2).m11]);
+    const mk = (g, v) => sChanges({ known: { dc: [7] }, items: { 7: { e: { '1-1': [v, 5, g, 4] } } } }, 'dc', 0, [0, 0]);
+    check('E134: والحلقات: ما عُلّم في الدليل على جهاز آخر يصل، والإزالة من البداية لا تصل الدليلين', J(mk('dc', 1)[0]?.e) === J(['1-1']) && !mk('dc', 0).length && !mk('films', 0).length, [mk('dc', 1), mk('dc', 0), mk('films', 0)]); }
   await call('/unlink', { body: { svc: 'letterboxd' } }); }
 
 console.log('\n== الفصل وانتهاء الربط');

@@ -161,10 +161,13 @@ export function sDone(st, plan, done) { const t1 = now();
 const isDone = it => !!it?.n && Object.entries(it.e).filter(([k, v]) => v[0] && !k.startsWith('0-')).length >= it.n;
 // ما تغيّر لبوابة بعد since من غيرها: { id، e: حلقات شوهدت، x: حلقات أُزيلت، l، done، w: آخر مشاهدة منه بوقتها (E108: ترتيب «آخر ما شاهدته») }.
 // قائمة أفلامي بمفاتيحها (tرقم)
-export function sChanges(st, g, since) { const K = new Set([...(st.known[g] || []).map(String), ...(g === 'films' ? Object.keys(st.kx || {}) : [])]), out = [];
+// own (E134): ما كتبته هذه الصفحة في طلبها نفسه [أول رقم مراجعة، آخره] لا يعود إليها، وما عُلّم في البوابة نفسها على جهاز آخر يصلها.
+// ومن البداية (since صفر) لا تصل إزالة مما مصدره بوابتها، ولا أي إزالة إلى الدليلين، فلا تمحو إعادةُ إرساله علامةً في جهاز
+export function sChanges(st, g, since, [a, b] = [0, 0]) { const ok = v => v[3] > since && (since > 0 || !!v[0] || (g === 'films' && v[2] !== g)) && (v[2] !== g || !(v[3] > a && v[3] <= b));
+  const K = new Set([...(st.known[g] || []).map(String), ...(g === 'films' ? Object.keys(st.kx || {}) : [])]), out = [];
   for (const [id, it] of Object.entries(st.items)) { if (!K.has(id)) continue; const e = [], x = []; let l = null, any = false, w = 0;
-    for (const [k, v] of Object.entries(it.e)) { if (v[3] > since && v[2] !== g) { (v[0] ? e : x).push(k); any = true; } if (v[0] && v[1] > 1e12 && v[1] > w) w = v[1]; }
-    if (it.l && it.l[3] > since && it.l[2] !== g) { l = it.l[0]; any = true; }
+    for (const [k, v] of Object.entries(it.e)) { if (ok(v)) { (v[0] ? e : x).push(k); any = true; } if (v[0] && v[1] > 1e12 && v[1] > w) w = v[1]; }
+    if (it.l && ok(it.l)) { l = it.l[0]; any = true; }
     if (any) out.push({ id: g === 'films' ? 't' + id : +id, e, x, l, done: isDone(it), ...(w ? { w } : {}) }); }
   return out; }
 // حال التبادل (E118)، لمسلسلات الموقع وحدها: wait ما علّمته هنا (أو أزلته) ولم يتأكد في Trakt بعد (لم يُرسل، أو أُرسل وينتظر ظهوره في سحب)،
@@ -206,7 +209,7 @@ export function sFresh(st, t = now()) { if (!st.lib || !st.shOk || !Array.isArra
 // extra (E118): مسلسلات تعرضها الصفحة من مكتبتك في Trakt قبل أن تُبنى (kx): يُتابَع حالها كمسلسلات القائمة، ولا تُحسب منها
 const KX_TTL = 30 * 86400e3;
 export async function syncSeries(S, tok, { guide = '', edits = [], full = null, known = null, extra = null, build = '', since = 0, pull = true, deadline = 0, force = false } = {}) {
-  const st = Object.assign(seriesBlank(), await S.get('series') || {}), g = guide; st.kx ||= {};
+  const st = Object.assign(seriesBlank(), await S.get('series') || {}), g = guide, own = [st.rev, st.rev]; st.kx ||= {};
   // مسلسلات جديدة على المحور تُسحب حالها من Trakt قبل أي إرسال (السحب لا يكتفي بأن Trakt لم يتغير).
   // وفي البناء نفسه تُجمع القائمة ولا تُستبدل (E118): ما أضفته الآن من جهاز (ولم يُبنَ بعد) لا يمحوه جهاز آخر لم يره، والبناء الجديد يبدأ بقائمته
   if (g) { if (Array.isArray(known)) { const was = new Set(st.known[g] || []), got = [...new Set(known.map(Number).filter(n => n > 0))], now_ = st.kb[g] === build ? [...new Set([...was, ...got])] : got;
@@ -214,7 +217,7 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
     if (g === 'films' && Array.isArray(extra)) { const K = knownAll(st); for (const n of [...new Set(extra.map(Number).filter(n => n > 0))].slice(0, 500)) { if (!K.has(String(n))) st.mark = ''; st.kx[n] = now(); } }
     // سجل كل جهاز يُجمع مرة لكل ربط (الصفحة ترسله): بوقت صفر لا يغلب تعديلاً صريحاً بعده، فلا ضرر من تكراره، ولا يضيع ما في جهاز لم يكن أول من زامن
     if (full) { bootFrom(st, g, full); st.boot[g] ||= now(); }
-    for (const e of edits) applyEdit(st, g, e); }
+    for (const e of edits) applyEdit(st, g, e); own[1] = st.rev; }
   { const built = new Set((st.known.films || []).map(String)); for (const [id, at] of Object.entries(st.kx)) if (built.has(id) || now() - at > KX_TTL) delete st.kx[id]; }
   const t = await tok.get(); if (!g && !t) return { rev: st.rev, changes: [] };   // المزامنة الدورية وTrakt غير مربوط: لا شيء يُكتب
   if (t?.dead) st.err = 'auth';
@@ -237,7 +240,7 @@ export async function syncSeries(S, tok, { guide = '', edits = [], full = null, 
   await S.set('series', st);
   // رأس المحور (E118): ما تحتاجه النظرة الخفيفة (peekSeries) وحده، فلا تقرأ المحور كله كل نصف دقيقة. pend: شيء أُرسل وينتظر أن يظهر في سحب
   await S.set('head/series', { mark: st.mark, rev: st.rev, more: st.part ? 1 : 0, pend: Object.keys(st.pend).some(k => !/\|0-/.test(k)) ? 1 : 0, at: now() });
-  return { rev: st.rev, changes: g ? sChanges(st, g, +since || 0) : [], needAll: !!g && !st.boot[g], needKnown: !!g && st.kb[g] !== build, more: !!st.part, ...(g === 'films' ? { fresh: sFresh(st) } : {}) }; }
+  return { rev: st.rev, changes: g ? sChanges(st, g, +since || 0, own) : [], needAll: !!g && !st.boot[g], needKnown: !!g && st.kb[g] !== build, more: !!st.part, ...(g === 'films' ? { fresh: sFresh(st) } : {}) }; }
 // نظرة خفيفة (E118): هل تغيّر شيء في حسابك في Trakt، أو في المحور بعد since (جهاز آخر)، أو بقي سحب لم يكتمل؟ بلا قفل ولا كتابة:
 // الرمز ورأس المحور ونداء last_activities وحده. والمزامنة الكاملة تطلبها الصفحة حين يُقال لها dirty
 export async function peekSeries(S, since = 0) { const t = await S.get('tok/trakt'); if (!t || t.dead) return { dirty: false };

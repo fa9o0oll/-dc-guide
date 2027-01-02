@@ -72,10 +72,10 @@ export async function accSync({ force = false, keep = false } = {}) { if (!cx ||
       const rev = jget(REV, {})[cx.guide] || 0, body = { guide: cx.guide, edits, since: rev, build: cx.build, ...(force ? { force: 1 } : {}) };
       // المسلسلات (known): كل جهاز يرسل سجلّه كله مرة لكل ربط، فيُجمع ما فيه ولو لم يكن أول جهاز زامن (الخادم يجمع ولا يمحو)
       // FULLV: رفع رقم بوابة يجعل كل جهاز يرسل سجلّها كله مرة أخرى (قائمة أفلامي 2: ما عُلّم باستيراد Letterboxd قبل أن يصل الخادم، E95؛
-      // و3: حلقات مسلسلاتها، E106؛ و4: حالها كله من Trakt، E108)
-      const FULLV = { films: 4 }, stamp = cx.known ? (FULLV[cx.guide] ? 'v' + FULLV[cx.guide] + '|' : '') + (cx.svcs || []).map(k => state.links?.[k]?.since || 0).join() : '', whole = !!stamp && jget(SENT, {})[cx.guide] !== stamp;
-      // ومعه حال المسلسلات كلها من المحور لا ما تغيّر بعد آخر مزامنة (E108): ما وصل الصفحة قبل أن تحفظ الحلقات (قائمة أفلامي قبل E106) يصلها الآن
-      if (whole && rev && typeof rev === 'object') body.since = { ...rev, s: 0 };
+      // و3: حلقات مسلسلاتها، E106؛ و4: حالها كله من Trakt، E108؛ و5 والدليلان 1: ما عُلّم في البوابة نفسها على جهاز آخر، E134)
+      const FULLV = { films: 5, dc: 1, marvel: 1 }, stamp = cx.known ? (FULLV[cx.guide] ? 'v' + FULLV[cx.guide] + '|' : '') + (cx.svcs || []).map(k => state.links?.[k]?.since || 0).join() : '', whole = !!stamp && jget(SENT, {})[cx.guide] !== stamp;
+      // ومعه حال المسلسلات كلها من المحور لا ما تغيّر بعد آخر مزامنة (E108): ما وصل الصفحة قبل أن تحفظ الحلقات (قائمة أفلامي قبل E106) يصلها الآن. وكذلك الأفلام (E134)
+      if (whole && rev && typeof rev === 'object') body.since = { ...rev, s: 0, f: 0 };
       // grow (E118): ما أضفته للتو (ولم يُبنَ بعد) يدخل المزامنة الآن لا بعد البناء. sig: بصمة الأرقام بلا ترتيب، تُحفظ بعد أن تصل
       const kn = cx.grow ? cx.known() : null, ex = cx.grow ? cx.extra?.() || [] : [], sig = kn ? [kn.length, kn.reduce((a, n) => (a + n) % 1e9, 0), kn.reduce((a, n) => a ^ n, 0), ex.slice().sort().join('.')].join(':') : '';
       if (sig && jget(KN, {})[cx.guide] !== sig) Object.assign(body, { known: kn, extra: ex });

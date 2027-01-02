@@ -162,6 +162,9 @@ async function pushTo(S, st, k, t, budget, deadline) { const sh = st.shadow[k] |
   for (const id of done) { const x = list.find(y => y.id === +id); if (x.to) sh[id] = x.to; else delete sh[id]; }
   return done.length; }
 
+// ما يصل الصفحة من المحور بعد since (E134): كل ما تغيّر إلا ما أرسلته هي في هذا الطلب نفسه (own: أول رقم مراجعة كتبته وآخره). ومن قبلُ كان يُستثنى كل ما
+// مصدره بوابتها، فما عُلّم في دليل DC على جهاز لا يصل دليل DC على جهاز آخر. ومن البداية (since صفر) يصل ما عُلّم وحده، فلا تُزيل إعادةُ إرساله شيئاً
+const news = (h, g, since, [a, b]) => h.rev > since && (since > 0 || !!h.s) && (h.src !== g || !(h.rev > a && h.rev <= b));
 // budget: أكثر ما يُرسل إلى خدمة في المرة، وdeadline: وقت يتوقف عنده الإرسال ويُحفظ ما تم (والباقي في المرة القادمة)، فلا تتجاوز الدالة مهلتها
 // guide (E92): «أنمياتي» (anime، ومصدر تعديلاتها site) أو دليل Fate (fate). الدليل يتقدّم وحده: ما يرسله يُقبل إن كان أمام ما في المحور
 // (عدد حلقات أكثر، أو ختمٌ، أو بدءٌ بعد «سأشاهده»)، ولا يزيل ولا يُنزل ولا يمسّ التقييم، و«ختمته» كامل حلقات العمل في MyAnimeList.
@@ -170,6 +173,7 @@ const fwd = (v, cur) => !cur || ahead(v, cur) || (cur.s === 'plan' && v.s === 'w
 export async function syncAnime(S, { guide = 'anime', edits = [], full = null, eps = null, build = '', since = 0, pull = true, budget = 40, deadline = 0, fresh = 0 } = {}) {
   const st = Object.assign(blank(), await S.get('anime') || {}), g = guide === 'fate' ? 'fate' : 'site';
   // المحور يبدأ من سجلّ الصفحة كله، ولا يبدأ من سجلّ فارغ (جهاز بلا سجلّ لا يمحو بحضوره شيئاً)
+  const own = [st.rev, st.rev];
   if (!st.boot && !(g === 'site' && full && Object.keys(full).length)) return { needFull: g === 'site', needBoot: g !== 'site', rev: st.rev, changes: [] };
   if (full && !st.boot) { for (const [id, m] of Object.entries(full)) put(st, id, val(m), 0, 'site'); st.boot = now(); }
   if (eps) { st.eps = eps; st.build = build; }
@@ -178,6 +182,7 @@ export async function syncAnime(S, { guide = 'anime', edits = [], full = null, e
   // وسجله كله (من كل جهاز مرة لكل ربط) لا يعيد عملاً أُزيل من حسابك صراحة، أما تعديله الجديد فيعيده (علّمته الآن)
   if (full && g === 'fate') for (const [id, m] of Object.entries(full)) if (/^\d+$/.test(id) && !(st.items[id] && !val(st.items[id]))) fput(id, m, 1);
   for (const e of edits) if (/^\d+$/.test(String(e.id))) { if (g === 'fate') fput(String(e.id), e, +e.t || now()); else put(st, String(e.id), val(e), +e.t || now(), 'site'); }
+  own[1] = st.rev;
   // السحب من كل الخدمات أولاً ثم الدفع إليها كلها، فتعديل في إحداها يصل الأخرى في المزامنة نفسها
   const live = {}, oops = async (k, t, e) => { st.err[k] = e.code === 'auth' ? 'auth' : e.code === 'net' ? 'net' : String(e.message || 'خطأ').slice(0, 120); delete live[k]; if (e.code === 'auth') { t.dead = 1; await S.set('tok/' + k, t); } };
   for (const k of ANIME) { const t = await token(S, k); if (!t) continue; if (t.dead) { st.err[k] = 'auth'; continue; } live[k] = t;
@@ -185,7 +190,7 @@ export async function syncAnime(S, { guide = 'anime', edits = [], full = null, e
   for (const [k, t] of Object.entries(live)) { if (deadline && Date.now() > deadline) break; try { await pushTo(S, st, k, t, budget, deadline); st.err[k] = ''; st.at[k] = now(); } catch (e) { await oops(k, t, e); } }
   await S.set('anime', st);
   // t: وقت التعديل (MyAnimeList: updated_at، والصفحة والدليل: وقت تعديلك)؛ به تختم الصفحة وقت دخول عمل جديد سجلّها (E99). وما بدأ به المحور بلا وقت يصل بلا t
-  const changes = Object.entries(st.items).filter(([, h]) => h.rev > since && h.src !== g).map(([id, h]) => ({ id: +id, ...(val(h) || { s: null }), src: h.src, ...(h.t > 1e12 ? { t: h.t } : {}) }));
+  const changes = Object.entries(st.items).filter(([, h]) => news(h, g, since, own)).map(([id, h]) => ({ id: +id, ...(val(h) || { s: null }), src: h.src, ...(h.t > 1e12 ? { t: h.t } : {}) }));
   return { rev: st.rev, changes, needEps: g === 'site' && !!build && st.build !== build }; }
 
 // ---------- المسلسلات ↔ Trakt (E87، التفاصيل في scripts/lib-trakt.mjs): الرمز يُجدَّد هنا كغيره، وانتهاء الربط يُحفظ
@@ -216,11 +221,11 @@ const FILM = new Set(['watched', 'next']), fval = x => x && FILM.has(x.s) ? { s:
 const filmsBlank = () => ({ rev: 0, items: {}, lb: { known: {}, wl: {}, r: {} }, err: {}, at: {} });
 // edits/full بمفاتيح الصفحة (m رقم الفيلم في TMDB، والمسلسل t لا يدخل هنا: مكانه Trakt). يعيد ما تغيّر من Letterboxd بعد since، وما يعرفه Letterboxd
 // guide (E90): قائمة أفلامي (films، ومصدر تعديلاتها site) أو دليل DC أو مارفل (أفلامهما). المحور واحد للبوابات الثلاث، فما تعلّمه في بوابة يصل
-// الأخريين، وملف الاستيراد إلى Letterboxd (في قائمة أفلامي) يحمل أفلام الدليلين أيضاً. ولكل تعديل مصدره، فلا يعود إلى البوابة التي جاء منها
+// الأخريين، وملف الاستيراد إلى Letterboxd (في قائمة أفلامي) يحمل أفلام الدليلين أيضاً. ولكل تعديل مصدره، ولا يعود إلى الصفحة التي أرسلته
 // fresh: لا تُقرأ اليوميات إن قُرئت قبل أقل من ذلك (الدليلان: دقيقتان، فلا يُطلب Letterboxd مع كل تعديل فيهما)
 export async function syncFilms(S, { guide = 'films', edits = [], full = null, since = 0, pull = true, fresh = 0 } = {}) {
   const st = Object.assign(filmsBlank(), await S.get('films') || {}), t = await S.get('tok/letterboxd'), g = guide === 'films' ? 'site' : String(guide);
-  st.lb.r ||= {};
+  st.lb.r ||= {}; const own = [st.rev, st.rev];
   const lbOut = () => t ? { user: t.user, known: Object.keys(st.lb.known).map(Number), wl: Object.keys(st.lb.wl).map(Number), r: st.lb.r, err: st.err.letterboxd || '', at: st.at.letterboxd || 0 } : null;
   // يبدأ ولو من سجلّ فارغ: محور الأفلام لا يُرسل إلى Letterboxd شيئاً (الكتابة إليه ملف تنزّله)، فما يصل من يومياتك يُضاف ولا يمحو
   // والدليلان لا ينتظران سجلّهما: كل جهاز يرسله مرة لكل ربط (accounts.full) فيُجمع حين يصل
@@ -238,6 +243,7 @@ export async function syncFilms(S, { guide = 'films', edits = [], full = null, s
       if (!cur) st.items[id] = { s, t: 0, src: g, rev: ++st.rev }; else if (s === 'watched' && cur.s === 'next') Object.assign(cur, { s, src: g, rev: ++st.rev }); }
     if (g !== 'site') (st.gb ||= {})[g] ||= now(); }
   for (const e of edits) { const k = String(e.id || ''); if (!/^m\d+$/.test(k)) continue; put(k.slice(1), fval(e), +e.t || now(), g); if ('r' in e) putR(k.slice(1), e.r, e.d, +e.t || now(), g); }
+  own[1] = st.rev;
   // أفلامك في Trakt (E124، يسحبها محور المسلسلات mv): «شاهدته» بوقت آخر مشاهدة هناك، فلا تغلب ما عُلّم هنا بعدها (سأشاهده أو إزالة)،
   // ولا تُنزل فيلماً عن «شاهدته». تُقرأ مرة لكل جديد فيها (mvRev)، ومصدرها trakt فيصل البوابات الثلاث
   { const se = await S.get('series'); if (se?.mv && (se.mvRev || 0) > (st.mvAt || 0)) { for (const [id, at] of Object.entries(se.mv)) if (/^\d+$/.test(id) && st.items[id]?.s !== 'watched') put(id, { s: 'watched' }, Math.min(+at || 1, now()), 'trakt'); st.mvAt = se.mvRev; } }
@@ -248,7 +254,7 @@ export async function syncFilms(S, { guide = 'films', edits = [], full = null, s
       st.err.letterboxd = ''; st.at.letterboxd = now(); }
     catch (e) { st.err.letterboxd = e.code === 'gone' ? 'gone' : 'net'; } }
   await S.set('films', st);
-  const changes = Object.entries(st.items).filter(([, h]) => h.rev > since && h.src !== g).map(([id, h]) => ({ id: 'm' + id, s: h.s || null, src: h.src, ...(h.rt ? { r: h.r || 0, d: h.d || '' } : {}) }));
+  const changes = Object.entries(st.items).filter(([, h]) => news(h, g, since, own)).map(([id, h]) => ({ id: 'm' + id, s: h.s || null, src: h.src, ...(h.rt && (since > 0 || h.r || h.d) ? { r: h.r || 0, d: h.d || '' } : {}) }));
   return { rev: st.rev, changes, lb: lbOut() }; }
 // نزّلتَ ملف الاستيراد: ما فيه صار معروفاً لـLetterboxd (kind: watched أو next)، فلا يعود في الملف التالي
 export async function filmsSent(S, kind, ids, rates = {}) { const st = Object.assign(filmsBlank(), await S.get('films') || {}), m = kind === 'next' ? st.lb.wl : st.lb.known; st.lb.r ||= {};
